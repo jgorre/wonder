@@ -55,7 +55,14 @@ Learned while building the first animatic. These apply to every topic.
 - **Phones:** every shot must be readable and navigable on a phone. Touch moments may be simplified there, but must never block progress.
 - **Dependencies:** check the licence of anything that would matter if the project is ever open-sourced (GSAP has its own licence, not an open-source one).
 
-**The homepage** must inspire awe from the first second and foreshadow the experiences to come. It grows out of the first topic's visual language rather than being designed in a vacuum.
+**The homepage** must inspire awe from the first second and foreshadow the experiences to come. Concept agreed 2026-12-12: **the Question Wall.**
+- **Tiles are windows, not thumbnails.** Each topic is a tile showing a small living scene from that topic, looping very gently at all times and coming fully alive on hover.
+- **The question is the hero.** Topics appear as questions in beautiful type ("What does a cowboy actually do all day?"), never as categories.
+- **The click is the magic moment.** Clicking a tile expands it to fill the screen, and its scene becomes the topic's first shot: no page load, no cut.
+- **A calm first second.** Tiles fade in one after another and their scenes wake as they appear. A one-line header with the name; almost nothing else. At the bottom, a short note on what this is (free, no ads, no accounts, made to make you curious).
+- **One featured tile** for the newest topic, larger than the rest, so a launch feels like an event.
+- **One wall, no grouping for now.** Grouping or search comes later, when the number of topics demands it.
+- Rejected: a navigable "living world" map, a powers-of-ten zoom, and a cold-open montage (impractical on repeat visits).
 
 **Quality.** Be vicious about quality. We have an engineer who can iterate endlessly, so "good enough" is never a reason to stop.
 
@@ -123,6 +130,7 @@ The first ai-chip topic is our **private pilot**. We build it all the way to fin
 ---
 
 ## Changelog
+- 2026-12-12: homepage concept agreed: the Question Wall.
 - 2026-12-12: the first ai-chip build becomes the private pilot and gold standard.
 - 2026-12-12: added production rules from the first animatic.
 - 2026-12-12: v1 of the covenant and the topic flow.
