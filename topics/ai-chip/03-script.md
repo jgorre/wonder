@@ -1,6 +1,6 @@
 # Step 3: Script (ai-chip)
 
-Status: approved for animatic, 2026-12-12 (Jordan read Ch 1; open judgement calls stay as drafted and get revisited at the animatic gate). Every fact here comes from 02-research.md (✅ items only).
+Status: v1.1, approved for animatic, 2026-12-12; animatic feedback applied (answer text, 4.4 timing, 5.4 now names the loop, 7.1 pairs with the five stations, source links) (Jordan read Ch 1; open judgement calls stay as drafted and get revisited at the animatic gate). Every fact here comes from 02-research.md (✅ items only).
 Working title: **The Chip That Thinks** (alternatives: *Printed With Light*, *From Sand to Thought*)
 
 Format: each numbered step is one "shot". **Words** is the on-screen text (short, read at the viewer's pace). **Screen** is what moves. 🖐 marks a touch moment (4 in total: 3 from the kit, 1 bespoke). Target: about 1,300 words of text, roughly 10 minutes including touch moments.
@@ -11,7 +11,7 @@ Format: each numbered step is one "shot". **Words** is the on-screen text (short
 
 **1.1**
 Words: You just asked an AI a question. A second later, it answered. But where did the thinking actually happen?
-Screen: A single chat bubble on a dark canvas. The answer types itself out, then the whole bubble shrinks to a glowing dot.
+Screen: A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out: "Sunlight contains every color. Air scatters blue light far more than red, so blue reaches your eyes from every direction." Then the whole bubble shrinks to a glowing dot.
 
 **1.2**
 Words: Not in your phone. Your question flew to a building full of machines, somewhere far away.
@@ -114,7 +114,7 @@ Screen: A slider controls wavelength. As it moves from visible blue (436 nm) dow
 
 **4.4**
 Words: Extreme ultraviolet light doesn't occur naturally on Earth. So the machine has to make it. Here's how.
-Screen: Darkness. A thin stream appears.
+Screen: Darkness, held for a beat (about 1.5 seconds, never longer). A thin stream appears.
 
 **4.5**
 Words: Tiny drops of molten tin fly through a chamber at 250 km/h. A laser flattens each one into a pancake. A second, stronger blast vaporizes it into a plasma hotter than the surface of the Sun. That flash is the light.
@@ -162,7 +162,7 @@ Words: Drag to build a chip.
 Screen: A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → repeat. Dozens of layers rise. A counter shows weeks passing: the full journey takes three to four months.
 
 **5.4**
-Words: Hundreds of steps. Every one must be nearly perfect, because a single speck of dust can ruin a chip.
+Words: Deposit, print, etch, clean, repeat. Hundreds of steps over three to four months, and every one must be nearly perfect, because a single speck of dust can ruin a chip.
 Screen: A dust particle drifts onto the wafer. Under it, a cluster of chips turns red.
 
 **5.5**
@@ -211,7 +211,7 @@ Screen: The reverse of 1.3, driven by the viewer: package → board → computer
 ## Chapter 7: The turn
 
 **7.1**
-Words: Sand, purified beyond belief. Light from exploding tin. Mirrors smoother than anything else on Earth. Hundreds of perfect steps. Towers of memory.
+Words: A blueprint for an army of switches. Sand, purified beyond belief. Light from exploding tin. Hundreds of perfect steps. Towers of memory.
 Screen: The chain of five stations from 1.7 lights up one by one, each showing its key image.
 
 **7.2**
@@ -227,9 +227,9 @@ Words: And it's not finished. Light can only get so small. Chips use enormous am
 Screen: The chain extends into a sixth station that is just an outline, blinking.
 
 **7.5: Go deeper**
-- 📖 **Book: *Chip War* by Chris Miller.** The story of how chips became the world's most important technology, and the people and countries who fought over them. Read it for the drama this topic left out.
-- 🎬 **Video: Branch Education, "How are Microchips Made?"** A beautifully animated half-hour tour through a chip factory, step by step. Watch it to see the layers in real detail.
-- 📰 **Long read: MIT Technology Review, "Inside the machine that saved Moore's Law".** A visit to the light machine and the 17-year bet behind it. Read it for the people who refused to give up.
-- 🕳️ **Rabbit hole: ASML's "How microchips are made".** The machine-maker's own explainers. Start here if the tin plasma blew your mind.
+- 📖 **Book: *Chip War* by Chris Miller** (https://www.simonandschuster.com/books/9781982172008). The story of how chips became the world's most important technology, and the people and countries who fought over them. Read it for the drama this topic left out.
+- 🎬 **Video: Branch Education, "How are Microchips Made?"** (https://www.youtube.com/watch?v=dX9CGRZwD-w). A beautifully animated half-hour tour through a chip factory, step by step. Watch it to see the layers in real detail.
+- 📰 **Long read: MIT Technology Review, "Inside the machine that saved Moore's Law"** (https://www.technologyreview.com/2021/10/27/1037118/moores-law-computer-chips/). A visit to the light machine and the 17-year bet behind it. Read it for the people who refused to give up.
+- 🕳️ **Rabbit hole: ASML's "How microchips are made"** (https://www.asml.com/technology/all-about-microchips/how-microchips-are-made). The machine-maker's own explainers. Start here if the tin plasma blew your mind.
 
 *Last checked: December 2026.*

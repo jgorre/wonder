@@ -24,11 +24,24 @@ export const sourcesScene =
     const list = h('ul', 'sources-list', card);
     const items = (shot.sources ?? []).map((md) => {
       const li = h('li', 'source', list);
-      // The script writes "<emoji> **Title.** Why it is worth your time."
-      const m = md.match(/^(\S+)\s+(.*)$/);
-      h('span', 'source-icon', li, m ? m[1] : '');
-      const body = h('span', 'source-body', li);
-      body.innerHTML = mdLite(m ? m[2] : md);
+      // The script writes "<emoji> **Title** (https://link). Why it is worth your time."
+      const m = md.match(/^(\S+)\s+\*\*(.+?)\*\* \((https:\/\/[^\s)]+)\)\. (.*)$/);
+      const body = h('span', 'source-body', null);
+      if (m) {
+        h('span', 'source-icon', li, m[1]);
+        const link = h('a', 'source-link', body);
+        link.href = m[3];
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = mdLite(m[2]);
+        h('span', 'source-why', body).innerHTML = '. ' + mdLite(m[4]);
+      } else {
+        // A line in an older shape still shows, just without a link.
+        const plain = md.match(/^(\S+)\s+(.*)$/);
+        h('span', 'source-icon', li, plain ? plain[1] : '');
+        body.innerHTML = mdLite(plain ? plain[2] : md);
+      }
+      li.appendChild(body);
       return li;
     });
     const checked = h('p', 'last-checked', card, topic.lastChecked);

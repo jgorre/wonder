@@ -27,18 +27,11 @@ export const ch7: Record<string, Scene> = {
   '7.1': ({ svg, tl, cue }) => {
     const st = stations(svg, 280);
     dimAll(st.items);
-    // The words name the last four stations (the machine twice); the blueprint lights first.
-    lightUp(tl, st.items[0], 0.2);
-    cue(0, 1.0);
-    lightUp(tl, st.items[1], 1.0);
-    cue(1, 2.8);
-    lightUp(tl, st.items[2], 2.8);
-    cue(2, 4.6);
-    lightUp(tl, st.items[2], 4.6);
-    cue(3, 7.2);
-    lightUp(tl, st.items[3], 7.2);
-    cue(4, 9.0);
-    lightUp(tl, st.items[4], 9.0);
+    // One phrase per station (script v1.1): each sentence arrives as its station lights.
+    [0.4, 3.0, 4.9, 6.8, 8.7].forEach((at, i) => {
+      cue(i, at);
+      lightUp(tl, st.items[i], at);
+    });
   },
 
   // The chain collapses back into the glowing chat bubble.
@@ -46,17 +39,17 @@ export const ch7: Record<string, Scene> = {
     cut();
     const st = stations(svg, 280);
     lit(st.items);
-    const b = bubble(svg, CX, 290);
+    const b = bubble(svg, CX, 300);
     b.el.style.filter = 'drop-shadow(0 0 14px var(--accent))';
     hide(b.el);
-    pivot(b.el, CX, 290);
+    pivot(b.el, CX, 300);
     tl.to(st.chain, { autoAlpha: 0, duration: 0.4 }, 1.2);
     st.items.forEach((s) => {
       pivot(s.el, s.x, s.y);
       tl.to(s.el, { x: CX - s.x, scale: 0.3, autoAlpha: 0, duration: 0.9, ease: 'power2.in' }, 1.2);
     });
     tl.fromTo(b.el, { scale: 0.3 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: 'back.out(1.6)' }, 2.0);
-    b.type(tl, 2.7, 0.6);
+    b.type(tl, 2.7);
   },
 
   // The five stations spread across the globe, connected by threads of light.

@@ -43,9 +43,17 @@ export interface ShotContent {
   label?: string;
   /** The script's "Screen:" line. Not shown to viewers; shown in the debug overlay (D). */
   screen: string;
+  /**
+   * Text the script's Screen line puts on screen in quotation marks (e.g. a chat message).
+   * The script check verifies each one appears, quoted, in that Screen line.
+   */
+  quotes?: Record<string, string>;
   /** Present when the shot has an optional touch moment. */
   touch?: TouchContent;
-  /** Ending card only: heading plus curated sources (markdown-lite lines from the script). */
+  /**
+   * Ending card only: heading plus curated sources. Each is the script's line, character
+   * for character: "<emoji> **Title** (https://link). Why it is worth your time."
+   */
   heading?: string;
   sources?: string[];
 }
@@ -109,6 +117,11 @@ export interface SceneContext {
   touch(handle: TouchHandle): void;
   /** Stage coordinates of chapter marker `i` in the progress bar, for scenes that fly things into it. */
   chapterAnchor(i: number): { x: number; y: number };
+  /**
+   * True when the viewer's system asks for reduced motion. The engine already calms every
+   * shot (see player.ts); scenes read this only for something it cannot know about.
+   */
+  reducedMotion: boolean;
   /** Seeded random, stable per shot, so every render of a shot is identical. */
   rand: () => number;
   onCleanup(fn: () => void): void;

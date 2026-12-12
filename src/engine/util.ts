@@ -15,6 +15,20 @@ export function prng(seed: number): () => number {
   };
 }
 
+/**
+ * A copy of `items` in a shuffled order that is the same on every render. Use it instead
+ * of GSAP's `from: 'random'`, which reshuffles each time a shot is rebuilt and so breaks
+ * the rule that a shot looks the same at the same moment, every time.
+ */
+export function shuffled<T>(items: ArrayLike<T>, rand: () => number): T[] {
+  const out = Array.from(items);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export function hashString(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {

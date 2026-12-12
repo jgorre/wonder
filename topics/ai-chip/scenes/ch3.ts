@@ -1,6 +1,7 @@
 import { accelerating, steps } from '../../../src/engine/anim';
 import { circle, ellipse, g, path, rect, tag, text } from '../../../src/engine/svg';
 import { hoverInspect } from '../../../src/engine/kit';
+import { shuffled } from '../../../src/engine/util';
 import type { Scene } from '../../../src/engine/types';
 import { CX, CY, hide, pivot, show } from '../parts';
 
@@ -55,7 +56,7 @@ export const ch3: Record<string, Scene> = {
     // the grain nearest the middle of the pile is the one that glints
     const star = grains.reduce((a, b) => (Math.hypot(a.x - CX, a.y - 420) < Math.hypot(b.x - CX, b.y - 420) ? a : b));
     hide(grains.map((gr) => gr.el));
-    tl.to(grains.map((gr) => gr.el), { autoAlpha: 1, duration: 0.4, stagger: { amount: 1.0, from: 'random' } }, 0.1);
+    tl.to(shuffled(grains, rand).map((gr) => gr.el), { autoAlpha: 1, duration: 0.4, stagger: { amount: 1.0 } }, 0.1);
 
     cue(1, 3.0);
     for (const gr of grains) {

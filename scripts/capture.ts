@@ -51,7 +51,7 @@ const TOUCH_SECONDS: Record<string, number> = {
   bespoke: 12,
 };
 
-const server = await createServer({ root, logLevel: 'error', server: { port: 5199 } });
+const server = await createServer({ root, logLevel: 'error', server: { port: 5199, hmr: false, watch: null } });
 await server.listen();
 const base = server.resolvedUrls!.local[0];
 

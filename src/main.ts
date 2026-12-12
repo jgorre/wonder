@@ -1,5 +1,6 @@
 import './style.css';
 import { Player, type ShowMode } from './engine/player';
+import { setReducedMotion } from './engine/motion';
 import { renderHome } from './home';
 import { findTopic, topics } from './topics';
 
@@ -12,6 +13,7 @@ import { findTopic, topics } from './topics';
  *   ?t=end | ?t=2.5         freeze the shot at its end or at a time in seconds
  *   ?demo=0.5               put its touch moment in a sample state
  *   ?hud=0                  hide words and chrome      ?debug=1  show the script's Screen line
+ *   ?rm=1                   behave as if the system asked for reduced motion
  */
 const app = document.getElementById('app')!;
 let player: Player | null = null;
@@ -27,6 +29,7 @@ function parseHash() {
 function route() {
   const { slug, shot, params } = parseHash();
   const topic = slug ? findTopic(slug) : undefined;
+  if (params.has('rm')) setReducedMotion(params.get('rm') === '1');
 
   if (!topic) {
     player?.destroy();

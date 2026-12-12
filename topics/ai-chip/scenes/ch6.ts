@@ -129,31 +129,34 @@ export const ch6: Record<string, Scene> = {
   '6.5': (ctx) => {
     const { svg } = ctx;
     const stack = createZoomStack(svg, [levels.globe, levels.building, levels.rack, levels.computer, levels.board, levels.package]);
-    const answer = bubble(svg, CX, CY - 20);
+    const answer = bubble(svg, CX, CY - 40);
     answer.el.style.filter = 'drop-shadow(0 0 14px var(--accent))';
     hide(answer.el);
-    for (const ln of answer.lines) gsap.set(ln.el, { attr: { x2: ln.x1 }, autoAlpha: 0 });
 
-    ctx.touch(
-      zoom(ctx, {
-        stack,
-        from: 5,
-        to: 0,
-        x: 300,
-        y: 566,
-        w: 1000,
-        strings: { hint: 'Scroll or drag to zoom out', aria: 'Zoom out' },
-        // Back at the globe: the answer from 1.1 types itself out again.
-        onEnd: () =>
-          ctx.run(() => {
-            const reveal = gsap.timeline();
-            reveal.to(answer.el, { autoAlpha: 1, duration: 0.5 }, 0.3);
-            answer.lines.forEach((ln, i) => {
-              reveal.set(ln.el, { autoAlpha: 1 }, 0.9 + i * 0.6);
-              reveal.to(ln.el, { attr: { x2: ln.x2 }, duration: 0.6, ease: 'none' }, 0.9 + i * 0.6);
-            });
-          }),
-      }),
-    );
+    let reveal: gsap.core.Timeline | null = null;
+    const handle = zoom(ctx, {
+      stack,
+      from: 5,
+      to: 0,
+      x: 300,
+      y: 566,
+      w: 1000,
+      strings: { hint: 'Scroll or drag to zoom out', aria: 'Zoom out' },
+      // Back at the globe: the answer from 1.1 types itself out again.
+      onEnd: () =>
+        ctx.run(() => {
+          reveal = gsap.timeline();
+          reveal.to(answer.el, { autoAlpha: 1, duration: 0.5 }, 0.3);
+          answer.type(reveal, 0.9);
+        }),
+    });
+    ctx.touch({
+      ...handle,
+      // For the screenshot loop: at the far end, show the answer fully typed.
+      demo: (p) => {
+        handle.demo(p);
+        if (p >= 1) reveal?.progress(1);
+      },
+    });
   },
 };

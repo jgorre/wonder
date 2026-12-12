@@ -3,29 +3,30 @@ import { circle, g, path, text } from '../../../src/engine/svg';
 import { createZoomStack, guessReveal } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
 import { inPolygon } from '../../../src/engine/svg';
-import { withCommas } from '../../../src/engine/util';
+import { shuffled, withCommas } from '../../../src/engine/util';
 import { bubble, chip, CONTINENTS, CX, CY, dieCells, hide, levels, mapPolygon, pivot, show, stations } from '../parts';
 
 /** Chapter 1: Where does the answer come from? */
 export const ch1: Record<string, Scene> = {
   // A chat bubble; the answer types itself out; the bubble shrinks to a glowing dot.
   '1.1': ({ svg, tl, cue }) => {
-    const b = bubble(svg, CX, CY - 20);
+    const b = bubble(svg, CX, CY - 10);
     const dot = circle(svg, CX, CY, 12, { cls: 'accentfill glow' });
     hide(dot);
     pivot([dot, b.el], CX, CY);
     gsap.set(b.el, { autoAlpha: 0 });
     tl.to(b.el, { autoAlpha: 1, duration: 0.5 }, 0);
     cue(1, 2.3);
-    b.type(tl, 2.3, 0.6);
-    cue(2, 4.4);
-    tl.to(b.el, { scale: 0.04, autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, 6.2);
-    tl.to(dot, { autoAlpha: 1, duration: 0.3 }, 6.7);
-    tl.fromTo(dot, { scale: 2.2 }, { scale: 1, duration: 0.6, ease: 'power2.out' }, 6.7);
+    const typed = b.type(tl, 2.3);
+    cue(2, typed + 0.5);
+    const shrink = typed + 2.8;
+    tl.to(b.el, { scale: 0.04, autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, shrink);
+    tl.to(dot, { autoAlpha: 1, duration: 0.3 }, shrink + 0.5);
+    tl.fromTo(dot, { scale: 2.2 }, { scale: 1, duration: 0.6, ease: 'power2.out' }, shrink + 0.5);
   },
 
   // The dot streaks across a globe and lands at a vast, low building. Lights inside.
-  '1.2': ({ svg, tl, cue, cut }) => {
+  '1.2': ({ svg, tl, cue, cut, rand }) => {
     cut();
     const stack = createZoomStack(svg, [levels.globe, levels.building]);
     hide(stack.el);
@@ -57,7 +58,7 @@ export const ch1: Record<string, Scene> = {
     tl.to([trail, dot], { autoAlpha: 0, duration: 0.4 }, 3.6);
     const zoom = { z: 0 };
     tl.to(zoom, { z: 1, duration: 2.2, ease: 'power2.inOut', onUpdate: () => stack.set(zoom.z) }, 3.5);
-    tl.to(windows, { opacity: 1, duration: 0.25, stagger: { each: 0.06, from: 'random' } }, 5.4);
+    tl.to(shuffled(windows, rand), { opacity: 1, duration: 0.25, stagger: 0.06 }, 5.4);
   },
 
   // Continuous zoom: building -> aisle -> rack -> a board -> one chip package.
@@ -66,6 +67,9 @@ export const ch1: Record<string, Scene> = {
     const stack = createZoomStack(svg, [levels.building, levels.aisle, levels.rack, levels.board, levels.package]);
     const zoom = { z: 0 };
     cue(0, 0.2);
+    // The lit windows dim as the camera starts to move: a row of bright blocks sweeping
+    // past at zoom speed measures as flashing (npm run check:flash).
+    tl.to(svg.querySelectorAll('.win'), { opacity: 0.22, duration: 0.7, ease: 'power1.out' }, 0.2);
     tl.to(zoom, { z: 4, duration: 8.5, ease: 'power1.inOut', onUpdate: () => stack.set(zoom.z) }, 0.5);
     cue(1, 4.4);
     tl.add(() => {}, 10);

@@ -43,6 +43,18 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 
 **The ending.** Every topic ends with a deliberate closing turn back to the reader (why this matters, what's still unsolved, where you could fit in), then 3–4 curated sources (for example one book, one video, one long read, one rabbit hole), each with a sentence on why it is worth your time.
 
+### Production rules
+Learned while building the first animatic. These apply to every topic.
+
+- **Touch moments never carry essential content.** Anything the viewer needs to understand must also be in the Words, so someone who skips every touch moment still gets the whole story.
+- **Navigation.** → / space / click: the first press completes the current shot's text, the second goes to the next shot. ← goes back. ↑ / ↓ / Enter work the touch moment. Next always works.
+- **On-screen text beyond the Words.** Short labels, slider labels and prompts ("Drag to guess") are allowed without being in the script. Any number, name or claim shown on screen must be in the script and come from the fact sheet.
+- **Sources are links.** The script lists each end-of-topic source with a verified URL, not just a title.
+- **No harmful flashing.** Rapid flashes (e.g. the tin plasma) must stay below accessibility flash thresholds, and the experience respects the system's reduced-motion setting.
+- **Scripts stay machine-checkable.** Keep the `Words:` / `Screen:` format so the build can verify every on-screen word against the approved script.
+- **Phones:** every shot must be readable and navigable on a phone. Touch moments may be simplified there, but must never block progress.
+- **Dependencies:** check the licence of anything that would matter if the project is ever open-sourced (GSAP has its own licence, not an open-source one).
+
 **The homepage** must inspire awe from the first second and foreshadow the experiences to come. It grows out of the first topic's visual language rather than being designed in a vacuum.
 
 **Quality.** Be vicious about quality. We have an engineer who can iterate endlessly, so "good enough" is never a reason to stop.
@@ -108,4 +120,5 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and t
 ---
 
 ## Changelog
+- 2026-12-12: added production rules from the first animatic.
 - 2026-12-12: v1 of the covenant and the topic flow.

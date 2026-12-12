@@ -1,7 +1,7 @@
 import type { TopicContent } from '../../src/engine/types';
 
 /**
- * ai-chip: content. Pure data, copied from 03-script.md (approved 2026-12-12).
+ * ai-chip: content. Pure data, copied from 03-script.md (v1.1, approved 2026-12-12).
  *
  * Do not edit words here. Change the script first, get it approved, then mirror it.
  * `npm run check:script` fails if this file and the script disagree.
@@ -20,7 +20,12 @@ export const content: TopicContent = {
           words:
             'You just asked an AI a question. A second later, it answered. But where did the thinking actually happen?',
           screen:
-            'A single chat bubble on a dark canvas. The answer types itself out, then the whole bubble shrinks to a glowing dot.',
+            'A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out: "Sunlight contains every color. Air scatters blue light far more than red, so blue reaches your eyes from every direction." Then the whole bubble shrinks to a glowing dot.',
+          quotes: {
+            question: 'Why is the sky blue?',
+            answer:
+              'Sunlight contains every color. Air scatters blue light far more than red, so blue reaches your eyes from every direction.',
+          },
         },
         {
           id: '1.2',
@@ -189,7 +194,7 @@ export const content: TopicContent = {
           id: '4.4',
           words:
             "Extreme ultraviolet light doesn't occur naturally on Earth. So the machine has to make it. Here's how.",
-          screen: 'Darkness. A thin stream appears.',
+          screen: 'Darkness, held for a beat (about 1.5 seconds, never longer). A thin stream appears.',
         },
         {
           id: '4.5',
@@ -262,7 +267,7 @@ export const content: TopicContent = {
         {
           id: '5.4',
           words:
-            'Hundreds of steps. Every one must be nearly perfect, because a single speck of dust can ruin a chip.',
+            'Deposit, print, etch, clean, repeat. Hundreds of steps over three to four months, and every one must be nearly perfect, because a single speck of dust can ruin a chip.',
           screen: 'A dust particle drifts onto the wafer. Under it, a cluster of chips turns red.',
         },
         {
@@ -339,7 +344,7 @@ export const content: TopicContent = {
         {
           id: '7.1',
           words:
-            'Sand, purified beyond belief. Light from exploding tin. Mirrors smoother than anything else on Earth. Hundreds of perfect steps. Towers of memory.',
+            'A blueprint for an army of switches. Sand, purified beyond belief. Light from exploding tin. Hundreds of perfect steps. Towers of memory.',
           screen:
             'The chain of five stations from 1.7 lights up one by one, each showing its key image.',
         },
@@ -366,10 +371,10 @@ export const content: TopicContent = {
           heading: 'Go deeper',
           screen: 'The ending card: curated sources and the last-checked date.',
           sources: [
-            '📖 **Book: *Chip War* by Chris Miller.** The story of how chips became the world\'s most important technology, and the people and countries who fought over them. Read it for the drama this topic left out.',
-            '🎬 **Video: Branch Education, "How are Microchips Made?"** A beautifully animated half-hour tour through a chip factory, step by step. Watch it to see the layers in real detail.',
-            '📰 **Long read: MIT Technology Review, "Inside the machine that saved Moore\'s Law".** A visit to the light machine and the 17-year bet behind it. Read it for the people who refused to give up.',
-            '🕳️ **Rabbit hole: ASML\'s "How microchips are made".** The machine-maker\'s own explainers. Start here if the tin plasma blew your mind.',
+            '📖 **Book: *Chip War* by Chris Miller** (https://www.simonandschuster.com/books/9781982172008). The story of how chips became the world\'s most important technology, and the people and countries who fought over them. Read it for the drama this topic left out.',
+            '🎬 **Video: Branch Education, "How are Microchips Made?"** (https://www.youtube.com/watch?v=dX9CGRZwD-w). A beautifully animated half-hour tour through a chip factory, step by step. Watch it to see the layers in real detail.',
+            '📰 **Long read: MIT Technology Review, "Inside the machine that saved Moore\'s Law"** (https://www.technologyreview.com/2021/10/27/1037118/moores-law-computer-chips/). A visit to the light machine and the 17-year bet behind it. Read it for the people who refused to give up.',
+            '🕳️ **Rabbit hole: ASML\'s "How microchips are made"** (https://www.asml.com/technology/all-about-microchips/how-microchips-are-made). The machine-maker\'s own explainers. Start here if the tin plasma blew your mind.',
           ],
         },
       ],

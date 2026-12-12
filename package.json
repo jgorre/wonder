@@ -11,14 +11,21 @@
     "check:script": "tsx scripts/check-script.ts",
     "shots": "tsx scripts/capture.ts",
     "walkthrough": "tsx scripts/walkthrough.ts",
-    "check": "npm run typecheck && npm run check:script && npm run walkthrough"
+    "check": "npm run typecheck && npm run check:script && npm run walkthrough",
+    "check:flash": "tsx scripts/check-flash.ts"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
     "gsap": "^3.15.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "pngjs": "^7.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"

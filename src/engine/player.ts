@@ -12,6 +12,7 @@ import {
 } from './types';
 import { h, hashString, prng, readTime, splitSentences } from './util';
 import { fallbackScene, sourcesScene } from './scenes';
+import { prefersReducedMotion } from './motion';
 
 /**
  * The player: one topic, stepped through shot by shot.
@@ -404,6 +405,7 @@ export class Player {
         m.touch = handle;
       },
       chapterAnchor: (i) => this.chapterAnchor(i),
+      reducedMotion: prefersReducedMotion(),
       rand: prng(hashString(`${this.topic.content.slug}/${shot.id}`)),
       onCleanup: (fn) => {
         m.cleanups.push(fn);

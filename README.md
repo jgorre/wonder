@@ -29,7 +29,16 @@ Pictures land in `shots/<slug>/` (not committed). Open `shots/<slug>/index.html`
 npm run check
 ```
 
-Type-checks, compares every word in `topics/*/content.ts` with the approved `03-script.md`, and clicks through each topic in a headless browser to prove navigation never sticks.
+Type-checks, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, labels, quoted on-screen text, source links), and clicks through each topic in a headless browser to prove navigation never sticks.
+
+```
+npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
+npm run check:flash ai-chip 4.5    # one shot
+```
+
+The flash check photographs each shot 30 times a second and fails if any part of the picture flashes more than three times in a second. Run it after touching anything that blinks, pulses or zooms past bright detail.
+
+Add `?rm=1` to any address to see it the way someone with reduced motion switched on would.
 
 ## Where things live
 

@@ -29,25 +29,73 @@ export const gone = (tl: Timeline, els: gsap.TweenTarget, at: number | string, d
 
 // ---------------------------------------------------------------- chat bubble
 
-/** The chat bubble from 1.1 (and 6.5, 7.2). Its "text" is skeleton lines: no invented words. */
-export function bubble(p: Element, cx: number, cy: number, w = 520, h = 190) {
+/** The question and the answer in the chat, exactly as the script's 1.1 Screen line gives them. */
+const CHAT = content.chapters[0].shots[0].quotes!;
+
+/** Break a string into lines no wider than `maxW`, measured with the real font. */
+function wrapText(p: Element, str: string, maxW: number, fontSize: number): string[] {
+  const probe = text(p, 0, 0, '', { 'font-size': fontSize });
+  const width = (s: string) => {
+    probe.textContent = s;
+    return probe.getComputedTextLength() || s.length * fontSize * 0.5;
+  };
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of str.split(' ')) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (cur && width(next) > maxW) {
+      lines.push(cur);
+      cur = word;
+    } else cur = next;
+  }
+  if (cur) lines.push(cur);
+  probe.remove();
+  return lines;
+}
+
+/**
+ * The chat from 1.1 (and 6.5, 7.2): the viewer's question in a small bubble, the AI's
+ * answer in a larger one below it. `cx, cy` is the middle of the pair. `type` adds the
+ * answer typing itself out to a timeline and returns when it finishes.
+ */
+export function bubble(p: Element, cx: number, cy: number) {
   const el = g(p);
-  crect(el, cx, cy, w, h, { rx: 28, cls: 'solid' });
-  path(el, `M ${cx - w / 2 + 56} ${cy + h / 2 - 1} l -18 36 l 58 -36`, { cls: 'solid' });
-  const x1 = cx - w / 2 + 50;
-  const lines = [0.82, 0.92, 0.5].map((f, i) => {
-    const y = cy - 44 + i * 44;
-    return { el: line(el, x1, y, x1 + (w - 100) * f, y, { 'stroke-width': 12 }), x1, x2: x1 + (w - 100) * f };
-  });
-  /** Add the "typing" of the answer to a timeline. */
-  const type = (tl: Timeline, at: number, each = 0.7) => {
-    lines.forEach((ln, i) => {
-      gsap.set(ln.el, { attr: { x2: ln.x1 }, autoAlpha: 0 });
-      tl.set(ln.el, { autoAlpha: 1 }, at + i * each);
-      tl.to(ln.el, { attr: { x2: ln.x2 }, duration: each, ease: 'none' }, at + i * each);
+  const w = 640;
+  const size = 26;
+  const lineH = 38;
+  const lines = wrapText(el, CHAT.answer, w - 84, size);
+  const ah = lines.length * lineH + 50;
+  const qw = 340;
+  const qh = 62;
+  const top = cy - (qh + 24 + ah) / 2;
+
+  rect(el, cx + w / 2 - qw, top, qw, qh, { rx: 26, cls: 'solid accent' });
+  text(el, cx + w / 2 - qw / 2, top + 40, CHAT.question, { 'font-size': size });
+
+  const ay = top + qh + 24;
+  rect(el, cx - w / 2, ay, w, ah, { rx: 28, cls: 'solid' });
+  path(el, `M ${cx - w / 2 + 56} ${ay + ah - 1} l -18 34 l 58 -34`, { cls: 'solid' });
+  const texts = lines.map((_, i) =>
+    text(el, cx - w / 2 + 42, ay + 52 + i * lineH, '', { 'font-size': size, 'text-anchor': 'start' }),
+  );
+
+  const total = CHAT.answer.length;
+  /** Show the first `n` characters of the answer. */
+  const showChars = (n: number) => {
+    let left = Math.round(n);
+    texts.forEach((t, i) => {
+      t.textContent = lines[i].slice(0, Math.max(0, left));
+      left -= lines[i].length + 1;
     });
   };
-  return { el, lines, type };
+  showChars(total);
+  const type = (tl: Timeline, at: number, duration = total / 46) => {
+    const typed = { n: 0 };
+    showChars(0);
+    tl.to(typed, { n: total, duration, ease: 'none', onUpdate: () => showChars(typed.n) }, at);
+    return at + duration;
+  };
+  return { el, type };
 }
 
 // ---------------------------------------------------------------- the chip

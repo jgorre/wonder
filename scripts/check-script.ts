@@ -80,6 +80,10 @@ async function check(slug: string): Promise<number> {
     if (c.sources) {
       same(`${s.id} heading`, c.heading, s.heading);
       same(`${s.id} sources`, c.sources.join('\n'), s.bullets.join('\n'));
+      // Bible: sources are links. Every source line must carry one https URL.
+      for (const line of c.sources) {
+        if (!/\*\* \(https:\/\/[^\s)]+\)\. /.test(line)) problems.push(`${s.id} source has no link: ${line.slice(0, 60)}...`);
+      }
       continue;
     }
     same(`${s.id} words`, c.words, s.words);
@@ -87,6 +91,9 @@ async function check(slug: string): Promise<number> {
     same(`${s.id} screen`, c.screen, s.screen);
     if (c.touch?.kind === 'hover-inspect') {
       same(`${s.id} hover items`, c.touch.items.map((i) => i.md).join('\n'), s.bullets.join('\n'));
+    }
+    for (const [name, quote] of Object.entries(c.quotes ?? {})) {
+      if (!s.screen?.includes(`"${quote}"`)) problems.push(`${s.id} quote "${name}" is not in the script's screen line, in quotation marks`);
     }
     if (c.touch?.kind === 'guess-reveal') {
       if (!s.screen?.includes(c.touch.answerText)) problems.push(`${s.id} reveal "${c.touch.answerText}" is not in the script's screen line`);

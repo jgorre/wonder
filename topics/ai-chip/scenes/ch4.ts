@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
-import { accelerating } from '../../../src/engine/anim';
+import { safeFlashTimes } from '../../../src/engine/motion';
 import { circle, crect, drawOn, ellipse, g, line, path, polygon, rect, tag, text, wavePath } from '../../../src/engine/svg';
+import { shuffled } from '../../../src/engine/util';
 import type { Scene } from '../../../src/engine/types';
 import { shrinkLight } from '../moments/shrink-light';
 import { CX, CY, GERMANY, hide, machine, mapPolygon, show, gone } from '../parts';
@@ -87,7 +88,7 @@ export const ch4: Record<string, Scene> = {
     ctx.touch(shrinkLight(ctx));
   },
 
-  // Darkness. A thin stream appears.
+  // Darkness, held for a beat (about 1.5 seconds, never longer). A thin stream appears.
   '4.4': ({ svg, tl, cue, loop }) => {
     cue(1, 2.9);
     cue(2, 5.5);
@@ -95,13 +96,14 @@ export const ch4: Record<string, Scene> = {
     const stream = line(svg, 160, CY, 160, CY, { 'stroke-width': 7 });
     stream.style.strokeDasharray = '0.1 38';
     hide(nozzle);
-    show(tl, nozzle, 5.4, 0.4);
-    tl.to(stream, { attr: { x2: 1520 }, duration: 1.6, ease: 'power1.out' }, 5.8);
+    // The dark lasts 1.5 s from the moment the shot starts, then the stream is on its way.
+    show(tl, nozzle, 1.3, 0.3);
+    tl.to(stream, { attr: { x2: 1520 }, duration: 3.6, ease: 'power1.out' }, 1.5);
     loop().to(stream, { strokeDashoffset: -38.1, duration: 0.35, ease: 'none' });
   },
 
   // Slow motion: droplet, flatten, flash. Then speed it up.
-  '4.5': ({ svg, tl, cue }) => {
+  '4.5': ({ svg, tl, cue, reducedMotion }) => {
     const stream = line(svg, 160, CY, 620, CY, { 'stroke-width': 7 });
     stream.style.strokeDasharray = '0.1 38';
     stream.style.opacity = '0.35';
@@ -146,21 +148,35 @@ export const ch4: Record<string, Scene> = {
     tl.to([flash, halo], { opacity: 0.1, duration: 1.2 }, 13.2);
     gone(tl, tPlasma, 13.2, 0.4);
     // 5. then speed it up: drop, flash, drop, flash...
-    const times = accelerating(14.4, 0.9, 0.78, 14, 0.12);
+    // The drops speed up as much as they like. The flashes never go faster than the flash
+    // limit (safeFlashTimes), and each one falls back less, so they merge into a glow.
+    tl.to(stream, { opacity: 1, duration: 1 }, 14.4);
+    if (reducedMotion) {
+      // No flash train at all: the light simply comes up and stays.
+      tl.to(flash, { opacity: 1, scale: 1, duration: 1.6, ease: 'sine.inOut' }, 14.6);
+      tl.to(halo, { opacity: 0.25, duration: 1.6, ease: 'sine.inOut' }, 14.6);
+      return;
+    }
+    const times = safeFlashTimes(14.4, 0.95, 0.8, 9);
     times.forEach((t, i) => {
-      const gap = (times[i + 1] ?? t + 0.12) - t;
+      const gap = (times[i + 1] ?? t + times[i] - times[i - 1]) - t;
+      const k = i / (times.length - 1);
       const d = ellipse(svg, CX - 200, CY, 12, 12, { cls: 'ink' });
       hide(d);
       tl.set(d, { autoAlpha: 1 }, t);
       tl.to(d, { attr: { cx: CX }, duration: gap * 0.6, ease: 'none' }, t);
       tl.set(d, { autoAlpha: 0 }, t + gap * 0.6);
-      tl.fromTo(flash, { opacity: 0.95, scale: 1 }, { opacity: 0.4, scale: 0.75, duration: gap * 0.4, immediateRender: false }, t + gap * 0.6);
+      tl.fromTo(
+        flash,
+        { opacity: 1, scale: 1 },
+        { opacity: 0.4 + 0.45 * k, scale: 0.75 + 0.2 * k, duration: gap * 0.4, immediateRender: false },
+        t + gap * 0.6,
+      );
     });
-    tl.to(stream, { opacity: 1, duration: 1 }, 14.4);
   },
 
   // The flashes blur into a single steady glow.
-  '4.6': ({ svg, tl, loop, cut }) => {
+  '4.6': ({ svg, tl, loop, cut, reducedMotion }) => {
     cut();
     const stream = line(svg, 160, CY, 620, CY, { 'stroke-width': 7 });
     stream.style.strokeDasharray = '0.1 38';
@@ -170,18 +186,23 @@ export const ch4: Record<string, Scene> = {
     const halo = circle(svg, CX, CY, 170, { cls: 'accentfill' });
     const flash = circle(svg, CX, CY, 60, { cls: 'accentfill glow' });
     gsap.set(halo, { opacity: 0.08 });
-    gsap.set(flash, { opacity: 0.4 });
-    // Gentle on purpose: brightness wobbles rather than strobes (see notes on flashing).
-    const times = accelerating(0.2, 0.42, 0.86, 26, 0.05);
-    times.forEach((t, i) => {
-      const gap = (times[i + 1] ?? t + 0.05) - t;
-      const floor = 0.4 + 0.6 * (i / times.length);
-      tl.fromTo(flash, { opacity: 1 }, { opacity: floor, duration: gap, ease: 'none', immediateRender: false }, t);
-    });
-    const end = times[times.length - 1] + 0.05;
-    tl.to(flash, { opacity: 1, duration: 0.3 }, end);
+    gsap.set(flash, { opacity: 0.85, scale: 0.95, svgOrigin: `${CX} ${CY}` });
     tl.to(halo, { opacity: 0.3, duration: 3.2, ease: 'power1.in' }, 0.2);
-    tl.add(() => {}, end + 1.2);
+    if (reducedMotion) {
+      tl.to(flash, { opacity: 1, scale: 1, duration: 1.6, ease: 'sine.inOut' }, 0.2);
+      tl.add(() => {}, 4.4);
+      return;
+    }
+    // The last few flashes, at the flash limit, each falling back less than the one before:
+    // 50,000 a second cannot be shown as flashes, and must not be. It is shown as a glow.
+    const times = safeFlashTimes(0.3, 0, 1, 5);
+    times.forEach((t, i) => {
+      const floor = 0.86 + 0.035 * i;
+      tl.fromTo(flash, { opacity: 1, scale: 1 }, { opacity: floor, scale: 0.96 + 0.01 * i, duration: 0.4, ease: 'none', immediateRender: false }, t);
+    });
+    const end = times[times.length - 1] + 0.42;
+    tl.to(flash, { opacity: 1, scale: 1, duration: 0.5 }, end);
+    tl.add(() => {}, end + 1.6);
   },
 
   // The beam travels through a dark chamber, bouncing between curved mirrors.
@@ -265,7 +286,7 @@ export const ch4: Record<string, Scene> = {
   },
 
   // Pull out to reveal the whole machine, then it folds into crates that load into four aircraft.
-  '4.9': ({ svg, tl, cue }) => {
+  '4.9': ({ svg, tl, cue, rand }) => {
     const whole = g(svg);
     const m = machine(whole, CX, 250, 640, 260);
     tag(whole, CX, 420, 'the machine');
@@ -283,7 +304,7 @@ export const ch4: Record<string, Scene> = {
     cue(1, 5.6);
     cue(2, 8.8);
     tl.to(whole, { autoAlpha: 0, duration: 0.5 }, 8.9);
-    tl.to(crates, { autoAlpha: 1, duration: 0.4, stagger: { amount: 0.5, from: 'random' } }, 8.8);
+    tl.to(shuffled(crates, rand), { autoAlpha: 1, duration: 0.4, stagger: { amount: 0.5 } }, 8.8);
     show(tl, planes, 9.4, 0.5);
     crates.forEach((crate, i) => {
       const to = [220, 600, 980, 1360][i % 4];

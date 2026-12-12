@@ -20,7 +20,7 @@ import { createServer } from 'vite';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv[2];
 
-const server = await createServer({ root, logLevel: 'error', server: { port: 5198 } });
+const server = await createServer({ root, logLevel: 'error', server: { port: 5198, hmr: false, watch: null } });
 await server.listen();
 const base = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();

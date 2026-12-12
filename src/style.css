@@ -127,6 +127,9 @@ button { font: inherit; color: inherit; }
 .sources-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 .source { display: flex; gap: 20px; padding: 18px 24px; background: var(--panel); border-radius: 12px; font-size: 23px; line-height: 1.4; color: var(--line); }
 .source strong { color: var(--ink); }
+.source-link { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+.source-link::after { content: ' ↗'; color: var(--accent); font-weight: 400; }
+.source-link:hover, .source-link:focus-visible { color: var(--accent); outline: none; }
 .source-icon { font-size: 30px; line-height: 52px; flex: none; width: 52px; height: 52px; text-align: center; border-radius: 10px; background: rgba(255, 255, 255, 0.14); } /* the tile keeps dark emoji visible */
 .last-checked { margin: 26px 0 0; font-style: italic; color: var(--line); font-size: 20px; }
 
