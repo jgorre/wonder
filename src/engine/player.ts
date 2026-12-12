@@ -110,6 +110,8 @@ export class Player {
   ) {
     topic.content.chapters.forEach((c, chapter) => c.shots.forEach((shot) => this.flat.push({ shot, chapter })));
     this.root = h('div', 'player', host);
+    // so a topic's stylesheet can dress the player (words, colours) for that topic alone
+    this.root.dataset.topic = topic.content.slug;
     this.build();
     this.bind();
     this.fit();
@@ -231,6 +233,17 @@ export class Player {
     m.painted = { t, life: m.life };
     // Only a shot that is playing live may trade sharpness for speed: photographs are always full size.
     surface.paint({ t, duration: m.tl.duration(), life: m.life, scale: this.scale, reduced: prefersReducedMotion() }, !this.frozen && !force);
+  }
+
+  /** Carry on from a frozen moment, in real time. */
+  resume() {
+    const m = this.current;
+    if (!m || !this.frozen) return;
+    this.frozen = false;
+    this.root.classList.remove('frozen');
+    if (prefersReducedMotion()) return;
+    m.tl.play();
+    for (const loop of m.loops) loop.play();
   }
 
   /** Put the current touch moment in a representative state (screenshot loop). */

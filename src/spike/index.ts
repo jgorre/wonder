@@ -28,6 +28,7 @@ import { HERO, HERO_SECONDS, type HeroVariant } from './hero';
 import { buildAuto, RANGE_IDS, RANGE_SECONDS, SHOT_IDS, SHOTS } from './shots';
 import type { Direction, DirectionId, ShotId } from './types';
 import { V1 } from './v1';
+import { MOTION_SHOTS, MOTION_SLUG } from './v1/motion';
 
 /** Widest backing store for one frame, in pixels. Keeps full-screen 4K from costing 4x. */
 const MAX_BACKING = 2560;
@@ -44,18 +45,21 @@ const FONT_PROBES = [
 ];
 
 /** A tab is one shot, the range test's two scenes together, or the hero frame's variants. */
-type Tab = ShotId | 'range' | 'hero' | 'v1';
+type Tab = ShotId | 'range' | 'hero' | 'v1' | 'motion';
 /** The tabs that are a gallery of whole pictures (with Lumen's 4.5 beside them) and not directions side by side. */
-const isGallery = (tab: Tab): tab is 'hero' | 'v1' => tab === 'hero' || tab === 'v1';
-const TABS: Tab[] = ['v1', 'hero', '1.3', '4.5', '5.3', 'range', 'drive', 'bank'];
-const tabName = (tab: Tab) => (tab === 'v1' ? 'v1 stills' : tab === 'hero' ? 'Hero: bank' : tab === 'range' ? 'Range' : tab === 'drive' ? 'Drive' : tab === 'bank' ? 'Bank' : tab);
-const tabTests = (tab: Tab) => (tab === 'v1' ? 'Art direction v1' : tab === 'hero' ? 'Art direction v0' : tab === 'range' ? 'All four' : SHOTS[tab].tests);
-const tabSeconds = (tab: Tab) => (tab === 'v1' ? 1 : tab === 'hero' ? HERO_SECONDS : tab === 'range' ? RANGE_SECONDS : SHOTS[tab].duration);
+const isGallery = (tab: Tab): tab is 'hero' | 'v1' | 'motion' => tab === 'hero' || tab === 'v1' || tab === 'motion';
+const TABS: Tab[] = ['motion', 'v1', 'hero', '1.3', '4.5', '5.3', 'range', 'drive', 'bank'];
+const MOTION_SECONDS = Math.max(...MOTION_SHOTS.map((m) => m.seconds));
+const tabName = (tab: Tab) => (tab === 'motion' ? 'v1 motion' : tab === 'v1' ? 'v1 stills' : tab === 'hero' ? 'Hero: bank' : tab === 'range' ? 'Range' : tab === 'drive' ? 'Drive' : tab === 'bank' ? 'Bank' : tab);
+const tabTests = (tab: Tab) => (tab === 'motion' ? 'First motion test' : tab === 'v1' ? 'Art direction v1' : tab === 'hero' ? 'Art direction v0' : tab === 'range' ? 'All four' : SHOTS[tab].tests);
+const tabSeconds = (tab: Tab) => (tab === 'motion' ? MOTION_SECONDS : tab === 'v1' ? 1 : tab === 'hero' ? HERO_SECONDS : tab === 'range' ? RANGE_SECONDS : SHOTS[tab].duration);
 const tabShots = (tab: Tab): ShotId[] => (isGallery(tab) ? [] : tab === 'range' ? RANGE_IDS : [tab]);
 
 /** On the hero tab, Lumen's 4.5 plays beside the variants as the benchmark, from just before its plasma. */
 const BENCH = 'hero:bench';
 const V1_BENCH = 'v1:bench';
+const MOTION_BENCH = 'motion:bench';
+const motionId = (shot: string) => `motion:${shot}`;
 const BENCH_FROM = 7.6;
 const heroId = (v: HeroVariant) => `hero:${v.id}`;
 /** On the v1 tab nothing moves: the benchmark is frozen at the moment kept as its still. */
@@ -253,14 +257,73 @@ class HeroFrame implements Cell {
   }
 }
 
-type View = 'side' | DirectionId | `hero:${string}` | `v1:${string}`;
+/**
+ * A shot of the motion test: the real player, in a frame of its own, so the shot runs through
+ * the engine's normal pipeline (its timeline, its words, reduced motion). The page's clock only
+ * tells it when to start, stop and seek.
+ */
+class Embed implements Cell {
+  readonly el: HTMLElement;
+  private frame: HTMLIFrameElement;
+  private running = false;
+  private shown = -1;
+  private ticks = 0;
+  cost = 0;
+  last = 0;
+
+  constructor(
+    parent: HTMLElement,
+    readonly id: string,
+    readonly shot: string,
+    onPick: () => void,
+    private isPlaying: () => boolean,
+  ) {
+    this.el = h('div', 'sp-frame sp-embed', parent);
+    this.frame = h('iframe', 'sp-iframe', this.el);
+    this.frame.title = `Shot ${shot}`;
+    this.frame.tabIndex = -1;
+    this.frame.src = `${location.pathname}${location.search}#/${MOTION_SLUG}/${shot}?t=0`;
+    this.el.addEventListener('click', onPick);
+  }
+  get tag() {
+    return this.shot;
+  }
+  draw(t: number) {
+    const api = this.frame.contentWindow?.__explainer;
+    if (!api?.state()) return; // still loading
+    if (this.isPlaying()) {
+      // start (or start again, when the page's clock has jumped), then leave the player to play
+      if (!this.running || t < this.shown - 0.2 || t > this.shown + 0.5) {
+        if (t < 0.05) api.start(this.shot);
+        else {
+          api.freeze(this.shot, t);
+          api.resume();
+        }
+        this.running = true;
+      }
+    } else if (this.running || t !== this.shown) {
+      api.freeze(this.shot, t);
+      this.running = false;
+    }
+    this.shown = t;
+    if (++this.ticks % 20 === 0) {
+      const recent = (api.paint()?.samples ?? []).slice(-30);
+      if (recent.length) {
+        this.cost = recent.reduce((a, b) => a + b, 0) / recent.length;
+        this.last = recent[recent.length - 1];
+      }
+    }
+  }
+}
+
+type View = 'side' | DirectionId | `hero:${string}` | `v1:${string}` | `motion:${string}`;
 
 export function renderSpike(host: HTMLElement): () => void {
   const root = h('main', 'spike', host);
   const query = new URLSearchParams(location.hash.split('?')[1] ?? '');
 
-  let tab: Tab = TABS.find((s) => s === query.get('shot')) ?? 'v1';
-  let view: View = (DIRECTIONS.find((d) => d.id === query.get('view'))?.id ?? (/^(hero|v1):/.test(query.get('view') ?? '') ? query.get('view') : 'side')) as View;
+  let tab: Tab = TABS.find((s) => s === query.get('shot')) ?? 'motion';
+  let view: View = (DIRECTIONS.find((d) => d.id === query.get('view'))?.id ?? (/^(hero|v1|motion):/.test(query.get('view') ?? '') ? query.get('view') : 'side')) as View;
   let playing = !query.has('t');
   let t = Number(query.get('t') ?? 0);
   /** Set once the viewer has dragged the 5.3 scrubber: from then on it is theirs. */
@@ -274,7 +337,7 @@ export function renderSpike(host: HTMLElement): () => void {
   const top = h('header', 'spike-top', root);
   const heading = h('div', 'spike-heading', top);
   h('h1', '', heading, 'Style spike');
-  h('p', '', heading, 'Art direction v1: three stills that show the idea, not the world, in two rounds. Then the earlier rounds.');
+  h('p', '', heading, 'Art direction v1: the first motion test, then the stills that show the idea, not the world. Then the earlier rounds.');
   const shotTabs = h('div', 'spike-tabs', top);
   const shotButtons = TABS.map((id) => {
     const b = h('button', 'spike-tab', shotTabs);
@@ -336,9 +399,15 @@ export function renderSpike(host: HTMLElement): () => void {
     '<p>Click a picture, or press <b>1</b> to <b>9</b>, to see it full size; <b>0</b> or <b>Esc</b> to come back. The ranking and what still falls short are in <code>docs/style-spike/hero-bank/README.md</code>.</p>';
   const V1_NOTES =
     '<p><b>v1 stills.</b> Art direction v1: show the idea, not the world. Three still frames, no motion: a plain canvas, a handful of elements, light doing the work, a serif caption on a soft scrim. ' +
-    'Lumen&rsquo;s 4.5 sits first, as the benchmark. Each row is one frame: round 1 on the left, round 2 on the right, where every frame sits in the engine&rsquo;s shared atmosphere layer (haze, guide rings, bokeh, bloom). ' +
+    'Lumen&rsquo;s 4.5 sits first, as the benchmark. Each row is one frame: round 1 on the left, round 3 on the right, where the atmosphere is a preset per topic and an intensity per shot ' +
+    '(chip: bokeh, flare, faint rings; bank: lamplight, ledger lines, gold motes). Round 2 is in <code>docs/style-spike/v1/round-2/</code>. ' +
     'The bank line is a placeholder: that topic has no approved script yet.</p>' +
     '<p>Click a picture, or press <b>1</b> to <b>7</b>, to see it full size; <b>0</b> or <b>Esc</b> to come back. What works and what doesn&rsquo;t is in <code>docs/style-spike/v1/README.md</code>.</p>';
+  const MOTION_NOTES =
+    '<p><b>v1 motion.</b> The first motion test: pilot shots 2.4 and 6.3 as real shots, played by the engine&rsquo;s own player with the words from the approved script, ' +
+    'the atmosphere drifting at low intensity and a camera that breathes. Lumen&rsquo;s 4.5 plays beside them, from just before its plasma, as the benchmark.</p>' +
+    '<p>Click a picture, or press <b>1</b> to <b>3</b>, to see it full size; <b>0</b> or <b>Esc</b> to come back; <b>space</b> to pause, <b>r</b> to restart. ' +
+    'Each shot also plays on its own at <code>#/v1-motion/2.4</code> and <code>#/v1-motion/6.3</code>. What works and what doesn&rsquo;t is in <code>docs/style-spike/v1/README.md</code>.</p>';
   const foot = h('p', 'spike-foot', root);
   foot.innerHTML =
     '<b>1 2 3</b> one direction full size · <b>0</b> or <b>Esc</b> side by side · <b>← →</b> change tab · <b>space</b> play or pause · <b>r</b> restart. ' +
@@ -351,11 +420,12 @@ export function renderSpike(host: HTMLElement): () => void {
   function buildHero() {
     stageRow.replaceChildren();
     const v1 = tab === 'v1';
-    const bench = v1 ? V1_BENCH : BENCH;
-    const variants: HeroVariant[] = v1 ? V1 : HERO;
+    const motion = tab === 'motion';
+    const bench = motion ? MOTION_BENCH : v1 ? V1_BENCH : BENCH;
+    const variants: HeroVariant[] = motion ? [] : v1 ? V1 : HERO;
     const idOf = (v: HeroVariant) => (v1 ? `v1:${v.id}` : heroId(v));
-    const ids = [bench, ...variants.map(idOf)];
-    heroNotes.innerHTML = v1 ? V1_NOTES : HERO_NOTES;
+    const ids = [bench, ...variants.map(idOf), ...(motion ? MOTION_SHOTS.map((m) => motionId(m.id)) : [])];
+    heroNotes.innerHTML = motion ? MOTION_NOTES : v1 ? V1_NOTES : HERO_NOTES;
     if (view !== 'side' && !ids.includes(view)) view = 'side';
     const solo = view !== 'side';
     stageRow.classList.toggle('solo', solo);
@@ -382,6 +452,11 @@ export function renderSpike(host: HTMLElement): () => void {
       frames.push(f);
     }
     for (const v of variants) if (!solo || view === idOf(v)) frames.push(new HeroFrame(cell(idOf(v), v.name, v.note), v, pick(idOf(v)), idOf(v)));
+    if (motion)
+      for (const m of MOTION_SHOTS) {
+        const id = motionId(m.id);
+        if (!solo || view === id) frames.push(new Embed(cell(id, m.name, m.note), id, m.id, pick(id), () => playing));
+      }
     scrub.max = String(tabSeconds(tab));
     shotButtons.forEach((b, i) => b.classList.toggle('on', TABS[i] === tab));
     viewButtons.forEach(([v, b]) => {
@@ -488,7 +563,9 @@ export function renderSpike(host: HTMLElement): () => void {
       if (view !== 'side') setView('side');
       else location.hash = '#/';
     } else if (isGallery(tab) && /^[1-9]$/.test(e.key)) {
-      const id = (tab === 'v1' ? [V1_BENCH, ...V1.map((v) => `v1:${v.id}`)] : [BENCH, ...HERO.map(heroId)])[Number(e.key) - 1];
+      const all =
+        tab === 'motion' ? [MOTION_BENCH, ...MOTION_SHOTS.map((m) => motionId(m.id))] : tab === 'v1' ? [V1_BENCH, ...V1.map((v) => `v1:${v.id}`)] : [BENCH, ...HERO.map(heroId)];
+      const id = all[Number(e.key) - 1];
       if (id) setView(id as View);
     } else if (['1', '2', '3'].includes(e.key) && DIRECTIONS[Number(e.key) - 1]) setView(DIRECTIONS[Number(e.key) - 1].id);
     else return;

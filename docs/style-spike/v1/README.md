@@ -1,10 +1,37 @@
-# v1 stills: show the idea, not the world
+# v1: show the idea, not the world
 
-Three still frames to art direction v1 (`docs/art-direction.md`), with Lumen's 4.5 as the benchmark. No motion in this round.
+Stills, then the first motion test, to art direction v1 (`docs/art-direction.md`), with Lumen's 4.5 as the benchmark.
 
-See them live: `npm run dev`, then `http://localhost:5173/#/spike` (the "v1 stills" tab; click a picture for full size). Re-render round 2 with `npm run v1:shots -- --export`.
+See them live: `npm run dev`, then `http://localhost:5173/#/spike` ("v1 motion" and "v1 stills"; click a picture for full size). Each motion shot also plays alone at `#/v1-motion/2.4` and `#/v1-motion/6.3`. Re-render with `npm run v1:shots -- --export` (stills) and `npm run v1:motion -- --export` (key moments and recordings).
 
-![The tab](round-2/tab.png)
+# The first motion test
+
+2.4 and 6.3 as real shots: a hidden topic (`src/spike/v1/motion.ts`) played by the engine's own player, with the words from the approved script, the air drifting at low intensity and a camera that breathes. Each is 11 seconds. Recordings are `motion/2.4.webm` and `motion/6.3.webm` (not committed; the export makes them).
+
+![The tab](motion/tab.jpg)
+
+Checked: both hold 60 fps with no dropped frames (paint 2.3 and 1.6 ms a frame against a budget of 6), pass the flash check in normal and reduced motion (at most 1 and 2 flashes a second in any cell; the limit is 3), and pass the walkthrough in normal, reduced-motion and phone modes. Under reduced motion each shot is two stills, one per sentence.
+
+## Pilot 2.4 ([2.6 s](motion/2.4-2.6s.jpg), [6.3 s](motion/2.4-6.3s.jpg), [7.1 s](motion/2.4-7.1s.jpg), [9.25 s](motion/2.4-9.25s.jpg))
+
+- **Works:** the contrast is felt. One warm light flares at a time, in no order, while the right side is empty; then about 3,100 points catch from the middle in a third of a second and waves roll across them.
+- **Works:** the geniuses keep plodding, one at a time, under the blaze, so both halves of the sentence are on screen at once.
+- **Doesn't:** the blaze is a blue bar of light more than white-hot points, and the points shimmer slightly as the camera breathes. The army is empty for the first 4.6 seconds, so the frame is lopsided until sentence two.
+
+## Pilot 6.3 ([2.6 s](motion/6.3-2.6s.jpg), [4.2 s](motion/6.3-4.2s.jpg), [6.4 s](motion/6.3-6.4s.jpg), [10.8 s](motion/6.3-10.8s.jpg))
+
+- **Works:** the stacking is the most satisfying motion so far: each floor falls, lands, and lights the gap under it, four towers out of step with each other.
+- **Works:** cause and effect read without words: lanes light, particles speed up into the chip, and the core goes from a pilot light to the brightest thing in the frame.
+- **Doesn't:** "Three companies…" still has nothing on screen. The falling floors are flat-coloured until they land, and the first sentence wraps as "memory: memory / chips", which the player's balanced wrapping chose and the still did not.
+
+# Round 3: the atmosphere becomes a dial
+
+`src/engine/atmosphere.ts` is now a preset per topic (what the air is made of) and an intensity per shot (how much, 0 to 1, default 0.3). A shot may turn the dial during the shot: 2.4 and 6.3 start low and rise to 0.5 for the blaze and the full core. Stills: [round-3/](round-3/tab.jpg).
+
+- **Chip preset:** bokeh, faint orbit rings, and flare logic (orbs are lit by the shot's light and brighter near it; small ghosts sit on the line from the light through the centre). No warm orbs.
+- **Bank preset:** no orbs, no rings. A lamplight pool from above, ruled ledger lines that show only where the light falls, and nine slow gold motes that exist only while a shot says money is on screen.
+- **2.4 ([round-3/pilot-2.4.png](round-3/pilot-2.4.png)):** 22 warm lights in a loose constellation, each with its own small flare; the army is distinct points on a lattice with one wave crossing it.
+- **Bank ([round-3/bank.png](round-3/bank.png)):** "a new loan" and "a new deposit" are back, and the frame sits in the bank preset. The ledger lines are very faint at low intensity: easy to miss at tab size.
 
 # Round 2: air
 

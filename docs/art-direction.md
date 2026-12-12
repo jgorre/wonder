@@ -22,6 +22,15 @@ Lumen's 4.5 tin plasma: almost nothing on screen (a dark canvas, a few spheres, 
 ## Color: one language, a palette per topic
 Same shapes, glow, motion and type across the product; each topic gets its own palette (e.g. chip: deep blue and violet; cattle drive: dusk oranges and purples; bank: warm gold and green).
 
+## Atmosphere: a dial, not wallpaper
+The shared atmosphere layer makes a frame feel deep and alive without being noticed. It is never a universal effect.
+- **Ingredients come from the topic's world** (presets per topic):
+  - Chip: light in a dark vacuum: bokeh, lens-flare logic, faint orbit rings.
+  - Cattle drive: dust hanging in low sun, heat haze near the ground.
+  - Bank: a quiet, warm hall: soft lamplight falloff, faint horizontal ledger lines as the guide lines (the "books"), and a few slow gold motes only when money appears.
+- **Intensity is set per shot and defaults to low.** Most shots have barely any; it turns up only for spectacle moments.
+- **The subject always wins.** If you notice the atmosphere before the idea, it's too strong.
+
 ## Kept from earlier rounds
 - Light and glow as the main tool (Lumen's vocabulary).
 - Captions: serif type on a soft scrim (treatment A).

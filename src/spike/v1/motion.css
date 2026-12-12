@@ -1,0 +1,8 @@
+/* The motion test wears art direction v1: the chip topic's dark, and caption treatment A
+   (serif on a soft scrim of the frame's own dark). Everything else is the player's own. */
+.player[data-topic='v1-motion'] { --bg: #04051a; --ink: #f4f0ff; --line: #8f8bd0; --dim: #3a3880; --faint: #1f1e52; --panel: #0d0e36; --accent: #b9ccff; }
+.player[data-topic='v1-motion'] .words-box { top: calc(560 * var(--u)); background: linear-gradient(to bottom, rgba(4, 5, 26, 0), rgba(4, 5, 26, 0.5) 35%, rgba(4, 5, 26, 0.86) 70%, rgba(4, 5, 26, 0.95)); }
+.player[data-topic='v1-motion'] .words { top: calc(206 * var(--u)); width: calc(1240 * var(--u)); transform: translate(-50%, -50%); font-family: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif; font-weight: 420; font-size: calc(38 * var(--u)); line-height: 1.37; letter-spacing: -0.005em; color: var(--ink); text-shadow: 0 0 calc(16 * var(--u)) rgba(4, 5, 26, 0.7); }
+.player[data-topic='v1-motion'] .sentence { display: block; text-wrap: balance; }
+.player[data-topic='v1-motion'] .chapter-card { display: none; }
+.player[data-topic='v1-motion'].portrait .words { top: auto; transform: none; font-size: 19px; }

@@ -1,4 +1,5 @@
 import { selftest } from './engine/selftest';
+import { motionTest } from './spike/v1/motion';
 import type { Topic } from './engine/types';
 
 /**
@@ -12,6 +13,8 @@ export const topics: Topic[] = [
   // The engine's self-test (canvas scenes) runs with the checks, which use the dev server.
   // It is hidden from the home page and is not in the production build.
   ...(import.meta.env.DEV ? [selftest] : []),
+  // The v1 motion test: two pilot shots in the new art direction, as real shots. Hidden, dev only.
+  ...(import.meta.env.DEV ? [motionTest] : []),
 ];
 
 export const findTopic = (slug: string) => topics.find((t) => t.content.slug === slug);

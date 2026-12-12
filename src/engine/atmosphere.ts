@@ -1,25 +1,26 @@
 /**
- * Atmosphere: the air a shot sits in.
+ * Atmosphere: the air a shot sits in. A dial, not wallpaper (docs/art-direction.md).
  *
- * Objects alone look like a diagram. What makes a frame feel lit is everything between the
- * objects and the lens: a breath of colour where the light reaches the air, faint guide
- * rings or lines, soft out-of-focus orbs (bokeh) at several depths, specks of dust, light
- * bleeding out of whatever is bright (bloom), and film grain.
+ * Two things decide it:
  *
- * This is one layer for every shot and every topic: a topic hands over its palette, a shot
- * says where its light is, and paints in four steps:
+ *   the preset     what the air is made of. One per topic, from that topic's world: the chip's
+ *                  is light in a dark vacuum (bokeh, lens flare, faint orbit rings), the bank's
+ *                  a quiet warm hall (lamplight, ruled ledger lines, gold motes with money).
+ *   the intensity  how much of it, 0..1. Set per shot, and it defaults to LOW: most shots have
+ *                  barely any. A shot may turn it up for a spectacle, moment by moment.
  *
- *   const air = atmosphere({ palette, seed, light: [800, 330] });
- *   air.behind(c, at);   // canvas, haze, guides, dust, far bokeh
+ *   const air = atmosphere(AIR.chip, { seed, light: [800, 330] });
+ *   air.behind(c, at);   // canvas, lit air, guide lines, dust, far bokeh
  *   ...the shot's own things...
- *   air.over(c, at);     // bloom of everything painted so far, then near bokeh
+ *   air.over(c, at);     // motes, bloom of everything painted so far, near bokeh
  *   ...caption...
  *   air.grain(c, at);
  *
- * Like every painter here it is a pure function of the moment: `life` drifts the orbs and
- * dust, and the same `life` always gives the same picture.
+ * Like every painter here it is a pure function of the moment: `life` drifts things, and the
+ * same moment always gives the same picture. The subject always wins: if the air is noticed
+ * before the idea, the intensity is too high.
  */
-import { cached, circle, H, offscreen, prng, rgba, TAU, W, type Ctx } from './draw';
+import { cached, circle, clamp, H, lerp, offscreen, prng, rgba, TAU, W, type Ctx } from './draw';
 
 export interface AirPalette {
   /** The dark of the canvas, top and bottom. */
@@ -29,33 +30,86 @@ export interface AirPalette {
   tint: string;
   /** Bokeh colours: the palette's own, most common first. */
   orbs: string[];
-  /** One accent for the nearest, largest orbs at the frame's edge. */
-  accent: string;
   /** Guide rings and lines. */
   line: string;
-  /** Specks of dust. */
+  /** Specks of dust, and motes. */
   dust: string;
 }
 
-/** A faint construction line: a ring (optionally squashed, to lie on the ground) or a straight line. */
-export type Guide = { ring: [x: number, y: number, r: number]; squash?: number } | { line: [x0: number, y0: number, x1: number, y1: number] };
-
-export interface Air {
+/** What a topic's air is made of. */
+export interface AirPreset {
   palette: AirPalette;
+  /** How thick the lit air is at full intensity, 0..1. */
+  haze: number;
+  /** A second pool of light from overhead (a lamp), 0..1. */
+  lamp: number;
+  /** How many out-of-focus orbs far behind, and how many very soft ones at the frame's edge. */
+  bokeh: number;
+  near: number;
+  /** Lens-flare logic: orbs are lit by the shot's light, and ghosts of it sit on the axis through the lens. */
+  flare: boolean;
+  /** Whether this world draws the shot's guide rings. */
+  rings: boolean;
+  /** Ruled horizontal lines, this far apart in stage units (0 for none). */
+  ledger: number;
+  /** Specks of dust. */
+  dust: number;
+  /** Slow motes that exist only while a shot says there is money (see AirMoment.money). */
+  motes: number;
+}
+
+export const AIR = {
+  /** The chip topic: light in a dark vacuum. Blue and violet only: warm orbs go muddy on blue. */
+  chip: {
+    palette: { bg0: '#04051A', bg1: '#0A0B2C', tint: '#221C74', orbs: ['#8E86F0', '#5B7BFF', '#58C8FF'], line: '#9A93FF', dust: '#B9CCFF' },
+    haze: 0.7,
+    lamp: 0,
+    bokeh: 11,
+    near: 2,
+    flare: true,
+    rings: true,
+    ledger: 0,
+    dust: 34,
+    motes: 0,
+  },
+  /** The bank topic: a quiet, warm hall. No orbs, no rings: lamplight, the lines of the books, gold motes. */
+  bank: {
+    palette: { bg0: '#030A07', bg1: '#07140E', tint: '#143524', orbs: [], line: '#E9C877', dust: '#FFD98A' },
+    haze: 0.8,
+    lamp: 0.5,
+    bokeh: 0,
+    near: 0,
+    flare: false,
+    rings: false,
+    ledger: 46,
+    dust: 0,
+    motes: 9,
+  },
+} satisfies Record<string, AirPreset>;
+
+/** The default intensity: barely there. */
+export const LOW = 0.3;
+
+/** A faint ring (optionally squashed, to lie on the ground). */
+export interface Ring {
+  ring: [x: number, y: number, r: number];
+  squash?: number;
+}
+
+/** What a shot says about its air. */
+export interface Air {
   /** Where the orbs and dust fall: change it to reshuffle them. */
   seed: number;
   /** Where the shot's light is. The haze gathers there, and the guides are brightest near it. */
   light: [x: number, y: number];
+  /** How much atmosphere, 0..1. Defaults to LOW. A moment may override it. */
+  intensity?: number;
   /** How far the haze reaches, in stage units. */
   reach?: number;
-  /** How thick the haze is, 0..1. */
-  haze?: number;
-  guides?: Guide[];
-  /** How many far orbs. */
-  orbs?: number;
+  rings?: Ring[];
   /** Circles the far orbs keep out of: the shot's own things, which should stay clean. */
   clear?: [x: number, y: number, r: number][];
-  /** How strongly bright things bleed into the air, 0..1. */
+  /** How strongly bright things bleed into the air, 0..1. This is the subject's light, not the dial. */
   bloom?: number;
   grain?: number;
 }
@@ -64,6 +118,12 @@ export interface Air {
 export interface AirMoment {
   k: number;
   life?: number;
+  /** The dial right now, if the shot turns it during the shot. */
+  intensity?: number;
+  /** How bright the shot's light is right now, 0..1: the orbs and flare are lit by it. */
+  glow?: number;
+  /** How much money is on screen right now, 0..1: the motes exist only then. */
+  money?: number;
 }
 
 export interface Atmosphere {
@@ -72,100 +132,183 @@ export interface Atmosphere {
   grain(c: Ctx, at: AirMoment): void;
 }
 
-export function atmosphere(air: Air): Atmosphere {
-  const { palette: p, seed, light } = air;
+export function atmosphere(preset: AirPreset, air: Air): Atmosphere {
+  const { palette: p } = preset;
+  const { seed, light } = air;
   const reach = air.reach ?? 760;
-  const key = JSON.stringify(air);
+  const key = JSON.stringify([p, preset.haze, preset.lamp, light, reach]);
+  const dial = (at: AirMoment) => clamp(at.intensity ?? air.intensity ?? LOW);
+  const clearOf = (x: number, y: number, r: number) => !(air.clear ?? []).some(([qx, qy, qr]) => Math.hypot(x - qx, y - qy) < qr + r);
 
-  const behind = (c: Ctx, { k, life = 0 }: AirMoment) => {
-    // The part that never moves is painted once: canvas, haze, vignette, guides.
-    const still = cached(`air-${key}-${Math.round(k * 100)}`, () => {
-      const [cv, g] = offscreen(W * k, H * k);
-      g.scale(k, k);
+  const behind = (c: Ctx, at: AirMoment) => {
+    const life = at.life ?? 0;
+    const i = dial(at);
+    const glow = at.glow ?? 1;
+    // The canvas, and the air lit from where the light is. Both are soft, so they are painted
+    // once, small, and stretched: the same at any size.
+    const base = cached(`air-base-${p.bg0}-${p.bg1}`, () => {
+      const [cv, g] = offscreen(W / 2, H / 2);
+      g.scale(0.5, 0.5);
       const lin = g.createLinearGradient(0, 0, 0, H);
       lin.addColorStop(0, p.bg0);
       lin.addColorStop(1, p.bg1);
       g.fillStyle = lin;
       g.fillRect(0, 0, W, H);
-      // haze: the air lit from where the light is, with a long soft fall-off
+      return cv;
+    });
+    const lit = cached(`air-lit-${key}`, () => {
+      const [cv, g] = offscreen(W / 2, H / 2);
+      g.scale(0.5, 0.5);
       const rad = g.createRadialGradient(light[0], light[1], 0, light[0], light[1], reach);
-      for (let i = 0; i <= 10; i++) {
-        const u = i / 10;
-        rad.addColorStop(u, rgba(p.tint, (air.haze ?? 0.9) * (1 - u * u) ** 2));
+      for (let n = 0; n <= 10; n++) {
+        const u = n / 10;
+        rad.addColorStop(u, rgba(p.tint, preset.haze * (1 - u * u) ** 2));
       }
       g.fillStyle = rad;
       g.fillRect(0, 0, W, H);
+      if (preset.lamp > 0) {
+        // lamplight: a wide pool falling from above the frame
+        g.save();
+        g.translate(light[0], -260);
+        g.scale(1.25, 1);
+        const lamp = g.createRadialGradient(0, 0, 0, 0, 0, 900);
+        for (let n = 0; n <= 10; n++) {
+          const u = n / 10;
+          lamp.addColorStop(u, rgba(p.tint, preset.lamp * (1 - u * u) ** 2));
+        }
+        g.fillStyle = lamp;
+        g.fillRect(-W, 0, W * 2, H + 300);
+        g.restore();
+      }
+      // the light is lost towards the corners
+      g.globalCompositeOperation = 'destination-out';
       const vig = g.createRadialGradient(W / 2, H * 0.44, 480, W / 2, H * 0.44, 1080);
-      vig.addColorStop(0, rgba(p.bg0, 0));
-      vig.addColorStop(1, rgba(p.bg0, 0.8));
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.8)');
       g.fillStyle = vig;
       g.fillRect(0, 0, W, H);
-      // guides: hairlines that catch the light near its source and are lost in the dark
-      const lit = g.createRadialGradient(light[0], light[1], 0, light[0], light[1], reach * 1.25);
-      lit.addColorStop(0, rgba(p.line, 0.42));
-      lit.addColorStop(0.45, rgba(p.line, 0.2));
-      lit.addColorStop(1, rgba(p.line, 0.03));
-      g.strokeStyle = lit;
-      g.lineWidth = 1.5;
-      g.globalCompositeOperation = 'lighter';
-      for (const gd of air.guides ?? []) {
-        g.beginPath();
-        if ('ring' in gd) g.ellipse(gd.ring[0], gd.ring[1], gd.ring[2], gd.ring[2] * (gd.squash ?? 1), 0, 0, TAU);
-        else {
-          g.moveTo(gd.line[0], gd.line[1]);
-          g.lineTo(gd.line[2], gd.line[3]);
-        }
-        g.stroke();
-      }
       return cv;
     });
-    c.drawImage(still, 0, 0, W, H);
+    c.save();
+    // (plain smoothing: asking for 'high' here stalls the GPU for a tenth of a second a frame)
+    c.drawImage(base, 0, 0, W, H);
+    c.globalAlpha = lerp(0.5, 1, i);
+    c.drawImage(lit, 0, 0, W, H);
+    c.restore();
+
+    // guides: hairlines that catch the light near its source and are lost in the dark
+    const guide = lerp(0.3, 1, i);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.lineWidth = 1.5;
+    if (preset.rings && air.rings?.length) {
+      const g = c.createRadialGradient(light[0], light[1], 0, light[0], light[1], reach * 1.25);
+      g.addColorStop(0, rgba(p.line, 0.42 * guide));
+      g.addColorStop(0.45, rgba(p.line, 0.2 * guide));
+      g.addColorStop(1, rgba(p.line, 0.03 * guide));
+      c.strokeStyle = g;
+      for (const { ring, squash } of air.rings) {
+        c.beginPath();
+        c.ellipse(ring[0], ring[1], ring[2], ring[2] * (squash ?? 1), 0, 0, TAU);
+        c.stroke();
+      }
+    }
+    if (preset.ledger > 0) {
+      // the ruled lines of the books: level, evenly spaced, and read only where the lamplight falls
+      const g = c.createLinearGradient(light[0] - reach, 0, light[0] + reach, 0);
+      g.addColorStop(0, rgba(p.line, 0));
+      g.addColorStop(0.5, rgba(p.line, 0.2 * guide));
+      g.addColorStop(1, rgba(p.line, 0));
+      c.strokeStyle = g;
+      c.lineWidth = 1;
+      c.beginPath();
+      for (let y = light[1] % preset.ledger; y < 640; y += preset.ledger) {
+        c.moveTo(light[0] - reach, Math.round(y) + 0.5);
+        c.lineTo(light[0] + reach, Math.round(y) + 0.5);
+      }
+      c.stroke();
+    }
 
     // dust: sharp specks far behind everything
     const rand = prng(seed);
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 34; i++) {
+    const speck = lerp(0.4, 1, i);
+    for (let n = 0; n < preset.dust; n++) {
       const x = (rand() * W + life * (2 + rand() * 5)) % W;
-      const y = rand() * 660;
+      const y = rand() * 660 + Math.sin(life * 0.2 + n) * 6;
       const r = 0.7 + rand() * 1.3;
-      const a = 0.18 + rand() * 0.5;
+      const a = (0.18 + rand() * 0.5) * speck;
       soft(c, x, y, r * 5, p.dust, a * 0.35);
       c.fillStyle = rgba(p.dust, a);
       circle(c, x, y, r);
       c.fill();
     }
-    // far bokeh: mid-sized discs, well out of focus
-    const n = air.orbs ?? 9;
-    for (let i = 0; i < n; i++) {
+    // far bokeh: mid-sized discs, well out of focus, lit by the shot's light: the nearer it, the brighter
+    const lens = clamp(i / 0.7) * (preset.flare ? 0.25 + 0.75 * glow : 1);
+    for (let n = 0; n < preset.bokeh; n++) {
       // spread across the frame in loose columns, so they never clump
-      const x = (((i + 0.15 + rand() * 0.7) / n) * (W + 200) - 100 + life * (4 + rand() * 7)) % (W + 200);
+      const x = (((n + 0.15 + rand() * 0.7) / preset.bokeh) * (W + 200) - 100 + life * (4 + rand() * 7)) % (W + 200);
       const r = 24 + rand() ** 1.6 * 78;
       const color = p.orbs[Math.floor(rand() ** 1.7 * p.orbs.length)];
-      const a = 0.06 + rand() * 0.07;
+      let a = 0.06 + rand() * 0.07;
       // try a few heights, and take the first that is clear of the shot's own things
-      let y = 0;
+      let y = -999;
       for (let tries = 0; tries < 8; tries++) {
-        y = 30 + rand() * 570;
-        if (!(air.clear ?? []).some(([qx, qy, qr]) => Math.hypot(x - qx, y - qy) < qr + r)) break;
-        if (tries === 7) y = -999;
+        const yy = 30 + rand() * 570;
+        if (y < 0 && clearOf(x, yy, r)) y = yy;
       }
-      orb(c, x, y, r, color, a);
+      y += Math.sin(life * 0.17 + n * 1.7) * 9;
+      if (preset.flare) a *= 0.35 + 0.65 * (1 - clamp(Math.hypot(x - light[0], y - light[1]) / (reach * 1.1))) ** 1.5 * 1.6;
+      orb(c, x, y, r, color, a * lens);
+    }
+    // flare ghosts: small images of the light, strung along the line from it through the lens's centre
+    if (preset.flare) {
+      const dx = W / 2 - light[0];
+      const dy = H * 0.4 - light[1];
+      const off = clamp((Math.hypot(dx, dy) - 120) / 200);
+      const ghosts: [number, number][] = [[0.55, 20], [0.9, 46], [1.22, 30]];
+      ghosts.forEach(([u, r], n) => {
+        const x = light[0] + dx * u;
+        const y = light[1] + dy * u;
+        if (clearOf(x, y, r)) orb(c, x, y, r, p.orbs[n % p.orbs.length], 0.1 * off * lens * glow);
+      });
     }
     c.restore();
   };
 
-  const over = (c: Ctx, { life = 0 }: AirMoment) => {
-    bloom(c, air.bloom ?? 0.5);
-    // near bokeh: a few very large, very soft discs at the frame's edges, in the accent colour
+  const over = (c: Ctx, at: AirMoment) => {
+    const life = at.life ?? 0;
+    const i = dial(at);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    // motes: a few slow specks of gold in the lamplight, there only while the money is
+    const money = clamp(at.money ?? 0);
+    if (preset.motes > 0 && money > 0.003) {
+      const rand = prng(seed + 2);
+      const BAND = 400;
+      for (let n = 0; n < preset.motes; n++) {
+        const x = light[0] + (rand() - 0.5) * 900 + Math.sin(life * (0.12 + rand() * 0.1) + n) * 16;
+        // each rises slowly through a band around the light, fading in at the bottom and out at the top
+        const u = (rand() + (life * (5 + rand() * 6)) / BAND) % 1;
+        const y = light[1] + 170 - u * BAND;
+        const r = 1 + rand() * 1.4;
+        const a = Math.sin(Math.PI * u) ** 0.7 * (0.45 + rand() * 0.45) * money;
+        soft(c, x, y, r * 7, p.dust, a * 0.5);
+        c.fillStyle = rgba(p.dust, a);
+        circle(c, x, y, r);
+        c.fill();
+      }
+    }
+    c.restore();
+    bloom(c, air.bloom ?? 0.35);
+    // near bokeh: very large, very soft discs at the frame's edges
     const rand = prng(seed + 1);
     c.save();
     c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 3; i++) {
-      const side = i === 1 ? -1 : 1;
-      const x = W / 2 + side * (700 + rand() * 150) + life * 5;
+    for (let n = 0; n < preset.near; n++) {
+      const side = n === 1 ? -1 : 1;
+      const x = W / 2 + side * (700 + rand() * 150) + Math.sin(life * 0.11 + n) * 24;
       const y = 80 + rand() * 520;
-      orb(c, x, y, 70 + rand() * 80, i === 2 ? p.orbs[0] : p.accent, 0.07 + rand() * 0.05, true);
+      orb(c, x, y, 70 + rand() * 80, p.orbs[n % p.orbs.length], (0.07 + rand() * 0.05) * clamp(i / 0.7), true);
     }
     c.restore();
   };
@@ -175,9 +318,9 @@ export function atmosphere(air: Air): Atmosphere {
       const [cv, g] = offscreen(256, 256);
       const img = g.createImageData(256, 256);
       const rand = prng(7);
-      for (let i = 0; i < img.data.length; i += 4) {
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = rand() * 255;
-        img.data[i + 3] = 255;
+      for (let n = 0; n < img.data.length; n += 4) {
+        img.data[n] = img.data[n + 1] = img.data[n + 2] = rand() * 255;
+        img.data[n + 3] = 255;
       }
       g.putImageData(img, 0, 0);
       return cv;

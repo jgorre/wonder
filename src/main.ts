@@ -122,6 +122,14 @@ const api = {
     } else player.show(0, 'play');
     return player.state();
   },
+  /** Play a shot from its start, with no shot before it (the style spike's motion tab). */
+  start: (id: string) => {
+    if (!player) return null;
+    player.show(player.indexOf(id), 'play');
+    return player.state();
+  },
+  /** Carry on, in real time, from wherever `freeze` left the shot. */
+  resume: () => player?.resume(),
   demo: (p: number) => player?.demo(p),
   /** Canvas scenes: how long recent frames took to paint (the performance check). */
   paint: (reset = false) => player?.paintStats(reset) ?? null,

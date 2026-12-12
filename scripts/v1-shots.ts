@@ -1,13 +1,13 @@
 /**
  * Screenshot loop for the v1 stills (#/spike, "v1 stills").
  *
- *   npm run v1:shots                 round 2's three stills, into shots/v1/ (not committed)
+ *   npm run v1:shots                 round 3's three stills, into shots/v1/ (not committed)
  *   npm run v1:shots -- bank         one of them
  *   npm run v1:shots -- bank --clip 400,150,800,450   part of a frame, at twice the size
  *   npm run v1:shots -- --tab        the comparison tab, into shots/v1/
- *   npm run v1:shots -- --export     the PNGs and the tab, into docs/style-spike/v1/round-2/
+ *   npm run v1:shots -- --export     the PNGs and the tab, into docs/style-spike/v1/round-3/
  *
- * Round 1's PNGs and the benchmark are already in docs/style-spike/v1/ and are left alone.
+ * Earlier rounds' PNGs and the benchmark are already in docs/style-spike/v1/ and are left alone.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,12 +32,12 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 await page.goto(`${base}#/spike`);
 await page.waitForFunction(() => window.__spike?.ready());
-const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot === 'v1' && l.direction.startsWith('v1:r2-'));
-const out = exporting ? join(root, 'docs', 'style-spike', 'v1', 'round-2') : join(root, 'shots', 'v1');
+const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot === 'v1' && l.direction.startsWith('v1:r3-'));
+const out = exporting ? join(root, 'docs', 'style-spike', 'v1', 'round-3') : join(root, 'shots', 'v1');
 mkdirSync(out, { recursive: true });
 
 for (const item of args.includes('--tab') ? [] : list) {
-  const name = item.direction.replace('v1:r2-', '');
+  const name = item.direction.replace('v1:r3-', '');
   if (!exporting && which !== 'all' && which !== name) continue;
   await page.evaluate((d) => window.__spike.solo(d, 'v1'), item.direction);
   const file = join(out, `${name}.png`);
@@ -49,7 +49,8 @@ if (exporting || args.includes('--tab')) {
   await p2.goto(`${base}#/spike`);
   await p2.waitForFunction(() => window.__spike?.ready());
   await p2.evaluate(() => window.__spike.page('v1', 0));
-  await p2.screenshot({ path: join(out, 'tab.png'), fullPage: true });
+  // (a JPEG: the page as a PNG is over the repository's size limit)
+  await p2.screenshot({ path: join(out, 'tab.jpg'), type: 'jpeg', quality: 86, fullPage: true });
 }
 await browser.close();
 await server.close();
