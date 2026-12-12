@@ -44,6 +44,12 @@ interface Mounted {
   /** Time by which all words (and the label) are on screen. */
   wordsDone: number;
   cut: boolean;
+  /**
+   * Reduced motion: the shot as a few stills, one per sentence. `at` is when the still appears,
+   * `show` is the moment of the shot it shows (the picture as it stands when that sentence ends).
+   */
+  steps: { at: number; show: number }[];
+  stepper: Timeline | null;
 }
 
 export type ShowMode = 'play' | 'end' | number;
@@ -140,12 +146,33 @@ export class Player {
       }
     }
 
-    if (mode === 'play') m.tl.play(0);
-    else if (mode === 'end') m.tl.progress(1);
+    const reduced = prefersReducedMotion();
+    this.root.classList.toggle('reduced-motion', reduced);
+    if (mode === 'play') {
+      if (reduced) this.playStepped(m);
+      else m.tl.play(0);
+    } else if (mode === 'end') m.tl.progress(1);
     else this.seek(mode);
 
     this.updateChrome();
     this.opts.onShot?.(this.flat[index].shot.id);
+  }
+
+  /**
+   * Reduced motion: nothing moves. The shot is shown as stills, one per sentence, each arriving
+   * when its sentence would have (so the pace of reading is unchanged), with a soft fade between.
+   */
+  private playStepped(m: Mounted) {
+    const picture = m.layer.querySelector('svg.scene');
+    const go = (k: number) => {
+      m.tl.pause().totalTime(m.steps[k].show, false);
+      if (k > 0 && picture) gsap.fromTo(picture, { opacity: 0.4 }, { opacity: 1, duration: 0.5, ease: 'power1.out', overwrite: true });
+    };
+    go(0);
+    m.stepper = gsap.timeline();
+    m.steps.forEach((step, k) => {
+      if (k > 0) m.stepper!.call(() => go(k), [], step.at);
+    });
   }
 
   /** Freeze the current shot at a time. Used by the screenshot loop. */
@@ -154,6 +181,7 @@ export class Player {
     if (!m) return;
     this.frozen = true;
     this.root.classList.add('frozen');
+    m.stepper?.kill();
     // suppressEvents=false: scenes draw from onUpdate, so a seek must fire it.
     m.tl.pause().totalTime(Math.min(time, m.tl.duration()), false);
     for (const loop of m.loops) loop.pause().totalTime(time, false);
@@ -168,6 +196,7 @@ export class Player {
     const m = this.current;
     if (!m) return;
     if (!this.frozen && m.tl.time() < m.wordsDone - 0.01) {
+      m.stepper?.kill();
       m.tl.progress(1);
       return;
     }
@@ -256,6 +285,8 @@ export class Player {
 
     this.debugEl = h('div', 'debug', hud);
     this.chapterCard = h('div', 'chapter-card', hud);
+    // Shown only on a phone held upright (see the stylesheet), between the words and the controls.
+    hud.insertBefore(h('div', 'rotate-hint', null, 'Turn your phone sideways for a bigger picture.'), chrome);
   }
 
   private bind() {
@@ -377,6 +408,8 @@ export class Player {
       touch: null,
       wordsDone: 0,
       cut: false,
+      steps: [],
+      stepper: null,
     };
 
     const ctx: SceneContext = {
@@ -394,7 +427,8 @@ export class Player {
         m.cut = true;
       },
       loop: (vars = {}) => {
-        const loop = gsap.timeline({ repeat: -1, ...vars });
+        // Loops are ambient motion (twinkles, drifts): under reduced motion they hold still.
+        const loop = gsap.timeline({ repeat: -1, ...vars, ...(prefersReducedMotion() ? { paused: true } : {}) });
         m.loops.push(loop);
         return loop;
       },
@@ -422,8 +456,10 @@ export class Player {
       // Words: each sentence appears at its cue, or one reading-length after the previous.
       let t = 0;
       let lastAt = 0;
+      const ats: number[] = [];
       sentences.forEach((s, k) => {
         const at = cues[k] ?? t;
+        ats.push(at);
         tl.fromTo(spans[k], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: 'power1.out' }, at);
         lastAt = at;
         t = at + readTime(s);
@@ -438,6 +474,11 @@ export class Player {
       }
       // The shot lasts at least as long as it takes to read it.
       if (tl.duration() < end) tl.add(() => {}, end);
+      // Each still shows the picture as it stands just before the next sentence arrives.
+      const total = tl.duration();
+      m.steps = ats.length
+        ? ats.map((at, k) => ({ at: k === 0 ? 0 : at, show: k < ats.length - 1 ? Math.max(at + 0.5, ats[k + 1] - 0.05) : total }))
+        : [{ at: 0, show: total }];
     });
 
     return m;
@@ -445,6 +486,7 @@ export class Player {
 
   private unmount(m: Mounted) {
     gsap.killTweensOf([m.layer, m.wordsEl]);
+    m.stepper?.kill();
     m.tl.kill();
     for (const loop of m.loops) loop.kill();
     m.gctx.kill();
@@ -501,7 +543,7 @@ export class Player {
     this.chapterCard.replaceChildren(h('span', 'chapter-card-n', null, `Chapter ${chapter + 1}`), h('strong', '', null, c.title));
     gsap
       .timeline()
-      .fromTo(this.chapterCard, { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out' })
+      .fromTo(this.chapterCard, { autoAlpha: 0, x: prefersReducedMotion() ? 0 : -16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out' })
       .to(this.chapterCard, { autoAlpha: 0, duration: 0.6 }, 3.2);
   }
 

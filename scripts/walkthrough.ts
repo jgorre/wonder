@@ -46,6 +46,8 @@ async function open(slug: string, shot?: string) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 900 },
     deviceScaleFactor: mobile ? 2 : 1,
+    hasTouch: mobile,
+    isMobile: mobile,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   });
   const errors: string[] = [];

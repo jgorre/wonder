@@ -29,19 +29,33 @@ Pictures land in `shots/<slug>/` (not committed). Open `shots/<slug>/index.html`
 npm run check
 ```
 
-Type-checks, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, labels, quoted on-screen text, source links), and clicks through each topic in a headless browser to prove navigation never sticks.
+Type-checks, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, labels, quoted on-screen text, source links), and clicks through each topic in a headless browser to prove navigation never sticks. It clicks through three times: normally, with reduced motion switched on, and on a phone-sized portrait screen.
 
 ```
 npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
 npm run check:flash ai-chip 4.5    # one shot
+npm run check:flash -- --reduced   # with reduced motion switched on
+npm run check:flash -- --spike     # the style spike's nine shots (add --trace to see what flashes)
 ```
 
 The flash check photographs each shot 30 times a second and fails if any part of the picture flashes more than three times in a second. Run it after touching anything that blinks, pulses or zooms past bright detail.
 
-Add `?rm=1` to any address to see it the way someone with reduced motion switched on would.
+Add `?rm=1` to any address to see it the way someone with reduced motion switched on would: each shot becomes a few still pictures, one per sentence, and nothing loops or slides.
+
+To look at a shot as it really plays (not frozen), at any second: `npx tsx scripts/peek.ts '#/ai-chip/4.5' 1 5 9 --reduced` (or `--mobile`).
+
+## The style spike
+
+Three visual directions, each rendering the same three shots. Open `#/spike` to compare them side by side; the write-up and recommendation are in [`docs/style-spike/README.md`](docs/style-spike/README.md).
+
+```
+npm run spike:shots -- all 4.5 3 9 20   # the same moments in every direction
+npm run spike:export                    # regenerate the stills and recordings in docs/style-spike/
+```
 
 ## Where things live
 
 - `src/engine/`: shared by all topics (player, navigation, progress, words, touch-moment kit).
 - `topics/<slug>/`: one topic. The working files (`00` to `03`), `content.ts` (the topic as data) and `scenes/` (one function per shot).
+- `src/spike/`: the style spike (not part of any topic; safe to delete once a direction is chosen).
 - `docs/decisions/`: why things are the way they are.

@@ -116,6 +116,24 @@ button { font: inherit; color: inherit; }
 /* On a phone the picture is small, so the chapter title sits in the words area instead of over the picture. */
 .portrait .chapter-card { --u: 0.62px; left: 18px; top: auto; bottom: 68px; }
 .portrait .shot-label-touch { display: none; }
+/* Touch moments on a phone held upright. The picture is about a quarter of its laptop size, so
+   controls are drawn larger and can be grabbed from well outside their own outline: every one
+   has a touch target of at least 44 real pixels, whatever the scale. */
+.portrait .kit-slider-handle { transform: scale(2.2); }
+.portrait .kit-slider.locked .kit-slider-handle { transform: none; }
+.portrait .kit-slider-track { height: 14px; top: 21px; border-radius: 7px; }
+.portrait .kit-slider-tick span { font-size: 38px; top: 30px; }
+.portrait .kit-slider-mark span { font-size: 38px; }
+.portrait .kit-hint { font-size: 34px; top: -46px; }
+.portrait .kit-guess-readout { font-size: 60px; top: -34px; }
+.portrait .kit-guess-readout.settled { font-size: 40px; }
+.portrait .kit-button { transform: translate(-50%, 48px) scale(2.2); transform-origin: 50% 0; }
+.portrait .kit-card-body { font-size: 44px; }
+.portrait .kit-card-body.is-hint { font-size: 38px; }
+/* The picture is small when the phone is upright. Say so once, quietly, where there is room. */
+.rotate-hint { display: none; }
+.portrait .rotate-hint { display: block; flex: none; padding: 0 18px 10px; font: 13px var(--mono); letter-spacing: 0.02em; color: var(--dim); }
+@media (min-width: 600px) { .portrait .rotate-hint { display: none; } }
 
 /* ------------------------------------------------------------ fallback + ending */
 .fallback-card { position: absolute; left: 300px; top: 180px; width: 1000px; padding: 32px 40px; border: 2px dashed var(--dim); border-radius: 12px; }
@@ -177,3 +195,19 @@ button { font: inherit; color: inherit; }
 
 /* Frozen for a screenshot: nothing may move on its own. */
 .frozen *, .frozen *::before, .frozen *::after { animation: none !important; transition: none !important; }
+
+/* Reduced motion: nothing loops, pulses or slides. Fades done in script are kept (they are not motion). */
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Fingers, at any size (a phone held sideways shows the laptop layout at under half scale):
+   everything you can operate can be grabbed from at least 44 real pixels, however small it is drawn. */
+@media (pointer: coarse) {
+  .kit-slider::after { content: ''; position: absolute; inset: calc(-16px / var(--s)) calc(-10px / var(--s)); }
+  .kit-button::after { content: ''; position: absolute; inset: calc(-12px / var(--s)) calc(-4px / var(--s)); }
+  .nav { position: relative; }
+  .nav::after { content: ''; position: absolute; inset: calc(-14px / var(--s)); }
+  .portrait .nav::after { inset: -4px; }
+}
