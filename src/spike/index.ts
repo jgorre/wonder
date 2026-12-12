@@ -1,16 +1,18 @@
 /**
- * The style spike (#/spike): the same three shots in three visual directions, to pick the
- * art direction by eye (bible: "chosen by a style spike ... picked by eye").
+ * The style spike (#/spike): the same shots in each visual direction, to pick the art
+ * direction by eye (bible: "chosen by a style spike ... picked by eye").
+ *
+ * Round one was three directions on three shots from the chip topic. Round two is the range
+ * test: Lumen and Diorama on two scenes that flatter neither (a cattle drive, a bank), shown
+ * together as "all four", plus one Diorama variant of 4.5 that borrows light.
  *
  * This page is a comparison tool, not part of the product. It has its own tiny player so
- * all three directions can run in step: one clock, three pictures.
+ * every picture runs in step: one clock, several pictures.
  *
  *   Keys:  1 2 3  one direction full size      0 / Esc  side by side
- *          ← →    previous / next shot         space    play or pause       r  restart
+ *          ← →    previous / next tab          space    play or pause       r  restart
  */
 import '@fontsource-variable/sora';
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/nunito';
 import '@fontsource-variable/jetbrains-mono';
 import './spike.css';
@@ -19,7 +21,7 @@ import { prefersReducedMotion } from '../engine/motion';
 import { clamp, h, splitSentences } from '../engine/util';
 import { H, seg, W } from './canvas';
 import { DIRECTIONS } from './directions';
-import { buildAuto, SHOT_IDS, SHOTS } from './shots';
+import { buildAuto, RANGE_IDS, RANGE_SECONDS, SHOT_IDS, SHOTS } from './shots';
 import type { Direction, DirectionId, ShotId } from './types';
 
 /** Widest backing store for one frame, in pixels. Keeps full-screen 4K from costing 4x. */
@@ -29,14 +31,17 @@ const FONT_PROBES = [
   '400 20px "Sora Variable"',
   '600 20px "Sora Variable"',
   '500 20px "JetBrains Mono Variable"',
-  '400 20px "Fraunces Variable"',
-  'italic 400 20px "Fraunces Variable"',
-  '700 20px "Fraunces Variable"',
   '600 20px "Nunito Variable"',
   '800 20px "Nunito Variable"',
 ];
 
-const allShots = content.chapters.flatMap((c) => c.shots);
+/** A tab is one shot, or the range test's two scenes together. */
+type Tab = ShotId | 'range';
+const TABS: Tab[] = ['1.3', '4.5', '5.3', 'range', 'drive', 'bank'];
+const tabName = (tab: Tab) => (tab === 'range' ? 'Range' : tab === 'drive' ? 'Drive' : tab === 'bank' ? 'Bank' : tab);
+const tabTests = (tab: Tab) => (tab === 'range' ? 'All four' : SHOTS[tab].tests);
+const tabSeconds = (tab: Tab) => (tab === 'range' ? RANGE_SECONDS : SHOTS[tab].duration);
+const tabShots = (tab: Tab): ShotId[] => (tab === 'range' ? RANGE_IDS : [tab]);
 
 class Frame {
   readonly el: HTMLElement;
@@ -60,7 +65,7 @@ class Frame {
     onPick: () => void,
   ) {
     const spec = SHOTS[shot];
-    this.el = h('div', `sp-frame sp-${dir.id}`, parent);
+    this.el = h('div', `sp-frame sp-${dir.skin}`, parent);
     this.canvas = h('canvas', 'sp-canvas', this.el);
     this.c = this.canvas.getContext('2d')!;
     const hud = h('div', 'sp-hud', this.el);
@@ -106,11 +111,12 @@ class Frame {
     // The product's chrome, in this direction's clothes: chapter, shot, progress ticks.
     const chrome = h('div', 'sp-chrome', hud);
     const labels = h('div', 'sp-chrome-labels', chrome);
-    h('span', 'sp-title', labels, content.title);
+    h('span', 'sp-title', labels, spec.title);
     h('span', 'sp-chapter', labels, spec.chapter);
-    h('span', 'sp-shot', labels, shot);
+    h('span', 'sp-shot', labels, spec.index < 0 ? 'test' : shot);
     const bar = h('div', 'sp-progress', chrome);
-    const index = allShots.findIndex((s) => s.id === shot);
+    // A range test belongs to no topic: it borrows the chip topic's bar, a third of the way in.
+    const index = spec.index < 0 ? 15 : spec.index;
     let n = 0;
     for (const ch of content.chapters) {
       const chap = h('span', 'sp-chap', bar);
@@ -141,7 +147,7 @@ class Frame {
     c.setTransform(k, 0, 0, k, 0, 0);
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
-    this.dir.paint[this.shot](c, { t, p, k });
+    this.dir.paint[this.shot]?.(c, { t, p, k });
     this.last = performance.now() - before;
     this.cost = this.cost * 0.9 + this.last * 0.1;
 
@@ -166,7 +172,7 @@ export function renderSpike(host: HTMLElement): () => void {
   const root = h('main', 'spike', host);
   const query = new URLSearchParams(location.hash.split('?')[1] ?? '');
 
-  let shot: ShotId = (SHOT_IDS.find((s) => s === query.get('shot')) ?? '1.3') as ShotId;
+  let tab: Tab = TABS.find((s) => s === query.get('shot')) ?? 'range';
   let view: View = (DIRECTIONS.find((d) => d.id === query.get('view'))?.id ?? 'side') as View;
   let playing = !query.has('t');
   let t = Number(query.get('t') ?? 0);
@@ -181,13 +187,13 @@ export function renderSpike(host: HTMLElement): () => void {
   const top = h('header', 'spike-top', root);
   const heading = h('div', 'spike-heading', top);
   h('h1', '', heading, 'Style spike');
-  h('p', '', heading, 'The same three shots in three directions. Pick by eye.');
+  h('p', '', heading, 'Lumen and Diorama on the same shots. Pick by eye.');
   const shotTabs = h('div', 'spike-tabs', top);
-  const shotButtons = SHOT_IDS.map((id) => {
+  const shotButtons = TABS.map((id) => {
     const b = h('button', 'spike-tab', shotTabs);
-    h('strong', '', b, id);
-    h('span', '', b, SHOTS[id].tests);
-    b.addEventListener('click', () => setShot(id));
+    h('strong', '', b, tabName(id));
+    h('span', '', b, tabTests(id));
+    b.addEventListener('click', () => setTab(id));
     return b;
   });
   const viewTabs = h('div', 'spike-tabs', top);
@@ -225,6 +231,7 @@ export function renderSpike(host: HTMLElement): () => void {
   const notes = h('section', 'spike-notes', root);
   for (const d of DIRECTIONS) {
     const card = h('article', 'spike-note', notes);
+    card.dataset.direction = d.id;
     h('h2', '', card, `${d.letter} · ${d.name}`);
     h('p', '', card, d.idea);
     const sw = h('div', 'spike-swatches', card);
@@ -237,38 +244,53 @@ export function renderSpike(host: HTMLElement): () => void {
   }
   const foot = h('p', 'spike-foot', root);
   foot.innerHTML =
-    '<b>1 2 3</b> one direction full size · <b>0</b> or <b>Esc</b> side by side · <b>← →</b> change shot · <b>space</b> play or pause · <b>r</b> restart. ' +
-    'In 5.3 you can drag the scrubber yourself. The write-up and recommendation are in <code>docs/style-spike/README.md</code>.';
+    '<b>1 2 3</b> one direction full size · <b>0</b> or <b>Esc</b> side by side · <b>← →</b> change tab · <b>space</b> play or pause · <b>r</b> restart. ' +
+    'In 5.3 you can drag the scrubber yourself. <b>Range</b> shows the two range-test scenes in both styles at once; ' +
+    '<b>C+</b> is Diorama&rsquo;s 4.5 with borrowed light, not a third style. The write-up and recommendation are in <code>docs/style-spike/README.md</code>.';
 
   // ---- state changes
+  /** The directions that have something to show on this tab. */
+  const dirsFor = (which: Tab) => DIRECTIONS.filter((d) => tabShots(which).every((sh) => d.paint[sh]));
   function build() {
     stageRow.replaceChildren();
-    const dirs = view === 'side' ? DIRECTIONS : DIRECTIONS.filter((d) => d.id === view);
-    stageRow.classList.toggle('solo', view !== 'side');
-    frames = dirs.map((d) => {
+    const able = dirsFor(tab);
+    // A variant only exists on the shot it was made for: anywhere else, fall back to side by side.
+    if (view !== 'side' && !able.some((d) => d.id === view)) view = 'side';
+    const dirs = view === 'side' ? able : able.filter((d) => d.id === view);
+    stageRow.classList.toggle('solo', dirs.length === 1 && tab !== 'range');
+    stageRow.style.setProperty('--cols', String(tab === 'range' && dirs.length === 1 ? 2 : dirs.length));
+    frames = [];
+    // One row per shot, one column per direction (the range tab has two rows).
+    const order = tab === 'range' && dirs.length === 1 ? tabShots(tab).map((sh) => [sh, dirs[0]] as const) : tabShots(tab).flatMap((sh) => dirs.map((d) => [sh, d] as const));
+    for (const [sh, d] of order) {
       const cell = h('div', 'spike-cell', stageRow);
       const cap = h('div', 'spike-caption', cell);
       h('strong', '', cap, `${d.letter} · ${d.name}`);
-      h('span', '', cap, d.idea);
-      return new Frame(
-        cell,
-        d,
-        shot,
-        (p) => {
-          userP = p;
-        },
-        () => {
-          if (view === 'side') setView(d.id);
-        },
+      h('span', '', cap, tab === 'range' ? SHOTS[sh].chapter : d.idea);
+      frames.push(
+        new Frame(
+          cell,
+          d,
+          sh,
+          (p) => {
+            userP = p;
+          },
+          () => {
+            if (view === 'side' && tab !== 'range') setView(d.id);
+          },
+        ),
       );
+    }
+    scrub.max = String(tabSeconds(tab));
+    shotButtons.forEach((b, i) => b.classList.toggle('on', TABS[i] === tab));
+    viewButtons.forEach(([v, b]) => {
+      b.classList.toggle('on', v === view);
+      b.disabled = v !== 'side' && !able.some((d) => d.id === v);
     });
-    scrub.max = String(SHOTS[shot].duration);
-    shotButtons.forEach((b, i) => b.classList.toggle('on', SHOT_IDS[i] === shot));
-    viewButtons.forEach(([v, b]) => b.classList.toggle('on', v === view));
     paint();
   }
-  function setShot(id: ShotId) {
-    shot = id;
+  function setTab(id: Tab) {
+    tab = id;
     restart();
     build();
   }
@@ -288,11 +310,9 @@ export function renderSpike(host: HTMLElement): () => void {
   }
   function paint() {
     if (!ready) return;
-    const spec = SHOTS[shot];
-    const p = spec.hint ? (userP ?? buildAuto(t)) : 0;
-    for (const f of frames) f.render(t, p);
+    for (const f of frames) f.render(t, SHOTS[f.shot].hint ? (userP ?? buildAuto(t)) : 0);
     scrub.value = String(t);
-    clock.textContent = `${t.toFixed(1)}s / ${spec.duration.toFixed(1)}s`;
+    clock.textContent = `${t.toFixed(1)}s / ${tabSeconds(tab).toFixed(1)}s`;
     perf.textContent = frames.map((f) => `${f.dir.letter} ${f.cost.toFixed(1)} ms`).join(' · ');
   }
   function tick(now: number) {
@@ -300,12 +320,11 @@ export function renderSpike(host: HTMLElement): () => void {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (playing) {
-      const spec = SHOTS[shot];
       t += dt;
       // Hold the last frame for a moment, then loop (unless the viewer took the scrubber).
-      if (t > spec.duration + 1.2) {
+      if (t > tabSeconds(tab) + 1.2) {
         if (userP === null) t = 0;
-        else t = spec.duration;
+        else t = tabSeconds(tab);
       }
     }
     paint();
@@ -313,9 +332,9 @@ export function renderSpike(host: HTMLElement): () => void {
 
   const onKey = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const i = SHOT_IDS.indexOf(shot);
-    if (e.key === 'ArrowRight') setShot(SHOT_IDS[(i + 1) % SHOT_IDS.length]);
-    else if (e.key === 'ArrowLeft') setShot(SHOT_IDS[(i + SHOT_IDS.length - 1) % SHOT_IDS.length]);
+    const i = TABS.indexOf(tab);
+    if (e.key === 'ArrowRight') setTab(TABS[(i + 1) % TABS.length]);
+    else if (e.key === 'ArrowLeft') setTab(TABS[(i + TABS.length - 1) % TABS.length]);
     else if (e.key === ' ') setPlaying(!playing);
     else if (e.key === 'r') restart();
     else if (e.key === '0') setView('side');
@@ -342,39 +361,31 @@ export function renderSpike(host: HTMLElement): () => void {
     });
 
   // Hooks for the capture and flash-check scripts.
+  const freeze = (which: Tab, v: View, bare: boolean) => {
+    root.classList.toggle('bare', bare);
+    view = v;
+    tab = which;
+    t = 0;
+    userP = null;
+    setPlaying(false);
+    build();
+    return tabSeconds(tab);
+  };
   window.__spike = {
     ready: () => ready,
     reducedMotion: prefersReducedMotion,
-    list: () => DIRECTIONS.flatMap((d) => SHOT_IDS.map((s) => ({ direction: d.id, letter: d.letter, name: d.name, shot: s, duration: SHOTS[s].duration }))),
+    /** Every picture there is: each direction's version of each shot it paints. */
+    list: () =>
+      SHOT_IDS.flatMap((s) =>
+        DIRECTIONS.filter((d) => d.paint[s]).map((d) => ({ direction: d.id, letter: d.letter, name: d.name, shot: s, duration: SHOTS[s].duration })),
+      ),
     /** Show one direction's shot alone, filling the window, frozen at t = 0. Returns its length. */
-    solo: (direction, shotId) => {
-      root.classList.add('bare');
-      view = direction as DirectionId;
-      shot = shotId as ShotId;
-      t = 0;
-      userP = null;
-      setPlaying(false);
-      build();
-      return SHOTS[shot].duration;
-    },
-    /** All three side by side, filling the window. */
-    side: (shotId) => {
-      root.classList.add('bare');
-      view = 'side';
-      shot = shotId as ShotId;
-      t = 0;
-      userP = null;
-      setPlaying(false);
-      build();
-      return SHOTS[shot].duration;
-    },
-    /** The comparison page as a visitor sees it, on one shot, frozen at a moment. */
+    solo: (direction, shotId) => freeze(shotId as ShotId, direction as DirectionId, true),
+    /** Every direction side by side, filling the window ('range' for all four range-test pictures). */
+    side: (shotId) => freeze(shotId as Tab, 'side', true),
+    /** The comparison page as a visitor sees it, on one tab, frozen at a moment. */
     page: (shotId, at) => {
-      root.classList.remove('bare');
-      view = 'side';
-      shot = shotId as ShotId;
-      userP = null;
-      build();
+      freeze(shotId as Tab, 'side', false);
       window.__spike.seek(at);
     },
     seek: (at) => {
@@ -382,7 +393,7 @@ export function renderSpike(host: HTMLElement): () => void {
       setPlaying(false);
       paint();
     },
-    cost: () => frames.map((f) => ({ direction: f.dir.id, ms: f.cost, last: f.last })),
+    cost: () => frames.map((f) => ({ direction: f.dir.id, shot: f.shot, ms: f.cost, last: f.last })),
   };
 
   build();
@@ -402,7 +413,7 @@ interface SpikeApi {
   side(shot: string): number;
   page(shot: string, t: number): void;
   seek(t: number): void;
-  cost(): { direction: string; ms: number; last: number }[];
+  cost(): { direction: string; shot: string; ms: number; last: number }[];
 }
 declare global {
   interface Window {

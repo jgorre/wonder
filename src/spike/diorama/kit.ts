@@ -3,7 +3,7 @@
  * isometric angle. Matte colours, rounded edges, shadows tinted violet, light from the upper left.
  * No outlines and no glow: shape is told by three tones per colour and by cast shadow.
  */
-import { cached, H, mixHex, offscreen, prng, rgba, TAU, W, type Ctx } from '../canvas';
+import { cached, H, hexMix, mixHex, offscreen, prng, rgba, TAU, W, type Ctx } from '../canvas';
 import type { Env } from '../types';
 
 export const D = {
@@ -259,11 +259,59 @@ export function tag(c: Ctx, text: string, x: number, y: number, alpha: number, c
 }
 
 /** The table falls away into haze at the bottom of the frame, which is where the words and chrome sit. */
-export function fog(c: Ctx, from = 548, solid = 690) {
+export function fog(c: Ctx, from = 548, solid = 690, color = '#5A67E2') {
   const g = c.createLinearGradient(0, from, 0, solid);
-  g.addColorStop(0, rgba('#5A67E2', 0));
-  g.addColorStop(0.55, rgba('#5A67E2', 0.78));
-  g.addColorStop(1, '#5A67E2');
+  g.addColorStop(0, rgba(color, 0));
+  g.addColorStop(0.55, rgba(color, 0.78));
+  g.addColorStop(1, color);
   c.fillStyle = g;
   c.fillRect(0, from, W, H - from);
+}
+
+/** Mix two hex colours and get a hex colour back (so the result can be mixed or toned again). */
+export const blend = hexMix;
+
+/**
+ * The shadow a box throws when the light is low: the box's footprint swept along `dir`
+ * (world units of shadow per unit of height). One convex shape, so overlapping parts of
+ * the same shadow never darken twice.
+ */
+export function longShadow(c: Ctx, iso: Iso, x: number, y: number, z: number, w: number, d: number, h: number, dir: [number, number], fill: string) {
+  const dx = dir[0] * h;
+  const dy = dir[1] * h;
+  const pts: P2[] = [];
+  for (const [px, py] of [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]) {
+    pts.push(pt(iso, px, py, z), pt(iso, px + dx, py + dy, z));
+  }
+  const hull = convexHull(pts);
+  c.beginPath();
+  hull.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
+  c.closePath();
+  c.fillStyle = fill;
+  c.fill();
+}
+function convexHull(points: P2[]): P2[] {
+  const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: P2, a: P2, b: P2) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: P2[] = [];
+  for (const q of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  const upper: P2[] = [];
+  for (const q of p.reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  return lower.slice(0, -1).concat(upper.slice(0, -1));
+}
+
+/** A simple person: a peg with a ball for a head (bible: people are kept very simple). Returns the top of the head. */
+export function peg(c: Ctx, iso: Iso, x: number, y: number, z: number, color: string, skin = '#FFE3C8', scale = 1): P2 {
+  const r = 4.6 * scale;
+  const h = 13 * scale;
+  cylinder(c, iso, x, y, z, r, h, color);
+  const [sx, sy] = pt(iso, x, y, z + h + r * 0.75);
+  ball(c, sx, sy, r * 1.02 * iso.s, skin);
+  return [sx, sy - r * iso.s];
 }

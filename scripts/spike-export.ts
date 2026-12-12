@@ -27,12 +27,16 @@ mkdirSync(join(out, 'stills'), { recursive: true });
 mkdirSync(join(out, 'video'), { recursive: true });
 mkdirSync(tmp, { recursive: true });
 
-/** The moments that show each shot's beats. The last one is the hero still. */
+/** The moments that show each shot's beats: one row of the comparison sheet each. */
 const MOMENTS: Record<string, number[]> = {
   '1.3': [0.4, 3.0, 6.0, 10.8],
-  '4.5': [3.6, 6.5, 9.4, 20.4],
+  '4.5': [3.6, 6.5, 9.4, 12.9, 20.4],
   '5.3': [4.4, 8.0, 12.0, 17.0],
+  drive: [2.0, 6.0, 9.2, 14.0],
+  bank: [1.4, 5.0, 10.6, 15.8],
 };
+/** The one moment kept as each shot's still. */
+const HERO: Record<string, number> = { '1.3': 10.8, '4.5': 12.9, '5.3': 17.0, drive: 9.2, bank: 12.5 };
 const FPS = 30;
 const VIDEO = { width: 1280, height: 720 };
 
@@ -55,27 +59,35 @@ if (wantStills) {
   const { context, page } = await open(1600, 900);
   const list = await page.evaluate(() => window.__spike.list());
   const dirs = [...new Set(list.map((l) => l.direction))];
-  for (const shot of Object.keys(MOMENTS)) {
+  // not every direction paints every shot (the Diorama + light variant is 4.5 only)
+  const dirsFor = (shot: string) => dirs.filter((d) => list.some((l) => l.direction === d && l.shot === shot));
+  const shots = Object.keys(MOMENTS);
+  for (const shot of shots) {
     const cells: string[] = [];
-    for (const t of MOMENTS[shot]) {
-      for (const d of dirs) {
+    const cols = dirsFor(shot);
+    for (const t of [...MOMENTS[shot], HERO[shot]]) {
+      const hero = cells.length === MOMENTS[shot].length * cols.length;
+      for (const d of cols) {
         await page.evaluate(([dir, s]) => window.__spike.solo(dir, s), [d, shot]);
         await page.evaluate((x) => window.__spike.seek(x), t);
-        const hero = t === MOMENTS[shot][MOMENTS[shot].length - 1];
         const file = hero ? join(out, 'stills', `${d}-${shot}.jpg`) : join(tmp, `${d}-${shot}-${t}.jpg`);
         await page.screenshot({ path: file, type: 'jpeg', quality: 86 });
-        cells.push(file);
+        if (!hero) cells.push(file);
       }
     }
     const sheet = join(out, `compare-${shot}.jpg`);
-    execFileSync('npx', ['tsx', join(root, 'scripts/montage.ts'), sheet, String(dirs.length), '2400', '--plain', ...cells], { stdio: 'inherit' });
+    execFileSync('npx', ['tsx', join(root, 'scripts/montage.ts'), sheet, String(cols.length), String(800 * cols.length), '--plain', ...cells], { stdio: 'inherit' });
     console.log(`stills: ${shot}`);
   }
   // What each direction costs to paint, per frame, across the whole of each shot.
-  console.log('\n| Paint cost (ms per frame, typical / worst) | 1.3 | 4.5 | 5.3 |\n| --- | --- | --- | --- |');
+  console.log(`\n| Paint cost (ms per frame, typical / worst) | ${shots.join(' | ')} |\n| --- |${shots.map(() => ' --- |').join('')}`);
   for (const d of dirs) {
     const row: string[] = [];
-    for (const shot of Object.keys(MOMENTS)) {
+    for (const shot of shots) {
+      if (!dirsFor(shot).includes(d)) {
+        row.push('n/a');
+        continue;
+      }
       const duration = await page.evaluate(([dir, s]) => window.__spike.solo(dir, s), [d, shot]);
       const ms: number[] = [];
       for (let i = 0; i <= 40; i++) {
@@ -91,8 +103,8 @@ if (wantStills) {
   await context.close();
   // the page itself
   const p2 = await open(1600, 1000);
-  await p2.page.evaluate(() => window.__spike.page('4.5', 9.4));
-  await p2.page.screenshot({ path: join(out, 'comparison-page.jpg'), type: 'jpeg', quality: 84 });
+  await p2.page.evaluate(() => window.__spike.page('range', 9.2));
+  await p2.page.screenshot({ path: join(out, 'comparison-page.jpg'), type: 'jpeg', quality: 84, fullPage: true });
   await p2.context.close();
 }
 

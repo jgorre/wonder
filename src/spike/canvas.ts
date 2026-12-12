@@ -49,6 +49,20 @@ export function mixHex(a: string, b: string, t: number): string {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
+/**
+ * Mix two hex colours and get a hex colour back, so the result can go on being mixed, toned
+ * or handed to `rgba`. `steps` snaps the mix to that many values: use it for colours that
+ * key a cached sprite, so a slow fade does not fill the cache with a sprite per frame.
+ */
+export function hexMix(a: string, b: string, t: number, steps = 0): string {
+  const x = parseInt(a.slice(1), 16);
+  const y = parseInt(b.slice(1), 16);
+  let k = clamp(t);
+  if (steps > 0) k = Math.round(k * steps) / steps;
+  const ch = (shift: number) => Math.round(((x >> shift) & 255) + (((y >> shift) & 255) - ((x >> shift) & 255)) * k);
+  return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+}
+
 export function offscreen(w: number, h: number): [HTMLCanvasElement, Ctx] {
   const cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(w));

@@ -17,7 +17,6 @@
     "spike:export": "tsx scripts/spike-export.ts"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource-variable/sora": "^5.3.1",

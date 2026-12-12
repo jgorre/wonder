@@ -47,6 +47,30 @@ export function glow(c: Ctx, x: number, y: number, r: number, color: string, a =
   c.restore();
 }
 
+/**
+ * Light with no source in it: lit dust, mist, the spill of a lamp on a wall. The same as
+ * `glow` but with no hot centre, so a cloud of them reads as haze and not as a string of lamps.
+ */
+export function haze(c: Ctx, x: number, y: number, rx: number, ry: number, color: string, a = 1) {
+  if (a <= 0.003 || rx <= 0.2 || ry <= 0.2) return;
+  const sprite = cached(`lumen-haze-${color}`, () => {
+    const [cv, g] = offscreen(256, 256);
+    const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12;
+      grad.addColorStop(u, rgba(color, (1 - u * u) ** 2));
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+    return cv;
+  });
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha *= clamp(a);
+  c.drawImage(sprite, x - rx, y - ry, rx * 2, ry * 2);
+  c.restore();
+}
+
 /** A streak of light: a glow stretched along one axis (lens flare, beam, reflection). */
 export function streak(c: Ctx, x: number, y: number, rx: number, ry: number, color: string, a = 1, angle = 0) {
   if (a <= 0.003) return;

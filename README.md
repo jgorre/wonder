@@ -35,7 +35,7 @@ Type-checks, compares every word in `topics/*/content.ts` with the approved `03-
 npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
 npm run check:flash ai-chip 4.5    # one shot
 npm run check:flash -- --reduced   # with reduced motion switched on
-npm run check:flash -- --spike     # the style spike's nine shots (add --trace to see what flashes)
+npm run check:flash -- --spike     # every shot on the style spike page (add --trace to see what flashes)
 ```
 
 The flash check photographs each shot 30 times a second and fails if any part of the picture flashes more than three times in a second. Run it after touching anything that blinks, pulses or zooms past bright detail.
@@ -46,11 +46,11 @@ To look at a shot as it really plays (not frozen), at any second: `npx tsx scrip
 
 ## The style spike
 
-Three visual directions, each rendering the same three shots. Open `#/spike` to compare them side by side; the write-up and recommendation are in [`docs/style-spike/README.md`](docs/style-spike/README.md).
+Two visual directions, Lumen and Diorama, each rendering the same shots: three from the pilot and two range tests (a cattle drive at dusk, inside a bank), plus a Diorama variant of the plasma shot with borrowed light. Open `#/spike` to compare them side by side; the write-up and recommendation are in [`docs/style-spike/README.md`](docs/style-spike/README.md). Round one, which included Riso, is in [`docs/style-spike/round-1/`](docs/style-spike/round-1/README.md).
 
 ```
 npm run spike:shots -- all 4.5 3 9 20   # the same moments in every direction
-npm run spike:export                    # regenerate the stills and recordings in docs/style-spike/
+npm run spike:export -- --stills        # regenerate the stills and sheets in docs/style-spike/
 ```
 
 ## Where things live
