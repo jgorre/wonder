@@ -17,7 +17,8 @@
     "check:perf": "tsx scripts/perf.ts",
     "spike:shots": "tsx scripts/spike-shots.ts",
     "spike:export": "tsx scripts/spike-export.ts",
-    "hero:shots": "tsx scripts/hero-shots.ts"
+    "hero:shots": "tsx scripts/hero-shots.ts",
+    "v1:shots": "tsx scripts/v1-shots.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
