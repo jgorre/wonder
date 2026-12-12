@@ -101,13 +101,14 @@ export const ch2: Record<string, Scene> = {
     tl.to(els, { fill: '#ffc247', duration: 0.12 }, 7.6);
   },
 
-  // Split screen: four geniuses and a stack of paper; an army of clerks clears its stack in a blink.
+  // Split screen: a few dozen geniuses and a stack of paper; an army of clerks clears its stack in a blink.
   '2.4': ({ svg, tl, cue }) => {
     line(svg, CX, 40, CX, 610, { cls: 'dimline dash' });
 
     const left = g(svg);
     tag(left, 400, 70, 'normal computer chip');
-    for (let i = 0; i < 4; i++) figure(left, 130 + i * 130, 330, 1.25);
+    // "a few dozen": 24, in four rows of six
+    for (let i = 0; i < 24; i++) figure(left, 110 + (i % 6) * 92, 168 + Math.floor(i / 6) * 108, 0.72);
     line(left, 60, 580, 740, 580, { cls: 'dimline' });
     const leftStack = paperStack(left, 680, 580, 30);
 

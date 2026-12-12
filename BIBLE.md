@@ -104,6 +104,9 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and t
 - It goes live with a "last checked" date.
 - Retro: does the kit need a new primitive? Should the flow change? Fold what we learned back into this bible.
 
+### The gold standard (the private pilot)
+The first ai-chip topic is our **private pilot**. We build it all the way to finished, with its script frozen at v1.2, to find out what's really possible and to nail every part of the craft and the process. When it's done it gets saved permanently and kept for ourselves: it is the gold standard every future topic is measured against. The public chips topic is made separately afterwards, starting from the pilot and adjusting the content. The point of the pilot is the craft (engine, kit, style, motion, quality bar, process), not the content.
+
 ### Notes
 - The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow.
 - Each topic's working files (question, storyboard, fact sheet, script) live in `topics/<topic-slug>/`.
@@ -120,5 +123,6 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and t
 ---
 
 ## Changelog
+- 2026-12-12: the first ai-chip build becomes the private pilot and gold standard.
 - 2026-12-12: added production rules from the first animatic.
 - 2026-12-12: v1 of the covenant and the topic flow.

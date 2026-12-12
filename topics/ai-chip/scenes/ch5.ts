@@ -118,31 +118,37 @@ export const ch5: Record<string, Scene> = {
     total.style.fill = 'var(--accent)';
     hide(total);
 
-    // One pass of the loop per layer. Early layers take most of the drag so the loop can be
-    // read; later ones fly by, the way dozens of layers would.
+    // Script v1.2: the full loop is shown step by step for the first layer only. After that
+    // the layers grow continuously and "repeat" carries the meaning (which also keeps
+    // flashing safe: the steps of later layers would come several times a second).
     const build = gsap.timeline({ paused: true });
-    const marks: number[] = [];
-    let t = 0;
-    cs.layers.forEach((layer, i) => {
-      const d = 0.86 ** i;
-      const q = d / 4;
-      marks.push(t, t + q, t + 2 * q, t + 3 * q);
+    const first = 3.2; // the first layer takes this much of the drag, so its four steps can be read
+    const q = first / 4;
+    const marks: number[] = [0, q, 2 * q, 3 * q, first];
+    {
+      const layer = cs.layers[0];
       const wires = layer.wires.querySelectorAll('rect');
-      build.to(layer.film, { autoAlpha: 1, duration: q * 0.6 }, t); // deposit a thin film
-      build.set(layer.wires, { autoAlpha: 1 }, t + q); // print the pattern onto it
-      build.fromTo(wires, { fill: ACCENT }, { fill: ACCENT, duration: q * 0.9 }, t + q);
-      build.to(layer.film, { autoAlpha: 0, duration: q * 0.6 }, t + 2 * q); // etch away the rest
-      build.to(wires, { fill: '#ffffff', duration: q * 0.3 }, t + 3 * q); // clean
-      build.to(wires, { fill: LINE, duration: q * 0.6 }, t + 3 * q + q * 0.3);
+      build.to(layer.film, { autoAlpha: 1, duration: q * 0.6 }, 0); // deposit a thin film
+      build.set(layer.wires, { autoAlpha: 1 }, q); // print the pattern onto it
+      build.fromTo(wires, { fill: ACCENT }, { fill: ACCENT, duration: q * 0.9 }, q);
+      build.to(layer.film, { autoAlpha: 0, duration: q * 0.6 }, 2 * q); // etch away the rest
+      build.to(wires, { fill: '#ffffff', duration: q * 0.3 }, 3 * q); // clean
+      build.to(wires, { fill: LINE, duration: q * 0.6 }, 3 * q + q * 0.3);
+    }
+    let t = first;
+    cs.layers.slice(1).forEach((layer, k) => {
+      const d = 0.9 ** k;
+      build.to(layer.wires, { autoAlpha: 1, duration: d, ease: 'none' }, t);
       t += d;
+      marks.push(t);
     });
-    marks.push(t);
     steps(build, marks, (n) => {
-      const done = n > count * 4;
-      const phase = n === 0 || done ? -1 : (n - 1) % 4;
-      const layer = Math.min(count - 1, Math.floor((n - 1) / 4));
+      // n = how many marks have passed: 1..4 are the first layer's steps, then one per layer.
+      const done = n >= marks.length;
+      const phase = n >= 1 && n <= 4 ? n - 1 : -1;
+      const layer = n <= 4 ? 0 : Math.min(count - 1, n - 4);
       labels.forEach((l, i) => (l.style.fill = i === phase ? 'var(--accent)' : 'var(--dim)'));
-      repeat.style.fill = n > 4 && phase === 0 ? 'var(--accent)' : 'var(--dim)';
+      repeat.style.fill = n > 4 && !done ? 'var(--accent)' : 'var(--dim)';
       week.textContent = n === 0 ? '' : `week ${Math.min(16, 1 + Math.floor((layer / count) * 16))}`;
       total.style.visibility = done ? 'visible' : 'hidden';
       total.style.opacity = done ? '1' : '0';
@@ -175,7 +181,7 @@ export const ch5: Record<string, Scene> = {
     const city = cube(svg, 430, 330, 330);
     const clean = cube(svg, 1170, 330, 330);
     tag(svg, 430, 70, 'city air');
-    tag(svg, 1170, 70, 'the cleanest chip rooms');
+    tag(svg, 1170, 70, 'the strictest cleanroom standard');
     tag(svg, 430, 600, 'one cubic metre');
     tag(svg, 1170, 600, 'one cubic metre');
     const inside = (c: typeof city) => {
@@ -237,7 +243,7 @@ export const ch5: Record<string, Scene> = {
     tl.to(other.el, { scale: 1.06, svgOrigin: '1170 320', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 9.6);
   },
 
-  // The leading factory glows. Nearly every AI chip in the world flows out of it.
+  // The leading factory glows. Nearly every advanced AI chip flows out of it.
   '5.8': ({ svg, tl, cue, rand, labelAt }) => {
     const f = factory(svg, 110, 250, 420, 190);
     line(svg, 60, 440, 580, 440, { cls: 'dimline' });

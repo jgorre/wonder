@@ -41,7 +41,7 @@ export const content: TopicContent = {
         {
           id: '1.4',
           words:
-            "This is an AI chip. It's about the size of your palm. Inside it are billions of tiny switches, flicking on and off. How many?",
+            "This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches, flicking on and off. How many?",
           screen: 'The package rotates slowly. Its surface starts to shimmer, hinting at structure.',
         },
         {
@@ -90,15 +90,15 @@ export const content: TopicContent = {
         {
           id: '2.3',
           words:
-            'The trick is that almost none of these calculations depend on each other. They can all happen at the same time.',
+            'The trick is that almost none of these calculations depend on each other. Huge batches of them can happen at the same time.',
           screen: 'The calculations, which were lighting up one by one, suddenly all fire at once.',
         },
         {
           id: '2.4',
           words:
-            'A normal computer chip is like a handful of geniuses: brilliant, but few. An AI chip is like an army of thousands of simple clerks, all working at once.',
+            'A normal computer chip is like a few dozen geniuses: brilliant, but few. An AI chip is like an army of thousands of simple clerks, all working at once.',
           screen:
-            'Split screen. Left: four large, detailed figures working through a stack of paper. Right: a grid of thousands of tiny identical figures. The right side clears its stack in a blink.',
+            'Split screen. Left: a few dozen large, detailed figures working through a stack of paper. Right: a grid of thousands of tiny identical figures. The right side clears its stack in a blink.',
         },
         {
           id: '2.5',
@@ -132,7 +132,7 @@ export const content: TopicContent = {
         {
           id: '3.2',
           words:
-            'Sand is rich in silicon. It gets purified to as much as 99.999999999%: about one stray atom for every hundred billion.',
+            'Sand is rich in silicon. It gets purified to as much as 99.999999999%, by the industry\'s own measure: about one unwanted atom for every hundred billion.',
           screen:
             'The digits of the percentage tick up one nine at a time, each nine slower and heavier than the last.',
         },
@@ -161,7 +161,7 @@ export const content: TopicContent = {
                 md: '**Hafnium:** helps the tiniest switches work. Also used to control nuclear reactors.',
                 targets: ['Hf'],
               },
-              { md: '**Gold:** a thin plating where the chip meets the outside world.', targets: ['Au'] },
+              { md: '**Gold:** a thin plating on some of the contacts.', targets: ['Au'] },
               { md: '**Tin:** remember this one.', targets: ['Sn'] },
             ],
           },
@@ -180,7 +180,7 @@ export const content: TopicContent = {
         {
           id: '4.2',
           words:
-            'Printing a chip works a bit like a projector: shine light through the pattern, and it lands on the disc. The smaller the wave of light, the smaller the details you can print.',
+            'Printing a chip works a bit like a projector: shine light onto the pattern, and its image lands on the disc. The smaller the wave of light, the smaller the details you can print.',
           screen: 'A wave passes through a pattern and projects it onto the disc.',
         },
         {
@@ -216,20 +216,20 @@ export const content: TopicContent = {
         {
           id: '4.8',
           words:
-            'The smoothest mirrors ever made. If one were blown up to the size of Germany, its biggest bump would be a tenth of a millimetre high. Aimed at the Moon, it could hit a ping-pong ball.',
+            'The most precise mirrors in the world. If one were blown up to the size of Germany, its biggest bump would be a tenth of a millimetre high. Aimed at the Moon, it could hit a ping-pong ball.',
           screen:
             'A mirror grows until it covers a map of Germany. A tiny marker shows the tallest bump. Cut to a beam leaving Earth and finding a ball on the Moon.',
         },
         {
           id: '4.9',
           words:
-            'All of this sits inside a machine the size of a bus, with about 100,000 moving parts. It took 17 years and $9 billion to develop. Shipping one took four jumbo jets.',
+            'All of this sits inside a machine the size of a bus, with about 100,000 parts. It took 17 years and $9 billion to develop. Shipping one took four jumbo jets.',
           screen: 'Pull out to reveal the whole machine, then it folds into crates that load into four aircraft.',
         },
         {
           id: '4.10',
           words:
-            'And even this machine is a team effort: German optics, a German laser, all brought together by one Dutch company that nobody has managed to copy.',
+            'And even this machine is a team effort: German optics, a German laser, all brought together by one Dutch company, still the only one in the world that sells them.',
           label:
             'This is what ASML does: builds the machines that print chips, with optics from ZEISS and lasers from TRUMPF.',
           screen: 'The machine separates into three glowing parts that click back together.',
@@ -247,7 +247,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: '5.1',
-          words: 'So anyone with enough money can buy one of these machines and make AI chips? No.',
+          words: 'So can anyone who buys one of these machines make AI chips? No.',
           screen: 'A pile of money buys the machine. It sits alone in an empty hall. Nothing happens.',
         },
         {
@@ -261,7 +261,7 @@ export const content: TopicContent = {
           id: '5.3',
           words: 'Drag to build a chip.',
           screen:
-            "A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → repeat. Dozens of layers rise. A counter shows weeks passing: the full journey takes three to four months.",
+            "A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → repeat. Dozens of layers rise. A week counter runs from 1 to 16 (three to four months). The full loop is shown step by step for the first layer only; after that the layers grow continuously, which also keeps flashing safe.",
           touch: { kind: 'scrubber' },
         },
         {
@@ -273,7 +273,7 @@ export const content: TopicContent = {
         {
           id: '5.5',
           words:
-            'So chips are made in the cleanest rooms on Earth. City air holds tens of millions of dust specks in every cubic metre. The cleanest chip rooms allow none of that size, and only about ten that are far tinier.',
+            'So chips are made in the cleanest rooms on Earth. City air holds tens of millions of dust specks in every cubic metre. The strictest cleanroom standard allows almost none of that size, and at most ten that are far tinier.',
           screen:
             'Two cubes of air side by side. Left: a dense swarm. Right: almost empty, a few dots blinking.',
         },
@@ -295,9 +295,9 @@ export const content: TopicContent = {
           words:
             "The secret isn't the machine. It's decades of know-how in getting hundreds of steps right, again and again, at enormous scale.",
           label:
-            "This is what TSMC does: manufactures chips for others, and today makes nearly all of the world's AI processors.",
+            "This is what TSMC does: manufactures chips for others, and today makes nearly all of the most advanced AI chips.",
           screen:
-            'The leading factory glows. Nearly every AI chip in the world lights up as flowing out of it.',
+            'The leading factory glows. Nearly every advanced AI chip lights up as flowing out of it.',
         },
       ],
     },
@@ -318,7 +318,7 @@ export const content: TopicContent = {
         {
           id: '6.3',
           words:
-            'So the chip is placed right next to towers of memory: memory chips stacked on top of each other, like floors of a building. Only three companies on Earth make this kind of memory.',
+            'So the chip is placed right next to towers of memory: memory chips stacked on top of each other, like floors of a building. Three companies make nearly all of this kind of memory.',
           screen:
             'Memory towers rise beside the chip, floor by floor. Data pours into the clerks, who spring into action.',
         },
@@ -362,7 +362,7 @@ export const content: TopicContent = {
         {
           id: '7.4',
           words:
-            "And it's not finished. Light can only get so small. Chips use enormous amounts of power. The next breakthroughs haven't been invented yet. Someone will invent them. Maybe someone who just learned how this works.",
+            "And it's not finished. Printing with ever-smaller light keeps getting harder. Chips use enormous amounts of power. The next breakthroughs haven't been invented yet. Someone will invent them. Maybe someone who just learned how this works.",
           screen: 'The chain extends into a sixth station that is just an outline, blinking.',
         },
         {
@@ -374,7 +374,7 @@ export const content: TopicContent = {
             '📖 **Book: *Chip War* by Chris Miller** (https://www.simonandschuster.com/books/9781982172008). The story of how chips became the world\'s most important technology, and the people and countries who fought over them. Read it for the drama this topic left out.',
             '🎬 **Video: Branch Education, "How are Microchips Made?"** (https://www.youtube.com/watch?v=dX9CGRZwD-w). A beautifully animated half-hour tour through a chip factory, step by step. Watch it to see the layers in real detail.',
             '📰 **Long read: MIT Technology Review, "Inside the machine that saved Moore\'s Law"** (https://www.technologyreview.com/2021/10/27/1037118/moores-law-computer-chips/). A visit to the light machine and the 17-year bet behind it. Read it for the people who refused to give up.',
-            '🕳️ **Rabbit hole: ASML\'s "How microchips are made"** (https://www.asml.com/technology/all-about-microchips/how-microchips-are-made). The machine-maker\'s own explainers. Start here if the tin plasma blew your mind.',
+            '🕳️ **Rabbit hole: ASML\'s "How microchips are made"** (https://www.asml.com/technology/all-about-microchips/how-microchips-are-made). The machine-maker\'s own explainers. Start here if you want every step in the maker\'s own words.',
           ],
         },
       ],

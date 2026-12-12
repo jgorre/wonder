@@ -40,7 +40,7 @@ Last checked: 2026-12-12. Confidence: ✅ solid (official or several agreeing so
 
 ## Ch 6: Not just one chip
 - ✅ AI chips are packaged with stacks of High Bandwidth Memory (HBM) placed right next to the processor on a silicon "bridge" (interposer). TSMC's version is called CoWoS. https://www.nextpcb.com/blog/cowos-packaging-h100-b200
-- ✅ HBM is memory chips stacked on top of each other (8 or 12 high). Only three companies make it: SK hynix, Samsung, Micron. https://www.tomshardware.com/tech-industry/semiconductors/hbm-roadmaps-for-micron-samsung-and-sk-hynix-to-hbm4-and-beyond , https://semiengineering.com/hbm-options-..
+- ✅ HBM is memory chips stacked on top of each other (8 or 12 high). Three companies make nearly all of it: SK hynix, Samsung, Micron. (Updated 2026-12-12 per fact-check: China's CXMT reportedly entered HBM3E mass production in Nov 2026, unconfirmed, about a generation behind.) https://www.tomshardware.com/tech-industry/semiconductors/hbm-roadmaps-for-micron-samsung-and-sk-hynix-to-hbm4-and-beyond , https://semiengineering.com/hbm-options-..
 - ✅ Surprise: during the AI boom, TSMC said the bottleneck wasn't making the chips but packaging them. https://hothardware.com/news/why-tsmc-cant-keep-up
 - ✅ Thousands of simple cores are useless if they wait for data, so memory speed is as important as compute ("the memory wall"). https://dev.to/ambarish_0221/why-gpus-beat-cpus-for-ai-training-and-why-you-cant-just-build-a-bigger-cpu-3dff , https://wing.vc/content/the-memory-triopoly
 
