@@ -123,13 +123,14 @@ The first ai-chip topic is our **private pilot**. We build it all the way to fin
 ## Topic backlog
 - **In progress:** *how the chip that powers AI gets made* (`topics/ai-chip/`). Step 0 approved 2026-12-12.
 - The wider chip trade: memory, everyday chips, assembly and testing (split off from ai-chip).
-- How a bank works
-- What a cowboy actually does / how a cattle drive works
+- How a bank works (`topics/bank/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
+- What a cowboy actually does / how a cattle drive works (`topics/cattle-drive/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
 - How a ranch operates (the economics of a ranch)
 
 ---
 
 ## Changelog
+- 2026-12-12: style rethink: neither spike style meets the bar; art direction v0 in docs/art-direction.md (one world, two lenses, one light).
 - 2026-12-12: homepage concept agreed: the Question Wall.
 - 2026-12-12: the first ai-chip build becomes the private pilot and gold standard.
 - 2026-12-12: added production rules from the first animatic.
