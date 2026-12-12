@@ -1,0 +1,123 @@
+/**
+ * The contract between a topic and the shared engine.
+ *
+ * A topic is two things:
+ *   1. Content (`TopicContent`): pure data. Chapters, shots, the exact words, touch-moment
+ *      settings, sources. No DOM, no imports from scene code, so tools (script check,
+ *      timing, capture) can load it in Node.
+ *   2. Scenes: one function per shot that draws and animates that shot's visuals.
+ *
+ * Everything else (navigation, keyboard, progress, chapter markers, words, the
+ * touch-moment kit, the screenshot hooks) lives in the engine and is shared by all topics.
+ */
+
+/** Logical stage size. Every scene draws in these coordinates; the engine scales to fit. */
+export const STAGE_W = 1600;
+export const STAGE_H = 900;
+/** Scenes keep meaningful content above this line. Below it the words and chrome sit. */
+export const SAFE_H = 640;
+
+// ---------------------------------------------------------------- content
+
+export interface TopicContent {
+  slug: string;
+  title: string;
+  /** One line for the home page: what you will understand at the end. */
+  question: string;
+  /** Shown on the ending card, e.g. "Last checked: December 2026." */
+  lastChecked: string;
+  chapters: ChapterContent[];
+}
+
+export interface ChapterContent {
+  title: string;
+  shots: ShotContent[];
+}
+
+export interface ShotContent {
+  /** Script id, e.g. "4.5". Also the deep-link: #/<slug>/4.5 */
+  id: string;
+  /** The exact on-screen words from the approved script. Never edited here. */
+  words: string;
+  /** Optional company label line ("This is what X does: ..."). */
+  label?: string;
+  /** The script's "Screen:" line. Not shown to viewers; shown in the debug overlay (D). */
+  screen: string;
+  /** Present when the shot has an optional touch moment. */
+  touch?: TouchContent;
+  /** Ending card only: heading plus curated sources (markdown-lite lines from the script). */
+  heading?: string;
+  sources?: string[];
+}
+
+export type TouchContent =
+  | {
+      kind: 'guess-reveal';
+      min: number;
+      max: number;
+      answer: number;
+      /** The reveal, exactly as the script writes it. */
+      answerText: string;
+    }
+  | {
+      kind: 'hover-inspect';
+      /** Each item: the script's markdown-lite line, and which scene targets show it. */
+      items: { md: string; targets: string[] }[];
+    }
+  | { kind: 'scrubber' }
+  | { kind: 'zoom' }
+  /** A moment that lives with the topic, not in the kit. The bible says these must earn it. */
+  | { kind: 'bespoke'; name: string };
+
+// ---------------------------------------------------------------- scenes
+
+export type Timeline = gsap.core.Timeline;
+
+/**
+ * What a touch moment gives back to the engine. The engine routes ArrowUp/ArrowDown and
+ * Enter to it (left/right always navigate), and the screenshot loop uses `demo`.
+ */
+export interface TouchHandle {
+  /** ArrowUp (+1) / ArrowDown (-1). */
+  nudge?(dir: 1 | -1): void;
+  /** Enter. Return true if it did something. */
+  commit?(): boolean;
+  /** Put the moment in a representative state, p in 0..1. Used by the screenshot loop. */
+  demo(p: number): void;
+  destroy(): void;
+}
+
+export interface SceneContext {
+  shot: ShotContent;
+  /** Fresh 1600x900 SVG for this shot. */
+  svg: SVGSVGElement;
+  /** Fresh HTML layer in the same 1600x900 coordinates, for kit widgets. */
+  overlay: HTMLElement;
+  /** The shot's timeline. Add tweens; the engine plays, seeks and completes it. */
+  tl: Timeline;
+  /** Set when sentence `index` of the words appears (seconds). Unset cues follow at reading pace. */
+  cue(index: number, time: number): void;
+  /** Set when the company label appears. Default: after the last sentence has been read. */
+  labelAt(time: number): void;
+  /** Enter with a hard cut instead of the default cross-fade (for match cuts from the previous shot). */
+  cut(): void;
+  /** An endless ambient timeline (shimmer, blink). Killed with the shot, frozen in captures. */
+  loop(vars?: gsap.TimelineVars): Timeline;
+  /** Run code that creates tweens after mount (e.g. in an interaction callback). */
+  run(fn: () => void): void;
+  /** Register this shot's touch moment. */
+  touch(handle: TouchHandle): void;
+  /** Stage coordinates of chapter marker `i` in the progress bar, for scenes that fly things into it. */
+  chapterAnchor(i: number): { x: number; y: number };
+  /** Seeded random, stable per shot, so every render of a shot is identical. */
+  rand: () => number;
+  onCleanup(fn: () => void): void;
+}
+
+export type Scene = (ctx: SceneContext) => void;
+
+export interface Topic {
+  content: TopicContent;
+  /** Scene per shot id. A missing scene falls back to a card showing the script's Screen line. */
+  scenes: Record<string, Scene>;
+}

@@ -1,0 +1,168 @@
+/*
+ * Animatic styles. Deliberately plain: one dark canvas, grey lines, one accent.
+ * Art direction comes later from the style spike; nothing here is a design decision.
+ */
+:root {
+  --bg: #0e1116;
+  --panel: #171b23;
+  --line: #8f9bb3;
+  --ink: #e8ecf4;
+  --dim: #4a5468;
+  --faint: #2a303c;
+  --accent: #ffc247;
+  --good: #4cd08a;
+  --bad: #ff5d5d;
+  --blue: #5b8cff;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07090c; color: var(--ink); font-family: var(--font); }
+button { font: inherit; color: inherit; }
+
+/* ------------------------------------------------------------ home */
+.home { max-width: 720px; margin: 0 auto; padding: 12vh 24px; }
+.home h1 { font-size: 40px; margin: 0 0 8px; }
+.home-note { color: var(--line); margin: 0 0 40px; }
+.home-topics { list-style: none; padding: 0; margin: 0; }
+.home-topic { display: block; padding: 20px 24px; border: 1px solid var(--dim); border-radius: 12px; color: inherit; text-decoration: none; }
+.home-topic:hover, .home-topic:focus-visible { border-color: var(--accent); }
+.home-topic strong { display: block; font-size: 24px; margin-bottom: 6px; }
+.home-topic span { color: var(--line); }
+
+/* ------------------------------------------------------------ player frame */
+.player { --s: 1; --u: calc(var(--s) * 1px); height: 100vh; height: 100dvh; display: grid; place-items: center; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
+.frame { position: relative; width: calc(1600px * var(--s)); height: calc(900px * var(--s)); overflow: hidden; background: var(--bg); }
+.stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform: scale(var(--s)); transform-origin: 0 0; }
+.layers, .layer, .overlay { position: absolute; inset: 0; }
+.overlay { pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+
+/* ------------------------------------------------------------ scene defaults */
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: hidden; }
+.scene text { fill: var(--ink); stroke: none; font-family: var(--font); font-size: 24px; }
+.scene .ph { fill: var(--line); font-family: var(--mono); font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+.scene .num { font-family: var(--mono); }
+.scene .solid { fill: var(--panel); }
+.scene .ink { fill: var(--ink); stroke: none; }
+.scene .soft { fill: var(--line); stroke: none; }
+.scene .dimfill { fill: var(--dim); stroke: none; }
+.scene .faint { stroke: var(--faint); }
+.scene .dimline { stroke: var(--dim); }
+.scene .accent { stroke: var(--accent); }
+.scene .accentfill { fill: var(--accent); stroke: none; }
+.scene .glow { filter: drop-shadow(0 0 10px var(--accent)); }
+.scene .good { fill: var(--good); stroke: none; }
+.scene .bad { fill: var(--bad); stroke: none; }
+.scene .blue { stroke: var(--blue); }
+.scene .bluefill { fill: var(--blue); stroke: none; }
+.scene .dash { stroke-dasharray: 8 8; }
+.scene .thin { stroke-width: 1; }
+.scene .thick { stroke-width: 4; }
+.scene .nostroke { stroke: none; }
+.scene .zoom-bg { fill: var(--bg); stroke: var(--dim); }
+.scene .zoom-level * { vector-effect: non-scaling-stroke; }
+
+/* ------------------------------------------------------------ HUD: words */
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud button { pointer-events: auto; }
+.words-box { position: absolute; left: 0; right: 0; top: calc(630 * var(--u)); bottom: 0; background: linear-gradient(to bottom, transparent, var(--bg) calc(28 * var(--u))); }
+.words { position: absolute; left: 50%; top: calc(36 * var(--u)); width: calc(1220 * var(--u)); transform: translateX(-50%); font-size: calc(28 * var(--u)); line-height: 1.38; text-align: center; text-wrap: balance; }
+.sentence { visibility: hidden; }
+.company-label { margin: calc(12 * var(--u)) auto 0; padding: calc(6 * var(--u)) calc(16 * var(--u)); width: fit-content; max-width: 100%; border-left: calc(4 * var(--u)) solid var(--accent); background: var(--panel); color: var(--ink); font-style: italic; font-size: calc(22 * var(--u)); text-align: left; visibility: hidden; }
+
+/* ------------------------------------------------------------ HUD: chrome */
+.chrome { position: absolute; left: 0; right: 0; bottom: 0; height: calc(52 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0 calc(16 * var(--u)); }
+.nav { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; border: calc(1.5 * var(--u)) solid var(--dim); background: var(--panel); font-size: calc(26 * var(--u)); line-height: 1; padding: 0 0 calc(4 * var(--u)); cursor: pointer; flex: none; }
+.nav:hover:not(:disabled) { border-color: var(--ink); }
+.nav:disabled { opacity: 0.25; cursor: default; }
+.nav-next.ready { border-color: var(--accent); color: var(--accent); animation: ready 1.6s ease-in-out infinite; }
+@keyframes ready { 50% { box-shadow: 0 0 0 calc(5 * var(--u)) rgba(255, 194, 71, 0.18); } }
+.chrome-mid { flex: 1; min-width: 0; }
+.chrome-labels { display: flex; align-items: baseline; gap: calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--line); margin-bottom: calc(6 * var(--u)); white-space: nowrap; }
+.chrome .home { all: unset; cursor: pointer; pointer-events: auto; color: var(--line); font-weight: 600; }
+.chrome .home:hover { color: var(--ink); }
+.chapter-label { color: var(--ink); flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.shot-label { font-family: var(--mono); }
+.has-touch .shot-label { color: var(--accent); }
+.progress { display: flex; gap: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+.chap { all: unset; pointer-events: auto; cursor: pointer; flex: 1 1 0; display: flex; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)) 0; margin: calc(-6 * var(--u)) 0; }
+.tick { flex: 1; height: calc(8 * var(--u)); background: var(--faint); border-radius: calc(2 * var(--u)); }
+.tick.touch { background: #5a4a26; }
+.tick.done { background: var(--line); }
+.tick.current { background: var(--accent); }
+.chap:hover .tick:not(.done):not(.current) { background: var(--dim); }
+
+.debug { display: none; position: absolute; left: calc(12 * var(--u)); top: calc(12 * var(--u)); max-width: 60%; padding: calc(8 * var(--u)) calc(12 * var(--u)); background: rgba(0, 0, 0, 0.75); color: #9fe6b0; font: calc(14 * var(--u)) / 1.4 var(--mono); white-space: pre-wrap; }
+.show-debug .debug { display: block; }
+.no-hud .hud { display: none; }
+
+/* Portrait (phones held upright): the scene is cropped to its safe area and the words
+   move below it at a readable size. Nothing is designed around this; it just has to work. */
+.player.portrait { display: block; --u: max(calc(var(--s) * 1px), 0.62px); }
+.portrait .frame { width: 100%; height: 100%; display: flex; flex-direction: column; }
+.portrait .stage { position: relative; flex: none; margin-bottom: calc(-900px + 640px * var(--s)); clip-path: inset(0 0 260px 0); }
+.portrait .hud { position: relative; inset: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.portrait .words-box { position: relative; top: auto; bottom: auto; flex: 1; min-height: 0; overflow-y: auto; background: none; }
+.portrait .words { position: relative; left: auto; top: auto; transform: none; width: auto; padding: 14px 18px; text-align: left; font-size: 18px; }
+.portrait .company-label { font-size: 15px; margin-left: 0; }
+.portrait .chrome { position: relative; flex: none; height: 60px; --u: 1px; }
+
+/* ------------------------------------------------------------ fallback + ending */
+.fallback-card { position: absolute; left: 300px; top: 180px; width: 1000px; padding: 32px 40px; border: 2px dashed var(--dim); border-radius: 12px; }
+.fallback-id { font: 16px var(--mono); color: var(--accent); margin-bottom: 12px; }
+.fallback-screen { font-size: 26px; line-height: 1.4; color: var(--line); }
+
+.sources { position: absolute; left: 200px; top: 60px; width: 1200px; }
+.sources-heading { font-size: 44px; margin: 0 0 28px; }
+.sources-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.source { display: flex; gap: 20px; padding: 18px 24px; background: var(--panel); border-radius: 12px; font-size: 23px; line-height: 1.4; color: var(--line); }
+.source strong { color: var(--ink); }
+.source-icon { font-size: 34px; line-height: 1.1; flex: none; width: 44px; }
+.last-checked { margin: 26px 0 0; font-style: italic; color: var(--line); font-size: 20px; }
+
+/* ------------------------------------------------------------ kit */
+.kit-slider { position: absolute; height: 56px; cursor: grab; touch-action: none; }
+.kit-slider.dragging { cursor: grabbing; }
+.kit-slider.backed { isolation: isolate; }
+.kit-slider.backed::before { content: ''; position: absolute; inset: -22px -50px -26px -50px; z-index: -1; border-radius: 14px; background: rgba(14, 17, 22, 0.9); }
+.kit-slider.locked { cursor: default; }
+.kit-slider-track { position: absolute; left: 0; right: 0; top: 24px; height: 8px; border-radius: 4px; background: var(--faint); }
+.kit-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--line); }
+.kit-slider-handle { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--ink); border: 4px solid var(--accent); box-shadow: 0 0 0 0 rgba(255, 194, 71, 0.5); }
+.kit-slider:not(.locked):not(.dragging) .kit-slider-handle { animation: invite 1.8s ease-out infinite; }
+@keyframes invite { to { box-shadow: 0 0 0 18px rgba(255, 194, 71, 0); } }
+.kit-slider.locked .kit-slider-handle { border-color: var(--line); background: var(--line); width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+.kit-slider-tick { position: absolute; top: 14px; width: 2px; height: 12px; margin-left: -1px; background: var(--dim); }
+.kit-slider-tick span { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 16px var(--mono); color: var(--line); }
+.kit-slider-mark { position: absolute; top: -30px; width: 3px; height: 68px; margin-left: -1.5px; background: var(--line); transform-origin: 50% 100%; }
+.kit-slider-mark span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 16px var(--mono); color: var(--line); padding-bottom: 4px; }
+.kit-slider-mark.answer { background: var(--accent); width: 5px; margin-left: -2.5px; box-shadow: 0 0 12px var(--accent); }
+.kit-hint { position: absolute; left: 0; top: -14px; font: 16px var(--mono); color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; transition: opacity 0.3s; }
+.kit-hint::after { content: ' →'; }
+.kit-hint.used { opacity: 0; }
+
+.kit-guess { position: absolute; height: 320px; }
+.kit-guess-readout { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 34px; color: var(--line); height: 48px; }
+.kit-guess-readout.has-guess { color: var(--ink); font-weight: 600; }
+.kit-guess-readout.settled { font-size: 22px; font-weight: 400; color: var(--line); }
+.kit-guess-answer { position: absolute; left: 0; right: 0; top: 36px; text-align: center; font: 700 64px var(--mono); color: var(--accent); }
+.kit-button { position: absolute; left: 50%; transform: translateX(-50%); padding: 10px 28px; border-radius: 999px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font-size: 22px; cursor: pointer; }
+.kit-button:disabled { border-color: var(--dim); color: var(--dim); cursor: default; }
+.kit-button:hover:not(:disabled) { background: rgba(255, 194, 71, 0.12); }
+
+.kit-card { position: absolute; min-height: 190px; padding: 26px 30px; border-radius: 12px; background: var(--panel); border: 1px solid var(--dim); }
+.kit-card-body { font-size: 27px; line-height: 1.4; color: var(--ink); }
+.kit-card-body.is-hint { color: var(--accent); font: 16px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.kit-card-body strong { color: var(--accent); }
+.scene .kit-target { cursor: pointer; }
+.scene .kit-target rect { transition: fill 0.15s; }
+.scene .kit-target:not(.is-seen) rect { animation: beckon 1.8s ease-in-out infinite; }
+@keyframes beckon { 50% { stroke-width: 5; } }
+.scene .kit-target.is-seen rect { fill: rgba(255, 194, 71, 0.16); }
+.scene .kit-target.is-active rect { fill: var(--accent); }
+.scene .kit-target.is-active text { fill: var(--bg); }
+
+/* Frozen for a screenshot: nothing may move on its own. */
+.frozen *, .frozen *::before, .frozen *::after { animation: none !important; transition: none !important; }

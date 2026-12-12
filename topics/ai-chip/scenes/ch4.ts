@@ -1,0 +1,346 @@
+import { gsap } from 'gsap';
+import { accelerating } from '../../../src/engine/anim';
+import { circle, crect, drawOn, ellipse, g, line, path, polygon, rect, tag, text, wavePath } from '../../../src/engine/svg';
+import type { Scene } from '../../../src/engine/types';
+import { shrinkLight } from '../moments/shrink-light';
+import { CX, CY, GERMANY, hide, machine, mapPolygon, show, gone } from '../parts';
+import { blueprint } from './ch2';
+
+/** A jumbo jet, very roughly, seen from above. */
+function plane(p: Element, cx: number, cy: number) {
+  const el = g(p);
+  polygon(el, [[cx - 20, cy], [cx - 60, cy - 70], [cx - 30, cy - 70], [cx + 30, cy]], { cls: 'solid' });
+  polygon(el, [[cx - 20, cy], [cx - 60, cy + 70], [cx - 30, cy + 70], [cx + 30, cy]], { cls: 'solid' });
+  polygon(el, [[cx - 120, cy], [cx - 140, cy - 26], [cx - 124, cy - 26], [cx - 100, cy]], { cls: 'solid' });
+  ellipse(el, cx, cy, 130, 20, { cls: 'solid' });
+  return el;
+}
+
+/** Chapter 4: The machine */
+export const ch4: Record<string, Scene> = {
+  // The disc slides under a beam of light. The blueprint hovers above it.
+  '4.1': ({ svg, tl, cue, loop }) => {
+    const beam = polygon(svg, [[CX - 26, 96], [CX + 26, 96], [CX + 210, 500], [CX - 210, 500]], { cls: 'accentfill' });
+    crect(svg, CX, 70, 110, 44, { rx: 8, cls: 'solid' });
+    tag(svg, CX + 130, 76, 'light');
+    const discG = g(svg);
+    ellipse(discG, CX, 520, 300, 56, { cls: 'solid' });
+    tag(discG, CX, 606, 'the disc');
+    const print = g(svg);
+    blueprint(print, CX, 260, 240, 140);
+    tag(print, CX + 210, 266, 'blueprint');
+
+    gsap.set(beam, { opacity: 0 });
+    gsap.set(discG, { x: -1200 });
+    hide(print);
+    tl.to(discG, { x: 0, duration: 1.4, ease: 'power2.out' }, 0.2);
+    tl.fromTo(print, { y: -60 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, 1.4);
+    tl.to(beam, { opacity: 0.16, duration: 0.6 }, 2.4);
+    cue(1, 3.6);
+    tl.to(beam, { opacity: 0.05, duration: 0.25, yoyo: true, repeat: 5 }, 4.2);
+    loop().to(print, { y: -8, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: 1 });
+  },
+
+  // A wave passes through a pattern and projects it onto the disc.
+  '4.2': ({ svg, tl, cue }) => {
+    const src = circle(svg, 130, CY, 26, { cls: 'accentfill glow' });
+    tag(svg, 130, CY + 70, 'light');
+    const wave = drawOn(path(svg, wavePath(170, 740, CY, 60, 110), { cls: 'blue', 'stroke-width': 3 }));
+
+    // the pattern: a plate with openings
+    const slits = [-135, -45, 45, 135];
+    const plate = g(svg);
+    let y = CY - 200;
+    for (const s of slits) {
+      rect(plate, 760, y, 22, CY + s - 22 - y, { cls: 'ink' });
+      y = CY + s + 22;
+    }
+    rect(plate, 760, y, 22, CY + 200 - y, { cls: 'ink' });
+    tag(plate, 771, CY + 240, 'pattern');
+
+    // the disc, edge on
+    ellipse(svg, 1330, CY, 26, 200, { cls: 'solid' });
+    tag(svg, 1330, CY + 240, 'the disc');
+    const rays = slits.map((s) => drawOn(line(svg, 782, CY + s, 1312, CY + s * 0.45, { cls: 'blue thin' })));
+    const marks = slits.map((s) => rect(svg, 1322, CY + s * 0.45 - 9, 16, 18, { cls: 'accentfill' }));
+    hide(marks);
+
+    tl.from(src, { autoAlpha: 0, duration: 0.4 }, 0.2);
+    tl.to(wave, { strokeDashoffset: 0, duration: 1.8, ease: 'none' }, 0.8);
+    tl.to(rays, { strokeDashoffset: 0, duration: 1.2, ease: 'none' }, 2.6);
+    tl.to(marks, { autoAlpha: 1, duration: 0.4, stagger: 0.1 }, 3.8);
+
+    // "the smaller the wave": mark one wavelength
+    const one = g(svg);
+    line(one, 280, CY - 90, 390, CY - 90, { cls: 'accent' });
+    line(one, 280, CY - 100, 280, CY - 80, { cls: 'accent' });
+    line(one, 390, CY - 100, 390, CY - 80, { cls: 'accent' });
+    tag(one, 335, CY - 106, 'one wave');
+    hide(one);
+    cue(1, 6.4);
+    show(tl, one, 6.6);
+    tl.to(marks, { opacity: 0.4, duration: 0.3, yoyo: true, repeat: 3 }, 7.6);
+  },
+
+  // Bespoke touch moment: drag the wavelength from 436 nm down to 13.5 nm.
+  '4.3': (ctx) => {
+    ctx.touch(shrinkLight(ctx));
+  },
+
+  // Darkness. A thin stream appears.
+  '4.4': ({ svg, tl, cue, loop }) => {
+    cue(1, 2.9);
+    cue(2, 5.5);
+    const nozzle = rect(svg, 96, CY - 22, 60, 44, { rx: 6, cls: 'solid' });
+    const stream = line(svg, 160, CY, 160, CY, { 'stroke-width': 7 });
+    stream.style.strokeDasharray = '0.1 38';
+    hide(nozzle);
+    show(tl, nozzle, 5.4, 0.4);
+    tl.to(stream, { attr: { x2: 1520 }, duration: 1.6, ease: 'power1.out' }, 5.8);
+    loop().to(stream, { strokeDashoffset: -38.1, duration: 0.35, ease: 'none' });
+  },
+
+  // Slow motion: droplet, flatten, flash. Then speed it up.
+  '4.5': ({ svg, tl, cue }) => {
+    const stream = line(svg, 160, CY, 620, CY, { 'stroke-width': 7 });
+    stream.style.strokeDasharray = '0.1 38';
+    stream.style.opacity = '0.35';
+    rect(svg, 96, CY - 22, 60, 44, { rx: 6, cls: 'solid' });
+
+    const halo = circle(svg, CX, CY, 150, { cls: 'accentfill' });
+    const flash = circle(svg, CX, CY, 60, { cls: 'accentfill glow' });
+    const drop = ellipse(svg, 300, CY, 16, 16, { cls: 'ink' });
+    const pulse1 = line(svg, 1500, CY, CX + 24, CY, { cls: 'blue', 'stroke-width': 3 });
+    const pulse2 = line(svg, 1500, CY, CX + 14, CY, { cls: 'blue', 'stroke-width': 12 });
+    const tDrop = tag(svg, CX, CY - 60, 'tin drop');
+    const tLaser = tag(svg, 1260, CY - 30, 'laser');
+    const tBlast = tag(svg, 1260, CY - 30, 'second, stronger blast');
+    const tPlasma = tag(svg, CX, CY - 190, 'plasma');
+    gsap.set([halo, flash], { opacity: 0, scale: 0.2, svgOrigin: `${CX} ${CY}` });
+    hide([pulse1, pulse2, tDrop, tLaser, tBlast, tPlasma]);
+
+    // 1. a drop flies in
+    tl.to(drop, { attr: { cx: CX }, duration: 2.6, ease: 'none' }, 0.6);
+    show(tl, tDrop, 3.0, 0.3);
+    // 2. the first laser pulse flattens it into a pancake
+    cue(1, 4.0);
+    tl.set([pulse1, tLaser], { autoAlpha: 1 }, 4.6);
+    tl.to(pulse1, { autoAlpha: 0, duration: 0.5 }, 4.9);
+    tl.to(drop, { attr: { rx: 5, ry: 44 }, duration: 0.5, ease: 'power2.out' }, 4.7);
+    gone(tl, [tLaser, tDrop], 6.6, 0.3);
+    // 3. the second, stronger pulse turns it into plasma
+    cue(2, 6.9);
+    tl.set([pulse2, tBlast], { autoAlpha: 1 }, 8.2);
+    tl.to(pulse2, { autoAlpha: 0, duration: 0.6 }, 8.5);
+    tl.set(drop, { autoAlpha: 0 }, 8.35);
+    tl.to(flash, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.out' }, 8.3);
+    tl.to(halo, { opacity: 0.25, scale: 1, duration: 0.5, ease: 'power3.out' }, 8.3);
+    show(tl, tPlasma, 8.8, 0.3);
+    gone(tl, tBlast, 10.4, 0.3);
+    tl.to(flash, { opacity: 0.35, scale: 0.6, duration: 2.2 }, 9.2);
+    tl.to(halo, { opacity: 0.08, duration: 2.2 }, 9.2);
+    // 4. "That flash is the light."
+    cue(3, 12.3);
+    tl.to(flash, { opacity: 1, scale: 1, duration: 0.3 }, 12.3);
+    tl.to(halo, { opacity: 0.25, duration: 0.3 }, 12.3);
+    tl.to([flash, halo], { opacity: 0.1, duration: 1.2 }, 13.2);
+    gone(tl, tPlasma, 13.2, 0.4);
+    // 5. then speed it up: drop, flash, drop, flash...
+    const times = accelerating(14.4, 0.9, 0.78, 14, 0.12);
+    times.forEach((t, i) => {
+      const gap = (times[i + 1] ?? t + 0.12) - t;
+      const d = ellipse(svg, CX - 200, CY, 12, 12, { cls: 'ink' });
+      hide(d);
+      tl.set(d, { autoAlpha: 1 }, t);
+      tl.to(d, { attr: { cx: CX }, duration: gap * 0.6, ease: 'none' }, t);
+      tl.set(d, { autoAlpha: 0 }, t + gap * 0.6);
+      tl.fromTo(flash, { opacity: 0.95, scale: 1 }, { opacity: 0.4, scale: 0.75, duration: gap * 0.4, immediateRender: false }, t + gap * 0.6);
+    });
+    tl.to(stream, { opacity: 1, duration: 1 }, 14.4);
+  },
+
+  // The flashes blur into a single steady glow.
+  '4.6': ({ svg, tl, loop, cut }) => {
+    cut();
+    const stream = line(svg, 160, CY, 620, CY, { 'stroke-width': 7 });
+    stream.style.strokeDasharray = '0.1 38';
+    rect(svg, 96, CY - 22, 60, 44, { rx: 6, cls: 'solid' });
+    loop().to(stream, { strokeDashoffset: -38.1, duration: 0.12, ease: 'none' });
+
+    const halo = circle(svg, CX, CY, 170, { cls: 'accentfill' });
+    const flash = circle(svg, CX, CY, 60, { cls: 'accentfill glow' });
+    gsap.set(halo, { opacity: 0.08 });
+    gsap.set(flash, { opacity: 0.4 });
+    // Gentle on purpose: brightness wobbles rather than strobes (see notes on flashing).
+    const times = accelerating(0.2, 0.42, 0.86, 26, 0.05);
+    times.forEach((t, i) => {
+      const gap = (times[i + 1] ?? t + 0.05) - t;
+      const floor = 0.4 + 0.6 * (i / times.length);
+      tl.fromTo(flash, { opacity: 1 }, { opacity: floor, duration: gap, ease: 'none', immediateRender: false }, t);
+    });
+    const end = times[times.length - 1] + 0.05;
+    tl.to(flash, { opacity: 1, duration: 0.3 }, end);
+    tl.to(halo, { opacity: 0.3, duration: 3.2, ease: 'power1.in' }, 0.2);
+    tl.add(() => {}, end + 1.2);
+  },
+
+  // The beam travels through a dark chamber, bouncing between curved mirrors.
+  '4.7': ({ svg, tl, cue }) => {
+    const src = circle(svg, 210, 470, 30, { cls: 'accentfill glow' });
+    // First the light just dies: swallowed.
+    const lost = drawOn(line(svg, 240, 462, 560, 380, { cls: 'accent', 'stroke-width': 5 }));
+    const tAir = tag(svg, 450, 360, 'air');
+    hide(tAir);
+    cue(1, 1.5);
+    tl.to(lost, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.out' }, 1.9);
+    show(tl, tAir, 2.2, 0.3);
+    tl.to(lost, { opacity: 0, duration: 0.9 }, 2.9);
+    gone(tl, tAir, 4.4, 0.4);
+
+    // Then: a vacuum, and mirrors.
+    const chamber = g(svg);
+    rect(chamber, 100, 50, 1400, 560, { rx: 30, cls: 'dimline dash' });
+    tag(chamber, 1380, 96, 'vacuum');
+    const points: [number, number][] = [[210, 470], [500, 130], [760, 500], [1020, 130], [1260, 480], [1400, 300]];
+    const mirrors = g(svg);
+    points.slice(1, 5).forEach(([x, y], i) => {
+      const up = i % 2 === 0; // top mirrors curve down, bottom ones curve up
+      path(mirrors, `M ${x - 80} ${y + (up ? -26 : 26)} Q ${x} ${y + (up ? 18 : -18)} ${x + 80} ${y + (up ? -26 : 26)}`, {
+        'stroke-width': 8,
+      });
+    });
+    tag(mirrors, 760, 570, 'mirrors');
+    const target = ellipse(svg, 1420, 300, 16, 90, { cls: 'solid' });
+    const beam = drawOn(path(svg, 'M ' + points.map((pt) => pt.join(' ')).join(' L '), { cls: 'accent', 'stroke-width': 5 }));
+    hide([chamber, mirrors, target]);
+
+    tl.from(src, { autoAlpha: 0, duration: 0.4 }, 0.2);
+    cue(2, 5.2);
+    show(tl, chamber, 5.2, 0.6);
+    tl.to([mirrors, target], { autoAlpha: 1, duration: 0.5 }, 7.0);
+    tl.to(beam, { strokeDashoffset: 0, duration: 2.4, ease: 'none' }, 7.6);
+  },
+
+  // A mirror grows until it covers a map of Germany. Then: a beam from Earth finds a ball on the Moon.
+  '4.8': ({ svg, tl, cue }) => {
+    const a = g(svg);
+    const map = g(a);
+    mapPolygon(map, GERMANY, CX - 190, 70, 1.3);
+    tag(map, CX - 400, 300, 'Germany');
+    const mirror = ellipse(a, CX, 330, 60, 40, { cls: 'accent' });
+    mirror.style.fill = 'rgba(255, 194, 71, 0.12)';
+    const tMirror = tag(a, CX, 260, 'a mirror');
+    const bump = g(a);
+    path(bump, `M ${CX + 30} 250 l 8 -10 l 8 10`, { cls: 'accent' });
+    line(bump, CX + 46, 236, CX + 300, 150, { cls: 'dimline thin' });
+    tag(bump, CX + 470, 140, 'its biggest bump:');
+    tag(bump, CX + 470, 168, 'a tenth of a millimetre');
+    hide([map, bump]);
+
+    cue(1, 2.0);
+    show(tl, map, 2.2, 0.8);
+    gone(tl, tMirror, 3.0, 0.3);
+    tl.to(mirror, { attr: { rx: 290, ry: 300 }, duration: 2.6, ease: 'power2.inOut' }, 3.2);
+    show(tl, bump, 6.2, 0.5);
+
+    // cut: Earth, Moon, and one very precise beam
+    const b = g(svg);
+    circle(b, 240, 470, 90, { cls: 'solid' });
+    tag(b, 240, 476, 'Earth');
+    circle(b, 1330, 150, 34, { cls: 'solid' });
+    tag(b, 1330, 110 - 10, 'Moon');
+    const beam = drawOn(line(b, 320, 430, 1300, 164, { cls: 'accent', 'stroke-width': 3 }));
+    const ball = g(b);
+    circle(ball, 1330, 380, 90, { cls: 'solid' });
+    line(ball, 1330, 290, 1330, 186, { cls: 'dimline thin' });
+    circle(ball, 1330, 380, 26, { cls: 'ink' });
+    tag(ball, 1330, 500, 'ping-pong ball');
+    hide([b, ball]);
+
+    cue(2, 8.4);
+    gone(tl, a, 8.2, 0.3);
+    show(tl, b, 8.5, 0.4);
+    tl.to(beam, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.in' }, 9.0);
+    show(tl, ball, 10.2, 0.4);
+  },
+
+  // Pull out to reveal the whole machine, then it folds into crates that load into four aircraft.
+  '4.9': ({ svg, tl, cue }) => {
+    const whole = g(svg);
+    const m = machine(whole, CX, 250, 640, 260);
+    tag(whole, CX, 420, 'the machine');
+    gsap.set(whole, { scale: 3.4, svgOrigin: `${m.x + m.w * 0.56} ${m.y + 90}` });
+    tl.to(whole, { scale: 1, duration: 2.6, ease: 'power2.inOut' }, 0.3);
+
+    // crates and aircraft
+    const planes = [220, 600, 980, 1360].map((x) => plane(svg, x, 540));
+    hide(planes);
+    const crates: SVGRectElement[] = [];
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 10; c++) crates.push(rect(svg, m.x + 10 + c * 63, m.y + 8 + r * 63, 54, 54, { cls: 'solid' }));
+    hide(crates);
+
+    cue(1, 5.6);
+    cue(2, 8.8);
+    tl.to(whole, { autoAlpha: 0, duration: 0.5 }, 8.9);
+    tl.to(crates, { autoAlpha: 1, duration: 0.4, stagger: { amount: 0.5, from: 'random' } }, 8.8);
+    show(tl, planes, 9.4, 0.5);
+    crates.forEach((crate, i) => {
+      const to = [220, 600, 980, 1360][i % 4];
+      const x = Number(crate.getAttribute('x'));
+      const y = Number(crate.getAttribute('y'));
+      const at = 10.0 + (i / crates.length) * 1.2;
+      tl.to(crate, { x: to - x - 27 + ((i % 5) - 2) * 30, y: 540 - y - 27, scale: 0.3, transformOrigin: '50% 50%', duration: 0.8, ease: 'power2.inOut' }, at);
+      tl.to(crate, { autoAlpha: 0, duration: 0.2 }, at + 0.8);
+    });
+    tl.to(planes, { x: 60, duration: 1.0, ease: 'power1.in' }, 12.2);
+  },
+
+  // The machine separates into three glowing parts that click back together.
+  '4.10': ({ svg, tl, labelAt }) => {
+    const m = machine(svg, CX, 290, 640, 260);
+    const parts = [
+      { el: m.laser, name: 'laser', dx: -230, dy: 70 },
+      { el: m.optics, name: 'optics', dx: 0, dy: -110 },
+      { el: m.stage, name: 'everything else', dx: 250, dy: 80 },
+    ];
+    const tags = parts.map((part) => {
+      const b = part.el.getBBox();
+      const t = tag(svg, b.x + b.width / 2 + part.dx, b.y + b.height + part.dy + 30, part.name);
+      hide(t);
+      return t;
+    });
+    parts.forEach((part, i) => {
+      tl.to(part.el, { stroke: '#ffc247', duration: 0.3 }, 1.2);
+      tl.to(part.el, { x: part.dx, y: part.dy, duration: 0.9, ease: 'power2.out' }, 1.5 + i * 0.25);
+      show(tl, tags[i], 2.4 + i * 0.25, 0.3);
+      gone(tl, tags[i], 6.4, 0.3);
+      tl.to(part.el, { x: 0, y: 0, duration: 0.35, ease: 'back.in(1.5)' }, 6.8 + i * 0.3);
+    });
+    tl.to(m.body, { stroke: '#ffc247', duration: 0.3 }, 7.8);
+    labelAt(8.2);
+  },
+
+  // A price tag swings onto the machine. A "SOLD" stamp lands.
+  '4.11': ({ svg, tl, cue }) => {
+    const m = machine(svg, CX, 300, 640, 260);
+    tl.from(m.el, { autoAlpha: 0, duration: 0.4 }, 0);
+
+    const price = g(svg);
+    line(price, 1120, 175, 1210, 250, {});
+    rect(price, 1160, 250, 300, 90, { rx: 10, cls: 'solid accent' });
+    circle(price, 1210, 268, 5, {});
+    text(price, 1310, 318, '$380 million', { 'font-size': 34, 'font-weight': 700 });
+    gsap.set(price, { rotation: -80, svgOrigin: '1120 175', autoAlpha: 0 });
+    tl.set(price, { autoAlpha: 1 }, 2.2);
+    tl.to(price, { rotation: 0, duration: 1.6, ease: 'elastic.out(1, 0.45)' }, 2.2);
+
+    const stamp = g(svg);
+    rect(stamp, CX - 190, 235, 380, 130, { rx: 12, 'stroke-width': 8, stroke: 'var(--bad)' });
+    const word = text(stamp, CX, 335, 'SOLD', { 'font-size': 100, 'font-weight': 800 });
+    word.style.fill = 'var(--bad)';
+    gsap.set(stamp, { rotation: -10, svgOrigin: `${CX} 300`, autoAlpha: 0, scale: 3 });
+    cue(1, 4.2);
+    tl.to(stamp, { autoAlpha: 1, scale: 1, duration: 0.25, ease: 'power3.in' }, 5.4);
+  },
+};

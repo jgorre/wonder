@@ -1,0 +1,125 @@
+import { gsap } from 'gsap';
+import type { SceneContext, TouchHandle } from '../types';
+import { bigNumberWords, clamp, h } from '../util';
+import { createSlider } from './slider';
+
+/**
+ * Guess-then-reveal on a logarithmic slider.
+ *
+ * The viewer drags to a guess and locks it in; the answer is then revealed on the same
+ * scale, with a line left where the guess landed. There is no right or wrong, no score:
+ * the point is to commit to a number before seeing the real one.
+ */
+export interface GuessRevealOptions {
+  x: number;
+  y: number;
+  w: number;
+  min: number;
+  max: number;
+  answer: number;
+  /** The reveal as it should be written, e.g. "336,000,000,000." */
+  answerText: string;
+  /** Tick labels on the scale. */
+  ticks: { value: number; label: string }[];
+  /** How a guess is written while dragging. Default: "32 million". */
+  format?: (n: number) => string;
+  strings?: Partial<typeof defaults>;
+  onGuess?(n: number): void;
+  onReveal?(guess: number): void;
+}
+
+const defaults = {
+  prompt: 'Drag to guess',
+  commit: 'Lock in',
+  yourGuess: 'your guess',
+  aria: 'Your guess',
+};
+
+export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHandle {
+  const s = { ...defaults, ...o.strings };
+  const format = o.format ?? bigNumberWords;
+  const lo = Math.log10(o.min);
+  const hi = Math.log10(o.max);
+  const toValue = (v: number) => 10 ** (lo + v * (hi - lo));
+  const toPos = (n: number) => clamp((Math.log10(n) - lo) / (hi - lo));
+
+  let guessed = false;
+  let revealed = false;
+
+  const box = h('div', 'kit-guess', ctx.overlay);
+  box.style.left = `${o.x}px`;
+  box.style.top = `${o.y}px`;
+  box.style.width = `${o.w}px`;
+
+  const readout = h('div', 'kit-guess-readout', box, s.prompt);
+  const answer = h('div', 'kit-guess-answer', box, o.answerText);
+  gsap.set(answer, { autoAlpha: 0 });
+
+  const slider = createSlider(box, {
+    x: 0,
+    y: 150,
+    w: o.w,
+    value: 0.5,
+    ariaLabel: s.aria,
+    ticks: o.ticks.map((t) => ({ at: toPos(t.value), label: t.label })),
+    onInput: (v) => {
+      guessed = true;
+      readout.textContent = format(toValue(v));
+      readout.classList.add('has-guess');
+      button.disabled = false;
+      o.onGuess?.(toValue(v));
+    },
+  });
+
+  const button = h('button', 'kit-button', box, s.commit);
+  button.style.top = '250px';
+  button.disabled = true;
+  button.addEventListener('click', () => {
+    button.blur();
+    reveal();
+  });
+
+  function reveal(): boolean {
+    if (!guessed || revealed) return false;
+    revealed = true;
+    const guess = toValue(slider.get());
+    slider.lock();
+    button.disabled = true;
+    const guessMark = slider.mark(slider.get(), s.yourGuess, 'guess');
+    const answerMark = slider.mark(toPos(o.answer), '', 'answer');
+    readout.textContent = `${s.yourGuess}: ${format(guess)}`;
+    readout.classList.add('settled');
+    ctx.run(() => {
+      gsap.to(button, { autoAlpha: 0, duration: 0.2 });
+      gsap.from(guessMark, { autoAlpha: 0, duration: 0.3 });
+      gsap.from(answerMark, { autoAlpha: 0, scaleY: 0, duration: 0.5, delay: 0.3, ease: 'back.out(2)' });
+      gsap.fromTo(
+        answer,
+        { autoAlpha: 0, scale: 0.8 },
+        { autoAlpha: 1, scale: 1, duration: 0.7, delay: 0.5, ease: 'power3.out' },
+      );
+    });
+    o.onReveal?.(guess);
+    return true;
+  }
+
+  return {
+    nudge: (dir) => {
+      if (!slider.locked()) slider.set(slider.get() + dir * 0.02);
+    },
+    commit: reveal,
+    demo: (p) => {
+      if (revealed) return;
+      if (p > 0) slider.set(0.32 + 0.3 * p);
+      if (p >= 1) {
+        reveal();
+        gsap.getTweensOf([answer, button]).forEach((t) => t.progress(1));
+        box.querySelectorAll('.kit-slider-mark').forEach((mk) => gsap.getTweensOf(mk).forEach((t) => t.progress(1)));
+      }
+    },
+    destroy: () => {
+      slider.destroy();
+      box.remove();
+    },
+  };
+}

@@ -1,0 +1,26 @@
+{
+  "name": "explainers",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "check:script": "tsx scripts/check-script.ts",
+    "shots": "tsx scripts/capture.ts",
+    "walkthrough": "tsx scripts/walkthrough.ts",
+    "check": "npm run typecheck && npm run check:script && npm run walkthrough"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,95 @@
+import './style.css';
+import { Player, type ShowMode } from './engine/player';
+import { renderHome } from './home';
+import { findTopic, topics } from './topics';
+
+/**
+ * Routes (hash-based, so the build works from any static host):
+ *   #/                      topic list
+ *   #/<slug>                a topic, from its first shot
+ *   #/<slug>/<shot>         a shot, e.g. #/ai-chip/4.5
+ * Options for looking at a single frame:
+ *   ?t=end | ?t=2.5         freeze the shot at its end or at a time in seconds
+ *   ?demo=0.5               put its touch moment in a sample state
+ *   ?hud=0                  hide words and chrome      ?debug=1  show the script's Screen line
+ */
+const app = document.getElementById('app')!;
+let player: Player | null = null;
+let playerSlug = '';
+let disposeHome: (() => void) | null = null;
+
+function parseHash() {
+  const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const [slug, shot] = path.split('/').filter(Boolean);
+  return { slug, shot, params: new URLSearchParams(query) };
+}
+
+function route() {
+  const { slug, shot, params } = parseHash();
+  const topic = slug ? findTopic(slug) : undefined;
+
+  if (!topic) {
+    player?.destroy();
+    player = null;
+    playerSlug = '';
+    disposeHome ??= renderHome(app, topics);
+    document.title = 'explainers';
+    return;
+  }
+
+  disposeHome?.();
+  disposeHome = null;
+  if (!player || playerSlug !== topic.content.slug) {
+    player?.destroy();
+    playerSlug = topic.content.slug;
+    player = new Player(app, topic, {
+      onExit: () => {
+        location.hash = '#/';
+      },
+      onShot: (id) => {
+        const target = `#/${playerSlug}/${id}`;
+        // replaceState: stepping through shots should not fill the browser history.
+        if (location.hash.split('?')[0] !== target) history.replaceState(null, '', target);
+      },
+    });
+    document.title = `${topic.content.title} · explainers`;
+  }
+
+  const index = shot ? Math.max(0, player.indexOf(shot)) : 0;
+  const t = params.get('t');
+  const mode: ShowMode = t === null ? 'play' : t === 'end' ? Number.MAX_VALUE : Number(t);
+  if (params.get('hud') === '0') player.setHud(false);
+  if (params.get('debug') === '1') player.setDebug(true);
+  player.show(index, mode);
+  const demo = params.get('demo');
+  if (demo !== null) player.demo(Number(demo));
+}
+
+window.addEventListener('hashchange', route);
+route();
+
+/** Hooks for the screenshot loop and the headless walkthrough (see /scripts). */
+const api = {
+  topics: () =>
+    topics.map((t) => ({
+      slug: t.content.slug,
+      title: t.content.title,
+      shots: t.content.chapters.flatMap((c) =>
+        c.shots.map((s) => ({ id: s.id, touch: s.touch?.kind ?? null, hasScene: !!s.sources || s.id in t.scenes })),
+      ),
+    })),
+  state: () => player?.state() ?? null,
+  /** Open a shot frozen at `at` seconds ('end' for its finished state). */
+  freeze: (id: string, at: number | 'end' = 'end') => {
+    if (!player) return null;
+    player.show(player.indexOf(id), at === 'end' ? Number.MAX_VALUE : at);
+    return player.state();
+  },
+  demo: (p: number) => player?.demo(p),
+};
+declare global {
+  interface Window {
+    __explainer: typeof api;
+  }
+}
+window.__explainer = api;
