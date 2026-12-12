@@ -26,11 +26,16 @@ import { createServer } from 'vite';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const reduced = args.includes('--reduced');
+const spike = args.includes('--spike');
 const [onlySlug, onlyShot] = args.filter((a) => !a.startsWith('--'));
 
 const FPS = 30;
-const SCALE = 0.1; // 1600x900 -> 160x90
-const CELL = 5; // 5 px of the small picture = 50 px of the stage
+// The style spike paints a full-size canvas every frame, which is slow to read back. Its painters
+// are resolution-independent, so it is checked at half size: the same picture, the same cells.
+const VIEW = spike ? { width: 800, height: 450 } : { width: 1600, height: 900 };
+// One cell is 50 px of the stage. The spike is sampled twice as finely (10 px a cell), because
+// halftone dots alias badly when a cell is averaged from only 25 samples.
+const CELL = spike ? 10 : 5;
 const SWING = 0.1;
 const MAX_FLASHES = 3;
 /**
@@ -104,7 +109,7 @@ await server.listen();
 const base = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();
 const context = await browser.newContext({
-  viewport: { width: 1600, height: 900 },
+  viewport: VIEW,
   deviceScaleFactor: 1,
   reducedMotion: reduced ? 'reduce' : 'no-preference',
 });
@@ -114,7 +119,7 @@ const cdp: CDPSession = await context.newCDPSession(page);
 const grab = async () => {
   const { data } = await cdp.send('Page.captureScreenshot', {
     format: 'png',
-    clip: { x: 0, y: 0, width: 1600, height: 900, scale: SCALE },
+    clip: { x: 0, y: 0, ...VIEW, scale: (32 * CELL) / VIEW.width },
   });
   return cellLuminance(PNG.sync.read(Buffer.from(data, 'base64')));
 };
@@ -126,7 +131,20 @@ interface Target {
 }
 
 const targets: Target[] = [];
-{
+if (spike) {
+  // The style spike: every direction's version of every shot.
+  await page.goto(`${base}#/spike`);
+  await page.waitForFunction(() => window.__spike?.ready());
+  for (const item of await page.evaluate(() => window.__spike.list())) {
+    if (onlySlug && item.direction !== onlySlug) continue;
+    if (onlyShot && item.shot !== onlyShot) continue;
+    targets.push({
+      name: `spike ${item.name} ${item.shot}`,
+      open: () => page.evaluate(([d, sh]) => window.__spike.solo(d, sh), [item.direction, item.shot]),
+      seek: (t) => page.evaluate((at) => window.__spike.seek(at), t),
+    });
+  }
+} else {
   await page.goto(`${base}#/`);
   await page.waitForFunction(() => !!window.__explainer);
   const topics = await page.evaluate(() => window.__explainer.topics());
@@ -168,6 +186,7 @@ for (const target of targets) {
   let worstAt = 0;
   let mostInOneCell = 0;
   let busiest = 0;
+  let busiestAt = 0;
   for (let t = 0; t <= duration; t += 1 / FPS) {
     let cells = 0;
     perCell.forEach((times, c) => {
@@ -175,6 +194,7 @@ for (const target of targets) {
       if (n > mostInOneCell) {
         mostInOneCell = n;
         busiest = c;
+        busiestAt = t;
       }
       if (n > MAX_FLASHES) cells++;
     });
@@ -183,10 +203,16 @@ for (const target of targets) {
       worstAt = t;
     }
   }
+  if (args.includes('--trace')) {
+    // The busiest cell's luminance, frame by frame, around the worst moment: what is actually flashing.
+    const from = Math.max(0, Math.round((busiestAt - 0.2) * FPS));
+    const to = Math.min(frames, from + Math.round(1.5 * FPS));
+    console.log(`  cell ${busiest} from ${(from / FPS).toFixed(2)}s: ` + series[busiest].slice(from, to).map((v) => v.toFixed(2)).join(' '));
+  }
   worstOverall = Math.max(worstOverall, mostInOneCell);
   const bad = worstCells > AREA_CELLS;
   if (bad) failures++;
-  if (bad || onlyShot || mostInOneCell > MAX_FLASHES)
+  if (bad || onlyShot || spike || mostInOneCell > MAX_FLASHES)
     console.log(
       `${bad ? '✗' : '✓'} ${target.name}: at most ${mostInOneCell} flash(es) a second in any one cell` +
         (worstCells ? `; ${worstCells} cell(s) over the limit around ${worstAt.toFixed(1)}s` : '') +

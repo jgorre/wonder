@@ -3,6 +3,8 @@
  *
  *   npm run walkthrough            (all topics)
  *   npm run walkthrough ai-chip
+ *   npm run walkthrough -- --reduced     the same, as someone who asked their system for reduced motion
+ *   npm run walkthrough -- --mobile      the same, on a phone-sized portrait screen
  *
  * In a real browser, at real speed, it:
  *   1. steps forward through every shot with the right arrow (at most two presses a shot),
@@ -18,7 +20,10 @@ import { chromium, type Page } from '@playwright/test';
 import { createServer } from 'vite';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const only = process.argv[2];
+const argv = process.argv.slice(2);
+const only = argv.find((a) => !a.startsWith('--'));
+const reduced = argv.includes('--reduced');
+const mobile = argv.includes('--mobile');
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5198, hmr: false, watch: null } });
 await server.listen();
@@ -38,7 +43,11 @@ const state = (page: Page) => page.evaluate(() => window.__explainer.state()!);
 const settle = (page: Page) => page.waitForTimeout(60);
 
 async function open(slug: string, shot?: string) {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  const page = await browser.newPage({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 900 },
+    deviceScaleFactor: mobile ? 2 : 1,
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {

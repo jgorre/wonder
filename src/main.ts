@@ -9,6 +9,7 @@ import { findTopic, topics } from './topics';
  *   #/                      topic list
  *   #/<slug>                a topic, from its first shot
  *   #/<slug>/<shot>         a shot, e.g. #/ai-chip/4.5
+ *   #/spike                 the style spike: three visual directions side by side
  * Options for looking at a single frame:
  *   ?t=end | ?t=2.5         freeze the shot at its end or at a time in seconds
  *   ?demo=0.5               put its touch moment in a sample state
@@ -26,8 +27,28 @@ function parseHash() {
   return { slug, shot, params: new URLSearchParams(query) };
 }
 
+let disposeSpike: (() => void) | null = null;
+
 function route() {
   const { slug, shot, params } = parseHash();
+  // The style spike is a comparison tool, not a topic. It loads only when asked for.
+  if (slug === 'spike') {
+    player?.destroy();
+    player = null;
+    playerSlug = '';
+    disposeHome?.();
+    disposeHome = null;
+    document.title = 'Style spike · explainers';
+    if (!disposeSpike) {
+      disposeSpike = () => {};
+      void import('./spike/index').then((m) => {
+        if (disposeSpike) disposeSpike = m.renderSpike(app);
+      });
+    }
+    return;
+  }
+  disposeSpike?.();
+  disposeSpike = null;
   const topic = slug ? findTopic(slug) : undefined;
   if (params.has('rm')) setReducedMotion(params.get('rm') === '1');
 
