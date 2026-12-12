@@ -123,7 +123,7 @@ I am fairly confident in this, more than I was in round one's recommendation. Th
 ## Notes that apply to both
 
 - **Text on screen.** The range tests are not from a script. Their caption is your brief, word for word, marked "Range test"; the only labels are `deposits` and `loans`. There are no numbers or claims.
-  - "Deposits in, loans out" is the textbook simplification of what banks do, and economists argue about it. It is fine as a style test. **A real bank topic would have to research this properly before any of it went on screen.**
+  - "Deposits in, loans out" is the textbook simplification of what banks do. It is fine as a style test, but **it is not what a real bank topic should show.** The bank topic's own groundwork (`topics/bank/00-02-groundwork.md`, drafted separately the same day) records the Bank of England's view that this story is mostly wrong: a loan creates a new deposit. The real topic's picture would be a different one.
 - **People** are kept abstract, per the bible: pegs with a head (Diorama), silhouettes (Lumen).
 - **Flash safety.** All eleven shots pass `npm run check:flash -- --spike` (at most three flashes a second in any one place). The one failure this round was the first version of C+ (above), now fixed.
 - **Paint cost** per frame at 1600×900 on this laptop, in milliseconds (typical / worst). The budget at 60 frames a second is about 16 ms. Both styles are cheap everywhere; the Diorama cattle drive is the heaviest thing here (about 500 small boxes and their shadows) and is still well inside the budget.

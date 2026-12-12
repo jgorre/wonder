@@ -11,6 +11,7 @@ export function renderHome(host: HTMLElement, topics: Topic[]): () => void {
   h('p', 'home-note', root, 'Working name. Animatic build: rough visuals, real words and pacing.');
   const list = h('ul', 'home-topics', root);
   for (const t of topics) {
+    if (t.content.hidden) continue;
     const li = h('li', '', list);
     const a = h('a', 'home-topic', li);
     a.href = `#/${t.content.slug}`;

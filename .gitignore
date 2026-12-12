@@ -3,3 +3,11 @@ dist/
 shots/
 .DS_Store
 *.log
+
+# Recordings are never committed: they are large, and they can be made again at any time
+# (npm run spike:export -- --video). Stills are fine. `npm run check` enforces this.
+*.webm
+*.mp4
+*.mov
+*.mkv
+docs/**/video/

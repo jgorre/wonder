@@ -1,6 +1,6 @@
 # 001: Stack
 
-Date: 2026-12-12. Status: accepted for the animatic; revisit after the style spike.
+Date: 2026-12-12. Status: accepted. One part has changed since: after the style spike, real scenes are painted on canvas, not SVG. See [002](002-canvas.md). The animatic's placeholder scenes still use SVG as described here.
 
 ## Decision
 

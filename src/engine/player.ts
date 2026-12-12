@@ -13,6 +13,7 @@ import {
 import { h, hashString, prng, readTime, splitSentences } from './util';
 import { fallbackScene, sourcesScene } from './scenes';
 import { prefersReducedMotion } from './motion';
+import { CanvasSurface, type PaintStats } from './canvas';
 
 /**
  * The player: one topic, stepped through shot by shot.
@@ -25,6 +26,9 @@ import { prefersReducedMotion } from './motion';
  *  - Up/down and Enter belong to the current touch moment, if there is one.
  *  - Every shot is rebuilt from scratch and is a pure function of time, so any shot can be
  *    opened, sought and photographed on its own (the screenshot loop depends on this).
+ *  - A canvas scene is painted by the engine, not by itself: once when the shot is shown,
+ *    then on every frame in which its timeline (or its ambient clock, or its touch moment)
+ *    moved, and never otherwise. A finished shot costs nothing.
  */
 
 interface FlatShot {
@@ -50,6 +54,14 @@ interface Mounted {
    */
   steps: { at: number; show: number }[];
   stepper: Timeline | null;
+  /** The canvas this shot paints on, if its scene asked for one. */
+  surface: CanvasSurface | null;
+  /** True if the scene has motion that outlives its timeline (driven by `life`). */
+  ambient: boolean;
+  /** Seconds the shot has been on screen (see Frame.life). */
+  life: number;
+  /** What the last painted frame showed, to skip frames in which nothing moved. */
+  painted: { t: number; life: number };
 }
 
 export type ShowMode = 'play' | 'end' | number;
@@ -63,6 +75,8 @@ export interface PlayerState {
   wordsDone: number;
   ready: boolean;
   touch: string | null;
+  /** What the shot's picture is drawn on. */
+  surface: 'canvas' | 'svg';
 }
 
 export class Player {
@@ -84,6 +98,8 @@ export class Player {
   private shownChapter = -1;
   private debug = false;
   private frozen = false;
+  /** CSS pixels per stage unit, as last fitted to the window. */
+  private scale = 1;
   private downOnInteractive = false;
   private disposers: (() => void)[] = [];
 
@@ -121,7 +137,13 @@ export class Player {
       wordsDone: m.wordsDone,
       ready: m.tl.progress() >= 1,
       touch: shot.touch ? shot.touch.kind : null,
+      surface: m.surface ? 'canvas' : 'svg',
     };
+  }
+
+  /** How long the current shot's canvas frames took to paint (the performance check). */
+  paintStats(reset = false): PaintStats | null {
+    return this.current?.surface?.stats(reset) ?? null;
   }
 
   /** Show a shot. 'play' runs it from the start, 'end' shows its finished state, a number freezes it at that second. */
@@ -151,8 +173,12 @@ export class Player {
     if (mode === 'play') {
       if (reduced) this.playStepped(m);
       else m.tl.play(0);
-    } else if (mode === 'end') m.tl.progress(1);
-    else this.seek(mode);
+    } else if (mode === 'end') {
+      m.tl.progress(1);
+      m.life = m.tl.duration();
+    } else this.seek(mode);
+    // Paint now, not on the next tick: a shot must never show an empty canvas.
+    this.paintShot(m, true);
 
     this.updateChrome();
     this.opts.onShot?.(this.flat[index].shot.id);
@@ -163,10 +189,11 @@ export class Player {
    * when its sentence would have (so the pace of reading is unchanged), with a soft fade between.
    */
   private playStepped(m: Mounted) {
-    const picture = m.layer.querySelector('svg.scene');
+    const picture = [m.layer.querySelector('svg.scene'), m.surface?.el].filter((e) => !!e);
     const go = (k: number) => {
       m.tl.pause().totalTime(m.steps[k].show, false);
-      if (k > 0 && picture) gsap.fromTo(picture, { opacity: 0.4 }, { opacity: 1, duration: 0.5, ease: 'power1.out', overwrite: true });
+      this.paintShot(m, true);
+      if (k > 0) gsap.fromTo(picture, { opacity: 0.4 }, { opacity: 1, duration: 0.5, ease: 'power1.out', overwrite: true });
     };
     go(0);
     m.stepper = gsap.timeline();
@@ -185,6 +212,25 @@ export class Player {
     // suppressEvents=false: scenes draw from onUpdate, so a seek must fire it.
     m.tl.pause().totalTime(Math.min(time, m.tl.duration()), false);
     for (const loop of m.loops) loop.pause().totalTime(time, false);
+    // A frozen frame is always the same frame: the ambient clock reads the same as the timeline.
+    m.life = m.tl.time();
+    this.paintShot(m, true);
+  }
+
+  /**
+   * Paint a shot's canvas if it has one and anything it shows has changed. `force` paints
+   * regardless (a seek, a first frame).
+   */
+  private paintShot(m: Mounted, force = false) {
+    const surface = m.surface;
+    if (!surface) return;
+    const resized = surface.fit(this.scale);
+    const t = m.tl.time();
+    const moved = t !== m.painted.t || (m.ambient && m.life !== m.painted.life);
+    if (!force && !resized && !surface.dirty && !moved) return;
+    m.painted = { t, life: m.life };
+    // Only a shot that is playing live may trade sharpness for speed: photographs are always full size.
+    surface.paint({ t, duration: m.tl.duration(), life: m.life, scale: this.scale, reduced: prefersReducedMotion() }, !this.frozen && !force);
   }
 
   /** Put the current touch moment in a representative state (screenshot loop). */
@@ -347,7 +393,12 @@ export class Player {
       this.next();
     };
     const onResize = () => this.fit();
-    const tick = () => this.onTick();
+    const tick = (_time: number, deltaMs: number) => this.onTick(deltaMs);
+    // Text painted before its font arrived is in the wrong font: paint again when fonts land.
+    const onFonts = () => {
+      if (this.current?.surface) this.current.surface.dirty = true;
+    };
+    document.fonts?.addEventListener?.('loadingdone', onFonts);
 
     window.addEventListener('keydown', onKey);
     this.root.addEventListener('pointerdown', onDown, true);
@@ -358,6 +409,7 @@ export class Player {
       () => window.removeEventListener('keydown', onKey),
       () => window.removeEventListener('resize', onResize),
       () => gsap.ticker.remove(tick),
+      () => document.fonts?.removeEventListener?.('loadingdone', onFonts),
     );
   }
 
@@ -367,7 +419,10 @@ export class Player {
     const portrait = vw < vh;
     this.root.classList.toggle('portrait', portrait);
     const s = portrait ? vw / STAGE_W : Math.min(vw / STAGE_W, vh / STAGE_H);
+    this.scale = s;
     this.root.style.setProperty('--s', String(s));
+    // A resized or rotated window needs a canvas of a new size, painted straight away.
+    if (this.current) this.paintShot(this.current);
   }
 
   private stageScale(): number {
@@ -410,10 +465,23 @@ export class Player {
       cut: false,
       steps: [],
       stepper: null,
+      surface: null,
+      ambient: false,
+      life: 0,
+      painted: { t: -1, life: -1 },
     };
 
     const ctx: SceneContext = {
       shot,
+      paint: (painter, opts = {}) => {
+        m.surface ??= new CanvasSurface(layer, shot.screen);
+        m.surface.add(painter);
+        if (opts.ambient) m.ambient = true;
+        if (opts.seconds && tl.duration() < opts.seconds) tl.add(() => {}, opts.seconds);
+      },
+      repaint: () => {
+        if (m.surface) m.surface.dirty = true;
+      },
       svg,
       overlay,
       tl,
@@ -492,6 +560,7 @@ export class Player {
     m.gctx.kill();
     m.touch?.destroy();
     for (const fn of m.cleanups) fn();
+    m.surface?.destroy();
     m.layer.remove();
     m.wordsEl.remove();
   }
@@ -547,9 +616,12 @@ export class Player {
       .to(this.chapterCard, { autoAlpha: 0, duration: 0.6 }, 3.2);
   }
 
-  private onTick() {
+  private onTick(deltaMs: number) {
     const m = this.current;
     if (!m) return;
+    // The ambient clock runs only for a shot that is live: not frozen, not under reduced motion.
+    if (m.ambient && !this.frozen && !prefersReducedMotion()) m.life += deltaMs / 1000;
+    this.paintShot(m);
     const done = m.tl.progress() >= 1;
     this.nextBtn.classList.toggle('ready', done && m.index < this.flat.length - 1);
     if (this.debug) {

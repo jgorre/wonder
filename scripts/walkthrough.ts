@@ -71,7 +71,7 @@ async function drag(page: Page, to: number) {
   await settle(page);
 }
 
-async function run(slug: string, ids: string[], touch: Record<string, string>) {
+async function run(slug: string, ids: string[], touch: Record<string, string>, chapterStarts: string[]) {
   console.log(`\n${slug}: ${ids.length} shots`);
 
   // 1. forward with the keyboard
@@ -130,9 +130,11 @@ async function run(slug: string, ids: string[], touch: Record<string, string>) {
     await page.locator('.nav-next').click();
     await settle(page);
     check((await state(page)).id === ids[ids.length - 1], 'the next button should go forward one shot');
-    await page.locator('.chap').nth(2).click();
+    // Jump to the last chapter but one (or the last, in a short topic) by its marker.
+    const marker = Math.max(0, Math.min(2, chapterStarts.length - 1));
+    await page.locator('.chap').nth(marker).click();
     await settle(page);
-    check((await state(page)).id.startsWith('3.'), 'clicking a chapter marker should jump to that chapter');
+    check((await state(page)).id === chapterStarts[marker], 'clicking a chapter marker should jump to that chapter');
     console.log('  mouse (stage clicks, buttons, chapter markers): ok');
     check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
     await page.close();
@@ -141,7 +143,8 @@ async function run(slug: string, ids: string[], touch: Record<string, string>) {
   // 4. every touch moment: use it, then make sure next still works
   for (const [id, kind] of Object.entries(touch)) {
     const { page, errors } = await open(slug, id);
-    const next = ids[ids.indexOf(id) + 1];
+    // On a topic's last shot there is nowhere to go: next must simply do nothing.
+    const next = ids[ids.indexOf(id) + 1] ?? id;
     await page.waitForTimeout(1000); // let the short prompt finish appearing
 
     if (kind === 'guess-reveal') {
@@ -218,7 +221,8 @@ for (const t of topics) {
   if (only && t.slug !== only) continue;
   const touch: Record<string, string> = {};
   for (const s of t.shots) if (s.touch) touch[s.id] = s.touch;
-  await run(t.slug, t.shots.map((s) => s.id), touch);
+  const chapterStarts = t.shots.filter((s, i) => i === 0 || s.chapter !== t.shots[i - 1].chapter).map((s) => s.id);
+  await run(t.slug, t.shots.map((s) => s.id), touch, chapterStarts);
 }
 
 await browser.close();

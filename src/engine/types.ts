@@ -10,6 +10,7 @@
  * Everything else (navigation, keyboard, progress, chapter markers, words, the
  * touch-moment kit, the screenshot hooks) lives in the engine and is shared by all topics.
  */
+import type { Painter } from './canvas';
 
 /** Logical stage size. Every scene draws in these coordinates; the engine scales to fit. */
 export const STAGE_W = 1600;
@@ -26,6 +27,8 @@ export interface TopicContent {
   question: string;
   /** Shown on the ending card, e.g. "Last checked: December 2026." */
   lastChecked: string;
+  /** Not listed on the home page (the engine's self-test). Still reachable by its address. */
+  hidden?: boolean;
   chapters: ChapterContent[];
 }
 
@@ -97,7 +100,22 @@ export interface TouchHandle {
 
 export interface SceneContext {
   shot: ShotContent;
-  /** Fresh 1600x900 SVG for this shot. */
+  /**
+   * Paint this shot on a canvas: the surface for real scenes (decision 002). The painter
+   * draws one whole frame, in stage coordinates, from the moment it is given; the engine
+   * calls it whenever the shot's timeline moves. Call it more than once to stack layers.
+   *
+   *  - `seconds`: how long the shot lasts, for painters that read the time directly and
+   *    add no tweens of their own.
+   *  - `ambient`: keep painting after the timeline ends, for motion driven by `frame.life`.
+   */
+  paint(painter: Painter, opts?: { seconds?: number; ambient?: boolean }): void;
+  /** Ask for a fresh frame when something other than time changed (a touch moment moved). */
+  repaint(): void;
+  /**
+   * Fresh 1600x900 SVG for this shot, above the canvas. The animatic draws on it; canvas
+   * scenes use it for invisible shapes the viewer can point at (see the hover kit).
+   */
   svg: SVGSVGElement;
   /** Fresh HTML layer in the same 1600x900 coordinates, for kit widgets. */
   overlay: HTMLElement;

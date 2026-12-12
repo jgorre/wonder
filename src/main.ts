@@ -1,6 +1,7 @@
 import './style.css';
 import { Player, type ShowMode } from './engine/player';
 import { setReducedMotion } from './engine/motion';
+import { CanvasSurface } from './engine/canvas';
 import { renderHome } from './home';
 import { findTopic, topics } from './topics';
 
@@ -9,7 +10,8 @@ import { findTopic, topics } from './topics';
  *   #/                      topic list
  *   #/<slug>                a topic, from its first shot
  *   #/<slug>/<shot>         a shot, e.g. #/ai-chip/4.5
- *   #/spike                 the style spike: three visual directions side by side
+ *   #/spike                 the style spike: Lumen and Diorama side by side
+ *   #/engine-selftest       the engine's self-test for canvas scenes (dev server only)
  * Options for looking at a single frame:
  *   ?t=end | ?t=2.5         freeze the shot at its end or at a time in seconds
  *   ?demo=0.5               put its touch moment in a sample state
@@ -98,8 +100,9 @@ const api = {
     topics.map((t) => ({
       slug: t.content.slug,
       title: t.content.title,
-      shots: t.content.chapters.flatMap((c) =>
-        c.shots.map((s) => ({ id: s.id, touch: s.touch?.kind ?? null, hasScene: !!s.sources || s.id in t.scenes })),
+      hidden: !!t.content.hidden,
+      shots: t.content.chapters.flatMap((c, chapter) =>
+        c.shots.map((s) => ({ id: s.id, chapter, touch: s.touch?.kind ?? null, hasScene: !!s.sources || s.id in t.scenes })),
       ),
     })),
   state: () => player?.state() ?? null,
@@ -120,6 +123,12 @@ const api = {
     return player.state();
   },
   demo: (p: number) => player?.demo(p),
+  /** Canvas scenes: how long recent frames took to paint (the performance check). */
+  paint: (reset = false) => player?.paintStats(reset) ?? null,
+  /** Make every canvas paint take at least this long (the performance check's own test). */
+  handicap: (ms: number) => {
+    CanvasSurface.handicapMs = ms;
+  },
 };
 declare global {
   interface Window {

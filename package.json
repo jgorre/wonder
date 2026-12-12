@@ -11,8 +11,10 @@
     "check:script": "tsx scripts/check-script.ts",
     "shots": "tsx scripts/capture.ts",
     "walkthrough": "tsx scripts/walkthrough.ts",
-    "check": "npm run typecheck && npm run check:script && npm run walkthrough && npm run walkthrough -- --reduced && npm run walkthrough -- --mobile",
+    "check:repo": "tsx scripts/check-repo.ts",
+    "check": "npm run typecheck && npm run check:repo && npm run check:script && npm run walkthrough && npm run walkthrough -- --reduced && npm run walkthrough -- --mobile",
     "check:flash": "tsx scripts/check-flash.ts",
+    "check:perf": "tsx scripts/perf.ts",
     "spike:shots": "tsx scripts/spike-shots.ts",
     "spike:export": "tsx scripts/spike-export.ts"
   },

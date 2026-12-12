@@ -36,6 +36,10 @@ button { font: inherit; color: inherit; }
 .frame { position: relative; width: calc(1600px * var(--s)); height: calc(900px * var(--s)); overflow: hidden; background: var(--bg); }
 .stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform: scale(var(--s)); transform-origin: 0 0; }
 .layers, .layer, .overlay { position: absolute; inset: 0; }
+/* A canvas scene's picture: under the SVG (hit areas) and the overlay (kit widgets). */
+.scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* An invisible shape above a canvas picture that the viewer can point at (the hover kit). */
+.scene .hit { fill: transparent; stroke: none; pointer-events: all; }
 .overlay { pointer-events: none; }
 .overlay > * { pointer-events: auto; }
 

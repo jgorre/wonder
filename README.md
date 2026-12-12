@@ -29,7 +29,7 @@ Pictures land in `shots/<slug>/` (not committed). Open `shots/<slug>/index.html`
 npm run check
 ```
 
-Type-checks, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, labels, quoted on-screen text, source links), and clicks through each topic in a headless browser to prove navigation never sticks. It clicks through three times: normally, with reduced motion switched on, and on a phone-sized portrait screen.
+Type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, labels, quoted on-screen text, source links), and clicks through each topic in a headless browser to prove navigation never sticks. It clicks through three times: normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way.
 
 ```
 npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
@@ -40,9 +40,36 @@ npm run check:flash -- --spike     # every shot on the style spike page (add --t
 
 The flash check photographs each shot 30 times a second and fails if any part of the picture flashes more than three times in a second. Run it after touching anything that blinks, pulses or zooms past bright detail.
 
+```
+npm run check:perf                 # plays every shot in full and fails any that cannot hold 60 frames a second (takes about nine minutes)
+npm run check:perf -- ai-chip 4.5  # one shot
+npm run check:perf -- --seconds 4  # a quick look: the first four seconds of each shot
+npm run check:perf -- --throttle 4 # as if the processor were four times slower (for information)
+npm run check:perf -- --selftest   # proves the check fails a shot that is too slow
+```
+
+The performance check plays each shot the way a viewer gets it, at laptop size, and measures the time between frames and how long each canvas scene took to draw. The budget is in `src/engine/budget.ts` and explained in [`docs/decisions/002-canvas.md`](docs/decisions/002-canvas.md). Run it, and the flash check, before calling a shot done.
+
 Add `?rm=1` to any address to see it the way someone with reduced motion switched on would: each shot becomes a few still pictures, one per sentence, and nothing loops or slides.
 
 To look at a shot as it really plays (not frozen), at any second: `npx tsx scripts/peek.ts '#/ai-chip/4.5' 1 5 9 --reduced` (or `--mobile`).
+
+## Canvas scenes
+
+Real scenes are painted on a canvas ([decision 002](docs/decisions/002-canvas.md)). A scene hands the engine a painter, a function that draws one frame from nothing, and the engine does the rest:
+
+```ts
+'4.5': ({ paint, tl }) => {
+  const s = { glow: 0 };
+  tl.to(s, { glow: 1, duration: 2 });          // tween plain numbers on the shot's timeline...
+  paint((c, frame) => {                        // ...and draw from them, or from frame.t directly
+    c.fillStyle = `rgba(255, 194, 71, ${s.glow})`;
+    c.fillRect(0, 0, 1600, 900);
+  });
+},
+```
+
+The animatic's placeholder scenes still draw in SVG; both kinds run side by side. `#/engine-selftest` (dev server only) is a six-shot canvas topic that exercises every engine rule; it is hidden from the home page.
 
 ## The style spike
 
@@ -55,7 +82,9 @@ npm run spike:export -- --stills        # regenerate the stills and sheets in do
 
 ## Where things live
 
-- `src/engine/`: shared by all topics (player, navigation, progress, words, touch-moment kit).
+- `src/engine/`: shared by all topics (player, navigation, progress, words, touch-moment kit). `canvas.ts` is the surface scenes paint on, `draw.ts` the style-neutral drawing helpers, `budget.ts` the performance budget, `selftest/` the canvas self-test topic.
 - `topics/<slug>/`: one topic. The working files (`00` to `03`), `content.ts` (the topic as data) and `scenes/` (one function per shot).
 - `src/spike/`: the style spike (not part of any topic; safe to delete once a direction is chosen).
 - `docs/decisions/`: why things are the way they are.
+
+Recordings are never committed (`.gitignore`, enforced by `npm run check`). Stills are. To make the spike's recordings locally: `npm run spike:export -- --video`.
