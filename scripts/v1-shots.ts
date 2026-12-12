@@ -1,10 +1,13 @@
 /**
  * Screenshot loop for the v1 stills (#/spike, "v1 stills").
  *
- *   npm run v1:shots                 all three stills, into shots/v1/ (not committed)
+ *   npm run v1:shots                 round 2's three stills, into shots/v1/ (not committed)
  *   npm run v1:shots -- bank         one of them
  *   npm run v1:shots -- bank --clip 400,150,800,450   part of a frame, at twice the size
- *   npm run v1:shots -- --export     the PNGs, the benchmark and the tab, into docs/style-spike/v1/
+ *   npm run v1:shots -- --tab        the comparison tab, into shots/v1/
+ *   npm run v1:shots -- --export     the PNGs and the tab, into docs/style-spike/v1/round-2/
+ *
+ * Round 1's PNGs and the benchmark are already in docs/style-spike/v1/ and are left alone.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -29,19 +32,19 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 await page.goto(`${base}#/spike`);
 await page.waitForFunction(() => window.__spike?.ready());
-const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot === 'v1');
-const out = exporting ? join(root, 'docs', 'style-spike', 'v1') : join(root, 'shots', 'v1');
+const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot === 'v1' && l.direction.startsWith('v1:r2-'));
+const out = exporting ? join(root, 'docs', 'style-spike', 'v1', 'round-2') : join(root, 'shots', 'v1');
 mkdirSync(out, { recursive: true });
 
-for (const item of [...list, ...(exporting ? [{ direction: 'v1:bench' }] : [])]) {
-  const name = item.direction.replace('v1:', '');
+for (const item of args.includes('--tab') ? [] : list) {
+  const name = item.direction.replace('v1:r2-', '');
   if (!exporting && which !== 'all' && which !== name) continue;
   await page.evaluate((d) => window.__spike.solo(d, 'v1'), item.direction);
-  const file = join(out, `${name === 'bench' ? 'benchmark-lumen-4.5' : name}.png`);
+  const file = join(out, `${name}.png`);
   await page.screenshot(clip ? { path: file, clip: { x: clip[0], y: clip[1], width: clip[2], height: clip[3] } } : { path: file });
   console.log(file);
 }
-if (exporting) {
+if (exporting || args.includes('--tab')) {
   const p2 = await browser.newPage({ viewport: { width: 1720, height: 1100 }, deviceScaleFactor: 1 });
   await p2.goto(`${base}#/spike`);
   await p2.waitForFunction(() => window.__spike?.ready());

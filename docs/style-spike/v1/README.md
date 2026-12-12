@@ -2,9 +2,39 @@
 
 Three still frames to art direction v1 (`docs/art-direction.md`), with Lumen's 4.5 as the benchmark. No motion in this round.
 
-See them live: `npm run dev`, then `http://localhost:5173/#/spike` (the "v1 stills" tab; click a picture for full size). Re-render with `npm run v1:shots -- --export`.
+See them live: `npm run dev`, then `http://localhost:5173/#/spike` (the "v1 stills" tab; click a picture for full size). Re-render round 2 with `npm run v1:shots -- --export`.
 
-![The tab](tab.png)
+![The tab](round-2/tab.png)
+
+# Round 2: air
+
+Every frame now sits in one shared atmosphere layer, `src/engine/atmosphere.ts`: haze, guide rings, bokeh at two depths, dust, bloom and grain. A topic hands it a palette, a shot says where its light is. The tab shows each frame's round 1 and round 2 side by side under the benchmark.
+
+## Pilot 2.4 ([round-2/pilot-2.4.png](round-2/pilot-2.4.png))
+
+- **Improved:** no people. Seven warm lights, each with its own flare, against about 3,500 faint cool points whose light runs together in the middle.
+- **Improved:** the two halves now differ in kind (few and brilliant, many and faint), not only in count, and the warm/cool split does the labelling.
+- **Falls short:** seven lights stand for "a few dozen" in the words. The army's glow is soft where it should blaze, and still wants motion.
+
+## Pilot 6.3 ([round-2/pilot-6.3.png](round-2/pilot-6.3.png))
+
+- **Improved:** the towers are slimmer, stand on plinths, differ in height (8 to 13 floors) and have a few floors burning brighter, with violet light in every gap.
+- **Improved:** the chip's core is now clearly the hottest thing: the towers were dimmed so it wins, and its flare and bloom carry into the air.
+- **Falls short:** the towers' shadow sides are nearly flat, the guide rings on the ground are almost too faint to see, and "Three companies…" still has nothing on screen.
+
+## Bank ([round-2/bank.png](round-2/bank.png))
+
+- **Improved:** four blocks, not eight, and two labels, not four ("a new loan" and "a new deposit" are gone). It reads as two things glowing, not a table.
+- **Improved:** the 10,000 radiates: a warm fall-off, one long flare through both blocks, rings leaving. Gold stays gold (the fall-off is orange, so it no longer goes olive on the green).
+- **Falls short:** it is a glow, not yet a flash: calmer than "money from nothing" deserves. The old slabs are still plain rounded rectangles, and without the two dropped labels the frame no longer says which side is the loan.
+
+## The atmosphere layer
+
+- **Works:** the three frames now share one air, and the bank and chip palettes each tint it their own way. Paint cost is about 4 ms a frame at tab size, bloom included.
+- **Falls short of 4.5:** the benchmark's bokeh and rings are lit by one burst and feel caused by it; ours are placed, then lit. The warm accent orbs go muddy on dark blue.
+- **Untested:** drift. The layer takes a time and moves the orbs and dust, but this round is stills only.
+
+# Round 1
 
 ## 1. Pilot 2.4, straight-on ([pilot-2.4.png](pilot-2.4.png))
 

@@ -274,7 +274,7 @@ export function renderSpike(host: HTMLElement): () => void {
   const top = h('header', 'spike-top', root);
   const heading = h('div', 'spike-heading', top);
   h('h1', '', heading, 'Style spike');
-  h('p', '', heading, 'Art direction v1: three stills that show the idea, not the world. Then the earlier rounds.');
+  h('p', '', heading, 'Art direction v1: three stills that show the idea, not the world, in two rounds. Then the earlier rounds.');
   const shotTabs = h('div', 'spike-tabs', top);
   const shotButtons = TABS.map((id) => {
     const b = h('button', 'spike-tab', shotTabs);
@@ -336,8 +336,9 @@ export function renderSpike(host: HTMLElement): () => void {
     '<p>Click a picture, or press <b>1</b> to <b>9</b>, to see it full size; <b>0</b> or <b>Esc</b> to come back. The ranking and what still falls short are in <code>docs/style-spike/hero-bank/README.md</code>.</p>';
   const V1_NOTES =
     '<p><b>v1 stills.</b> Art direction v1: show the idea, not the world. Three still frames, no motion: a plain canvas, a handful of elements, light doing the work, a serif caption on a soft scrim. ' +
-    'Lumen&rsquo;s 4.5 sits first, as the benchmark. The bank line is a placeholder: that topic has no approved script yet.</p>' +
-    '<p>Click a picture, or press <b>1</b> to <b>4</b>, to see it full size; <b>0</b> or <b>Esc</b> to come back. What works and what doesn&rsquo;t is in <code>docs/style-spike/v1/README.md</code>.</p>';
+    'Lumen&rsquo;s 4.5 sits first, as the benchmark. Each row is one frame: round 1 on the left, round 2 on the right, where every frame sits in the engine&rsquo;s shared atmosphere layer (haze, guide rings, bokeh, bloom). ' +
+    'The bank line is a placeholder: that topic has no approved script yet.</p>' +
+    '<p>Click a picture, or press <b>1</b> to <b>7</b>, to see it full size; <b>0</b> or <b>Esc</b> to come back. What works and what doesn&rsquo;t is in <code>docs/style-spike/v1/README.md</code>.</p>';
   const foot = h('p', 'spike-foot', root);
   foot.innerHTML =
     '<b>1 2 3</b> one direction full size · <b>0</b> or <b>Esc</b> side by side · <b>← →</b> change tab · <b>space</b> play or pause · <b>r</b> restart. ' +
@@ -358,6 +359,8 @@ export function renderSpike(host: HTMLElement): () => void {
     if (view !== 'side' && !ids.includes(view)) view = 'side';
     const solo = view !== 'side';
     stageRow.classList.toggle('solo', solo);
+    // on the v1 tab the benchmark sits alone on top, and each row under it is one frame, before and after
+    stageRow.classList.toggle('pairs', v1 && !solo);
     stageRow.style.setProperty('--cols', solo ? '1' : v1 ? '2' : '3');
     frames = [];
     const cell = (id: string, title: string, note: string) => {
@@ -399,6 +402,7 @@ export function renderSpike(host: HTMLElement): () => void {
     if (view !== 'side' && !able.some((d) => d.id === view)) view = 'side';
     const dirs = view === 'side' ? able : able.filter((d) => d.id === view);
     stageRow.classList.toggle('solo', dirs.length === 1 && tab !== 'range');
+    stageRow.classList.remove('pairs');
     stageRow.style.setProperty('--cols', String(tab === 'range' && dirs.length === 1 ? 2 : dirs.length));
     frames = [];
     // One row per shot, one column per direction (the range tab has two rows).
