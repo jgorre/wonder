@@ -85,6 +85,16 @@ const api = {
     player.show(player.indexOf(id), at === 'end' ? Number.MAX_VALUE : at);
     return player.state();
   },
+  /** Play a shot in real time, entering from the previous shot the way a viewer would. */
+  play: (id: string) => {
+    if (!player) return null;
+    const i = player.indexOf(id);
+    if (i > 0) {
+      player.show(i - 1, 'end');
+      player.next();
+    } else player.show(0, 'play');
+    return player.state();
+  },
   demo: (p: number) => player?.demo(p),
 };
 declare global {

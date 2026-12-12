@@ -73,6 +73,8 @@ export class Player {
   private nextBtn!: HTMLButtonElement;
   private prevBtn!: HTMLButtonElement;
   private debugEl!: HTMLElement;
+  private chapterCard!: HTMLElement;
+  private shownChapter = -1;
   private debug = false;
   private frozen = false;
   private downOnInteractive = false;
@@ -194,6 +196,7 @@ export class Player {
     if (this.current) this.unmount(this.current);
     this.current = null;
     for (const d of this.disposers) d();
+    gsap.killTweensOf(this.chapterCard);
     this.root.remove();
   }
 
@@ -251,6 +254,7 @@ export class Player {
     });
 
     this.debugEl = h('div', 'debug', hud);
+    this.chapterCard = h('div', 'chapter-card', hud);
   }
 
   private bind() {
@@ -468,7 +472,9 @@ export class Player {
     const { shot, chapter } = this.flat[m.index];
     const c = this.topic.content.chapters[chapter];
     this.chapterLabel.textContent = `Chapter ${chapter + 1} · ${c.title}`;
-    this.shotLabel.textContent = shot.touch ? `${shot.id} · touch moment (optional)` : shot.id;
+    this.announceChapter(chapter);
+    this.shotLabel.replaceChildren(shot.id);
+    if (shot.touch) h('span', 'shot-label-touch', this.shotLabel, ' · touch moment (optional)');
     this.tickEls.forEach((t, i) => {
       t.classList.toggle('done', i < m.index);
       t.classList.toggle('current', i === m.index);
@@ -478,6 +484,23 @@ export class Player {
     this.nextBtn.disabled = m.index === this.flat.length - 1;
     this.root.classList.toggle('has-touch', !!shot.touch);
     this.debugEl.dataset.screen = shot.screen;
+  }
+
+  /** Chapter marker: entering a new chapter shows its title for a moment, without stopping anything. */
+  private announceChapter(chapter: number) {
+    const changed = chapter !== this.shownChapter;
+    this.shownChapter = chapter;
+    gsap.killTweensOf(this.chapterCard);
+    if (!changed || this.frozen) {
+      gsap.set(this.chapterCard, { autoAlpha: 0 });
+      return;
+    }
+    const c = this.topic.content.chapters[chapter];
+    this.chapterCard.replaceChildren(h('span', 'chapter-card-n', null, `Chapter ${chapter + 1}`), h('strong', '', null, c.title));
+    gsap
+      .timeline()
+      .fromTo(this.chapterCard, { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out' })
+      .to(this.chapterCard, { autoAlpha: 0, duration: 0.6 }, 3.2);
   }
 
   private onTick() {

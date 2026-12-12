@@ -6,6 +6,8 @@
  *   npm run shots -- <slug> 4.5 --frames 6   six evenly spaced frames through the shot (to judge motion)
  *   npm run shots -- <slug> --frames 3       three frames of every shot
  *   npm run shots -- <slug> --chapter 4      only one chapter
+ *   npm run shots -- <slug> 4.5 --live 8     play the shot in real time, entering from the shot
+ *                                            before it, and take eight frames (transitions, loops)
  *   npm run shots -- <slug> --sheets         also write contact sheets (6 frames per image)
  *   npm run shots -- <slug> --mobile         capture at a phone-sized portrait viewport instead
  *
@@ -27,10 +29,11 @@ const option = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--frames', '--chapter'].includes(args[i - 1])));
+const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--frames', '--chapter', '--live'].includes(args[i - 1])));
 const [slug, onlyShot] = positional;
 const frames = Number(option('frames') ?? 0);
 const mobile = flag('mobile');
+const live = Number(option('live') ?? 0);
 const chapter = option('chapter');
 const partial = !!onlyShot || !!chapter;
 
@@ -99,6 +102,17 @@ for (const shot of shots) {
     const t = (duration * (i + 0.5)) / frames;
     await page.evaluate(([id, at]) => window.__explainer.freeze(id as string, at as number), [shot.id, t]);
     await snap(`${shot.id}-f${i + 1}of${frames}.png`, `${shot.id} at ${t.toFixed(1)}s`);
+  }
+
+  if (live) {
+    // Real time, unfrozen: what a viewer actually sees, including the cut or fade in.
+    await page.evaluate((id) => window.__explainer.play(id), shot.id);
+    const started = Date.now();
+    for (let i = 0; i < live; i++) {
+      const at = i === 0 ? 0.15 : (duration * i) / (live - 1);
+      await page.waitForTimeout(Math.max(0, at * 1000 - (Date.now() - started)));
+      await snap(`${shot.id}-live${i + 1}of${live}.png`, `${shot.id} live at ${at.toFixed(1)}s`);
+    }
   }
 
   await page.evaluate((id) => window.__explainer.freeze(id, 'end'), shot.id);
