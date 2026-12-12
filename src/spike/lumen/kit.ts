@@ -27,60 +27,9 @@ export const L = {
 export const SANS = '"Sora Variable", system-ui, sans-serif';
 export const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
 
-/** A soft round light. Drawn additively, so several of them burn towards white. */
-export function glow(c: Ctx, x: number, y: number, r: number, color: string, a = 1) {
-  if (a <= 0.003 || r <= 0.2) return;
-  const sprite = cached(`lumen-glow-${color}`, () => {
-    const [cv, g] = offscreen(256, 256);
-    const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    // close to a gaussian: a hot centre and a very long, faint skirt
-    for (const [stop, alpha] of [[0, 1], [0.06, 0.82], [0.14, 0.52], [0.26, 0.28], [0.42, 0.13], [0.6, 0.05], [0.8, 0.014], [1, 0]])
-      grad.addColorStop(stop, rgba(color, alpha));
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 256, 256);
-    return cv;
-  });
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  c.globalAlpha *= clamp(a);
-  c.drawImage(sprite, x - r, y - r, r * 2, r * 2);
-  c.restore();
-}
-
-/**
- * Light with no source in it: lit dust, mist, the spill of a lamp on a wall. The same as
- * `glow` but with no hot centre, so a cloud of them reads as haze and not as a string of lamps.
- */
-export function haze(c: Ctx, x: number, y: number, rx: number, ry: number, color: string, a = 1) {
-  if (a <= 0.003 || rx <= 0.2 || ry <= 0.2) return;
-  const sprite = cached(`lumen-haze-${color}`, () => {
-    const [cv, g] = offscreen(256, 256);
-    const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    for (let i = 0; i <= 12; i++) {
-      const u = i / 12;
-      grad.addColorStop(u, rgba(color, (1 - u * u) ** 2));
-    }
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 256, 256);
-    return cv;
-  });
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  c.globalAlpha *= clamp(a);
-  c.drawImage(sprite, x - rx, y - ry, rx * 2, ry * 2);
-  c.restore();
-}
-
-/** A streak of light: a glow stretched along one axis (lens flare, beam, reflection). */
-export function streak(c: Ctx, x: number, y: number, rx: number, ry: number, color: string, a = 1, angle = 0) {
-  if (a <= 0.003) return;
-  c.save();
-  c.translate(x, y);
-  c.rotate(angle);
-  c.scale(rx / 100, ry / 100);
-  glow(c, 0, 0, 100, color, a);
-  c.restore();
-}
+// The soft lights began here; they are the house style's now and live with the engine.
+export { glow, haze, streak } from '../../engine/house';
+import { glow } from '../../engine/house';
 
 /** Night backdrop: a deep gradient, one large breath of violet, a vignette. Cached per size. */
 export function backdrop(c: Ctx, env: Env, tint = L.bg1, cx = 0.5, cy = 0.42) {

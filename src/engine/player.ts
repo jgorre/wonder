@@ -60,6 +60,10 @@ interface Mounted {
   ambient: boolean;
   /** Seconds the shot has been on screen (see Frame.life). */
   life: number;
+  /** The film's clock: like `life`, but carried on from the shot before (see Frame.film). */
+  film: number;
+  /** The look this shot asked the player to wear ('' for the animatic's plain one). */
+  look: string;
   /** What the last painted frame showed, to skip frames in which nothing moved. */
   painted: { t: number; life: number };
 }
@@ -159,14 +163,22 @@ export class Player {
     this.root.classList.toggle('frozen', this.frozen);
 
     if (old) {
+      // Playing on from the shot before: the film's clock does not start again.
+      if (mode === 'play' && index === old.index + 1) m.film = old.film;
       if (m.cut || this.frozen) {
         this.unmount(old);
       } else {
         this.leaving.push(old);
         old.tl.pause();
         gsap.to(old.wordsEl, { autoAlpha: 0, duration: 0.15, overwrite: true });
-        gsap.to(old.layer, { autoAlpha: 0, duration: 0.35, onComplete: () => this.dropLeaving() });
-        gsap.fromTo(m.layer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 });
+        if (m.surface) {
+          // A painted picture is opaque: it dissolves in over the old one, which stays whole
+          // beneath it until it is covered. (Fading both at once dips to the background halfway.)
+          gsap.fromTo(m.layer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: 'power1.inOut', onComplete: () => this.dropLeaving() });
+        } else {
+          gsap.to(old.layer, { autoAlpha: 0, duration: 0.35, onComplete: () => this.dropLeaving() });
+          gsap.fromTo(m.layer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 });
+        }
       }
     }
 
@@ -177,12 +189,13 @@ export class Player {
       else m.tl.play(0);
     } else if (mode === 'end') {
       m.tl.progress(1);
-      m.life = m.tl.duration();
+      m.life = m.film = m.tl.duration();
     } else this.seek(mode);
+    this.updateChrome();
+    this.fitWords(m);
     // Paint now, not on the next tick: a shot must never show an empty canvas.
     this.paintShot(m, true);
 
-    this.updateChrome();
     this.opts.onShot?.(this.flat[index].shot.id);
   }
 
@@ -215,7 +228,7 @@ export class Player {
     m.tl.pause().totalTime(Math.min(time, m.tl.duration()), false);
     for (const loop of m.loops) loop.pause().totalTime(time, false);
     // A frozen frame is always the same frame: the ambient clock reads the same as the timeline.
-    m.life = m.tl.time();
+    m.life = m.film = m.tl.time();
     this.paintShot(m, true);
   }
 
@@ -232,7 +245,7 @@ export class Player {
     if (!force && !resized && !surface.dirty && !moved) return;
     m.painted = { t, life: m.life };
     // Only a shot that is playing live may trade sharpness for speed: photographs are always full size.
-    surface.paint({ t, duration: m.tl.duration(), life: m.life, scale: this.scale, reduced: prefersReducedMotion() }, !this.frozen && !force);
+    surface.paint({ t, duration: m.tl.duration(), life: m.life, film: m.film, scale: this.scale, reduced: prefersReducedMotion() }, !this.frozen && !force);
   }
 
   /** Carry on from a frozen moment, in real time. */
@@ -410,6 +423,7 @@ export class Player {
     // Text painted before its font arrived is in the wrong font: paint again when fonts land.
     const onFonts = () => {
       if (this.current?.surface) this.current.surface.dirty = true;
+      if (this.current) this.fitWords(this.current);
     };
     document.fonts?.addEventListener?.('loadingdone', onFonts);
 
@@ -435,7 +449,22 @@ export class Player {
     this.scale = s;
     this.root.style.setProperty('--s', String(s));
     // A resized or rotated window needs a canvas of a new size, painted straight away.
-    if (this.current) this.paintShot(this.current);
+    if (this.current) {
+      this.fitWords(this.current);
+      this.paintShot(this.current);
+    }
+  }
+
+  /**
+   * A caption never runs to more than three lines. A look may set each sentence on its own
+   * line; if that would make a fourth, the words are marked `flow` and the look lets them run
+   * on as one paragraph instead.
+   */
+  private fitWords(m: Mounted) {
+    const el = m.wordsEl;
+    el.classList.remove('flow');
+    const line = parseFloat(getComputedStyle(el).lineHeight);
+    if (line > 0 && el.scrollHeight > line * 3.3) el.classList.add('flow');
   }
 
   private stageScale(): number {
@@ -481,6 +510,8 @@ export class Player {
       surface: null,
       ambient: false,
       life: 0,
+      film: 0,
+      look: '',
       painted: { t: -1, life: -1 },
     };
 
@@ -506,6 +537,15 @@ export class Player {
       },
       cut: () => {
         m.cut = true;
+      },
+      look: (name) => {
+        m.look = name;
+      },
+      lightChapter: (i, time) => {
+        const chap = this.chapEls[Math.max(0, Math.min(this.chapEls.length - 1, i))];
+        tl.fromTo(chap, { '--lit': 0 }, { '--lit': 1, duration: 0.3, ease: 'power2.out' }, time);
+        tl.to(chap, { '--lit': 0, duration: 1.6, ease: 'power1.inOut' }, time + 0.3);
+        m.cleanups.push(() => chap.style.removeProperty('--lit'));
       },
       loop: (vars = {}) => {
         // Loops are ambient motion (twinkles, drifts): under reduced motion they hold still.
@@ -609,6 +649,7 @@ export class Player {
     this.prevBtn.disabled = m.index === 0;
     this.nextBtn.disabled = m.index === this.flat.length - 1;
     this.root.classList.toggle('has-touch', !!shot.touch);
+    this.root.dataset.look = m.look;
     this.debugEl.dataset.screen = shot.screen;
   }
 
@@ -633,7 +674,10 @@ export class Player {
     const m = this.current;
     if (!m) return;
     // The ambient clock runs only for a shot that is live: not frozen, not under reduced motion.
-    if (m.ambient && !this.frozen && !prefersReducedMotion()) m.life += deltaMs / 1000;
+    if (m.ambient && !this.frozen && !prefersReducedMotion()) {
+      m.life += deltaMs / 1000;
+      m.film += deltaMs / 1000;
+    }
     this.paintShot(m);
     const done = m.tl.progress() >= 1;
     this.nextBtn.classList.toggle('ready', done && m.index < this.flat.length - 1);

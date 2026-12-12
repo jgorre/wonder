@@ -54,6 +54,19 @@ Add `?rm=1` to any address to see it the way someone with reduced motion switche
 
 To look at a shot as it really plays (not frozen), at any second: `npx tsx scripts/peek.ts '#/ai-chip/4.5' 1 5 9 --reduced` (or `--mobile`).
 
+To look at a shot's motion, frame by frame: `npx tsx scripts/strip.ts ai-chip 1.3 --n 16` makes one sheet of the shot frozen at sixteen moments (`--from 2 --to 4` for a closer look, `--at 5.2` for one full-size frame, `--demo 1` for a touch moment in use, `--mobile`, `--landscape`, `--reduced`).
+
+To watch a run of shots the way a viewer gets them, joins included: `npx tsx scripts/record.ts ai-chip 1.1 1.7 --guess` plays them in real time and writes a recording and a sheet of every join (the frame before each cut and the frames after) to `shots/rec/`. Recordings are not committed.
+
+## The house style in the engine
+
+Produced shots wear the house style ([`docs/art-direction.md`](docs/art-direction.md)); shots still waiting keep the animatic's plain look. A scene opts in with `ctx.look('house')`.
+
+- `src/engine/house.ts`: the drawing vocabulary (glow, haze, streak, spark, shade, the breathing camera, small-caps tags).
+- `src/engine/house.css`: the words, the chrome and the touch-moment kit in the house style. A topic supplies its palette as custom properties (`topics/ai-chip/look.css`) and its canvas colours and air in `look.ts`.
+- `frame.film` is a clock that runs on across a cut when the film is played forward, so drifting air, the camera and anything else alive do not jump at a join. `ctx.cut()` joins two shots on a matching picture; without it a shot dissolves in over the last one.
+- The pilot's dot-matrix world map (`topics/ai-chip/world.ts`) is made by `scripts/world-dots.ts` from Natural Earth's public-domain land outline.
+
 ## Canvas scenes
 
 Real scenes are painted on a canvas ([decision 002](docs/decisions/002-canvas.md)). A scene hands the engine a painter, a function that draws one frame from nothing, and the engine does the rest:

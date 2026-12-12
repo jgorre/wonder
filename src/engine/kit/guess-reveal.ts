@@ -21,6 +21,8 @@ export interface GuessRevealOptions {
   answerText: string;
   /** Tick labels on the scale. */
   ticks: { value: number; label: string }[];
+  /** Where the slider and the button sit, in stage units below the top of the moment's box. */
+  rows?: { slider: number; button: number };
   /** How a guess is written while dragging. Default: "32 million". */
   format?: (n: number) => string;
   strings?: Partial<typeof defaults>;
@@ -38,6 +40,7 @@ const defaults = {
 export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHandle {
   const s = { ...defaults, ...o.strings };
   const format = o.format ?? bigNumberWords;
+  const rows = o.rows ?? { slider: 150, button: 250 };
   const lo = Math.log10(o.min);
   const hi = Math.log10(o.max);
   const toValue = (v: number) => 10 ** (lo + v * (hi - lo));
@@ -57,7 +60,7 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
 
   const slider = createSlider(box, {
     x: 0,
-    y: 150,
+    y: rows.slider,
     w: o.w,
     value: 0.5,
     ariaLabel: s.aria,
@@ -72,7 +75,7 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
   });
 
   const button = h('button', 'kit-button', box, s.commit);
-  button.style.top = '250px';
+  button.style.top = `${rows.button}px`;
   button.disabled = true;
   button.addEventListener('click', () => {
     button.blur();
@@ -85,7 +88,8 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
     const guess = toValue(slider.get());
     slider.lock();
     button.disabled = true;
-    const guessMark = slider.mark(slider.get(), s.yourGuess, 'guess');
+    // the guess is written on its own mark, so the readout can step aside for the answer
+    const guessMark = slider.mark(slider.get(), `${s.yourGuess}: ${format(guess)}`, 'guess');
     const answerMark = slider.mark(toPos(o.answer), '', 'answer');
     readout.textContent = `${s.yourGuess}: ${format(guess)}`;
     readout.classList.add('settled');

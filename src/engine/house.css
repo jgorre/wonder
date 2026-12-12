@@ -1,0 +1,102 @@
+/*
+ * The house style (docs/art-direction.md, v1) for everything that is not the picture: the
+ * words, the chrome, the chapter title and the touch-moment kit.
+ *
+ * It applies while a shot that asked for it is on screen (`ctx.look('house')` sets
+ * data-look on the player). Shots that have not been produced yet keep the animatic's look.
+ *
+ * A topic supplies the palette as custom properties on `.player[data-topic='<slug>'][data-look='house']`:
+ *   --bg --ink --line --dim --faint --panel --accent   as in the animatic
+ *   --glow    the colour of light, as "r, g, b"
+ *   --halo    the colour of its wide skirt, as "r, g, b"
+ *   --scrim   the canvas's own dark, as "r, g, b"
+ */
+.player[data-look='house'] {
+  --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ------------------------------------------------------------ words: serif on a soft scrim */
+.player[data-look='house'] .words-box { top: calc(560 * var(--u)); background: linear-gradient(to bottom, rgba(var(--scrim), 0), rgba(var(--scrim), 0.5) 35%, rgba(var(--scrim), 0.86) 70%, rgba(var(--scrim), 0.95)); }
+/* Each sentence keeps to itself: short ones share a line, and a line never breaks mid-sentence unless it must. */
+.player[data-look='house'] .words { top: calc(206 * var(--u)); width: calc(1240 * var(--u)); transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.27em; font-family: var(--serif); font-weight: 420; font-size: calc(38 * var(--u)); line-height: 1.37; letter-spacing: -0.005em; color: var(--ink); text-shadow: 0 0 calc(16 * var(--u)) rgba(var(--scrim), 0.7); }
+.player[data-look='house'] .sentence { max-width: 100%; text-wrap: balance; }
+/* More than three lines that way (the player marks it): run on as one balanced paragraph. */
+.player[data-look='house'] .words.flow { display: block; text-align: center; text-wrap: balance; }
+.player[data-look='house'] .words.flow .sentence { display: inline; }
+.player[data-look='house'].portrait .words-box { background: none; }
+.player[data-look='house'].portrait .words { display: block; top: auto; transform: none; width: auto; font-size: 19px; line-height: 1.42; }
+.player[data-look='house'].portrait .words .sentence { display: inline; }
+
+/* ------------------------------------------------------------ chrome: quiet, lit by the same light */
+.player[data-look='house'] .chrome-labels { font-family: var(--sans); font-size: max(calc(13 * var(--u)), 10px); letter-spacing: 0.02em; color: var(--line); }
+.player[data-look='house'] .chapter-label { color: rgba(var(--glow), 0.82); }
+.player[data-look='house'] .shot-label { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.player[data-look='house'].has-touch .shot-label { color: var(--accent); }
+.player[data-look='house'] .nav { background: rgba(var(--scrim), 0.6); border: calc(1 * var(--u)) solid var(--dim); color: var(--ink); }
+.player[data-look='house'] .nav-next.ready { border-color: rgba(var(--glow), 0.9); color: var(--accent); animation: house-ready 2.6s ease-in-out infinite; }
+@keyframes house-ready { 50% { box-shadow: 0 0 calc(16 * var(--u)) rgba(var(--glow), 0.5); } }
+.player[data-look='house'] .progress { height: calc(4 * var(--u)); margin-bottom: calc(4 * var(--u)); }
+.player[data-look='house'] .chap { position: relative; }
+.player[data-look='house'] .tick { height: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--faint); }
+.player[data-look='house'] .tick.touch { background: var(--dim); }
+.player[data-look='house'] .tick.done { background: var(--line); }
+.player[data-look='house'] .tick.current { background: var(--ink); box-shadow: 0 0 calc(10 * var(--u)) rgba(var(--glow), 0.9); }
+/* A chapter marker a scene has lit (ctx.lightChapter). */
+.player[data-look='house'] .chap::after { content: ''; position: absolute; left: 0; right: 0; top: calc(6 * var(--u)); height: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: rgb(var(--glow)); box-shadow: 0 0 calc(10 * var(--u)) calc(1.5 * var(--u)) rgba(var(--glow), 0.7), 0 0 calc(30 * var(--u)) calc(5 * var(--u)) rgba(var(--halo), 0.55); opacity: var(--lit, 0); pointer-events: none; }
+
+.player[data-look='house'] .chapter-card { left: calc(48 * var(--u)); top: calc(40 * var(--u)); padding: 0; border: 0; background: none; text-shadow: 0 0 calc(18 * var(--u)) rgba(var(--scrim), 0.9); }
+.player[data-look='house'] .chapter-card-n { font: 600 calc(13 * var(--u)) var(--sans); letter-spacing: 0.24em; color: rgba(var(--glow), 0.75); margin-bottom: calc(6 * var(--u)); }
+.player[data-look='house'] .chapter-card strong { font: 440 calc(30 * var(--u)) var(--serif); letter-spacing: -0.005em; color: var(--ink); }
+.player[data-look='house'].portrait .chapter-card { left: 18px; top: auto; }
+
+/* ------------------------------------------------------------ the kit: made of light, not of controls */
+/* The slider is a hairline with a bead of light on it. */
+.player[data-look='house'] .kit-slider-track { top: 27px; height: 2px; border-radius: 1px; background: linear-gradient(to right, rgba(var(--glow), 0.1), rgba(var(--glow), 0.34) 12%, rgba(var(--glow), 0.34) 88%, rgba(var(--glow), 0.1)); }
+.player[data-look='house'] .kit-slider-fill { border-radius: 1px; background: linear-gradient(to right, rgba(var(--glow), 0), rgba(var(--glow), 0.95)); box-shadow: 0 0 10px rgba(var(--glow), 0.55); }
+.player[data-look='house'] .kit-slider-handle { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 0; background: radial-gradient(circle, #fff 0, #fff 28%, rgba(var(--glow), 0.95) 46%, rgba(var(--glow), 0) 72%); box-shadow: 0 0 14px 3px rgba(var(--glow), 0.85), 0 0 46px 12px rgba(var(--halo), 0.6); transition: transform 0.18s ease-out; }
+.player[data-look='house'] .kit-slider:hover:not(.locked) .kit-slider-handle, .player[data-look='house'] .kit-slider.dragging .kit-slider-handle { transform: scale(1.25); }
+.player[data-look='house'] .kit-slider:not(.locked):not(.dragging) .kit-slider-handle { animation: house-invite 2.8s ease-in-out infinite; }
+@keyframes house-invite { 50% { box-shadow: 0 0 18px 5px rgba(var(--glow), 0.95), 0 0 70px 22px rgba(var(--halo), 0.75); } }
+.player[data-look='house'] .kit-slider.locked .kit-slider-handle { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: rgba(var(--glow), 0.9); box-shadow: 0 0 8px rgba(var(--glow), 0.6); }
+.player[data-look='house'] .kit-slider.locked .kit-slider-fill { opacity: 0.35; }
+.player[data-look='house'] .kit-slider-tick { top: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(var(--glow), 0.75); box-shadow: 0 0 6px rgba(var(--glow), 0.5); }
+.player[data-look='house'] .kit-slider-tick span { top: 20px; font: 600 max(13px, calc(10px / var(--s))) var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--line); }
+/* (Small labels have a floor, max(…, 10px / --s): on a phone held sideways the stage is under half size.) */
+/* Where the guess landed: a quiet hairline. The answer: a blade of light. */
+.player[data-look='house'] .kit-slider-mark { top: -30px; width: 1px; height: 31px; margin-left: -0.5px; background: linear-gradient(to bottom, rgba(var(--glow), 0), rgba(var(--glow), 0.8)); }
+.player[data-look='house'] .kit-slider-mark span { padding-bottom: 7px; font: 600 max(12px, calc(10px / var(--s))) var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: rgba(var(--glow), 0.8); }
+.player[data-look='house'] .kit-slider-mark.answer { top: -76px; width: 3px; height: 84px; margin-left: -1.5px; border-radius: 2px; transform-origin: 50% 100%; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 45%, #fff 88%, rgba(255, 255, 255, 0)); box-shadow: 0 0 14px 2px rgba(var(--glow), 0.95), 0 0 44px 8px rgba(var(--halo), 0.8); }
+
+.player[data-look='house'] .kit-guess-readout { top: 34px; height: 60px; font: 420 50px/60px var(--serif); letter-spacing: -0.01em; color: var(--ink); text-shadow: 0 0 22px rgba(var(--halo), 0.9); }
+/* The prompt, before a guess: a label, not a number. */
+.player[data-look='house'] .kit-guess-readout:not(.has-guess) { font: 600 max(14px, calc(10.5px / var(--s)))/60px var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: rgba(var(--glow), 0.85); text-shadow: none; }
+.player[data-look='house'] .kit-guess-readout.has-guess { font-weight: 420; }
+/* After the reveal the guess is written on its mark, so the readout steps aside for the answer. */
+.player[data-look='house'] .kit-guess-readout.settled { opacity: 0; }
+.player[data-look='house'] .house-number { position: absolute; left: 0; width: 1600px; text-align: center; white-space: nowrap; pointer-events: none; }
+/* Its digits change every frame, so its wide halo is painted on the canvas beneath it instead of being a shadow that must be blurred again each time. */
+.player[data-look='house'] .overlay .house-number, .player[data-look='house'] div.house-number { text-shadow: 0 0 14px rgba(var(--glow), 0.6); will-change: transform, opacity; }
+.player[data-look='house'] .house-number-digits { position: relative; display: inline-block; }
+.player[data-look='house'] .house-number-sizer { visibility: hidden; }
+.player[data-look='house'] .house-number-live { position: absolute; right: 0; top: 0; }
+.player[data-look='house'] .kit-guess-answer { top: 6px; }
+.player[data-look='house'] .kit-guess-answer, .player[data-look='house'] .house-number { font: 440 96px/112px var(--serif); letter-spacing: -0.012em; font-variant-numeric: lining-nums tabular-nums; color: #fff; text-shadow: 0 0 16px rgba(var(--glow), 0.7), 0 0 56px rgba(var(--halo), 0.8), 0 0 120px rgba(var(--halo), 0.45); }
+.player[data-look='house'] .kit-button { padding: 11px 26px 10px; border: 1px solid rgba(var(--glow), 0.55); background: rgba(var(--glow), 0.07); color: var(--ink); font: 600 max(13px, calc(10px / var(--s))) var(--sans); letter-spacing: 0.24em; text-transform: uppercase; box-shadow: 0 0 22px rgba(var(--halo), 0.35); transition: background 0.2s, box-shadow 0.2s, opacity 0.3s; }
+/* (where the labels above it have grown to stay readable, it steps down to keep clear of them) */
+.player[data-look='house']:not(.portrait) .kit-button { margin-top: max(0px, calc(10px / var(--s) - 13px)); }
+.player[data-look='house'] .kit-button:disabled { opacity: 0.32; box-shadow: none; }
+.player[data-look='house'] .kit-button:hover:not(:disabled) { background: rgba(var(--glow), 0.18); box-shadow: 0 0 30px rgba(var(--halo), 0.7); }
+
+/* On a phone held upright the picture is a quarter of its laptop size: the same things, drawn larger. */
+.player[data-look='house'].portrait .kit-slider-handle { transform: scale(2.6); }
+.player[data-look='house'].portrait .kit-slider.locked .kit-slider-handle { transform: scale(2); }
+.player[data-look='house'].portrait .kit-slider-track { height: 5px; top: 25.5px; }
+.player[data-look='house'].portrait .kit-slider-tick { transform: scale(2.4); }
+.player[data-look='house'].portrait .kit-slider-tick span { transform: translateX(-50%) scale(0.4167); transform-origin: 50% 0; font-size: 34px; letter-spacing: 0.06em; top: 14px; }
+.player[data-look='house'].portrait .kit-slider-mark { width: 3px; }
+.player[data-look='house'].portrait .kit-slider-mark span { font-size: 34px; letter-spacing: 0.06em; }
+.player[data-look='house'].portrait .kit-guess-readout { top: 20px; font-size: 76px; }
+.player[data-look='house'].portrait .kit-guess-readout:not(.has-guess) { font-size: 36px; letter-spacing: 0.14em; }
+.player[data-look='house'].portrait .kit-guess-answer, .player[data-look='house'].portrait .house-number { font-size: 112px; }
+.player[data-look='house'].portrait .kit-button { font-size: 15px; transform: translate(-50%, 30px) scale(2.2); }

@@ -1,0 +1,243 @@
+/**
+ * 1.7: nobody builds this alone. The map's light goes out, the chip comes back to the middle
+ * of the frame, and divides into five stations on a faint chain: the five chapters ahead.
+ * On the last sentence a light runs the chain from idea to answer, and each station drops a
+ * light into its marker in the bar below, where it stays for the rest of the film.
+ */
+import type { Frame } from '../../../../src/engine/canvas';
+import { circle, ease, legible, lerp, rgba, seg, type Ctx } from '../../../../src/engine/draw';
+import { camera, glow, haze, rrect, SANS, tag, throughCamera } from '../../../../src/engine/house';
+import { LOW } from '../../../../src/engine/atmosphere';
+import { content } from '../../content';
+import { airAt, chapterAir, CHIP, CX, spark } from '../../look';
+import { picture16, SLOT, T16 } from './s16';
+
+/** When things happen, in seconds. */
+export const T17 = {
+  seconds: 11.4,
+  cues: [0.2, 2.9, 7.9],
+  /** The map goes out and the chip comes back to the middle. */
+  back: [0.35, 2.3],
+  /** The chip divides: five lights run out along the chain and open into stations. */
+  split: [2.9, 4.5],
+  open: 3.9,
+  /** Each station has its moment, in turn. */
+  turns: [5.0, 7.6],
+  /** A light runs the chain; each station drops one into its chapter marker. */
+  run: [8.1, 10.1],
+  fall: 0.95,
+};
+
+/** The five stations are chapters 2 to 6. */
+export const STATIONS = [1, 2, 3, 4, 5];
+const XS = [320, 560, 800, 1040, 1280];
+const Y = 292;
+const R = 54;
+const HOME = { x: CX, y: Y, size: 200 };
+/** When the running light reaches station `i`. */
+export const reach = (i: number) => lerp(T17.run[0], T17.run[1], i / (XS.length - 1));
+
+const hairline = (c: Ctx, a: number, w = 1.4) => {
+  c.strokeStyle = rgba(CHIP.pale, a);
+  c.lineWidth = w;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+};
+
+/** Each station's sign: a few hairlines, drawn around (0, 0). */
+const GLYPHS: ((c: Ctx) => void)[] = [
+  // the blueprint: a sheet with lines on it
+  (c) => {
+    rrect(c, -21, -16, 42, 32, 3);
+    c.stroke();
+    c.beginPath();
+    for (const [y, w] of [[-6, 13], [1, 13], [8, 7]]) {
+      c.moveTo(-13, y);
+      c.lineTo(-13 + w * 2, y);
+    }
+    c.stroke();
+  },
+  // the ingredients: a disc, and grains above it
+  (c) => {
+    c.beginPath();
+    c.ellipse(0, 9, 23, 8, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = c.strokeStyle;
+    for (const [x, y] of [[-11, -10], [0, -17], [10, -9], [-1, -5]]) {
+      circle(c, x, y, 1.9);
+      c.fill();
+    }
+  },
+  // the machine: a box, and the light inside it
+  (c) => {
+    rrect(c, -23, -15, 46, 30, 3);
+    c.stroke();
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      c.moveTo(Math.cos(a) * 3.5, Math.sin(a) * 3.5);
+      c.lineTo(Math.cos(a) * 9, Math.sin(a) * 9);
+    }
+    c.stroke();
+  },
+  // the factory: a saw-tooth roof
+  (c) => {
+    c.beginPath();
+    c.moveTo(-23, 16);
+    c.lineTo(-23, -3);
+    c.lineTo(-9, -15);
+    c.lineTo(-9, -3);
+    c.lineTo(5, -15);
+    c.lineTo(5, -3);
+    c.lineTo(19, -15);
+    c.lineTo(19, 16);
+    c.closePath();
+    c.stroke();
+  },
+  // not just one chip: a chip, and the stack beside it
+  (c) => {
+    rrect(c, -22, -9, 23, 23, 2.5);
+    c.stroke();
+    rrect(c, -15.5, -2.5, 10, 10, 1);
+    c.stroke();
+    for (const y of [-12, -4.5, 3, 10.5]) {
+      rrect(c, 8, y, 14, 4.5, 1);
+      c.stroke();
+    }
+  },
+];
+
+/**
+ * The chain of five stations. `out` runs the lights from the middle to their places, `open`
+ * turns each into a station, `heat(i)` is how brightly each burns just now (0 at rest).
+ * `named(i)` is how far each is named where there is only room for one name at a time.
+ */
+export function chain(c: Ctx, f: Frame, out: number, open: (i: number) => number, heat: (i: number) => number, named: (i: number) => number = heat) {
+  if (out <= 0) return;
+  const x = (i: number) => lerp(CX, XS[i], out);
+  // the chain itself: faint, and lost towards its ends
+  const line = c.createLinearGradient(x(0) - 90, 0, x(4) + 90, 0);
+  line.addColorStop(0, rgba(CHIP.line, 0));
+  line.addColorStop(0.12, rgba(CHIP.line, 0.5));
+  line.addColorStop(0.88, rgba(CHIP.line, 0.5));
+  line.addColorStop(1, rgba(CHIP.line, 0));
+  c.strokeStyle = line;
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(x(0) - 90 * out, Y);
+  c.lineTo(x(4) + 90 * out, Y);
+  c.stroke();
+
+  const size = legible(14.5, f, 10.5);
+  // On a small screen the names are too wide to sit side by side: every other one drops a
+  // line. On a phone held upright even that is too wide, so each station is named only
+  // while it is the one alight.
+  const stagger = size > 20;
+  const oneAtATime = size > 30;
+  XS.forEach((_, i) => {
+    const o = open(i);
+    const h = heat(i);
+    const px = x(i);
+    // the light it is made of
+    haze(c, px, Y, R * 2.6, R * 2.6, CHIP.violet, (0.2 + 0.3 * h) * (0.4 + 0.6 * o));
+    glow(c, px, Y, lerp(26, R * 1.5, o), CHIP.blue, lerp(0.9, 0.3 + 0.35 * h, o));
+    if (o < 1) glow(c, px, Y, 16, CHIP.hot, 1 - o);
+    if (o <= 0) return;
+    // the station: a dark disc with a ring of light
+    const r = R * lerp(0.2, 1, ease.out(o));
+    c.fillStyle = rgba('#0B0C30', 0.9 * o);
+    circle(c, px, Y, r);
+    c.fill();
+    c.save();
+    c.shadowColor = rgba(CHIP.violet, 0.9);
+    c.shadowBlur = (10 + 16 * h) * f.k;
+    hairline(c, (0.62 + 0.38 * h) * o, 1.5 + 0.7 * h);
+    circle(c, px, Y, r);
+    c.stroke();
+    c.restore();
+    // its sign
+    const g = seg(o, 0.45, 1);
+    if (g > 0) {
+      c.save();
+      c.translate(px, Y);
+      hairline(c, (0.72 + 0.28 * h) * g, 1.5);
+      GLYPHS[i](c);
+      c.restore();
+    }
+    const name = content.chapters[STATIONS[i]].title;
+    if (oneAtATime) {
+      c.font = `600 ${size}px ${SANS}`;
+      const half = (c.measureText(name.toUpperCase()).width + size * 0.23 * name.length) / 2 + 30;
+      tag(c, name, Math.min(1600 - half, Math.max(half, px)), Y + R + 34 + size * 0.4, CHIP.ink, named(i) * g, 'center', size);
+    } else {
+      tag(c, name, px, Y + R + 34 + size * 0.4 + (stagger && i % 2 ? size * 1.5 : 0), h > 0.5 ? CHIP.ink : CHIP.pale, (0.7 + 0.3 * h) * g, 'center', size);
+    }
+  });
+}
+
+export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number }[]) {
+  const { t } = f;
+  const back = seg(t, T17.back[0], T17.back[1], ease.io);
+  // (the chip is whole until the second sentence begins: reduced motion's still is taken just before it)
+  const fold = seg(t, T17.split[0] - 0.02, T17.split[0] + 0.5, ease.in);
+  const split = seg(t, T17.split[0] + 0.35, T17.split[1], ease.io);
+  const air = chapterAir(11);
+  const at = airAt(f, lerp(0.5, LOW, seg(t, 0.2, 2.2, ease.io)), 1);
+  const ran = seg(t, T17.run[0], T17.run[1]);
+
+  camera(c, f.film, () => {
+    air.behind(c, at);
+    if (fold < 1) {
+      // 1.6's last frame, undone: the map goes out, the rack lets go of the chip
+      picture16(c, f, T16.seconds, {
+        drain: seg(t, 0.25, 1.7, ease.io),
+        unrack: seg(t, 0.25, 1.1, ease.io),
+        chipAt: [lerp(SLOT.x, HOME.x, back), lerp(SLOT.y, HOME.y, back), lerp(SLOT.size, HOME.size, back) * (1 - 0.86 * fold)],
+        detail: lerp(0, 1, seg(back, 0.3, 1)) * (1 - fold),
+      });
+    }
+    if (fold > 0) {
+      chain(
+        c,
+        f,
+        split,
+        (i) => seg(t, T17.open + 0.06 * Math.abs(i - 2), T17.open + 0.75 + 0.06 * Math.abs(i - 2)),
+        (i) => {
+          const turn = lerp(T17.turns[0], T17.turns[1], i / XS.length);
+          const mine = (T17.turns[1] - T17.turns[0]) / XS.length;
+          const lit = Math.sin(Math.PI * seg(t, turn - 0.15, turn + mine + 0.25)) ** 2;
+          const passed = seg(t, reach(i) - 0.12, reach(i) + 0.1) * (1 - 0.65 * seg(t, reach(i) + 0.3, reach(i) + 1.5));
+          return Math.max(lit * 0.9, passed);
+        },
+        (i) => {
+          const turn = lerp(T17.turns[0], T17.turns[1], i / XS.length);
+          const mine = (T17.turns[1] - T17.turns[0]) / XS.length;
+          const lit = seg(t, turn, turn + 0.15) * (1 - seg(t, turn + mine - 0.1, turn + mine + 0.05));
+          const passed = seg(t, reach(i) - 0.1, reach(i) + 0.05) * (1 - seg(t, reach(i) + 0.25, reach(i) + 0.42));
+          return Math.max(lit, passed);
+        },
+      );
+      // the chip, at the moment it becomes five lights
+      if (fold < 1.001 && split < 0.25) glow(c, CX, Y, 60, CHIP.hot, fold * (1 - seg(split, 0, 0.25)));
+    }
+    // "from idea to answer": a light runs the chain
+    if (ran > 0 && ran < 1) spark(c, lerp(XS[0], XS[4], ran), Y, 0.55, Math.sin(Math.PI * ran) ** 0.4);
+    air.over(c, at);
+  });
+
+  // Each station drops a light into its chapter marker. These leave the breathing camera's
+  // picture and land on real elements below it, so they are painted in plain stage space.
+  const to = anchors();
+  XS.forEach((sx, i) => {
+    const u = seg(t, reach(i) + 0.1, reach(i) + 0.1 + T17.fall);
+    if (u <= 0 || u >= 1 || !to[i]) return;
+    const [x0, y0] = throughCamera(f.film, sx, Y + R);
+    const e = ease.in(u);
+    const x = lerp(x0, to[i].x, ease.io(u));
+    const y = lerp(y0, to[i].y, e);
+    const a = Math.min(1, u * 6);
+    glow(c, x, y, lerp(34, 16, u), CHIP.violet, 0.7 * a);
+    glow(c, x, y, lerp(12, 7, u), CHIP.hot, a);
+  });
+  air.grain(c, at);
+}

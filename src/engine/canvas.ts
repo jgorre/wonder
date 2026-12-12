@@ -30,6 +30,13 @@ export interface Frame {
    * frame is always the same frame.
    */
   life: number;
+  /**
+   * Seconds on the film's clock. Like `life`, but it does not start again when this shot is
+   * entered by playing on from the one before: it carries on, so anything that drifts or
+   * breathes (the air, the camera) is unbroken across a cut. Equal to `t` when the shot is
+   * frozen, and held still under reduced motion.
+   */
+  film: number;
   /** Backing-store pixels per stage unit: use it for hairlines and cached sprites. */
   k: number;
   /**

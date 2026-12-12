@@ -130,6 +130,7 @@ The first ai-chip topic is our **private pilot**. We build it all the way to fin
 ---
 
 ## Changelog
+- 2026-12-12: house style found: art direction v1 approved after the first motion test. Open question parked for the first full run-through: do the captions read like subtitles, and can viewers read the words and watch the animation at the same time?
 - 2026-12-12: art direction v1 replaces v0: show the idea, not the world; angle rule; a palette per topic; stills before motion (docs/art-direction.md).
 - 2026-12-12: style rethink: neither spike style meets the bar; art direction v0 in docs/art-direction.md (one world, two lenses, one light).
 - 2026-12-12: homepage concept agreed: the Question Wall.

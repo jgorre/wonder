@@ -127,6 +127,14 @@ export interface SceneContext {
   labelAt(time: number): void;
   /** Enter with a hard cut instead of the default cross-fade (for match cuts from the previous shot). */
   cut(): void;
+  /**
+   * Dress the player for this shot: the words, the chrome and the touch-moment kit take the
+   * named look while the shot is on screen (`data-look` on the player, see house.css). Shots
+   * that do not ask keep the animatic's plain look.
+   */
+  look(name: string): void;
+  /** Light chapter marker `i` in the progress bar for a moment, at `time` on the shot's timeline. */
+  lightChapter(i: number, time: number): void;
   /** An endless ambient timeline (shimmer, blink). Killed with the shot, frozen in captures. */
   loop(vars?: gsap.TimelineVars): Timeline;
   /** Run code that creates tweens after mount (e.g. in an interaction callback). */

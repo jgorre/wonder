@@ -1,5 +1,7 @@
 # Art direction (v1, 2026-12-12)
 
+Status: **APPROVED 2026-12-12.** The v1 motion test (pilot 2.4 and 6.3, plus the bank still) met the bar: satisfying motion, same quality as the Lumen 4.5 benchmark. This is the house style for the pilot's production.
+
 Supersedes v0. The v0 direction (lit diorama worlds, streets, cities) produced pretty frames with no educational value, too much detail, bugs and huge token cost. Dropped.
 
 ## The bar
