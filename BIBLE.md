@@ -1,0 +1,111 @@
+# The Bible
+
+The single source of truth for this project. Everyone works from this: Jordan (product owner), Claude in chat (product and thinking partner), and Claude Code (engineer). Update it at every retro. If something here is wrong, fix it here first.
+
+*Working name: `explainers`. The real name is still to be decided.*
+
+---
+
+## Part 1: The Covenant
+
+**Inspiration through a magical learning experience, with uncompromising quality.**
+
+The guiding light is Kurzgesagt. They cover remarkable topics with gorgeous animation, and you leave wanting to *do more*. We do the same, with topics ranging from the sciences to the down-to-earth (how a bank works, what a cowboy actually does, how the chip trade works).
+
+A web app with many topics. You pick one. You get an interactive layman's walkthrough. At the end you understand the gist, and you get curated sources to go deeper. The sources are not ours. Our job ends there.
+
+### What it is
+- Open web, no accounts, no ads, no monetization. Free to everyone.
+- Saving favorites or progress is out of scope for now.
+- Open-sourcing so others can add topics is a possibility, far down the road.
+
+### The rules
+
+**Format: a short animated film you drive.**
+- The spine is linear scenes that you step through. Each step is the next *shot of a film*, not the next page: things move in, transform and connect as you advance.
+- Each topic has 2–4 optional **touch moments**, small interactions such as dragging a slider to scale something, guessing before a reveal, or hovering over a map. You can always just press next.
+- Touch moments come from a **shared interaction kit** (scrubber, guess-then-reveal, zoom, hover-to-inspect, before/after, ...). That is what makes very different topics feel like one product. A topic gets a bespoke moment only when it truly earns it.
+- **No game mechanics, ever.** No win/lose states, no scores, no simulations you can fail.
+
+**Length.** About 10 minutes, built from 4–6 chapters of about 2 minutes each. Lecture length (around 45 min) is the absolute ceiling and should almost never be approached. A topic that needs more becomes parts.
+
+**Visuals are made by Claude Code.** No commissioned art, no manual tools. This constraint defines the style.
+- Lean into what code does brilliantly: geometric shapes, flat color and gradients, precise scale and zoom, data-driven visuals, particles and generative patterns, typography, smooth motion.
+- Avoid what code does poorly: expressive characters, faces, hands, painterly illustration. Any people are kept very simple or abstract. **Systems, objects, places and scale are the stars.**
+- Claude Code works with a **screenshot loop** from day one: render, look, critique, fix. Nothing is judged from code alone.
+- The art direction is chosen by a style spike: the same scene rendered in 2–3 directions, picked by eye.
+
+**Device.** Laptop first: a wide canvas, pointer and keyboard (arrow keys advance). Mobile must stay readable and work, but nothing is designed around it.
+
+**Reader.** A smart 14-year-old is the floor. Never dumb it down. No term goes unexplained the first time it appears.
+
+**Truth.** Research comes first and every claim is verified. Fast-moving topics carry a visible "last checked" date. One wrong fact kills the magic.
+
+**The ending.** Every topic ends with a deliberate closing turn back to the reader (why this matters, what's still unsolved, where you could fit in), then 3–4 curated sources (for example one book, one video, one long read, one rabbit hole), each with a sentence on why it is worth your time.
+
+**The homepage** must inspire awe from the first second and foreshadow the experiences to come. It grows out of the first topic's visual language rather than being designed in a vacuum.
+
+**Quality.** Be vicious about quality. We have an engineer who can iterate endlessly, so "good enough" is never a reason to stop.
+
+---
+
+## Part 2: The Topic Flow
+
+How a new topic gets made. This is v1, and we expect to change it as we learn.
+
+Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and the fact-check in step 6. **Claude Code** owns steps 4–5. Every gate sits where changes are still cheap.
+
+### 0. The question
+- One sentence: *what will someone understand at the end that they don't now?*
+- The awe hook: why would a smart 14-year-old care?
+- Scope check: is this one topic or two?
+- 🚦 **Gate:** Jordan says "yes, that's the one."
+
+### 1. Rough storyboard
+- One page of chapters and beats in plain words, written from intuition, before any research.
+- Its real job is to expose what we don't know. Every beat becomes a research question.
+
+### 2. Research
+- Verify every claim, and hunt for the surprising facts. The best beats usually come from research.
+- Outputs: a fact sheet with sources, candidate end-of-topic sources, and a revised storyboard.
+
+### 3. Script
+- For each step: the exact words, and what is on screen.
+- Touch moments are picked from the kit. Bespoke ones are flagged as exceptions.
+- 🚦 **Gate (the most important one):** Jordan reads it start to finish. If the words alone don't make you curious, no animation will save it.
+
+### 4. Animatic
+- Claude Code builds the whole topic end to end with rough placeholder visuals and real pacing.
+- Tests flow and timing before any effort goes into beauty.
+- 🚦 **Gate:** Jordan clicks through it. Does it drag? Does it land?
+
+### 5. Production
+- Real visuals and motion, built scene by scene with the screenshot loop.
+
+### 6. Verify
+- On-screen text is fact-checked against the fact sheet by a fresh agent that did not write it.
+- Performance and accessibility checks.
+- A fresh-eyes playthrough, ideally by a real human who isn't Jordan.
+- 🚦 **Gate:** Jordan's vicious review.
+
+### 7. Ship and retro
+- It goes live with a "last checked" date.
+- Retro: does the kit need a new primitive? Should the flow change? Fold what we learned back into this bible.
+
+### Notes
+- The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow.
+- Each topic's working files (question, storyboard, fact sheet, script) live in `topics/<topic-slug>/`.
+
+---
+
+## Topic backlog
+- **In progress:** *how the chip that powers AI gets made* (`topics/ai-chip/`). Step 0 approved 2026-12-12.
+- The wider chip trade: memory, everyday chips, assembly and testing (split off from ai-chip).
+- How a bank works
+- What a cowboy actually does / how a cattle drive works
+- How a ranch operates (the economics of a ranch)
+
+---
+
+## Changelog
+- 2026-12-12: v1 of the covenant and the topic flow.
