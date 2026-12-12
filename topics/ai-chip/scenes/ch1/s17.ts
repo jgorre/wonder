@@ -10,12 +10,17 @@ import { camera, glow, haze, rrect, SANS, tag, throughCamera } from '../../../..
 import { LOW } from '../../../../src/engine/atmosphere';
 import { content } from '../../content';
 import { airAt, chapterAir, CHIP, CX, spark } from '../../look';
+import type { Beat } from '../../../../src/engine/captions';
 import { picture16, SLOT, T16 } from './s16';
+import { script, timing } from './timing';
 
+/** How long a station's light takes to fall into its chapter marker. */
+const FALL = 0.95;
 /** When things happen, in seconds. */
-export const T17 = {
+const FLOW = {
   seconds: 11.4,
   cues: [0.2, 2.9, 7.9],
+  beats: undefined as Beat[] | undefined,
   /** The map goes out and the chip comes back to the middle. */
   back: [0.35, 2.3],
   /** The chip divides: five lights run out along the chain and open into stations. */
@@ -25,8 +30,25 @@ export const T17 = {
   turns: [5.0, 7.6],
   /** A light runs the chain; each station drops one into its chapter marker. */
   run: [8.1, 10.1],
-  fall: 0.95,
 };
+/** The same, in beats: each sentence, then what it sets off. */
+const BEATS: typeof FLOW = (() => {
+  const b = script('1.7');
+  b.move(0.4); // the map, blazing, and the rack
+  b.say(); // "Nobody builds something like this alone."
+  const back = b.move(2.3); // the map goes out; the chip comes back to the middle
+  b.say(); // "Making it takes many companies, and a handful of them do something almost no one else on Earth can."
+  const split = b.move(1.9); // the chip divides into five stations
+  const turns = b.move(3.1); // and each has its moment
+  b.say(); // "Let's follow one chip from idea to answer."
+  const run = b.move(2.2); // a light runs the chain
+  b.move(FALL + 2.0); // and each station's light falls into its chapter marker
+  return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, back: [back + 0.1, back + 2.05], split: [split, split + 1.6], open: split + 1.0, turns: [turns, turns + 2.6], run: [run + 0.2, run + 2.2] };
+})();
+export const T17 = () => timing(FLOW, BEATS);
+/** When each station's light sets off for its chapter marker, and when it lands. */
+export const drop = (i: number) => reach(i) + 0.1;
+export const lands = (i: number) => drop(i) + FALL - 0.08;
 
 /** The five stations are chapters 2 to 6. */
 export const STATIONS = [1, 2, 3, 4, 5];
@@ -35,7 +57,7 @@ const Y = 292;
 const R = 54;
 const HOME = { x: CX, y: Y, size: 200 };
 /** When the running light reaches station `i`. */
-export const reach = (i: number) => lerp(T17.run[0], T17.run[1], i / (XS.length - 1));
+export const reach = (i: number) => lerp(T17().run[0], T17().run[1], i / (XS.length - 1));
 
 const hairline = (c: Ctx, a: number, w = 1.4) => {
   c.strokeStyle = rgba(CHIP.pale, a);
@@ -177,21 +199,22 @@ export function chain(c: Ctx, f: Frame, out: number, open: (i: number) => number
 
 export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number }[]) {
   const { t } = f;
-  const back = seg(t, T17.back[0], T17.back[1], ease.io);
-  // (the chip is whole until the second sentence begins: reduced motion's still is taken just before it)
-  const fold = seg(t, T17.split[0] - 0.02, T17.split[0] + 0.5, ease.in);
-  const split = seg(t, T17.split[0] + 0.35, T17.split[1], ease.io);
+  const T = T17();
+  const back = seg(t, T.back[0], T.back[1], ease.io);
+  // (the chip is whole until it divides: reduced motion's still is taken just before it does)
+  const fold = seg(t, T.split[0] - 0.02, T.split[0] + 0.5, ease.in);
+  const split = seg(t, T.split[0] + 0.35, T.split[1], ease.io);
   const air = chapterAir(11);
-  const at = airAt(f, lerp(0.5, LOW, seg(t, 0.2, 2.2, ease.io)), 1);
-  const ran = seg(t, T17.run[0], T17.run[1]);
+  const at = airAt(f, lerp(0.5, LOW, seg(t, T.back[0] - 0.15, T.back[0] + 1.85, ease.io)), 1);
+  const ran = seg(t, T.run[0], T.run[1]);
 
   camera(c, f.film, () => {
     air.behind(c, at);
     if (fold < 1) {
       // 1.6's last frame, undone: the map goes out, the rack lets go of the chip
-      picture16(c, f, T16.seconds, {
-        drain: seg(t, 0.25, 1.7, ease.io),
-        unrack: seg(t, 0.25, 1.1, ease.io),
+      picture16(c, f, T16().seconds, {
+        drain: seg(t, T.back[0] - 0.1, T.back[0] + 1.35, ease.io),
+        unrack: seg(t, T.back[0] - 0.1, T.back[0] + 0.75, ease.io),
         chipAt: [lerp(SLOT.x, HOME.x, back), lerp(SLOT.y, HOME.y, back), lerp(SLOT.size, HOME.size, back) * (1 - 0.86 * fold)],
         detail: lerp(0, 1, seg(back, 0.3, 1)) * (1 - fold),
       });
@@ -201,17 +224,17 @@ export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number 
         c,
         f,
         split,
-        (i) => seg(t, T17.open + 0.06 * Math.abs(i - 2), T17.open + 0.75 + 0.06 * Math.abs(i - 2)),
+        (i) => seg(t, T.open + 0.06 * Math.abs(i - 2), T.open + 0.75 + 0.06 * Math.abs(i - 2)),
         (i) => {
-          const turn = lerp(T17.turns[0], T17.turns[1], i / XS.length);
-          const mine = (T17.turns[1] - T17.turns[0]) / XS.length;
+          const turn = lerp(T.turns[0], T.turns[1], i / XS.length);
+          const mine = (T.turns[1] - T.turns[0]) / XS.length;
           const lit = Math.sin(Math.PI * seg(t, turn - 0.15, turn + mine + 0.25)) ** 2;
           const passed = seg(t, reach(i) - 0.12, reach(i) + 0.1) * (1 - 0.65 * seg(t, reach(i) + 0.3, reach(i) + 1.5));
           return Math.max(lit * 0.9, passed);
         },
         (i) => {
-          const turn = lerp(T17.turns[0], T17.turns[1], i / XS.length);
-          const mine = (T17.turns[1] - T17.turns[0]) / XS.length;
+          const turn = lerp(T.turns[0], T.turns[1], i / XS.length);
+          const mine = (T.turns[1] - T.turns[0]) / XS.length;
           const lit = seg(t, turn, turn + 0.15) * (1 - seg(t, turn + mine - 0.1, turn + mine + 0.05));
           const passed = seg(t, reach(i) - 0.1, reach(i) + 0.05) * (1 - seg(t, reach(i) + 0.25, reach(i) + 0.42));
           return Math.max(lit, passed);
@@ -229,7 +252,7 @@ export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number 
   // picture and land on real elements below it, so they are painted in plain stage space.
   const to = anchors();
   XS.forEach((sx, i) => {
-    const u = seg(t, reach(i) + 0.1, reach(i) + 0.1 + T17.fall);
+    const u = seg(t, drop(i), drop(i) + FALL);
     if (u <= 0 || u >= 1 || !to[i]) return;
     const [x0, y0] = throughCamera(f.film, sx, Y + R);
     const e = ease.in(u);

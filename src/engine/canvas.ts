@@ -47,6 +47,12 @@ export interface Frame {
   scale: number;
   /** True when the viewer asked for reduced motion (the engine already shows stills). */
   reduced: boolean;
+  /**
+   * True while the film is running: the shot is playing in real time, not frozen for a
+   * photograph and not shown as stills. Only then does one frame follow from the last, so
+   * only then may a painter ease towards a value over several frames (see `airAt`).
+   */
+  live: boolean;
 }
 
 /** Draws one frame, in stage coordinates (1600×900), on a cleared canvas. */

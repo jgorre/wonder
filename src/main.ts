@@ -1,6 +1,7 @@
 import './style.css';
 import { Player, type ShowMode } from './engine/player';
 import { setReducedMotion } from './engine/motion';
+import { setCaptionMode } from './engine/captions';
 import { CanvasSurface } from './engine/canvas';
 import { renderHome } from './home';
 import { findTopic, topics } from './topics';
@@ -17,6 +18,9 @@ import { findTopic, topics } from './topics';
  *   ?demo=0.5               put its touch moment in a sample state
  *   ?hud=0                  hide words and chrome      ?debug=1  show the script's Screen line
  *   ?rm=1                   behave as if the system asked for reduced motion
+ * How the words are shown (captions.ts): one sentence per beat by default.
+ *   ?captions=old           the earlier mode, for comparison (?captions=new to go back; M switches in the player)
+ *                           works after the address (/?captions=old#/ai-chip/1.1) or after the route (#/ai-chip/1.1?captions=old)
  */
 const app = document.getElementById('app')!;
 let player: Player | null = null;
@@ -30,6 +34,7 @@ function parseHash() {
 }
 
 let disposeSpike: (() => void) | null = null;
+let captionsSet = false;
 
 function route() {
   const { slug, shot, params } = parseHash();
@@ -53,6 +58,12 @@ function route() {
   disposeSpike = null;
   const topic = slug ? findTopic(slug) : undefined;
   if (params.has('rm')) setReducedMotion(params.get('rm') === '1');
+  const captions = params.get('captions') ?? new URLSearchParams(location.search).get('captions');
+  if (captions && !captionsSet) {
+    // (once: after that the M key decides, and stepping through shots must not undo it)
+    captionsSet = true;
+    setCaptionMode(captions === 'old' || captions === 'flow' ? 'flow' : 'beats');
+  }
 
   if (!topic) {
     player?.destroy();
@@ -131,6 +142,10 @@ const api = {
   /** Carry on, in real time, from wherever `freeze` left the shot. */
   resume: () => player?.resume(),
   demo: (p: number) => player?.demo(p),
+  /** Switch how the words are shown ('beats' or 'flow'), and play the current shot again. */
+  captions: (mode: 'beats' | 'flow') => player?.setCaptions(mode),
+  /** Freeze the current shot at a moment of its timeline with the film's clock held where it is told: what moves between two such frames is the shot's own motion, not its idling. */
+  hold: (time: number, film: number) => player?.seek(time, film),
   /** Canvas scenes: how long recent frames took to paint (the performance check). */
   paint: (reset = false) => player?.paintStats(reset) ?? null,
   /** Make every canvas paint take at least this long (the performance check's own test). */

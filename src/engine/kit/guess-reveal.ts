@@ -31,8 +31,11 @@ export interface GuessRevealOptions {
 }
 
 const defaults = {
+  /** What to do: shown by the player as the moment's hint, with the way to skip it. */
+  hint: 'Drag to guess',
+  /** Written where the guess will be, before there is one. Empty for nothing. */
   prompt: 'Drag to guess',
-  commit: 'Lock in',
+  commit: 'Lock in my guess',
   yourGuess: 'your guess',
   aria: 'Your guess',
 };
@@ -70,6 +73,7 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
       readout.textContent = format(toValue(v));
       readout.classList.add('has-guess');
       button.disabled = false;
+      box.classList.add('has-guess');
       o.onGuess?.(toValue(v));
     },
   });
@@ -88,6 +92,7 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
     const guess = toValue(slider.get());
     slider.lock();
     button.disabled = true;
+    box.classList.add('revealed');
     // the guess is written on its own mark, so the readout can step aside for the answer
     const guessMark = slider.mark(slider.get(), `${s.yourGuess}: ${format(guess)}`, 'guess');
     const answerMark = slider.mark(toPos(o.answer), '', 'answer');
@@ -108,6 +113,8 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
   }
 
   return {
+    hint: s.hint,
+    settled: () => revealed,
     nudge: (dir) => {
       if (!slider.locked()) slider.set(slider.get() + dir * 0.02);
     },

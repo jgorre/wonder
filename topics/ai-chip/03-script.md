@@ -1,9 +1,9 @@
 # Step 3: Script (ai-chip)
 
-Status: v1.2 (fact-check 04 applied, all 16 findings), v1.1, approved for animatic, 2026-12-12; animatic feedback applied (answer text, 4.4 timing, 5.4 now names the loop, 7.1 pairs with the five stations, source links) (Jordan read Ch 1; open judgement calls stay as drafted and get revisited at the animatic gate). Every fact here comes from 02-research.md (✅ items only).
+Status: v1.3 (expert read applied: real terms named once, analogies fixed; see 05-expert-read.md), v1.2 (fact-check 04 applied, all 16 findings), v1.1, approved for animatic, 2026-12-12; animatic feedback applied (answer text, 4.4 timing, 5.4 now names the loop, 7.1 pairs with the five stations, source links) (Jordan read Ch 1; open judgement calls stay as drafted and get revisited at the animatic gate). Every fact here comes from 02-research.md (✅ items only).
 Working title: **The Chip That Thinks** (alternatives: *Printed With Light*, *From Sand to Thought*)
 
-Format: each numbered step is one "shot". **Words** is the on-screen text (short, read at the viewer's pace). **Screen** is what moves. 🖐 marks a touch moment (4 in total: 3 from the kit, 1 bespoke). Target: about 1,300 words of text, roughly 10 minutes including touch moments.
+Format: each numbered step is one "shot". **Words** is the on-screen text. **Each sentence is one beat:** it appears alone, whole, in the same spot, replacing the previous one; the scene stays calm while it can be read, and the big motion plays between sentences. Sentences advance on their own at reading pace (→ skips ahead); each shot waits for → at its end. **Screen** is what moves. 🖐 marks a touch moment (4 in total: 3 from the kit, 1 bespoke). Target: about 1,300 words of text, roughly 10 minutes including touch moments.
 
 ---
 
@@ -14,15 +14,15 @@ Words: You just asked an AI a question. A second later, it answered. But where d
 Screen: A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out: "Sunlight contains every color. Air scatters blue light far more than red, so blue reaches your eyes from every direction." Then the whole bubble shrinks to a glowing dot.
 
 **1.2**
-Words: Not in your phone. Your question flew to a building full of machines, somewhere far away.
+Words: Not in your phone. Your question flew to a data center: a building full of machines, somewhere far away.
 Screen: The dot streaks across a stylized globe and lands at a vast, low building. Lights inside.
 
 **1.3**
-Words: Inside: row after row of computers. In each one, a few slabs of silicon doing the actual work.
-Screen: Continuous zoom: building → aisle → rack → a board → one chip package, lit from within.
+Words: Inside: row after row of servers, computers built for exactly this. In each one, a few special chips do the actual work.
+Screen: Continuous zoom: building → aisle → rack → a server board → one chip package, lit from within.
 
 **1.4**
-Words: This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches, flicking on and off. How many?
+Words: This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches called transistors, flicking on and off. How many?
 Screen: The package rotates slowly. Its surface starts to shimmer, hinting at structure.
 
 **1.5** 🖐 *Guess-then-reveal (kit)*
@@ -30,11 +30,11 @@ Words: Guess.
 Screen: A logarithmic slider from one thousand to one trillion. The viewer drags and commits. Then the reveal: **336,000,000,000.** A line marks where their guess landed.
 
 **1.6**
-Words: 336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these machines holds over 200 trillion.
+Words: 336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.
 Screen: The number counts up. Tiny dots pour out of the chip and fill a world map, densely.
 
 **1.7**
-Words: Nobody builds something like this alone. Making it takes a handful of companies, each doing something almost no one else on Earth can. Let's follow one chip from idea to answer.
+Words: Nobody builds something like this alone. Making it takes many companies, and a handful of them do something almost no one else on Earth can. Let's follow one chip from idea to answer.
 Screen: The chip splits into a faint chain of five glowing stations. They become the chapter markers for the rest of the journey.
 
 ---
@@ -50,11 +50,11 @@ Words: An AI model is mostly one simple operation, repeated an absurd number of 
 Screen: Pairs of numbers light up, multiply, and feed into running sums. Faster, then far too fast to follow.
 
 **2.3**
-Words: The trick is that almost none of these calculations depend on each other. Huge batches of them can happen at the same time.
+Words: The trick is that within each step, most of these calculations don't depend on each other. Huge batches of them can happen at the same time.
 Screen: The calculations, which were lighting up one by one, suddenly all fire at once.
 
 **2.4**
-Words: A normal computer chip is like a few dozen geniuses: brilliant, but few. An AI chip is like an army of thousands of simple clerks, all working at once.
+Words: A regular processor, called a CPU, is like a few dozen geniuses: brilliant, but few. An AI chip, usually a GPU, is like an army of thousands of simple clerks, all working at once.
 Screen: Split screen. Left: a few dozen large, detailed figures working through a stack of paper. Right: a grid of thousands of tiny identical figures. The right side clears its stack in a blink.
 
 **2.5**
@@ -83,7 +83,7 @@ Words: Sand is rich in silicon. It gets purified to as much as 99.999999999%, by
 Screen: The digits of the percentage tick up one nine at a time, each nine slower and heavier than the last.
 
 **3.3**
-Words: That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs. These discs are the canvas.
+Words: That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers. These wafers are the canvas.
 Screen: A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.
 
 **3.4** 🖐 *Hover-to-inspect (kit)*
@@ -105,8 +105,8 @@ Words: Now the blueprint has to be printed onto the silicon. And the details are
 Screen: The disc from 3.3 slides under a beam of light. The blueprint hovers above it.
 
 **4.2**
-Words: Printing a chip works a bit like a projector: shine light onto the pattern, and its image lands on the disc. The smaller the wave of light, the smaller the details you can print.
-Screen: A wave passes through a pattern and projects it onto the disc.
+Words: Printing a chip works like a projector in reverse: light carries the pattern, and the optics shrink it onto a light-sensitive coating on the wafer. The shorter the light's waves, the finer the details you can print.
+Screen: A wave carries the pattern and shrinks it, about four times smaller, onto the wafer's coating.
 
 **4.3** 🖐 *Shrink the light (bespoke)*
 Words: Drag to shrink the light.
@@ -125,7 +125,7 @@ Words: It does this 50,000 times every second.
 Screen: The flashes blur into a single steady glow.
 
 **4.7**
-Words: There's a catch. This light is swallowed by almost everything, even air, even glass. So the whole machine runs in a vacuum, and instead of lenses, it uses mirrors.
+Words: There's a catch. This light is swallowed by almost everything, even air, even glass. So the light travels through a vacuum, and instead of lenses, it bounces off mirrors.
 Screen: The beam travels through a dark chamber, bouncing between curved mirrors.
 
 **4.8**
@@ -137,9 +137,9 @@ Words: All of this sits inside a machine the size of a bus, with about 100,000 p
 Screen: Pull out to reveal the whole machine, then it folds into crates that load into four aircraft.
 
 **4.10**
-Words: And even this machine is a team effort: German optics, a German laser, all brought together by one Dutch company, still the only one in the world that sells them.
+Words: And even this machine is a team effort: German optics, a German laser, all brought together by one Dutch company, still the only one in the world that sells this kind.
 Screen: The machine separates into three glowing parts that click back together.
-Label: *This is what ASML does: builds the machines that print chips, with optics from ZEISS and lasers from TRUMPF.*
+Label: *This is what ASML does: builds machines that print chips, and is the only maker of the extreme ultraviolet kind, with optics from ZEISS and lasers from TRUMPF.*
 
 **4.11**
 Words: Their newest machine weighs about 150 tonnes and costs around $380 million. And here's the thing: they sell it.
@@ -154,15 +154,15 @@ Words: So can anyone who buys one of these machines make AI chips? No.
 Screen: A pile of money buys the machine. It sits alone in an empty hall. Nothing happens.
 
 **5.2**
-Words: The printing machine is like the world's most advanced printing press. But a press doesn't make the book. A chip is built up layer by layer, and printing is just one step in each layer.
+Words: The printing machine is like the world's most advanced printing press. But a press doesn't make the book. A chip is built up layer by layer, and printing is just one step in each layer. Only the finest layers even need the extreme ultraviolet machine.
 Screen: A cross-section of a chip, like a city seen from the side: switches at the bottom, wires stacked above.
 
 **5.3** 🖐 *Build the layers (kit: scrubber)*
 Words: Drag to build a chip.
-Screen: A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → repeat. Dozens of layers rise. A week counter runs from 1 to 16 (three to four months). The full loop is shown step by step for the first layer only; after that the layers grow continuously, which also keeps flashing safe.
+Screen: A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → **check** → repeat. Dozens of layers rise. A week counter runs from 1 to 16 (three to four months). The full loop is shown step by step for the first layer only; after that the layers grow continuously, which also keeps flashing safe.
 
 **5.4**
-Words: Deposit, print, etch, clean, repeat. Hundreds of steps over three to four months, and every one must be nearly perfect, because a single speck of dust can ruin a chip.
+Words: Deposit, print, etch, clean, check, repeat. Hundreds of steps over three to four months, and every one must be nearly perfect, because a single speck of dust can ruin a chip.
 Screen: A dust particle drifts onto the wafer. Under it, a cluster of chips turns red.
 
 **5.5**
@@ -174,7 +174,7 @@ Words: Here's how we know the machine isn't enough. A few years ago, a rival wit
 Screen: Two factories side by side. The rival's factory lights up first; a flag goes up.
 
 **5.7**
-Words: But making a chip and making it work are different things. Reports said that at times only one in five of its newest chips, or fewer, came out working. Customers kept choosing the other factory.
+Words: But making a chip and making it work are different things. Reports said that at times only one in five of its newest chips on a wafer, or fewer, came out working. Insiders call this the yield. Customers kept choosing the other company.
 Screen: Two wafers. The rival's is mostly red with a few green chips. The other is mostly green.
 
 **5.8**
@@ -187,7 +187,7 @@ Label: *This is what TSMC does: manufactures chips for others, and today makes n
 ## Chapter 6: Not just one chip
 
 **6.1**
-Words: A finished chip is cut from the disc. Now it needs a partner.
+Words: The wafer is cut into separate chips. Insiders call each one a die, and our AI chip is two dies joined as one. Now it needs a partner.
 Screen: The wafer is diced. One chip lifts out.
 
 **6.2**
@@ -199,19 +199,19 @@ Words: So the chip is placed right next to towers of memory: memory chips stacke
 Screen: Memory towers rise beside the chip, floor by floor. Data pours into the clerks, who spring into action.
 
 **6.4**
-Words: Chip and memory sit together on a silicon bridge that wires them up. During the AI boom, this step, not the chip itself, was the hardest part to keep up with.
+Words: Chip and memory sit side by side on a thin slice of silicon packed with wires. This step is called packaging. During the AI boom, packaging, not the chip itself, was the hardest part to keep up with.
 Screen: The assembly locks onto a thin silicon plate and then a sturdier base. A queue of unpackaged chips waits off to the side.
 
 **6.5** 🖐 *Zoom (kit)*
 Words: Now zoom back out.
-Screen: The reverse of 1.3, driven by the viewer: package → board → computer → rack → building → globe. At the end, the chat answer from 1.1 types itself out again.
+Screen: The reverse of 1.3, driven by the viewer: package → server board → rack → building → globe. At the end, the chat answer from 1.1 types itself out again.
 
 ---
 
 ## Chapter 7: The turn
 
 **7.1**
-Words: A blueprint for an army of switches. Sand, purified beyond belief. Light from exploding tin. Hundreds of perfect steps. Towers of memory.
+Words: A blueprint for an army of switches. Sand, purified beyond belief. Light from exploding tin. Hundreds of near-perfect steps. Towers of memory.
 Screen: The chain of five stations from 1.7 lights up one by one, each showing its key image.
 
 **7.2**
@@ -223,7 +223,7 @@ Words: No single company, and no single country, can make this chip alone. That 
 Screen: The five stations spread across the globe, connected by threads of light.
 
 **7.4**
-Words: And it's not finished. Printing with ever-smaller light keeps getting harder. Chips use enormous amounts of power. The next breakthroughs haven't been invented yet. Someone will invent them. Maybe someone who just learned how this works.
+Words: And it's not finished. Printing ever-smaller details keeps getting harder. Chips use enormous amounts of power. The next breakthroughs haven't been invented yet. Someone will invent them. Maybe someone who just learned how this works.
 Screen: The chain extends into a sixth station that is just an outline, blinking.
 
 **7.5: Go deeper**

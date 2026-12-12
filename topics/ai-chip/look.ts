@@ -40,8 +40,27 @@ export function chapterAir(seed: number, rings: Ring[] = [], bloom = 0.4): Atmos
   return atmosphere(AIR.chip, { seed, light: [CX, CY], reach: 820, rings, clear: [[CX, CY, 250]], bloom });
 }
 
-/** The moment the air is painted at: it drifts on the film's clock, so it is unbroken across a cut. */
-export const airAt = (f: Frame, intensity: number, glow: number): AirMoment => ({ k: f.k, life: f.film, intensity, glow });
+/** How fast the air may change while the film runs: this much of its whole range a second. */
+const AIR_RATE = 0.4;
+let last = { film: -1, intensity: 0, glow: 0 };
+/**
+ * The moment the air is painted at: it drifts on the film's clock, so it is unbroken across a cut.
+ *
+ * The orbs must never pop. While the film is running, how much air there is and how brightly
+ * it is lit only ever move slowly towards what a shot asks for, even if the shot asks for a
+ * jump, and even across a cut to a shot that asks for something else. A frozen frame (or a
+ * still) is exactly what the shot asks for, so a photograph is always the same photograph.
+ */
+export function airAt(f: Frame, intensity: number, glow: number): AirMoment {
+  const dt = f.film - last.film;
+  if (f.live && dt >= 0 && dt < 0.25) {
+    const step = dt * AIR_RATE;
+    intensity = last.intensity + Math.max(-step, Math.min(step, intensity - last.intensity));
+    glow = last.glow + Math.max(-step, Math.min(step, glow - last.glow));
+  }
+  last = { film: f.film, intensity, glow };
+  return { k: f.k, life: f.film, intensity, glow };
+}
 
 const SPARK = { skirt: CHIP.violet, body: CHIP.pale, hot: CHIP.hot };
 /** The point of light the chapter follows: the question, on its way. */

@@ -103,6 +103,7 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and t
 
 ### 6. Verify
 - On-screen text is fact-checked against the fact sheet by a fresh agent that did not write it.
+- **Expert read:** a fresh agent reads the script as a skeptical professional in the field and flags wording an insider would wince at (amateur terms, broken analogies, oversimplifications). Real terms get named once, taught in the same breath. Run it at the script stage, before production, when changes are cheap.
 - Performance and accessibility checks.
 - A fresh-eyes playthrough, ideally by a real human who isn't Jordan.
 - 🚦 **Gate:** Jordan's vicious review.
@@ -130,6 +131,7 @@ The first ai-chip topic is our **private pilot**. We build it all the way to fin
 ---
 
 ## Changelog
+- 2026-12-12: added the expert read to step 6; captions change to one sentence per beat (read, then watch).
 - 2026-12-12: house style found: art direction v1 approved after the first motion test. Open question parked for the first full run-through: do the captions read like subtitles, and can viewers read the words and watch the animation at the same time?
 - 2026-12-12: art direction v1 replaces v0: show the idea, not the world; angle rule; a palette per topic; stills before motion (docs/art-direction.md).
 - 2026-12-12: style rethink: neither spike style meets the bar; art direction v0 in docs/art-direction.md (one world, two lenses, one light).

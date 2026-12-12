@@ -74,6 +74,20 @@ button { font: inherit; color: inherit; }
 .words-box { position: absolute; left: 0; right: 0; top: calc(630 * var(--u)); bottom: 0; background: linear-gradient(to bottom, transparent, var(--bg) calc(28 * var(--u))); }
 .words { position: absolute; left: 50%; top: calc(36 * var(--u)); width: calc(1220 * var(--u)); transform: translateX(-50%); font-size: calc(28 * var(--u)); line-height: 1.38; text-align: center; text-wrap: balance; }
 .sentence { visibility: hidden; }
+/* Beats (captions.ts): one sentence at a time. Every sentence sits in the same cell, so each one appears in the same spot. */
+.words.beats { display: grid; justify-items: center; align-items: center; }
+.words.beats .sentence { grid-area: 1 / 1; max-width: 100%; text-wrap: balance; }
+
+/* A touch moment's hint: what to do, and how to skip it. Calm, but always legible. */
+.touch-hint { --stir: 0; position: absolute; left: 0; right: 0; bottom: calc(66 * var(--u)); text-align: center; font: 500 max(calc(17 * var(--u)), 12px) var(--font); letter-spacing: 0.01em; color: var(--ink); visibility: hidden; text-shadow: 0 0 calc(12 * var(--u)) var(--bg); filter: brightness(calc(1 + 0.5 * var(--stir))); }
+.touch-hint-do { color: var(--accent); font-weight: 600; }
+.touch-hint-skip { color: var(--line); }
+.touch-hint kbd { display: inline-block; min-width: 1.7em; margin: 0 0.15em; padding: 0.05em 0.35em 0.1em; border: 1px solid var(--line); border-radius: 0.35em; font: inherit; font-weight: 600; line-height: 1.2; color: var(--ink); text-align: center; }
+
+/* A short notice (the caption switch). */
+.toast { position: absolute; left: 50%; top: calc(26 * var(--u)); transform: translateX(-50%); padding: calc(7 * var(--u)) calc(16 * var(--u)); border-radius: 999px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--dim); font: 500 max(calc(14 * var(--u)), 11px) var(--font); letter-spacing: 0.02em; color: var(--ink); white-space: nowrap; visibility: hidden; }
+/* The frame a skipped sentence left behind, dissolving into the new one. */
+.scene-ghost { pointer-events: none; }
 .company-label { margin: calc(12 * var(--u)) auto 0; padding: calc(6 * var(--u)) calc(16 * var(--u)); width: fit-content; max-width: 100%; border-left: calc(4 * var(--u)) solid var(--accent); background: var(--panel); color: var(--ink); font-style: italic; font-size: calc(22 * var(--u)); text-align: left; visibility: hidden; }
 
 /* ------------------------------------------------------------ HUD: chrome */
@@ -115,6 +129,9 @@ button { font: inherit; color: inherit; }
 .portrait .words-box { position: relative; top: auto; bottom: auto; flex: 1; min-height: 0; overflow-y: auto; background: none; }
 .portrait .words { position: relative; left: auto; top: auto; transform: none; width: auto; padding: 14px 18px; text-align: left; font-size: 18px; }
 .portrait .company-label { font-size: 15px; margin-left: 0; }
+.portrait .words.beats { justify-items: start; align-items: start; }
+.portrait .touch-hint { position: relative; bottom: auto; padding: 0 18px 12px; text-align: left; font-size: 14px; }
+.portrait .toast { top: auto; bottom: 70px; font-size: 12px; }
 .portrait .chrome { position: relative; flex: none; height: 60px; --u: 1px; }
 .portrait .chrome .home { display: none; }
 /* On a phone the picture is small, so the chapter title sits in the words area instead of over the picture. */
@@ -128,7 +145,6 @@ button { font: inherit; color: inherit; }
 .portrait .kit-slider-track { height: 14px; top: 21px; border-radius: 7px; }
 .portrait .kit-slider-tick span { font-size: 38px; top: 30px; }
 .portrait .kit-slider-mark span { font-size: 38px; }
-.portrait .kit-hint { font-size: 34px; top: -46px; }
 .portrait .kit-guess-readout { font-size: 60px; top: -34px; }
 .portrait .kit-button { transform: translate(-50%, 48px) scale(2.2); transform-origin: 50% 0; }
 .portrait .kit-card-body { font-size: 44px; }
@@ -171,9 +187,6 @@ button { font: inherit; color: inherit; }
 .kit-slider-mark { position: absolute; top: -30px; width: 3px; height: 68px; margin-left: -1.5px; background: var(--line); transform-origin: 50% 100%; }
 .kit-slider-mark span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 16px var(--mono); color: var(--line); padding-bottom: 4px; }
 .kit-slider-mark.answer { background: var(--accent); width: 5px; margin-left: -2.5px; box-shadow: 0 0 12px var(--accent); }
-.kit-hint { position: absolute; left: 0; top: -14px; font: 16px var(--mono); color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; transition: opacity 0.3s; }
-.kit-hint::after { content: ' →'; }
-.kit-hint.used { opacity: 0; }
 
 .kit-guess { position: absolute; height: 320px; }
 .kit-guess-readout { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 34px; color: var(--line); height: 48px; }

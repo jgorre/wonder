@@ -8,16 +8,29 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
 import { camera, glow, haze, streak } from '../../../../src/engine/house';
 import { airAt, chapterAir, CHIP, CX, CY } from '../../look';
+import type { Beat } from '../../../../src/engine/captions';
 import { LEAN, liveChip } from './s14';
+import { script, timing } from './timing';
 import { CHIP_SIZE } from './symbols';
 
 /** When things happen, in seconds. */
-export const T15 = {
+const FLOW = {
   seconds: 1.6,
+  cues: [0.3],
+  beats: undefined as Beat[] | undefined,
   /** The chip steps up, and the line appears. */
   rise: [0.1, 1.15],
   line: [0.55, 1.25],
 };
+/** The same, in beats: the word, then the line to guess on. */
+const BEATS: typeof FLOW = (() => {
+  const b = script('1.5');
+  b.move(0.4); // the chip, still working
+  b.say(); // "Guess."
+  const rise = b.move(1.3); // the chip steps up, and the line appears
+  return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, rise: [rise, rise + 1.05], line: [rise + 0.45, rise + 1.15] };
+})();
+export const T15 = () => timing(FLOW, BEATS);
 
 /** Where the moment sits on the stage: the kit's box, the line, and the chip above it. */
 export const GUESS = { x: 300, y: 250, w: 1000, rows: { slider: 163, button: 250 }, track: 440, number: 312 };
@@ -43,8 +56,9 @@ export interface GuessState {
 
 export function paint15(c: Ctx, f: Frame, s: GuessState) {
   const { t } = f;
-  const rise = seg(t, T15.rise[0], T15.rise[1], ease.io);
-  const line = seg(t, T15.line[0], T15.line[1], ease.out);
+  const T = T15();
+  const rise = seg(t, T.rise[0], T.rise[1], ease.io);
+  const line = seg(t, T.line[0], T.line[1], ease.out);
   /** The burst: up in a sixth of the reveal, then a long settle. */
   const burst = s.reveal <= 0 ? 0 : s.reveal < 0.16 ? ease.out(s.reveal / 0.16) : 1 - ease.io((s.reveal - 0.16) / 0.84);
   const known = seg(s.reveal, 0, 0.3, ease.out);

@@ -1,7 +1,7 @@
 import type { TopicContent } from '../../src/engine/types';
 
 /**
- * ai-chip: content. Pure data, copied from 03-script.md (v1.1, approved 2026-12-12).
+ * ai-chip: content. Pure data, copied from 03-script.md (v1.3, 2026-12-12).
  *
  * Do not edit words here. Change the script first, get it approved, then mirror it.
  * `npm run check:script` fails if this file and the script disagree.
@@ -29,19 +29,19 @@ export const content: TopicContent = {
         },
         {
           id: '1.2',
-          words: 'Not in your phone. Your question flew to a building full of machines, somewhere far away.',
+          words: 'Not in your phone. Your question flew to a data center: a building full of machines, somewhere far away.',
           screen: 'The dot streaks across a stylized globe and lands at a vast, low building. Lights inside.',
         },
         {
           id: '1.3',
           words:
-            'Inside: row after row of computers. In each one, a few slabs of silicon doing the actual work.',
-          screen: 'Continuous zoom: building → aisle → rack → a board → one chip package, lit from within.',
+            'Inside: row after row of servers, computers built for exactly this. In each one, a few special chips do the actual work.',
+          screen: 'Continuous zoom: building → aisle → rack → a server board → one chip package, lit from within.',
         },
         {
           id: '1.4',
           words:
-            "This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches, flicking on and off. How many?",
+            'This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches called transistors, flicking on and off. How many?',
           screen: 'The package rotates slowly. Its surface starts to shimmer, hinting at structure.',
         },
         {
@@ -60,13 +60,13 @@ export const content: TopicContent = {
         {
           id: '1.6',
           words:
-            "336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these machines holds over 200 trillion.",
+            "336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.",
           screen: 'The number counts up. Tiny dots pour out of the chip and fill a world map, densely.',
         },
         {
           id: '1.7',
           words:
-            "Nobody builds something like this alone. Making it takes a handful of companies, each doing something almost no one else on Earth can. Let's follow one chip from idea to answer.",
+            "Nobody builds something like this alone. Making it takes many companies, and a handful of them do something almost no one else on Earth can. Let's follow one chip from idea to answer.",
           screen:
             'The chip splits into a faint chain of five glowing stations. They become the chapter markers for the rest of the journey.',
         },
@@ -90,13 +90,13 @@ export const content: TopicContent = {
         {
           id: '2.3',
           words:
-            'The trick is that almost none of these calculations depend on each other. Huge batches of them can happen at the same time.',
+            "The trick is that within each step, most of these calculations don't depend on each other. Huge batches of them can happen at the same time.",
           screen: 'The calculations, which were lighting up one by one, suddenly all fire at once.',
         },
         {
           id: '2.4',
           words:
-            'A normal computer chip is like a few dozen geniuses: brilliant, but few. An AI chip is like an army of thousands of simple clerks, all working at once.',
+            'A regular processor, called a CPU, is like a few dozen geniuses: brilliant, but few. An AI chip, usually a GPU, is like an army of thousands of simple clerks, all working at once.',
           screen:
             'Split screen. Left: a few dozen large, detailed figures working through a stack of paper. Right: a grid of thousands of tiny identical figures. The right side clears its stack in a blink.',
         },
@@ -139,7 +139,7 @@ export const content: TopicContent = {
         {
           id: '3.3',
           words:
-            'That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs. These discs are the canvas.',
+            'That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers. These wafers are the canvas.',
           screen:
             'A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.',
         },
@@ -180,8 +180,8 @@ export const content: TopicContent = {
         {
           id: '4.2',
           words:
-            'Printing a chip works a bit like a projector: shine light onto the pattern, and its image lands on the disc. The smaller the wave of light, the smaller the details you can print.',
-          screen: 'A wave passes through a pattern and projects it onto the disc.',
+            "Printing a chip works like a projector in reverse: light carries the pattern, and the optics shrink it onto a light-sensitive coating on the wafer. The shorter the light's waves, the finer the details you can print.",
+          screen: "A wave carries the pattern and shrinks it, about four times smaller, onto the wafer's coating.",
         },
         {
           id: '4.3',
@@ -210,7 +210,7 @@ export const content: TopicContent = {
         {
           id: '4.7',
           words:
-            "There's a catch. This light is swallowed by almost everything, even air, even glass. So the whole machine runs in a vacuum, and instead of lenses, it uses mirrors.",
+            "There's a catch. This light is swallowed by almost everything, even air, even glass. So the light travels through a vacuum, and instead of lenses, it bounces off mirrors.",
           screen: 'The beam travels through a dark chamber, bouncing between curved mirrors.',
         },
         {
@@ -229,9 +229,9 @@ export const content: TopicContent = {
         {
           id: '4.10',
           words:
-            'And even this machine is a team effort: German optics, a German laser, all brought together by one Dutch company, still the only one in the world that sells them.',
+            'And even this machine is a team effort: German optics, a German laser, all brought together by one Dutch company, still the only one in the world that sells this kind.',
           label:
-            'This is what ASML does: builds the machines that print chips, with optics from ZEISS and lasers from TRUMPF.',
+            'This is what ASML does: builds machines that print chips, and is the only maker of the extreme ultraviolet kind, with optics from ZEISS and lasers from TRUMPF.',
           screen: 'The machine separates into three glowing parts that click back together.',
         },
         {
@@ -253,7 +253,7 @@ export const content: TopicContent = {
         {
           id: '5.2',
           words:
-            "The printing machine is like the world's most advanced printing press. But a press doesn't make the book. A chip is built up layer by layer, and printing is just one step in each layer.",
+            "The printing machine is like the world's most advanced printing press. But a press doesn't make the book. A chip is built up layer by layer, and printing is just one step in each layer. Only the finest layers even need the extreme ultraviolet machine.",
           screen:
             'A cross-section of a chip, like a city seen from the side: switches at the bottom, wires stacked above.',
         },
@@ -261,13 +261,13 @@ export const content: TopicContent = {
           id: '5.3',
           words: 'Drag to build a chip.',
           screen:
-            "A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → repeat. Dozens of layers rise. A week counter runs from 1 to 16 (three to four months). The full loop is shown step by step for the first layer only; after that the layers grow continuously, which also keeps flashing safe.",
+            "A scrubber builds the cross-section. Each pass runs the same loop, named as it happens: **deposit** a thin film → **print** the pattern → **etch** away what's not needed → **clean** → **check** → repeat. Dozens of layers rise. A week counter runs from 1 to 16 (three to four months). The full loop is shown step by step for the first layer only; after that the layers grow continuously, which also keeps flashing safe.",
           touch: { kind: 'scrubber' },
         },
         {
           id: '5.4',
           words:
-            'Deposit, print, etch, clean, repeat. Hundreds of steps over three to four months, and every one must be nearly perfect, because a single speck of dust can ruin a chip.',
+            'Deposit, print, etch, clean, check, repeat. Hundreds of steps over three to four months, and every one must be nearly perfect, because a single speck of dust can ruin a chip.',
           screen: 'A dust particle drifts onto the wafer. Under it, a cluster of chips turns red.',
         },
         {
@@ -286,7 +286,7 @@ export const content: TopicContent = {
         {
           id: '5.7',
           words:
-            'But making a chip and making it work are different things. Reports said that at times only one in five of its newest chips, or fewer, came out working. Customers kept choosing the other factory.',
+            'But making a chip and making it work are different things. Reports said that at times only one in five of its newest chips on a wafer, or fewer, came out working. Insiders call this the yield. Customers kept choosing the other company.',
           screen:
             "Two wafers. The rival's is mostly red with a few green chips. The other is mostly green.",
         },
@@ -306,7 +306,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: '6.1',
-          words: 'A finished chip is cut from the disc. Now it needs a partner.',
+          words: 'The wafer is cut into separate chips. Insiders call each one a die, and our AI chip is two dies joined as one. Now it needs a partner.',
           screen: 'The wafer is diced. One chip lifts out.',
         },
         {
@@ -325,7 +325,7 @@ export const content: TopicContent = {
         {
           id: '6.4',
           words:
-            'Chip and memory sit together on a silicon bridge that wires them up. During the AI boom, this step, not the chip itself, was the hardest part to keep up with.',
+            'Chip and memory sit side by side on a thin slice of silicon packed with wires. This step is called packaging. During the AI boom, packaging, not the chip itself, was the hardest part to keep up with.',
           screen:
             'The assembly locks onto a thin silicon plate and then a sturdier base. A queue of unpackaged chips waits off to the side.',
         },
@@ -333,7 +333,7 @@ export const content: TopicContent = {
           id: '6.5',
           words: 'Now zoom back out.',
           screen:
-            'The reverse of 1.3, driven by the viewer: package → board → computer → rack → building → globe. At the end, the chat answer from 1.1 types itself out again.',
+            'The reverse of 1.3, driven by the viewer: package → server board → rack → building → globe. At the end, the chat answer from 1.1 types itself out again.',
           touch: { kind: 'zoom' },
         },
       ],
@@ -344,7 +344,7 @@ export const content: TopicContent = {
         {
           id: '7.1',
           words:
-            'A blueprint for an army of switches. Sand, purified beyond belief. Light from exploding tin. Hundreds of perfect steps. Towers of memory.',
+            'A blueprint for an army of switches. Sand, purified beyond belief. Light from exploding tin. Hundreds of near-perfect steps. Towers of memory.',
           screen:
             'The chain of five stations from 1.7 lights up one by one, each showing its key image.',
         },
@@ -362,7 +362,7 @@ export const content: TopicContent = {
         {
           id: '7.4',
           words:
-            "And it's not finished. Printing with ever-smaller light keeps getting harder. Chips use enormous amounts of power. The next breakthroughs haven't been invented yet. Someone will invent them. Maybe someone who just learned how this works.",
+            "And it's not finished. Printing ever-smaller details keeps getting harder. Chips use enormous amounts of power. The next breakthroughs haven't been invented yet. Someone will invent them. Maybe someone who just learned how this works.",
           screen: 'The chain extends into a sixth station that is just an outline, blinking.',
         },
         {

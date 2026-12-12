@@ -21,12 +21,26 @@
 /* Each sentence keeps to itself: short ones share a line, and a line never breaks mid-sentence unless it must. */
 .player[data-look='house'] .words { top: calc(206 * var(--u)); width: calc(1240 * var(--u)); transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.27em; font-family: var(--serif); font-weight: 420; font-size: calc(38 * var(--u)); line-height: 1.37; letter-spacing: -0.005em; color: var(--ink); text-shadow: 0 0 calc(16 * var(--u)) rgba(var(--scrim), 0.7); }
 .player[data-look='house'] .sentence { max-width: 100%; text-wrap: balance; }
+/* Beats: one sentence at a time, each in the same spot (the cell's middle is the caption's fixed point). */
+.player[data-look='house'] .words.beats { display: grid; justify-content: stretch; justify-items: center; align-items: center; }
+.player[data-look='house'] .words.beats .sentence { grid-area: 1 / 1; display: block; text-align: center; }
 /* More than three lines that way (the player marks it): run on as one balanced paragraph. */
 .player[data-look='house'] .words.flow { display: block; text-align: center; text-wrap: balance; }
 .player[data-look='house'] .words.flow .sentence { display: inline; }
-.player[data-look='house'].portrait .words-box { background: none; }
+/* (top: auto: upright, the words follow the picture in the page's flow; they are not placed over it) */
+.player[data-look='house'].portrait .words-box { top: auto; background: none; }
 .player[data-look='house'].portrait .words { display: block; top: auto; transform: none; width: auto; font-size: 19px; line-height: 1.42; }
 .player[data-look='house'].portrait .words .sentence { display: inline; }
+.player[data-look='house'].portrait .words.beats { display: grid; justify-items: start; align-items: start; }
+.player[data-look='house'].portrait .words.beats .sentence { display: block; text-align: left; }
+
+/* ------------------------------------------------------------ a touch moment's hint, and notices */
+.player[data-look='house'] .touch-hint { bottom: calc(70 * var(--u)); font: 500 max(calc(17 * var(--u)), 12px) var(--sans); letter-spacing: 0.02em; color: var(--ink); text-shadow: 0 0 calc(14 * var(--u)) rgba(var(--scrim), 0.9); filter: none; }
+.player[data-look='house'] .touch-hint-do { color: #fff; font-weight: 600; text-shadow: 0 0 calc(16 * var(--u)) rgba(var(--glow), calc(0.55 + 0.45 * var(--stir))), 0 0 calc(14 * var(--u)) rgba(var(--scrim), 0.9); }
+.player[data-look='house'] .touch-hint-skip { color: rgba(var(--glow), 0.92); }
+.player[data-look='house'] .touch-hint kbd { border: 1px solid rgba(var(--glow), calc(0.6 + 0.4 * var(--stir))); background: rgba(var(--glow), calc(0.08 + 0.2 * var(--stir))); color: #fff; font-family: var(--sans); }
+.player[data-look='house'].portrait .touch-hint { bottom: auto; font-size: 14px; }
+.player[data-look='house'] .toast { font-family: var(--sans); background: rgba(var(--scrim), 0.78); border-color: rgba(var(--glow), 0.4); }
 
 /* ------------------------------------------------------------ chrome: quiet, lit by the same light */
 .player[data-look='house'] .chrome-labels { font-family: var(--sans); font-size: max(calc(13 * var(--u)), 10px); letter-spacing: 0.02em; color: var(--line); }
@@ -87,6 +101,11 @@
 .player[data-look='house']:not(.portrait) .kit-button { margin-top: max(0px, calc(10px / var(--s) - 13px)); }
 .player[data-look='house'] .kit-button:disabled { opacity: 0.32; box-shadow: none; }
 .player[data-look='house'] .kit-button:hover:not(:disabled) { background: rgba(var(--glow), 0.18); box-shadow: 0 0 30px rgba(var(--halo), 0.7); }
+/* Locking in a guess is the one thing a guess asks for: once there is a guess, the button is lit and unmistakably a button. */
+.player[data-look='house'] .kit-guess .kit-button { padding: 14px 34px 13px; border-radius: 999px; font-size: max(14px, calc(10.5px / var(--s))); }
+.player[data-look='house'] .kit-guess .kit-button:not(:disabled) { border: 1.5px solid rgba(255, 255, 255, 0.9); background: linear-gradient(to bottom, rgba(var(--glow), 0.5), rgba(var(--halo), 0.42)); color: #fff; text-shadow: 0 0 10px rgba(var(--scrim), 0.6); box-shadow: 0 0 0 1px rgba(var(--glow), 0.25), 0 0 26px 2px rgba(var(--halo), 0.8), 0 0 70px 10px rgba(var(--halo), 0.35); cursor: pointer; animation: house-lock 2.8s ease-in-out infinite; }
+.player[data-look='house'] .kit-guess .kit-button:hover:not(:disabled) { background: linear-gradient(to bottom, rgba(var(--glow), 0.72), rgba(var(--halo), 0.6)); box-shadow: 0 0 0 1px rgba(var(--glow), 0.4), 0 0 34px 4px rgba(var(--halo), 0.95), 0 0 90px 16px rgba(var(--halo), 0.5); }
+@keyframes house-lock { 50% { box-shadow: 0 0 0 1px rgba(var(--glow), 0.4), 0 0 34px 5px rgba(var(--halo), 0.95), 0 0 90px 16px rgba(var(--halo), 0.5); } }
 
 /* On a phone held upright the picture is a quarter of its laptop size: the same things, drawn larger. */
 .player[data-look='house'].portrait .kit-slider-handle { transform: scale(2.6); }

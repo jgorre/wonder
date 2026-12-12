@@ -7,12 +7,18 @@
  *   npm run walkthrough -- --mobile      the same, on a phone-sized portrait screen
  *
  * In a real browser, at real speed, it:
- *   1. steps forward through every shot with the right arrow (at most two presses a shot),
+ *   1. steps forward through every shot with the right arrow. In beats (one sentence at a
+ *      time) every press must bring the next sentence, alone; in the earlier caption mode a
+ *      shot takes at most two presses,
  *   2. steps all the way back with the left arrow,
- *   3. clicks through with the mouse and the on-screen buttons,
- *   4. uses every touch moment with the mouse and keyboard, then checks "next" still works,
+ *   3. clicks through with the mouse and the on-screen buttons. On a touch moment a click on
+ *      the scene must do nothing: only the next button (or the arrow key) skips it,
+ *   4. uses every touch moment with the mouse and keyboard, then checks "next" still works
+ *      (and that a click on the scene advances only once a guess has been locked in),
  *   5. mashes the keys far faster than anyone would,
  * and fails on any page error.
+ *
+ *   npm run walkthrough -- --captions=old    the same, in the earlier caption mode
  */
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +30,7 @@ const argv = process.argv.slice(2);
 const only = argv.find((a) => !a.startsWith('--'));
 const reduced = argv.includes('--reduced');
 const mobile = argv.includes('--mobile');
+const oldCaptions = argv.includes('--captions=old');
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5198, hmr: false, watch: null } });
 await server.listen();
@@ -55,7 +62,7 @@ async function open(slug: string, shot?: string) {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto(`${base}#/${slug}${shot ? `/${shot}` : ''}`);
+  await page.goto(`${base}${oldCaptions ? '?captions=old' : ''}#/${slug}${shot ? `/${shot}` : ''}`);
   await page.waitForFunction((needShot) => !!window.__explainer && (!needShot || !!window.__explainer.state()), !!slug);
   return { page, errors };
 }
@@ -71,6 +78,39 @@ async function drag(page: Page, to: number) {
   await settle(page);
 }
 
+type State = Awaited<ReturnType<typeof state>>;
+/** The most presses of "next" a shot may need: one a sentence (and one to leave) in beats, two otherwise. */
+const pressesFor = (s: State) => (s.captions === 'beats' ? s.sentences + 1 : 2) + (s.titled ? 1 : 0);
+
+/**
+ * Press "next" (by `press`) until the shot changes, checking that every press that stays in
+ * the shot did what it should: in beats it brought a later sentence, alone; in the earlier
+ * mode it showed the rest of the words. Returns how many presses it took.
+ */
+async function advance(page: Page, id: string, press: () => Promise<unknown>, how: string): Promise<number> {
+  let s = await state(page);
+  const limit = pressesFor(s);
+  let n = 0;
+  while (s.id === id && n < limit) {
+    const before = s;
+    await press();
+    n++;
+    await settle(page);
+    s = await state(page);
+    if (s.id !== id) break;
+    if (before.titled) {
+      // a chapter's title was up, alone: this press ends it and brings the shot's first sentence
+      check(!s.titled, `${id}: ${how} did not move on from the chapter's title`);
+      check(s.showing.length <= 1, `${id}: ${s.showing.length} sentences on screen at once after ${how}`);
+    } else if (s.captions === 'beats') {
+      check(s.time > before.time + 0.04, `${id}: ${how} did not move on to the next sentence`);
+      check(s.showing.length <= 1, `${id}: ${s.showing.length} sentences on screen at once after ${how}`);
+      if (s.showing.length === 1 && before.showing.length === 1) check(s.showing[0] > before.showing[0], `${id}: ${how} did not bring a later sentence`);
+    } else check(s.time >= s.wordsDone, `${id}: first ${how} did not reveal the words`);
+  }
+  return n;
+}
+
 async function run(slug: string, ids: string[], touch: Record<string, string>, chapterStarts: string[]) {
   console.log(`\n${slug}: ${ids.length} shots`);
 
@@ -81,18 +121,8 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
     for (let i = 0; i < ids.length; i++) {
       check((await state(page)).id === ids[i], `forward: expected ${ids[i]}, at ${(await state(page)).id}`);
       if (i === ids.length - 1) break;
-      await page.keyboard.press('ArrowRight');
-      presses++;
-      await settle(page);
-      let s = await state(page);
-      if (s.id === ids[i]) {
-        // first press showed the rest of the words; the second must move on
-        check(s.time >= s.wordsDone, `${ids[i]}: first press did not reveal the words`);
-        await page.keyboard.press('ArrowRight');
-        presses++;
-        await settle(page);
-        s = await state(page);
-      }
+      presses += await advance(page, ids[i], () => page.keyboard.press('ArrowRight'), 'press');
+      const s = await state(page);
       check(s.id === ids[i + 1], `${ids[i]}: could not advance (still at ${s.id})`);
     }
     await page.keyboard.press('ArrowRight');
@@ -118,10 +148,15 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
   {
     const { page, errors } = await open(slug);
     for (let i = 0; i < ids.length - 1; i++) {
-      for (let n = 0; n < 2 && (await state(page)).id === ids[i]; n++) {
-        await page.mouse.click(60, 60); // an empty corner of the stage
+      if (touch[ids[i]]) {
+        // a touch moment: a click on the scene does nothing; the next button skips it
+        const before = await state(page);
+        await page.mouse.click(60, 60);
         await settle(page);
-      }
+        const after = await state(page);
+        check(after.id === ids[i] && after.showing.join() === before.showing.join(), `${ids[i]}: a click on the scene must not advance during a touch moment`);
+        await advance(page, ids[i], () => page.locator('.nav-next').click(), 'click on the next button');
+      } else await advance(page, ids[i], () => page.mouse.click(60, 60), 'click'); // an empty corner of the stage
       check((await state(page)).id === ids[i + 1], `click: stuck at ${ids[i]}`);
     }
     await page.locator('.nav-prev').click();
@@ -145,6 +180,8 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
     const { page, errors } = await open(slug, id);
     // On a topic's last shot there is nowhere to go: next must simply do nothing.
     const next = ids[ids.indexOf(id) + 1] ?? id;
+    // (opened on its own, the shot first shows its chapter's title, alone: wait for that to go)
+    await page.waitForFunction(() => !window.__explainer.state()!.titled);
     await page.waitForTimeout(1000); // let the short prompt finish appearing
 
     if (kind === 'guess-reveal') {
@@ -153,12 +190,19 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
       check((await state(page)).id === next, `${id}: Enter with no guess should advance`);
       await page.keyboard.press('ArrowLeft');
       await settle(page);
+      check(await page.locator('.touch-hint').isVisible(), `${id}: the hint should be showing`);
       await drag(page, 0.7);
       await page.keyboard.press('ArrowUp');
+      // a guess that is not locked in yet: a stray click must still not jump ahead
+      await page.mouse.click(60, 60);
+      await settle(page);
+      check((await state(page)).id === id, `${id}: a click on the scene must not advance before the guess is locked in`);
       await page.locator('.kit-button').click();
       await page.waitForTimeout(1300);
       check(await page.locator('.kit-guess-answer').isVisible(), `${id}: the answer should be revealed`);
       check((await page.locator('.kit-slider-mark').count()) === 2, `${id}: guess and answer should both be marked`);
+      check((await state(page)).settled, `${id}: the moment should be finished once the guess is locked in`);
+      check(!(await page.locator('.touch-hint').isVisible()), `${id}: the hint should go once the guess is locked in`);
     } else if (kind === 'hover-inspect') {
       const targets = page.locator('.kit-target');
       const n = await targets.count();
@@ -183,11 +227,15 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
     }
     check((await state(page)).id === id, `${id}: using the touch moment must not navigate`);
 
-    await page.mouse.click(60, 60);
-    await settle(page);
-    if ((await state(page)).id === id) {
+    if ((await state(page)).settled) {
+      // finished: a click on the scene advances again
+      await advance(page, id, () => page.mouse.click(60, 60), 'click');
+    } else {
+      // nothing to finish: a click on the scene never advances, the arrow key always does
       await page.mouse.click(60, 60);
       await settle(page);
+      check((await state(page)).id === id, `${id}: a click on the scene must not advance during a touch moment`);
+      await advance(page, id, () => page.keyboard.press('ArrowRight'), 'press');
     }
     check((await state(page)).id === next, `${id}: next must work after using the touch moment`);
     check(errors.length === 0, `${id}: page errors: ${[...new Set(errors)].join(' | ')}`);
@@ -198,7 +246,7 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
   // 5. mash the keys
   {
     const { page, errors } = await open(slug);
-    for (let i = 0; i < ids.length * 2 + 10; i++) await page.keyboard.press('ArrowRight');
+    for (let i = 0; i < ids.length * 6 + 10; i++) await page.keyboard.press('ArrowRight');
     await settle(page);
     check((await state(page)).id === ids[ids.length - 1], 'mashing next should end on the last shot');
     for (let i = 0; i < 40; i++) await page.keyboard.press(i % 3 === 0 ? 'ArrowRight' : 'ArrowLeft');

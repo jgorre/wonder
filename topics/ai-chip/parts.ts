@@ -382,7 +382,7 @@ export const levels: Record<string, ZoomLevel> = {
       }
       crect(p, CX, CY, 320, 180, { rx: 8 });
       crect(p, CX, CY, 150, 110, { cls: 'accent' });
-      tag(p, 330, 290, 'board');
+      tag(p, 330, 290, 'server board');
     },
   },
   package: {

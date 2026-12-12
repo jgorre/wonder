@@ -7,19 +7,53 @@ import { ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
 import { camera, rrect, streak } from '../../../../src/engine/house';
 import { LOW } from '../../../../src/engine/atmosphere';
 import { airAt, chapterAir, CHIP, CX, CY } from '../../look';
+import type { Beat } from '../../../../src/engine/captions';
 import { chip, CHIP_SIZE, switches, turned } from './symbols';
+import { script, timing } from './timing';
 
 /** When things happen, in seconds. */
-export const T14 = {
+const FLOW = {
   seconds: 10.6,
   cues: [0.3, 2.7, 5.1, 8.9],
+  beats: undefined as Beat[] | undefined,
   /** It turns one way, then the other, and comes back to face us. */
-  turn: [0.5, 6.5],
+  turns: [[0.5, 3.5], [3.1, 6.5]],
+  /** While it turns it also tips towards us: when, and how far. */
+  tips: [[0.5, 6.5]],
+  tip: 0.2,
   /** The switches appear, and the camera leans in. */
   alive: 5.1,
+  lean: [4.9, 8.5],
   /** "How many?" */
   ask: 8.9,
 };
+/** The same, in beats: each sentence, then what it sets off. Each turn is its own motion, and it faces us squarely between them. */
+const BEATS: typeof FLOW = (() => {
+  const b = script('1.4');
+  b.move(0.4); // the chip, where the zoom left it
+  b.say(); // "This is one of the newest AI chips."
+  const one = b.move(3.0); // it turns one way, and back
+  b.move(0.15);
+  b.say(); // "You could hold it in one hand."
+  const other = b.move(3.4); // and the other way
+  b.move(0.15);
+  b.say(); // "Inside it are billions of tiny switches called transistors, flicking on and off."
+  const alive = b.move(2.7); // the switches appear, and the camera leans in
+  b.say(); // "How many?"
+  const ask = b.move(1.7); // for a moment they all work at once
+  return {
+    seconds: b.now,
+    cues: b.beats.map((s) => s.at),
+    beats: b.beats,
+    turns: [[one, one + 3.0], [other, other + 3.4]],
+    tips: [[one, one + 3.0], [other, other + 3.4]],
+    tip: 0.12,
+    alive,
+    lean: [alive, alive + 2.5],
+    ask,
+  };
+})();
+export const T14 = () => timing(FLOW, BEATS);
 /** How much larger the chip is once the camera has leaned in. 1.5 opens on this. */
 export const LEAN = 1.2;
 
@@ -37,11 +71,12 @@ export function liveChip(c: Ctx, size: number, px: number, clock: number, o: { l
 
 export function paint14(c: Ctx, f: Frame) {
   const { t } = f;
-  const yaw = 0.52 * bell(t, T14.turn[0], 3.5) - 0.4 * bell(t, 3.1, T14.turn[1]);
-  const pitch = 0.2 * bell(t, T14.turn[0], T14.turn[1]);
-  const alive = seg(t, T14.alive, T14.alive + 1.7);
-  const lean = lerp(1, LEAN, seg(t, T14.alive - 0.2, T14.ask - 0.4, ease.io));
-  const ask = seg(t, T14.ask, T14.ask + 1.4, ease.out);
+  const T = T14();
+  const yaw = 0.52 * bell(t, T.turns[0][0], T.turns[0][1]) - 0.4 * bell(t, T.turns[1][0], T.turns[1][1]);
+  const pitch = T.tip * T.tips.reduce((sum, [a, b]) => sum + bell(t, a, b), 0);
+  const alive = seg(t, T.alive, T.alive + 1.7);
+  const lean = lerp(1, LEAN, seg(t, T.lean[0], T.lean[1], ease.io));
+  const ask = seg(t, T.ask, T.ask + 1.4, ease.out);
   const air = chapterAir(11);
   const at = airAt(f, lerp(LOW, 0.42, ask), 1);
 

@@ -8,23 +8,39 @@ import { camera, glow, haze, rrect, SANS } from '../../../../src/engine/house';
 import { LOW } from '../../../../src/engine/atmosphere';
 import { content } from '../../content';
 import { airAt, chapterAir, CHIP, CX, CY, spark } from '../../look';
+import type { Beat } from '../../../../src/engine/captions';
+import { script, timing } from './timing';
 
 /** The question and the answer, exactly as the script's Screen line gives them. */
 const CHAT = content.chapters[0].shots[0].quotes!;
 
+/** Letters a second. */
+const SPEED = 46;
 /** When things happen, in seconds. */
-export const T11 = {
+const FLOW = {
   seconds: 9.9,
   cues: [0.3, 2.2, 5.5],
+  beats: undefined as Beat[] | undefined,
   ask: 0.15,
   think: 1.25,
   type: 2.3,
-  /** Letters a second. */
-  speed: 46,
   /** The chat falls in to a point. */
   fall: 7.7,
 };
-const TYPED = T11.type + CHAT.answer.length / T11.speed;
+/** The same, in beats: each sentence, then what it sets off. */
+const BEATS: typeof FLOW = (() => {
+  const b = script('1.1');
+  b.move(0.6); // the film opens on the dark
+  b.say(); // "You just asked an AI a question."
+  const ask = b.move(1.6); // the question is sent
+  b.say(); // "A second later, it answered."
+  const think = b.move(1.05); // it thinks
+  const type = b.move(CHAT.answer.length / SPEED + 0.8); // and the answer writes itself
+  b.say(); // "But where did the thinking actually happen?"
+  const fall = b.move(2.4); // the chat falls in to a point
+  return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, ask, think, type, fall };
+})();
+export const T11 = () => timing(FLOW, BEATS);
 
 interface Layout {
   fs: number;
@@ -74,11 +90,13 @@ function layout(c: Ctx, fs: number): Layout {
 
 export function paint11(c: Ctx, f: Frame) {
   const { t } = f;
+  const T = T11();
+  const typed = T.type + CHAT.answer.length / SPEED;
   const L = layout(c, legible(27, f, 11.5));
-  const fall = seg(t, T11.fall, T11.fall + 0.8);
+  const fall = seg(t, T.fall, T.fall + 0.8);
   /** The point of light the chat becomes. */
-  const born = seg(t, T11.fall + 0.62, T11.fall + 0.9, ease.out);
-  const settle = seg(t, T11.fall + 0.7, T11.fall + 1.7, ease.out);
+  const born = seg(t, T.fall + 0.62, T.fall + 0.9, ease.out);
+  const settle = seg(t, T.fall + 0.7, T.fall + 1.7, ease.out);
   const air = chapterAir(11);
   const at = airAt(f, LOW, 0.2 + 0.55 * born);
 
@@ -86,13 +104,13 @@ export function paint11(c: Ctx, f: Frame) {
     air.behind(c, at);
 
     if (fall < 1) {
-      const asked = seg(t, T11.ask, T11.ask + 0.6, ease.out);
+      const asked = seg(t, T.ask, T.ask + 0.6, ease.out);
       // How far the answer has got: its bubble opens, then grows a line at a time as the letters arrive.
-      const thinking = seg(t, T11.think, T11.think + 0.4, ease.out);
-      const open = seg(t, T11.type - 0.1, T11.type + 0.4, ease.out);
-      const letters = clamp((t - T11.type) * T11.speed, 0, CHAT.answer.length);
+      const thinking = seg(t, T.think, T.think + 0.4, ease.out);
+      const open = seg(t, T.type - 0.1, T.type + 0.4, ease.out);
+      const letters = clamp((t - T.type) * SPEED, 0, CHAT.answer.length);
       let rows = 1;
-      for (let i = 1; i < L.lines.length; i++) rows += seg(t, T11.type + L.before[i] / T11.speed - 0.12, T11.type + L.before[i] / T11.speed + 0.2, ease.out);
+      for (let i = 1; i < L.lines.length; i++) rows += seg(t, T.type + L.before[i] / SPEED - 0.12, T.type + L.before[i] / SPEED + 0.2, ease.out);
       const ay = L.top + L.qh + L.gap;
       const aw = lerp(4.4 * L.fs, L.aw, open);
       const ah = rows * L.lh + L.padY * 2 - (L.lh - L.fs) * 0.4;
@@ -134,10 +152,10 @@ export function paint11(c: Ctx, f: Frame) {
         c.strokeStyle = edge;
         c.lineWidth = 1;
         c.stroke();
-        const dots = 1 - seg(t, T11.type - 0.15, T11.type + 0.1);
+        const dots = 1 - seg(t, T.type - 0.15, T.type + 0.1);
         if (dots > 0)
           for (let i = 0; i < 3; i++) {
-            const beat = 0.5 + 0.5 * Math.sin((t - T11.think) * 6.6 - i * 1.15);
+            const beat = 0.5 + 0.5 * Math.sin((t - T.think) * 6.6 - i * 1.15);
             const x = L.left + aw / 2 + (i - 1) * 0.72 * L.fs;
             const y = ay + ah / 2 - beat * 0.12 * L.fs;
             glow(c, x, y, 0.8 * L.fs, CHIP.pale, 0.5 * beat * dots);
@@ -151,7 +169,7 @@ export function paint11(c: Ctx, f: Frame) {
           c.textAlign = 'left';
           c.textBaseline = 'alphabetic';
           c.fillStyle = rgba(CHIP.ink, 0.96 * ink);
-          const writing = 1 - seg(t, TYPED, TYPED + 0.5);
+          const writing = 1 - seg(t, typed, typed + 0.5);
           L.lines.forEach((line, i) => {
             const n = Math.floor(letters - L.before[i]);
             if (n <= 0) return;
@@ -171,7 +189,7 @@ export function paint11(c: Ctx, f: Frame) {
         const qy = L.top + (1 - asked) * 16;
         c.save();
         c.globalAlpha *= asked;
-        if (fall <= 0) haze(c, qx + L.qw / 2, qy + L.qh / 2, L.qw * 0.9, L.qh * 2.2, CHIP.violet, 0.2 + 0.25 * (1 - seg(t, T11.ask + 0.2, T11.ask + 1.4)));
+        if (fall <= 0) haze(c, qx + L.qw / 2, qy + L.qh / 2, L.qw * 0.9, L.qh * 2.2, CHIP.violet, 0.2 + 0.25 * (1 - seg(t, T.ask + 0.2, T.ask + 1.4)));
         const [bx, by] = bead(qx, qy, L.qw, L.qh, [L.r, L.r, L.r * 0.28, L.r]);
         const fill = c.createLinearGradient(0, by, 0, by + L.qh);
         fill.addColorStop(0, '#5750D6');
@@ -200,7 +218,7 @@ export function paint11(c: Ctx, f: Frame) {
 
     if (born > 0) {
       // one ripple leaves it, and it settles
-      const ring = seg(t, T11.fall + 0.75, T11.fall + 2.1, ease.out);
+      const ring = seg(t, T.fall + 0.75, T.fall + 2.1, ease.out);
       if (ring > 0 && ring < 1) {
         c.save();
         c.globalCompositeOperation = 'lighter';

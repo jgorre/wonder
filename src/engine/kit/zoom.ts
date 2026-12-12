@@ -1,6 +1,6 @@
 import { el, g, rect } from '../svg';
 import { STAGE_H, STAGE_W, type SceneContext, type TouchHandle } from '../types';
-import { clamp, h, unlerp } from '../util';
+import { clamp, unlerp } from '../util';
 import { createSlider } from './slider';
 
 /**
@@ -114,7 +114,6 @@ export function zoom(ctx: SceneContext, o: ZoomOptions): TouchHandle {
     const z = o.from + span * v;
     o.stack.set(z);
     o.onChange?.(z);
-    hint.classList.toggle('used', v > 0);
     if (v >= 0.999 && !ended) {
       ended = true;
       o.onEnd?.();
@@ -136,7 +135,6 @@ export function zoom(ctx: SceneContext, o: ZoomOptions): TouchHandle {
     onInput: apply,
   });
   slider.el.classList.add('backed'); // the picture runs underneath, so the control gets a panel
-  const hint = h('div', 'kit-hint', slider.el, s.hint);
   o.stack.set(o.from);
 
   const onWheel = (e: WheelEvent) => {
@@ -148,6 +146,7 @@ export function zoom(ctx: SceneContext, o: ZoomOptions): TouchHandle {
   window.addEventListener('wheel', onWheel, { passive: false });
 
   return {
+    hint: s.hint,
     nudge: (dir) => slider.set(slider.get() + dir * 0.04),
     demo: (p) => slider.set(p),
     destroy: () => {

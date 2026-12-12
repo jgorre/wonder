@@ -26,7 +26,7 @@ export const ch4: Record<string, Scene> = {
     tag(svg, CX + 130, 76, 'light');
     const discG = g(svg);
     ellipse(discG, CX, 520, 300, 56, { cls: 'solid' });
-    tag(discG, CX, 606, 'the disc');
+    tag(discG, CX, 606, 'the wafer');
     const print = g(svg);
     blueprint(print, CX, 260, 240, 140);
     tag(print, CX + 210, 266, 'blueprint');
@@ -61,7 +61,7 @@ export const ch4: Record<string, Scene> = {
 
     // the disc, edge on
     ellipse(svg, 1330, CY, 26, 200, { cls: 'solid' });
-    tag(svg, 1330, CY + 240, 'the disc');
+    tag(svg, 1330, CY + 240, 'the wafer');
     const rays = slits.map((s) => drawOn(line(svg, 782, CY + s, 1312, CY + s * 0.45, { cls: 'blue thin' })));
     const marks = slits.map((s) => rect(svg, 1322, CY + s * 0.45 - 9, 16, 18, { cls: 'accentfill' }));
     hide(marks);

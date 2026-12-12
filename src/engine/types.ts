@@ -11,6 +11,7 @@
  * touch-moment kit, the screenshot hooks) lives in the engine and is shared by all topics.
  */
 import type { Painter } from './canvas';
+import type { Beat, CaptionMode } from './captions';
 
 /** Logical stage size. Every scene draws in these coordinates; the engine scales to fit. */
 export const STAGE_W = 1600;
@@ -93,6 +94,14 @@ export interface TouchHandle {
   nudge?(dir: 1 | -1): void;
   /** Enter. Return true if it did something. */
   commit?(): boolean;
+  /**
+   * True once the viewer has finished the moment (a guess locked in). Until then a click on
+   * the scene does not advance: only the arrow key or the next button skips the moment. A
+   * moment with nothing to finish never settles.
+   */
+  settled?(): boolean;
+  /** What to do, for the hint the player shows ("Drag to guess"). Default: by kind. */
+  hint?: string;
   /** Put the moment in a representative state, p in 0..1. Used by the screenshot loop. */
   demo(p: number): void;
   destroy(): void;
@@ -123,6 +132,17 @@ export interface SceneContext {
   tl: Timeline;
   /** Set when sentence `index` of the words appears (seconds). Unset cues follow at reading pace. */
   cue(index: number, time: number): void;
+  /**
+   * How the words are being shown: 'beats' (one sentence at a time, read then watch) or 'flow'
+   * (the earlier mode). A scene timed for both picks its timing by this. See captions.ts.
+   */
+  captions: CaptionMode;
+  /**
+   * The shot's sentences as beats: when each arrives and when it leaves. Calling this is what
+   * makes a shot play in beats (when the switch is on 'beats'); the scene must keep its own
+   * motion out of every beat. Build the list with `beatScript`.
+   */
+  beats(list: Beat[]): void;
   /** Set when the company label appears. Default: after the last sentence has been read. */
   labelAt(time: number): void;
   /** Enter with a hard cut instead of the default cross-fade (for match cuts from the previous shot). */

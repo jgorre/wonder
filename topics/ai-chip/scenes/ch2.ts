@@ -106,14 +106,14 @@ export const ch2: Record<string, Scene> = {
     line(svg, CX, 40, CX, 610, { cls: 'dimline dash' });
 
     const left = g(svg);
-    tag(left, 400, 70, 'normal computer chip');
+    tag(left, 400, 70, 'regular processor (CPU)');
     // "a few dozen": 24, in four rows of six
     for (let i = 0; i < 24; i++) figure(left, 110 + (i % 6) * 92, 168 + Math.floor(i / 6) * 108, 0.72);
     line(left, 60, 580, 740, 580, { cls: 'dimline' });
     const leftStack = paperStack(left, 680, 580, 30);
 
     const right = g(svg);
-    tag(right, 1200, 70, 'AI chip');
+    tag(right, 1200, 70, 'AI chip (GPU)');
     const army = clerkGrid(right, 850, 110, 44, 30, 12.5);
     line(right, 840, 580, 1560, 580, { cls: 'dimline' });
     const rightStack = paperStack(right, 1480, 580, 30);

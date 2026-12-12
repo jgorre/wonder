@@ -1,5 +1,4 @@
 import type { SceneContext, Timeline, TouchHandle } from '../types';
-import { h } from '../util';
 import { createSlider } from './slider';
 
 /**
@@ -27,7 +26,6 @@ export function scrubber(ctx: SceneContext, o: ScrubberOptions): TouchHandle {
   const apply = (p: number) => {
     o.timeline?.progress(p);
     o.onChange?.(p);
-    hint.classList.toggle('used', p > 0);
   };
   const slider = createSlider(ctx.overlay, {
     x: o.x,
@@ -38,10 +36,10 @@ export function scrubber(ctx: SceneContext, o: ScrubberOptions): TouchHandle {
     ticks: o.ticks,
     onInput: apply,
   });
-  const hint = h('div', 'kit-hint', slider.el, s.hint);
   o.timeline?.pause(0);
 
   return {
+    hint: s.hint,
     nudge: (dir) => slider.set(slider.get() + dir * 0.02),
     demo: (p) => slider.set(p),
     destroy: () => slider.destroy(),

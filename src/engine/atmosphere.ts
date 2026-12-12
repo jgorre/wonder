@@ -233,7 +233,8 @@ export function atmosphere(preset: AirPreset, air: Air): Atmosphere {
     const rand = prng(seed);
     const speck = lerp(0.4, 1, i);
     for (let n = 0; n < preset.dust; n++) {
-      const x = (rand() * W + life * (2 + rand() * 5)) % W;
+      // (it leaves the frame before it comes round again: a speck never vanishes in view)
+      const x = ((rand() * (W + 48) + life * (2 + rand() * 5)) % (W + 48)) - 24;
       const y = rand() * 660 + Math.sin(life * 0.2 + n) * 6;
       const r = 0.7 + rand() * 1.3;
       const a = (0.18 + rand() * 0.5) * speck;
@@ -244,22 +245,7 @@ export function atmosphere(preset: AirPreset, air: Air): Atmosphere {
     }
     // far bokeh: mid-sized discs, well out of focus, lit by the shot's light: the nearer it, the brighter
     const lens = clamp(i / 0.7) * (preset.flare ? 0.25 + 0.75 * glow : 1);
-    for (let n = 0; n < preset.bokeh; n++) {
-      // spread across the frame in loose columns, so they never clump
-      const x = (((n + 0.15 + rand() * 0.7) / preset.bokeh) * (W + 200) - 100 + life * (4 + rand() * 7)) % (W + 200);
-      const r = 24 + rand() ** 1.6 * 78;
-      const color = p.orbs[Math.floor(rand() ** 1.7 * p.orbs.length)];
-      let a = 0.06 + rand() * 0.07;
-      // try a few heights, and take the first that is clear of the shot's own things
-      let y = -999;
-      for (let tries = 0; tries < 8; tries++) {
-        const yy = 30 + rand() * 570;
-        if (y < 0 && clearOf(x, yy, r)) y = yy;
-      }
-      y += Math.sin(life * 0.17 + n * 1.7) * 9;
-      if (preset.flare) a *= 0.35 + 0.65 * (1 - clamp(Math.hypot(x - light[0], y - light[1]) / (reach * 1.1))) ** 1.5 * 1.6;
-      orb(c, x, y, r, color, a * lens);
-    }
+    for (const o of farOrbs(preset, air, life)) if (o.a * lens > 0.0005) orb(c, o.x, o.y, o.r, o.color, o.a * lens);
     // flare ghosts: small images of the light, strung along the line from it through the lens's centre
     if (preset.flare) {
       const dx = W / 2 - light[0];
@@ -335,6 +321,55 @@ export function atmosphere(preset: AirPreset, air: Air): Atmosphere {
   };
 
   return { behind, over, grain };
+}
+
+/** One far orb at one moment: where it is, how large, and how strongly it shows. */
+export interface FarOrb {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  a: number;
+}
+
+const smooth = (u: number) => u * u * (3 - 2 * u);
+/** How wide the bands are in which an orb fades: near the frame's edge, and near a place it must keep clear of. */
+const EDGE = 150;
+const CLEAR = 130;
+
+/**
+ * The far bokeh at a moment: mid-sized discs, well out of focus, drifting slowly across the
+ * frame. An orb is never there one frame and gone the next. Its path is fixed; it fades out
+ * as it nears the edge of the frame (it has gone before the edge can cut it), fades out as it
+ * drifts towards the shot's own things, and fades in again on the far side. A pure function
+ * of `life`, so `npm run check:air` can prove it. Every orb is returned at every moment, in
+ * the same order; one that cannot be seen has an `a` of 0.
+ */
+export function farOrbs(preset: AirPreset, air: Air, life: number): FarOrb[] {
+  const { palette: p } = preset;
+  const reach = air.reach ?? 760;
+  // the same stream of numbers as `behind` draws its dust from, so both stay where they were
+  const rand = prng(air.seed);
+  for (let n = 0; n < preset.dust; n++) for (let k = 0; k < 5; k++) rand();
+  const out: FarOrb[] = [];
+  /** How far past each side of the frame an orb travels before it comes round again. */
+  const M = 160;
+  const span = W + 2 * M;
+  for (let n = 0; n < preset.bokeh; n++) {
+    // spread across the frame in loose columns, so they never clump
+    const x = ((((n + 0.15 + rand() * 0.7) / preset.bokeh) * span + life * (4 + rand() * 7)) % span) - M;
+    const r = 24 + rand() ** 1.6 * 78;
+    const color = p.orbs[Math.floor(rand() ** 1.7 * p.orbs.length)];
+    let a = 0.06 + rand() * 0.07;
+    const y = 30 + rand() * 570 + Math.sin(life * 0.17 + n * 1.7) * 9;
+    if (preset.flare) a *= 0.35 + 0.65 * (1 - clamp(Math.hypot(x - air.light[0], y - air.light[1]) / (reach * 1.1))) ** 1.5 * 1.6;
+    // the frame's edges: gone by the time its middle reaches one
+    a *= smooth(clamp(x / EDGE)) * smooth(clamp((W - x) / EDGE));
+    // the shot's own things: it thins as it drifts towards them, and is gone before it touches
+    for (const [qx, qy, qr] of air.clear ?? []) a *= smooth(clamp((Math.hypot(x - qx, y - qy) - (qr + r)) / CLEAR));
+    out.push({ x, y, r, color, a });
+  }
+  return out;
 }
 
 /** A soft round light with a hot centre and a long faint skirt. Draw it additively. */

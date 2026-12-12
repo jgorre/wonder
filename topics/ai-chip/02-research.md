@@ -57,3 +57,9 @@ Last checked: 2026-12-12. Confidence: ✅ solid (official or several agreeing so
 - Video: Branch Education, "How are Microchips Made?" (~30 min animated tour of a fab). https://www.svconline.com/?p=154676
 - Long read: MIT Technology Review, "Inside the machine that saved Moore's Law" (2021). https://www.technologyreview.com/2021/10/27/1037118/moores-law-computer-chips/
 - Rabbit hole: ASML's own "How microchips are made" pages. https://www.asml.com/technology/all-about-microchips/how-microchips-are-made
+
+## Added 2026-12-12 for script v1.3 (expert read)
+- ✅ Lithography shrinks the pattern: the blueprint (mask) is about four times larger than the pattern on the chip; the optics shrink and focus it onto a photosensitive (light-sensitive) coating on the wafer. https://www.asml.com/ko-kr/technology , https://asml.com/en/technology/lithography-principles
+- ✅ ASML is the only commercial maker of EUV machines, but not of all lithography machines: Nikon and Canon make other (DUV/older) kinds. https://www.positioniseverything.net/asml-alternatives-explained-where-nikon-and-canon-lithography-fit/ , https://www.tomshardware.com/tech-industry/nikon-plans-to-undercut-asml-on-price-to-win-back-chipmaking-lithography-customers
+- ✅ Even on a 3nm chip, most patterning steps still run on older DUV machines; EUV is for the finest layers. Tom's Hardware (above).
+- ✅ Terms named once in the script: transistor (the switch), wafer (the disc), die (one chip cut from the wafer), yield (share of working chips), packaging (joining chip and memory). Standard industry terms.

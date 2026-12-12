@@ -29,7 +29,7 @@ export const ch6: Record<string, Scene> = {
     cue(1, 3.2);
     tl.to(pick.el, { fill: '#171b23', stroke: ACCENT, duration: 0.3 }, 3.0);
     tl.to(pick.el, { x: 1180 - pick.x, y: 300 - pick.y, scale: 4.5, transformOrigin: '50% 50%', duration: 1.3, ease: 'power2.inOut' }, 3.3);
-    const tChip = tag(svg, 1180, 440, 'one finished chip');
+    const tChip = tag(svg, 1180, 440, 'one die');
     hide(tChip);
     show(tl, tChip, 4.6, 0.4);
   },
@@ -105,7 +105,7 @@ export const ch6: Record<string, Scene> = {
 
     const plate = g(svg);
     rect(plate, 250, 408, 620, 14, { cls: 'accentfill' });
-    tag(plate, 560, 540, 'silicon bridge, on a sturdier base');
+    tag(plate, 560, 540, 'a thin slice of silicon, on a sturdier base');
     const base = rect(svg, 210, 424, 700, 60, { rx: 6, cls: 'solid' });
 
     gsap.set(assembly, { y: -150 });
@@ -113,22 +113,23 @@ export const ch6: Record<string, Scene> = {
     tl.to(assembly, { y: 0, duration: 0.8, ease: 'power2.in' }, 1.0);
     tl.fromTo(base, { y: 120 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 2.6);
 
-    // the queue: chips with nowhere to go yet
-    cue(1, 4.4);
+    // "This step is called packaging." Then the queue: chips with nowhere to go yet
+    cue(1, 3.0);
+    cue(2, 5.2);
     const queue = g(svg);
     for (let i = 0; i < 6; i++) {
       const c = crect(queue, 1070 + i * 80, 380, 58, 58, { rx: 5, cls: 'solid' });
       crect(queue, 1070 + i * 80, 380, 34, 34, { cls: 'accent thin' });
-      tl.from([c, c.nextSibling], { x: 600, autoAlpha: 0, duration: 0.8, ease: 'power2.out' }, 4.6 + i * 0.35);
+      tl.from([c, c.nextSibling], { x: 600, autoAlpha: 0, duration: 0.8, ease: 'power2.out' }, 5.4 + i * 0.35);
     }
     tag(queue, 1270, 470, 'chips waiting to be packaged');
     loop().to(queue, { x: -8, duration: 1.2, ease: 'sine.inOut', yoyo: true, repeat: 1 });
   },
 
-  // Zoom, driven by the viewer: package -> board -> computer -> rack -> building -> globe.
+  // Zoom, driven by the viewer: package -> server board -> rack -> building -> globe.
   '6.5': (ctx) => {
     const { svg } = ctx;
-    const stack = createZoomStack(svg, [levels.globe, levels.building, levels.rack, levels.computer, levels.board, levels.package]);
+    const stack = createZoomStack(svg, [levels.globe, levels.building, levels.rack, levels.board, levels.package]);
     const answer = bubble(svg, CX, CY - 40);
     answer.el.style.filter = 'drop-shadow(0 0 14px var(--accent))';
     hide(answer.el);
@@ -136,7 +137,7 @@ export const ch6: Record<string, Scene> = {
     let reveal: gsap.core.Timeline | null = null;
     const handle = zoom(ctx, {
       stack,
-      from: 5,
+      from: 4,
       to: 0,
       x: 300,
       y: 566,

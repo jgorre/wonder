@@ -12,25 +12,58 @@ import type { SceneContext } from '../../../../src/engine/types';
 import { h, prng, withCommas } from '../../../../src/engine/util';
 import { airAt, chapterAir, CHIP, CX } from '../../look';
 import { WORLD_COLS, WORLD_ROW_STEP, WORLD_ROWS } from '../../world';
+import type { Beat } from '../../../../src/engine/captions';
 import { liveChip } from './s14';
+import { script, timing } from './timing';
 import { GUESS, guessed, PERCH } from './s15';
 import { CHIP_SIZE, DIE, RACK, rack, rackTrayY, TRAY, trayChipX } from './symbols';
 
+/** How long one switch is in flight. */
+const FLIGHT = 0.95;
 /** When things happen, in seconds. */
-export const T16 = {
+const FLOW = {
   seconds: 10.6,
   cues: [0.15, 2.6, 7.1],
-  /** The number counts up. */
+  beats: undefined as Beat[] | undefined,
+  /** The number appears, and counts up. */
+  appear: 0.1,
   count: [0.35, 2.0],
   /** The chip and its number step aside. */
   aside: [2.5, 3.4],
   /** The switches pour out: the first leaves and the last lands. */
   pour: [3.1, 6.9],
-  flight: 0.95,
   /** The chip becomes one light in a rack; the map blazes. */
   rack: [7.1, 8.3],
   blaze: [7.5, 9.0],
 };
+/**
+ * The same, in beats: each sentence, then what it sets off. Someone who has just watched the
+ * number arrive in 1.5 is already looking at it, so for them there is no count to wait for.
+ */
+const beats = (counted: boolean): typeof FLOW => {
+  const b = script('1.6');
+  b.move(0.55); // the chip under its line (the dissolve from 1.5)
+  b.say(); // "336 billion."
+  const appear = b.move(counted ? 2.5 : 0); // the number counts up
+  b.say(); // "That's about forty switches for every person on Earth, on one chip."
+  const aside = b.move(0.6); // the chip and its number step aside
+  const pour = b.move(3.8 + 0.7); // and the switches pour out across the world
+  b.say(); // "And one rack of these servers holds over 200 trillion."
+  const rack = b.move(2.3); // one light in a rack; the map blazes
+  return {
+    seconds: b.now,
+    cues: b.beats.map((s) => s.at),
+    beats: b.beats,
+    appear,
+    count: [appear + 0.3, appear + 1.95],
+    aside: [aside, aside + 0.9],
+    pour: [pour, pour + 3.8],
+    rack: [rack, rack + 1.2],
+    blaze: [rack + 0.4, rack + 1.9],
+  };
+};
+const BEATS = { counted: beats(true), known: beats(false) };
+export const T16 = () => timing(FLOW, guessed.revealed ? BEATS.known : BEATS.counted);
 
 /** Where things rest once the chip has stepped aside. */
 const SIDE = { x: 222, y: 232, size: 150, number: 352, numberScale: 0.36 };
@@ -68,14 +101,15 @@ export const MAP_MID: [number, number] = [MAP.x + MAP.w / 2, MAP.y + (WORLD_ROWS
  * `blaze` brightens every point; `drain` (0..1) takes them away again, far side first.
  */
 export function world(c: Ctx, t: number, film: number, blaze = 0, drain = 0) {
+  const T = T16();
   const P = DOTS.p;
   const side = STEP * 0.5;
   const paths = LEVELS.map(() => new Path2D());
-  const span = T16.pour[1] - T16.pour[0] - T16.flight;
+  const span = T.pour[1] - T.pour[0] - FLIGHT;
   const die = SIDE.size * DIE;
   for (let i = 0; i < DOTS.n; i++) {
     const o = i * 7;
-    const u = (t - T16.pour[0] - P[o + 2] * span) / T16.flight;
+    const u = (t - T.pour[0] - P[o + 2] * span) / FLIGHT;
     if (u <= 0) continue;
     if (drain > 0 && P[o + 2] > 1 - drain * 1.05) continue;
     let x = P[o];
@@ -119,14 +153,15 @@ export function chipRack(c: Ctx, shown: number, lit: number) {
 
 /** The whole picture, for 1.6 and for the shot that opens on its last frame. */
 export function picture16(c: Ctx, f: Frame, t: number, o: { drain?: number; unrack?: number; chipAt?: [number, number, number]; detail?: number } = {}) {
-  const aside = seg(t, T16.aside[0], T16.aside[1], ease.io);
-  const racked = seg(t, T16.rack[0], T16.rack[1], ease.io) * (1 - (o.unrack ?? 0));
-  const blaze = seg(t, T16.blaze[0], T16.blaze[1], ease.io) * (1 - (o.drain ?? 0));
-  const pouring = seg(t, T16.pour[0], T16.pour[0] + 0.6) * (1 - seg(t, T16.pour[1] - 0.8, T16.pour[1]));
+  const T = T16();
+  const aside = seg(t, T.aside[0], T.aside[1], ease.io);
+  const racked = seg(t, T.rack[0], T.rack[1], ease.io) * (1 - (o.unrack ?? 0));
+  const blaze = seg(t, T.blaze[0], T.blaze[1], ease.io) * (1 - (o.drain ?? 0));
+  const pouring = seg(t, T.pour[0], T.pour[0] + 0.6) * (1 - seg(t, T.pour[1] - 0.8, T.pour[1]));
 
   if (blaze > 0) haze(c, MAP_MID[0], MAP_MID[1], 760, 360, CHIP.violet, 0.3 * blaze);
   world(c, t, f.film, blaze, o.drain ?? 0);
-  chipRack(c, seg(racked, 0.15, 0.8), seg(t, T16.blaze[0], T16.blaze[1]) * (1 - (o.unrack ?? 0)));
+  chipRack(c, seg(racked, 0.15, 0.8), seg(t, T.blaze[0], T.blaze[1]) * (1 - (o.unrack ?? 0)));
 
   // the chip: under its number, then aside, then one small light in the rack
   let x = lerp(PERCH.x, SIDE.x, aside);
@@ -145,17 +180,18 @@ export function picture16(c: Ctx, f: Frame, t: number, o: { drain?: number; unra
 
 export function paint16(c: Ctx, f: Frame) {
   const { t } = f;
-  const blaze = seg(t, T16.blaze[0], T16.blaze[1], ease.io);
+  const T = T16();
+  const blaze = seg(t, T.blaze[0], T.blaze[1], ease.io);
   const air = chapterAir(11);
   // the shot before left the dial up; it settles, and rises again for the rack
   const at = airAt(f, lerp(lerp(0.42, LOW, seg(t, 0.3, 2.6, ease.io)), 0.5, blaze), 1);
   camera(c, f.film, () => air.behind(c, at));
   // the number's halo: the number is real text above the picture, so its light is painted
   // in plain stage space, where the text is, not in the breathing camera's
-  const aside = seg(t, T16.aside[0], T16.aside[1], ease.io);
+  const aside = seg(t, T.aside[0], T.aside[1], ease.io);
   const k = lerp(1, SIDE.numberScale, aside);
-  const arriving = guessed.revealed ? 1 : seg(t, 0.1, 0.5) * (0.6 + 0.4 * seg(t, T16.count[1], T16.count[1] + 0.45));
-  const shown = arriving * (1 - seg(t, T16.rack[0], T16.rack[0] + 0.5));
+  const arriving = guessed.revealed ? 1 : seg(t, T.appear, T.appear + 0.4) * (0.6 + 0.4 * seg(t, T.count[1], T.count[1] + 0.45));
+  const shown = arriving * (1 - seg(t, T.rack[0], T.rack[0] + 0.5));
   haze(c, lerp(CX, SIDE.x - 10, aside), lerp(GUESS.number, SIDE.number, aside), 620 * k, 150 * k, CHIP.violet, 0.5 * shown);
   camera(c, f.film, () => {
     picture16(c, f, t);
@@ -166,6 +202,7 @@ export function paint16(c: Ctx, f: Frame) {
 
 /** The number: real text above the picture, set exactly like the answer in the shot before. */
 export function number16(ctx: SceneContext, value: number) {
+  const T = T16();
   // The digits sit in fixed places and the number grows leftwards, like a counter: nothing
   // jumps sideways as it gets longer. It is dimmer while it runs, and lights when it lands.
   const el = h('div', 'house-number', ctx.overlay);
@@ -182,15 +219,15 @@ export function number16(ctx: SceneContext, value: number) {
     // it counts up through the sizes of number: thousands, millions, billions
     const show = () => (live.textContent = withCommas(count.u >= 1 ? value : Math.max(1, value ** (count.u ** 0.6) * 0.999)));
     show();
-    ctx.tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.1);
+    ctx.tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, T.appear);
     ctx.tl.fromTo(live, { opacity: 0.5 }, { opacity: 0.5, duration: 0.01 }, 0);
-    ctx.tl.to(count, { u: 1, duration: T16.count[1] - T16.count[0], ease: 'power1.out', onUpdate: show }, T16.count[0]);
-    ctx.tl.to(live, { opacity: 1, duration: 0.45, ease: 'power2.out' }, T16.count[1]);
+    ctx.tl.to(count, { u: 1, duration: T.count[1] - T.count[0], ease: 'power1.out', onUpdate: show }, T.count[0]);
+    ctx.tl.to(live, { opacity: 1, duration: 0.45, ease: 'power2.out' }, T.count[1]);
   }
   ctx.tl.to(
     el,
-    { x: SIDE.x - 10 - CX, y: SIDE.number - GUESS.number, scale: SIDE.numberScale, duration: T16.aside[1] - T16.aside[0], ease: 'sine.inOut' },
-    T16.aside[0],
+    { x: SIDE.x - 10 - CX, y: SIDE.number - GUESS.number, scale: SIDE.numberScale, duration: T.aside[1] - T.aside[0], ease: 'sine.inOut' },
+    T.aside[0],
   );
-  ctx.tl.to(el, { autoAlpha: 0, duration: 0.5 }, T16.rack[0]);
+  ctx.tl.to(el, { autoAlpha: 0, duration: 0.5 }, T.rack[0]);
 }

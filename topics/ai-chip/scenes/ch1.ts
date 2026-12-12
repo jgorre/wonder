@@ -8,39 +8,44 @@ import { paint13, T13 } from './ch1/s13';
 import { paint14, T14 } from './ch1/s14';
 import { GUESS, guessed, paint15, T15, type GuessState } from './ch1/s15';
 import { number16, paint16, T16 } from './ch1/s16';
-import { paint17, reach, STATIONS, T17 } from './ch1/s17';
+import { lands, paint17, STATIONS, T17 } from './ch1/s17';
+import { say } from './ch1/timing';
 
 /** Chapter 1: Where does the answer come from? */
 export const ch1: Record<string, Scene> = {
   // A chat on a dark canvas; the answer types itself out; the whole chat falls in to a glowing dot.
-  '1.1': ({ paint, cue, look }) => {
+  '1.1': (ctx) => {
+    const { paint, look } = ctx;
     look('house');
-    paint(paint11, { seconds: T11.seconds, ambient: true });
-    T11.cues.forEach((at, i) => cue(i, at));
+    paint(paint11, { seconds: T11().seconds, ambient: true });
+    say(ctx, T11());
   },
 
   // The dot leaves the phone, crosses a globe and lands at a vast, low building. Lights inside.
-  '1.2': ({ paint, cue, cut, look }) => {
+  '1.2': (ctx) => {
+    const { paint, cut, look } = ctx;
     look('house');
     cut();
-    paint(paint12, { seconds: T12.seconds, ambient: true });
-    T12.cues.forEach((at, i) => cue(i, at));
+    paint(paint12, { seconds: T12().seconds, ambient: true });
+    say(ctx, T12());
   },
 
   // Continuous zoom: building -> row after row -> one rack -> one computer -> one chip.
-  '1.3': ({ paint, cue, cut, look }) => {
+  '1.3': (ctx) => {
+    const { paint, cut, look } = ctx;
     look('house');
     cut();
-    paint(paint13, { seconds: T13.seconds, ambient: true });
-    T13.cues.forEach((at, i) => cue(i, at));
+    paint(paint13, { seconds: T13().seconds, ambient: true });
+    say(ctx, T13());
   },
 
   // The chip turns slowly. Its surface starts to shimmer with switches.
-  '1.4': ({ paint, cue, cut, look }) => {
+  '1.4': (ctx) => {
+    const { paint, cut, look } = ctx;
     look('house');
     cut();
-    paint(paint14, { seconds: T14.seconds, ambient: true });
-    T14.cues.forEach((at, i) => cue(i, at));
+    paint(paint14, { seconds: T14().seconds, ambient: true });
+    say(ctx, T14());
   },
 
   // Guess-then-reveal: a line of light from one thousand to one trillion.
@@ -53,8 +58,9 @@ export const ch1: Record<string, Scene> = {
     const where = (n: number) => (Math.log10(n) - Math.log10(min)) / (Math.log10(max) - Math.log10(min));
     const state: GuessState = { pos: 0.5, answer: where(answer), reveal: 0 };
     guessed.revealed = false;
-    ctx.paint((c, f) => paint15(c, f, state), { seconds: T15.seconds, ambient: true });
-    ctx.cue(0, 0.3);
+    const T = T15();
+    ctx.paint((c, f) => paint15(c, f, state), { seconds: T.seconds, ambient: true });
+    say(ctx, T);
     const handle = guessReveal(ctx, {
       x: GUESS.x,
       y: GUESS.y,
@@ -64,6 +70,8 @@ export const ch1: Record<string, Scene> = {
       max,
       answer,
       answerText,
+      // (what to do is said by the player's hint, so nothing is written where the guess will be)
+      strings: { prompt: '' },
       ticks: [
         { value: 1e3, label: 'one thousand' },
         { value: 1e6, label: 'one million' },
@@ -83,7 +91,7 @@ export const ch1: Record<string, Scene> = {
         } else ctx.run(() => gsap.to(state, { reveal: 1, duration: 2.6, ease: 'none', onUpdate: ctx.repaint }));
       },
     });
-    tl.from(ctx.overlay.querySelector('.kit-guess'), { autoAlpha: 0, duration: T15.line[1] - T15.line[0], ease: 'power1.out' }, T15.line[0]);
+    tl.from(ctx.overlay.querySelector('.kit-guess'), { autoAlpha: 0, duration: T.line[1] - T.line[0], ease: 'power1.out' }, T.line[0]);
     ctx.touch({
       ...handle,
       demo: (p) => {
@@ -98,8 +106,8 @@ export const ch1: Record<string, Scene> = {
   // The number counts up. Switches pour out of the chip and fill a world map, densely.
   '1.6': (ctx) => {
     ctx.look('house');
-    ctx.paint(paint16, { seconds: T16.seconds, ambient: true });
-    T16.cues.forEach((at, i) => ctx.cue(i, at));
+    ctx.paint(paint16, { seconds: T16().seconds, ambient: true });
+    say(ctx, T16());
     const guess = content.chapters[0].shots[4].touch;
     if (guess?.kind === 'guess-reveal') number16(ctx, guess.answer);
   },
@@ -121,9 +129,9 @@ export const ch1: Record<string, Scene> = {
           }
           return anchors;
         }),
-      { seconds: T17.seconds, ambient: true },
+      { seconds: T17().seconds, ambient: true },
     );
-    T17.cues.forEach((at, i) => ctx.cue(i, at));
-    STATIONS.forEach((chapter, i) => ctx.lightChapter(chapter, reach(i) + 0.1 + T17.fall - 0.08));
+    say(ctx, T17());
+    STATIONS.forEach((chapter, i) => ctx.lightChapter(chapter, lands(i)));
   },
 };

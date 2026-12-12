@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { createSlider } from '../../../src/engine/kit';
 import { circle, el, g, path, rect, tag, text, wavePath } from '../../../src/engine/svg';
 import type { SceneContext, TouchHandle } from '../../../src/engine/types';
-import { h, lerp, unlerp } from '../../../src/engine/util';
+import { lerp, unlerp } from '../../../src/engine/util';
 
 /**
  * "Shrink the light": the one bespoke touch moment in ai-chip (script 4.3).
@@ -42,7 +42,7 @@ export function shrinkLight(ctx: SceneContext): TouchHandle {
   const cx = 1190;
   const cy = 270;
   const r = 190;
-  tag(svg, cx, 70 - 6, 'what it prints on the disc');
+  tag(svg, cx, 70 - 6, 'what it prints on the wafer');
   circle(svg, cx, cy, r, { cls: 'solid' });
   const defs = el(svg, 'defs');
   const pattern = el(defs, 'pattern', { id: 'printed-lines', patternUnits: 'userSpaceOnUse', width: 10, height: 10, x: cx });
@@ -97,13 +97,12 @@ export function shrinkLight(ctx: SceneContext): TouchHandle {
       } else {
         render(v);
       }
-      hint.classList.add('used');
     },
   });
-  const hint = h('div', 'kit-hint', slider.el, 'Drag');
   render(0);
 
   return {
+    hint: 'Drag to shrink the light',
     nudge: (dir) => {
       if (!slider.locked()) slider.set(slider.get() + dir * 0.03);
     },

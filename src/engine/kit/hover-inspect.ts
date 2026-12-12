@@ -60,6 +60,7 @@ export function hoverInspect(ctx: SceneContext, o: HoverInspectOptions): TouchHa
   });
 
   return {
+    hint: s.hint,
     nudge: (dir) => {
       const n = o.items.length;
       show(active < 0 ? (dir > 0 ? 0 : n - 1) : (active + dir + n) % n);

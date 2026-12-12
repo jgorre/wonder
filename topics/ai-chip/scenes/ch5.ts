@@ -107,10 +107,10 @@ export const ch5: Record<string, Scene> = {
     tag(svg, 250, 490, 'switches');
 
     // the loop, named as it happens
-    const names = ['deposit', 'print', 'etch', 'clean'];
-    const labels = names.map((name, i) => text(svg, 470 + i * 190, 66, name, { 'font-size': 30, 'font-weight': 600 }));
-    for (let i = 0; i < 4; i++) text(svg, 565 + i * 190, 66, '→', { 'font-size': 26 }).style.fill = 'var(--dim)';
-    const repeat = text(svg, 1230, 66, 'repeat', { 'font-size': 30, 'font-weight': 600 });
+    const names = ['deposit', 'print', 'etch', 'clean', 'check'];
+    const labels = names.map((name, i) => text(svg, 400 + i * 165, 66, name, { 'font-size': 30, 'font-weight': 600 }));
+    for (let i = 0; i < 5; i++) text(svg, 482 + i * 165, 66, '→', { 'font-size': 26 }).style.fill = 'var(--dim)';
+    const repeat = text(svg, 1225, 66, 'repeat', { 'font-size': 30, 'font-weight': 600 });
     for (const l of [...labels, repeat]) l.style.fill = 'var(--dim)';
 
     const week = text(svg, 190, 250, '', { cls: 'num', 'font-size': 44, 'font-weight': 700 });
@@ -118,13 +118,13 @@ export const ch5: Record<string, Scene> = {
     total.style.fill = 'var(--accent)';
     hide(total);
 
-    // Script v1.2: the full loop is shown step by step for the first layer only. After that
+    // Script v1.3: the full loop is shown step by step for the first layer only. After that
     // the layers grow continuously and "repeat" carries the meaning (which also keeps
     // flashing safe: the steps of later layers would come several times a second).
     const build = gsap.timeline({ paused: true });
-    const first = 3.2; // the first layer takes this much of the drag, so its four steps can be read
-    const q = first / 4;
-    const marks: number[] = [0, q, 2 * q, 3 * q, first];
+    const first = 4.0; // the first layer takes this much of the drag, so its five steps can be read
+    const q = first / 5;
+    const marks: number[] = [0, q, 2 * q, 3 * q, 4 * q, first];
     {
       const layer = cs.layers[0];
       const wires = layer.wires.querySelectorAll('rect');
@@ -134,6 +134,8 @@ export const ch5: Record<string, Scene> = {
       build.to(layer.film, { autoAlpha: 0, duration: q * 0.6 }, 2 * q); // etch away the rest
       build.to(wires, { fill: '#ffffff', duration: q * 0.3 }, 3 * q); // clean
       build.to(wires, { fill: LINE, duration: q * 0.6 }, 3 * q + q * 0.3);
+      build.to(wires, { fill: GOOD, duration: q * 0.3 }, 4 * q); // check
+      build.to(wires, { fill: LINE, duration: q * 0.5 }, 4 * q + q * 0.4);
     }
     let t = first;
     cs.layers.slice(1).forEach((layer, k) => {
@@ -143,12 +145,12 @@ export const ch5: Record<string, Scene> = {
       marks.push(t);
     });
     steps(build, marks, (n) => {
-      // n = how many marks have passed: 1..4 are the first layer's steps, then one per layer.
+      // n = how many marks have passed: 1..5 are the first layer's steps, then one per layer.
       const done = n >= marks.length;
-      const phase = n >= 1 && n <= 4 ? n - 1 : -1;
-      const layer = n <= 4 ? 0 : Math.min(count - 1, n - 4);
+      const phase = n >= 1 && n <= 5 ? n - 1 : -1;
+      const layer = n <= 5 ? 0 : Math.min(count - 1, n - 5);
       labels.forEach((l, i) => (l.style.fill = i === phase ? 'var(--accent)' : 'var(--dim)'));
-      repeat.style.fill = n > 4 && !done ? 'var(--accent)' : 'var(--dim)';
+      repeat.style.fill = n > 5 && !done ? 'var(--accent)' : 'var(--dim)';
       week.textContent = n === 0 ? '' : `week ${Math.min(16, 1 + Math.floor((layer / count) * 16))}`;
       total.style.visibility = done ? 'visible' : 'hidden';
       total.style.opacity = done ? '1' : '0';
@@ -233,14 +235,16 @@ export const ch5: Record<string, Scene> = {
     const rival = wafer(svg, 430, 320, 230, 30);
     const other = wafer(svg, 1170, 320, 230, 30);
     tag(svg, 430, 600, 'the rival');
-    tag(svg, 1170, 600, 'the other factory');
+    tag(svg, 1170, 600, 'the other company');
     tl.from([rival.el, other.el], { autoAlpha: 0, duration: 0.5 }, 0.1);
     cue(1, 3.7);
     // "one in five ... or fewer" work
     rival.dies.forEach((d) => tl.to(d.el, { fill: rand() < 0.17 ? GOOD : BAD, duration: 0.2 }, 4.2 + rand() * 2.0));
     other.dies.forEach((d) => tl.to(d.el, { fill: rand() < 0.9 ? GOOD : BAD, duration: 0.2 }, 6.6 + rand() * 2.0));
-    cue(2, 9.4);
-    tl.to(other.el, { scale: 1.06, svgOrigin: '1170 320', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 9.6);
+    // "Insiders call this the yield."
+    cue(2, 9.0);
+    cue(3, 11.0);
+    tl.to(other.el, { scale: 1.06, svgOrigin: '1170 320', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 11.2);
   },
 
   // The leading factory glows. Nearly every advanced AI chip flows out of it.
