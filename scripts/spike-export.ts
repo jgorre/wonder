@@ -57,7 +57,8 @@ async function open(width: number, height: number, hash = '#/spike') {
 
 if (wantStills) {
   const { context, page } = await open(1600, 900);
-  const list = await page.evaluate(() => window.__spike.list());
+  // (the hero frame has its own script: npm run hero:shots)
+  const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot !== 'hero');
   const dirs = [...new Set(list.map((l) => l.direction))];
   // not every direction paints every shot (the Diorama + light variant is 4.5 only)
   const dirsFor = (shot: string) => dirs.filter((d) => list.some((l) => l.direction === d && l.shot === shot));
@@ -118,7 +119,8 @@ if (wantVideo) {
 
   const { context, page } = await open(VIDEO.width, VIDEO.height);
   const cdp = await context.newCDPSession(page);
-  const list = await page.evaluate(() => window.__spike.list());
+  // (the hero frame has its own script: npm run hero:shots)
+  const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot !== 'hero');
   for (const item of list) {
     const duration = await page.evaluate(([d, s]) => window.__spike.solo(d, s), [item.direction, item.shot]);
     const file = join(out, 'video', `${item.direction}-${item.shot}.webm`);

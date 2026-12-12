@@ -38,7 +38,8 @@ await page.waitForFunction(() => window.__spike?.ready());
 
 const out = join(root, 'shots', 'spike');
 mkdirSync(out, { recursive: true });
-const list = await page.evaluate(() => window.__spike.list());
+// (the hero frame has its own script: npm run hero:shots)
+const list = (await page.evaluate(() => window.__spike.list())).filter((l) => l.shot !== 'hero');
 const dirs = [...new Set(list.map((l) => l.direction))].filter((d) => which === 'all' || d === which);
 const files: string[] = [];
 const costs: string[] = [];

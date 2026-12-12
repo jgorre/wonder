@@ -75,6 +75,8 @@ The animatic's placeholder scenes still draw in SVG; both kinds run side by side
 
 Two visual directions, Lumen and Diorama, each rendering the same shots: three from the pilot and two range tests (a cattle drive at dusk, inside a bank), plus a Diorama variant of the plasma shot with borrowed light. Open `#/spike` to compare them side by side; the write-up and recommendation are in [`docs/style-spike/README.md`](docs/style-spike/README.md). Round one, which included Riso, is in [`docs/style-spike/round-1/`](docs/style-spike/round-1/README.md).
 
+The first tab, "Hero: bank", is the round after that: one frame built to [`docs/art-direction.md`](docs/art-direction.md) in four lighting moods and two lenses, with two caption treatments, beside Lumen's 4.5 as the benchmark. Its ranking and shortfalls are in [`docs/style-spike/hero-bank/README.md`](docs/style-spike/hero-bank/README.md); `npm run hero:shots -- all 6.4` photographs it.
+
 ```
 npm run spike:shots -- all 4.5 3 9 20   # the same moments in every direction
 npm run spike:export -- --stills        # regenerate the stills and sheets in docs/style-spike/

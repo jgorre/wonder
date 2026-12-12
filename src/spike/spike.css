@@ -37,9 +37,19 @@
   .spike-row, .spike-notes { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* The hero tab: its own notes, and no direction cards. */
+.spike-hero-notes { display: none; margin-top: 22px; max-width: 980px; color: #a9a9b4; }
+.spike-hero-notes p { margin: 0 0 8px; }
+.spike-hero-notes b { color: #f1f1f5; font-weight: 600; }
+.spike-hero-notes code { font: 12px ui-monospace, 'SF Mono', Menlo, monospace; color: #b9b9c4; }
+.spike.hero .spike-hero-notes { display: block; }
+.spike.hero .spike-notes, .spike.hero .spike-foot { display: none; }
+.spike.hero .spike-row { row-gap: 18px; }
+.sp-hero { background: #0b0a14; }
+
 /* Bare: one frame (or the row of three) fills the window. Used by the capture scripts. */
 .spike.bare { padding: 0; min-height: 0; }
-.spike.bare .spike-top, .spike.bare .spike-controls, .spike.bare .spike-notes, .spike.bare .spike-foot, .spike.bare .spike-caption { display: none; }
+.spike.bare .spike-top, .spike.bare .spike-controls, .spike.bare .spike-notes, .spike.bare .spike-hero-notes, .spike.bare .spike-foot, .spike.bare .spike-caption { display: none; }
 .spike.bare .spike-row { gap: 0; max-width: none; margin: 0; }
 .spike.bare .sp-frame { border-radius: 0; }
 

@@ -20,7 +20,8 @@ if (!out || !images.length) {
 const cols = Number(colsArg);
 const width = Number(widthArg);
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width, height: 600 } });
+// (a short viewport: the full-page picture then ends where the sheet does, with no band under a single row)
+const page = await browser.newPage({ viewport: { width, height: 100 } });
 const cells = images
   .map((f) => `<figure><img src="file://${resolve(f)}">${plain ? '' : `<figcaption>${basename(f).replace(/\.png$/, '')}</figcaption>`}</figure>`)
   .join('');

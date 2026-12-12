@@ -16,10 +16,13 @@
     "check:flash": "tsx scripts/check-flash.ts",
     "check:perf": "tsx scripts/perf.ts",
     "spike:shots": "tsx scripts/spike-shots.ts",
-    "spike:export": "tsx scripts/spike-export.ts"
+    "spike:export": "tsx scripts/spike-export.ts",
+    "hero:shots": "tsx scripts/hero-shots.ts"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource-variable/sora": "^5.3.1",
     "gsap": "^3.15.1"
