@@ -1,0 +1,6 @@
+/* chip: the narrated animatic's placeholder look. Labels from the script, drawn in the picture. */
+.player[data-topic='chip'] .scene .lab { fill: var(--accent); font-family: var(--mono); letter-spacing: 0.08em; }
+.player[data-topic='chip'] .scene .violet { stroke: #b18cff; }
+.player[data-topic='chip'] .scene .uv { stroke: #d9c8ff; }
+.player[data-topic='chip'] .scene .copper { fill: #d9823f; stroke: none; }
+.player[data-topic='chip'] .scene .wrongfill { fill: #ff6b6b; stroke: none; }

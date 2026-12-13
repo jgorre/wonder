@@ -12,7 +12,7 @@
     "shots": "tsx scripts/capture.ts",
     "walkthrough": "tsx scripts/walkthrough.ts",
     "check:repo": "tsx scripts/check-repo.ts",
-    "check": "npm run typecheck && npm run check:repo && npm run check:script && npm run check:voice && npm run check:air",
+    "check": "npm run typecheck && npm run check:repo && npm run check:script && npm run check:voice && npm run check:air && npm run check:beats",
     "check:flash": "tsx scripts/check-flash.ts",
     "check:perf": "tsx scripts/perf.ts",
     "spike:shots": "tsx scripts/spike-shots.ts",
@@ -25,7 +25,7 @@
     "voice": "tsx scripts/voice.ts",
     "check:voice": "tsx scripts/check-voice.ts",
     "check:narration": "tsx scripts/check-narration.ts",
-    "check:full": "npm run check && npm run check:beats && npm run check:narration && npm run walkthrough && npm run walkthrough -- --reduced && npm run walkthrough -- --mobile"
+    "check:full": "npm run check && npm run check:narration && npm run walkthrough && npm run walkthrough -- --reduced && npm run walkthrough -- --mobile"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

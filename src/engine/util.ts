@@ -74,6 +74,15 @@ export function readTime(text: string): number {
   return 0.6 + 0.28 * wordCount(text);
 }
 
+/**
+ * What each chapter is called in the chrome: "Chapter 3", or "Interlude" for an interlude.
+ * Interludes have no number, so the chapters after one keep the numbers the script gives them.
+ */
+export function chapterNames(chapters: { interlude?: boolean }[]): string[] {
+  let n = 0;
+  return chapters.map((c) => (c.interlude ? 'Interlude' : `Chapter ${++n}`));
+}
+
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

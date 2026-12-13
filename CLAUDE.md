@@ -7,7 +7,7 @@ Read `BIBLE.md` before doing anything. It defines the project's covenant (format
 - Laptop first. Keyboard arrows advance.
 - Never put an unverified claim on screen. Text comes from the approved script in `topics/<slug>/`.
 
-Run `npm run check` (fast) before every commit. Run `npm run check:full` (slow: beats, narration and walkthroughs) only at milestones: before a chapter or story gate, before shipping, or when Jordan asks.
+Run `npm run check` (fast: typecheck, repo, script, voice, air and beats) before every commit. Run `npm run check:full` (slow: everything in `check`, plus the narrated playthrough and the walkthroughs) only at milestones: before a chapter or story gate, before shipping, or when Jordan asks.
 
 Commit and push your work when a task is done.
 

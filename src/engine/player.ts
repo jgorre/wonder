@@ -10,7 +10,7 @@ import {
   type Topic,
   type TouchHandle,
 } from './types';
-import { h, hashString, prng, readTime, splitSentences } from './util';
+import { chapterNames, h, hashString, prng, readTime, splitSentences } from './util';
 import { fallbackScene, sourcesScene } from './scenes';
 import { prefersReducedMotion } from './motion';
 import { CanvasSurface, type PaintStats } from './canvas';
@@ -32,7 +32,11 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *    show while they are being said (C hides them); with the sound off (S, or "Read
  *    instead") the shot is exactly the captioned one.
  *  - The forward button says whose turn it is: dimmed while a shot plays, alive and labelled
- *    the moment the shot is waiting for the viewer.
+ *    the moment the shot is waiting for the viewer. A narrated shot is waiting as soon as the
+ *    narrator has finished and its picture has stopped moving: the reading time a silent viewer
+ *    would need after the last sentence is not played out to an empty screen.
+ *  - A touch moment that carries the story on (`advance`, e.g. a guess once locked in) plays
+ *    its reveal and then moves to the next shot by itself; it never asks for a second press.
  *  - A click on the scene does the same, except during a touch moment: there it does nothing
  *    until the viewer has finished the moment, so a stray click cannot jump ahead.
  *  - Left arrow goes back to the previous shot in its finished state.
@@ -89,6 +93,19 @@ interface Mounted {
   rate: number;
   /** The touch moment's hint ("Drag to guess · or press → to skip"), if the shot has a moment. */
   hintEl: HTMLElement | null;
+  /** When the hint arrives on the shot's timeline. */
+  hintAt: number;
+  /** The label set under the words (a topic whose labels are captions), and when it arrives. */
+  labelEl: HTMLElement | null;
+  labelAt: number;
+  /**
+   * When the picture and the words stop changing: the end of the scene's own motion and of the
+   * last sentence's fade. Anything on the timeline after this is reading time (and the label
+   * and hint arriving), which a narrated shot does not need to sit through.
+   */
+  settle: number;
+  /** A touch moment that carries the story on: seconds left before the film moves on by itself (null: not counting). */
+  carryIn: number | null;
   /** Set once the hint has been put away because the moment is finished. */
   hintGone: boolean;
   /** Playing in beats: when each sentence arrives and leaves. Null in the earlier caption mode. */
@@ -128,6 +145,26 @@ interface Mounted {
 export type ShowMode = 'play' | 'end' | number;
 
 /**
+ * When the last tween on a timeline ends: where its motion stops. A tween that moves nothing
+ * but calls a function (`tl.add(() => {}, 9)`, the way a shot is made to last) is not motion,
+ * nor is a timeline that holds only such calls. A `set` is: it changes the picture at its moment.
+ */
+function motionEnd(tl: gsap.core.Timeline): number {
+  let end = 0;
+  for (const child of tl.getChildren(false, true, true)) {
+    const scale = child.timeScale() || 1;
+    if (child instanceof gsap.core.Timeline) {
+      const inner = motionEnd(child);
+      if (inner > 0) end = Math.max(end, child.startTime() + inner / scale);
+      continue;
+    }
+    if (child.targets().every((t) => typeof t === 'function')) continue;
+    end = Math.max(end, child.startTime() + child.totalDuration() / scale);
+  }
+  return end;
+}
+
+/**
  * Whose turn it is. 'playing': the shot is still playing (or the narrator still speaking).
  * 'ready': it has finished and is waiting for the viewer to move on. 'open': a touch moment
  * that is waiting to be used (or skipped). '': not saying (a frozen frame, the last shot).
@@ -142,6 +179,9 @@ const BREATH = 0.28;
  * reads as stuck rather than calm: the clock runs at this pace and waits the rest at the mark.
  */
 const SLOWEST = 0.35;
+
+/** The beat between a finished moment that carries the story on (an answer revealed) and the next shot. */
+const CARRY_BEAT = 0.4;
 
 export interface PlayerState {
   id: string;
@@ -185,6 +225,10 @@ export interface PlayerState {
   turn: Turn;
   /** The original pacing: when each sentence's caption appears on the shot's timeline. */
   cues: number[];
+  /** When the shot's picture and words stop changing (see Mounted.settle). */
+  settle: number;
+  /** A touch moment the viewer finished, which carries the story on by itself (no press needed). */
+  continuing: boolean;
 }
 
 export class Player {
@@ -216,6 +260,8 @@ export class Player {
   private captionsOn = true;
   private turn: Turn = '';
   private shownChapter = -1;
+  /** "Chapter 3" or "Interlude", by chapter. */
+  private chapterNames: string[];
   private debug = false;
   private frozen = false;
   /** CSS pixels per stage unit, as last fitted to the window. */
@@ -230,6 +276,7 @@ export class Player {
   ) {
     this.sound = opts.sound ?? null;
     topic.content.chapters.forEach((c, chapter) => c.shots.forEach((shot) => this.flat.push({ shot, chapter })));
+    this.chapterNames = chapterNames(topic.content.chapters);
     this.root = h('div', 'player', host);
     // so a topic's stylesheet can dress the player (words, colours) for that topic alone
     this.root.dataset.topic = topic.content.slug;
@@ -279,6 +326,8 @@ export class Player {
       captionsOn: this.captionsOn,
       turn: this.turn,
       cues: m.ats,
+      settle: m.settle,
+      continuing: this.carries(m),
     };
   }
 
@@ -562,8 +611,23 @@ export class Player {
       m.held = true;
       break;
     }
+    // The narrator has said everything and the picture has stopped moving: the shot is done.
+    // What is left of its timeline is the reading time a silent viewer would need (and the
+    // label and hint arriving at its end); playing that out would leave the narrated viewer
+    // looking at a still picture, waiting for a cue that comes for no reason. So the shot
+    // goes to its end now, and the label and hint, if they had not arrived, fade in.
+    const end = clock.duration();
+    if (!m.stepper && m.said >= m.gates.length && !this.narrator.speaking && t >= m.settle && t < end) {
+      const late = [
+        m.labelEl && t < m.labelAt + 0.5 ? m.labelEl : null,
+        m.hintEl && !m.touch?.settled?.() && t < m.hintAt + 0.6 ? m.hintEl : null,
+      ].filter((e) => !!e);
+      t = end;
+      clock.totalTime(end, false);
+      if (late.length) gsap.fromTo(late, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out' });
+    }
     m.at = t;
-    const shown = Math.min(t, clock.duration());
+    const shown = Math.min(t, end);
     if (shown !== clock.time()) clock.totalTime(shown, false);
   }
 
@@ -776,7 +840,7 @@ export class Player {
     this.topic.content.chapters.forEach((c, ci) => {
       const chap = h('button', 'chap', bar);
       chap.style.flexGrow = String(c.shots.length);
-      chap.title = `Chapter ${ci + 1}: ${c.title}`;
+      chap.title = `${this.chapterNames[ci]}: ${c.title}`;
       chap.setAttribute('aria-label', chap.title);
       const first = flatIndex;
       chap.addEventListener('click', () => {
@@ -962,14 +1026,17 @@ export class Player {
   /**
    * A caption never runs to more than three lines. A look may set each sentence on its own
    * line; if that would make a fourth, the words are marked `flow` and the look lets them run
-   * on as one paragraph instead.
+   * on as one paragraph instead. A caption longer than the room between the picture and the
+   * controls (four lines, or three above a touch moment's hint) is marked `long`, and the plain
+   * look sets it a size smaller, so it never runs into the hint or the controls.
    */
   private fitWords(m: Mounted) {
     const el = m.wordsEl;
     if (m.beats) return; // one sentence at a time: there is nothing to run on
-    el.classList.remove('flow');
+    el.classList.remove('flow', 'long');
     const line = parseFloat(getComputedStyle(el).lineHeight);
     if (line > 0 && el.scrollHeight > line * 3.3) el.classList.add('flow');
+    if (line > 0 && el.scrollHeight > line * (m.hintEl ? 3.3 : 4.3)) el.classList.add('long');
   }
 
   private stageScale(): number {
@@ -993,12 +1060,15 @@ export class Player {
       wordsEl.append(' ');
       return span;
     });
-    const labelEl = shot.label ? h('div', 'company-label', wordsEl, shot.label) : null;
+    // (a topic whose labels belong in the picture has its scenes draw them)
+    const labelEl = shot.label && this.topic.content.labels !== 'picture' ? h('div', 'company-label', wordsEl, shot.label) : null;
     const hintEl = shot.touch ? h('div', 'touch-hint', this.wordsBox) : null;
 
     const tl = gsap.timeline({ paused: true });
     const cues: (number | undefined)[] = [];
     let labelTime: number | undefined;
+    /** The longest a canvas painter said it runs for (it reads the time itself, so its motion is not in any tween). */
+    let painted = 0;
     const said: { beats: Beat[] | null } = { beats: null };
     const captions = captionMode();
 
@@ -1017,6 +1087,11 @@ export class Player {
       held: false,
       rate: 1,
       hintEl,
+      hintAt: 0,
+      labelEl: null,
+      labelAt: 0,
+      settle: 0,
+      carryIn: null,
       hintGone: false,
       beats: null,
       stepMarks: [],
@@ -1043,6 +1118,7 @@ export class Player {
         m.surface ??= new CanvasSurface(layer, shot.screen);
         m.surface.add(painter);
         if (opts.ambient) m.ambient = true;
+        if (opts.seconds) painted = Math.max(painted, opts.seconds);
         if (opts.seconds && tl.duration() < opts.seconds) tl.add(() => {}, opts.seconds);
       },
       repaint: () => {
@@ -1099,6 +1175,8 @@ export class Player {
 
     m.gctx = gsap.context(() => {
       scene(ctx);
+      // Where the scene's own motion ends (before any words, label or reading time are added).
+      const sceneEnd = Math.max(painted, motionEnd(tl));
 
       // The touch moment's hint: what to do, and how to skip it.
       const addHint = (after: number) => {
@@ -1108,7 +1186,8 @@ export class Player {
         h('kbd', '', skip, coarsePointer() ? '›' : '→');
         skip.append(' to skip');
         // it arrives with the moment itself: as the shot's own timeline ends
-        tl.fromTo(hintEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' }, Math.max(after, tl.duration() - 0.6));
+        m.hintAt = Math.max(after, tl.duration() - 0.6);
+        tl.fromTo(hintEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' }, m.hintAt);
       };
 
       if (said.beats) {
@@ -1135,6 +1214,7 @@ export class Player {
         if (tl.duration() < end) tl.add(() => {}, end);
         addHint(free);
         const total = tl.duration();
+        m.settle = total;
         // Reduced motion: a still for each sentence (the calm picture it is read over), and a
         // still of where each motion ends, held for a moment before the next sentence.
         let clock = 0;
@@ -1170,10 +1250,15 @@ export class Player {
         const clips = this.topic.voice?.[shot.id];
         if (clips && clips.length === sentences.length && sentences.length) m.clips = clips;
         m.wordsDone = lastAt + 0.45;
+        m.settle = Math.max(sceneEnd, ats.length ? lastAt + 0.45 : 0);
         if (labelEl && shot.label) {
           const at = labelTime ?? t;
           tl.fromTo(labelEl, { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power2.out' }, at);
           m.wordsDone = at + 0.5;
+          m.labelEl = labelEl;
+          m.labelAt = at;
+          // (a label the scene placed is part of its picture; one left to follow the reading is not)
+          if (labelTime !== undefined) m.settle = Math.max(m.settle, at + 0.5);
           end = Math.max(end, at + readTime(shot.label));
         }
         // The shot lasts at least as long as it takes to read it.
@@ -1225,7 +1310,7 @@ export class Player {
     const m = this.current!;
     const { shot, chapter } = this.flat[m.index];
     const c = this.topic.content.chapters[chapter];
-    this.chapterLabel.textContent = `Chapter ${chapter + 1} · ${c.title}`;
+    this.chapterLabel.textContent = `${this.chapterNames[chapter]} · ${c.title}`;
     const card = this.announceChapter(chapter, alone, quiet);
     this.shotLabel.replaceChildren(shot.id);
     if (shot.touch) h('span', 'shot-label-touch', this.shotLabel, ' · touch moment (optional)');
@@ -1258,7 +1343,7 @@ export class Player {
       return 0;
     }
     const c = this.topic.content.chapters[chapter];
-    this.chapterCard.replaceChildren(h('span', 'chapter-card-n', null, `Chapter ${chapter + 1}`), h('strong', '', null, c.title));
+    this.chapterCard.replaceChildren(h('span', 'chapter-card-n', null, this.chapterNames[chapter]), h('strong', '', null, c.title));
     gsap
       .timeline()
       .fromTo(this.chapterCard, { autoAlpha: 0, x: prefersReducedMotion() ? 0 : -16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out' })
@@ -1275,12 +1360,31 @@ export class Player {
     const { shot } = this.flat[m.index];
     if (this.frozen || this.gated) turn = '';
     else if (m.tl.progress() < 1 || m.lead || (m.voiced && (m.said < m.gates.length || this.narrator.speaking))) turn = 'playing';
+    // (a moment that carries the story on is never waiting for the viewer: the film goes on by itself)
+    else if (this.carries(m)) turn = 'playing';
     else if (m.index >= this.flat.length - 1) turn = '';
     else if (shot.touch) turn = (m.touch?.ready?.() ?? m.touch?.settled?.() ?? false) ? 'ready' : 'open';
     else turn = 'ready';
     if (turn === this.turn) return;
     this.turn = turn;
     this.root.dataset.turn = turn;
+  }
+
+  /** The viewer has finished a touch moment that carries the story on (a guess, locked in). */
+  private carries(m: Mounted): boolean {
+    return !!m.touch?.advance && !!m.touch.settled?.() && m.index < this.flat.length - 1;
+  }
+
+  /**
+   * A finished moment that carries the story on: once it has played out (and the shot and its
+   * narrator are done), the film moves to the next shot after a short beat, by itself.
+   */
+  private carryOn(m: Mounted, dt: number) {
+    if (this.frozen || this.gated || !this.carries(m)) return;
+    const done = m.tl.progress() >= 1 && !m.lead && !(m.voiced && (m.said < m.gates.length || this.narrator.speaking));
+    if (!done || !(m.touch!.ready?.() ?? true) || !(m.touch!.landed?.() ?? true)) return;
+    m.carryIn = (m.carryIn ?? CARRY_BEAT) - dt;
+    if (m.carryIn <= 0) this.next();
   }
 
   private onTick(deltaMs: number) {
@@ -1299,6 +1403,7 @@ export class Player {
       gsap.to(m.hintEl, { autoAlpha: 0, duration: this.frozen ? 0 : 0.4, overwrite: true });
     }
     this.updateTurn(m);
+    this.carryOn(m, deltaMs / 1000);
     if (this.debug) {
       const { shot } = this.flat[m.index];
       this.debugEl.textContent = `${shot.id}  ${m.tl.time().toFixed(1)}s / ${m.tl.duration().toFixed(1)}s\nScreen: ${shot.screen}`;

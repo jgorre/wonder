@@ -31,11 +31,23 @@ export interface TopicContent {
   lastChecked: string;
   /** Not listed on the home page (the engine's self-test). Still reachable by its address. */
   hidden?: boolean;
+  /**
+   * What a shot's `label` is. 'caption' (the default, the pilot's): a line set under the words.
+   * 'picture': short text that belongs in the picture ("RUBIN · NVIDIA"), drawn by the shot's
+   * scene; the player shows nothing for it.
+   */
+  labels?: 'caption' | 'picture';
   chapters: ChapterContent[];
 }
 
 export interface ChapterContent {
   title: string;
+  /**
+   * An interlude: a short chapter between two others, as the script writes it ("## Interlude:
+   * The surface"). It has its own marker in the progress bar but no number, and the chapters
+   * after it keep theirs.
+   */
+  interlude?: boolean;
   shots: ShotContent[];
 }
 
@@ -50,7 +62,11 @@ export interface ShotContent {
    * not differ. Without it the narrator says the words exactly.
    */
   say?: string;
-  /** Optional company label line ("This is what X does: ..."). */
+  /**
+   * The script's optional Label line: a company label line under the words ("This is what X
+   * does: ..."), or, in a topic whose labels are in the picture, the short on-screen text its
+   * scene draws (parts separated by " · ").
+   */
   label?: string;
   /** The script's "Screen:" line. Not shown to viewers; shown in the debug overlay (D). */
   screen: string;
@@ -113,6 +129,19 @@ export interface TouchHandle {
    * move on. Default: as soon as it is settled.
    */
   ready?(): boolean;
+  /**
+   * Once the viewer has finished the moment and it has played out (settled, then ready), the
+   * story carries on by itself: the player moves to the next shot after a short beat, with no
+   * press needed (guess-then-reveal: lock in, see the answer, and the film continues). A moment
+   * that is skipped never advances on its own.
+   */
+  advance?: boolean;
+  /**
+   * For a moment that carries the story on: whether the kit's own answer has landed and had its
+   * moment. The film waits for this as well as `ready`, so a scene that sets its own `ready` (for
+   * its picture) never cuts the kit's answer short.
+   */
+  landed?: () => boolean;
   /** What to do, for the hint the player shows ("Drag to guess"). Default: by kind. */
   hint?: string;
   /** Put the moment in a representative state, p in 0..1. Used by the screenshot loop. */

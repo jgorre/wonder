@@ -4,9 +4,10 @@
  *   npm run check:script            (all topics)
  *   npm run check:script ai-chip
  *
- * Parses topics/<slug>/03-script.md and compares, shot by shot: words, the optional Say line
- * (how the narrator says them), label, screen line, hover items, sources, and the last-checked
- * line. Exits non-zero on any difference.
+ * Parses topics/<slug>/03-script.md (scripts/lib/script-md.ts) and compares: the chapters (an
+ * interlude included, in its place), and shot by shot the words, the optional Say line (how the
+ * narrator says them), label, screen line, hover items, sources, and the last-checked line.
+ * Exits non-zero on any difference.
  * This is the mechanical half of the bible's rule: on-screen text comes from the script.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -14,53 +15,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { TopicContent } from '../src/engine/types';
 import { splitSentences } from '../src/engine/util';
+import { chapterHeading, parseScript } from './lib/script-md';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-interface ScriptShot {
-  id: string;
-  heading?: string;
-  words?: string;
-  say?: string;
-  screen?: string;
-  label?: string;
-  bullets: string[];
-}
-
-function parseScript(md: string) {
-  const shots: ScriptShot[] = [];
-  const chapters: string[] = [];
-  let cur: ScriptShot | null = null;
-  let lastChecked: string | undefined;
-
-  for (const raw of md.split('\n')) {
-    const line = raw.trim();
-    const chapter = line.match(/^## Chapter \d+: (.+)$/);
-    if (chapter) {
-      chapters.push(chapter[1]);
-      cur = null;
-      continue;
-    }
-    const head = line.match(/^\*\*(\d+\.\d+)(?:: (.+?))?\*\*/);
-    if (head) {
-      cur = { id: head[1], heading: head[2], bullets: [] };
-      shots.push(cur);
-      continue;
-    }
-    const checked = line.match(/^\*(Last checked: .+)\*$/);
-    if (checked) {
-      lastChecked = checked[1];
-      continue;
-    }
-    if (!cur) continue;
-    if (line.startsWith('Words: ')) cur.words = line.slice(7);
-    else if (line.startsWith('Say: ')) cur.say = line.slice(5);
-    else if (line.startsWith('Screen: ')) cur.screen = line.slice(8);
-    else if (line.startsWith('Label: ')) cur.label = line.slice(7).replace(/^\*|\*$/g, '');
-    else if (line.startsWith('- ')) cur.bullets.push(line.slice(2));
-  }
-  return { shots, chapters, lastChecked };
-}
 
 async function check(slug: string): Promise<number> {
   const dir = join(root, 'topics', slug);
@@ -73,7 +30,7 @@ async function check(slug: string): Promise<number> {
     if ((got ?? '') !== (want ?? '')) problems.push(`${what}\n    content: ${got ?? '(none)'}\n    script:  ${want ?? '(none)'}`);
   };
 
-  same('chapter titles', content.chapters.map((c) => c.title).join(' | '), script.chapters.join(' | '));
+  same('chapters', content.chapters.map(chapterHeading).join(' | '), script.chapters.map(chapterHeading).join(' | '));
   same('last checked', content.lastChecked, script.lastChecked);
 
   const contentShots = content.chapters.flatMap((c) => c.shots);
@@ -85,11 +42,12 @@ async function check(slug: string): Promise<number> {
     if (c.sources) {
       same(`${s.id} heading`, c.heading, s.heading);
       same(`${s.id} sources`, c.sources.join('\n'), s.bullets.join('\n'));
-      // Bible: sources are links. Every source line must carry one https URL.
+      // Bible: sources are links. Every source line must carry exactly one https URL.
       for (const line of c.sources) {
-        if (!/\*\* \(https:\/\/[^\s)]+\)\. /.test(line)) problems.push(`${s.id} source has no link: ${line.slice(0, 60)}...`);
+        if ((line.match(/https:\/\/[^\s)]+/g) ?? []).length !== 1) problems.push(`${s.id} source has no link (or more than one): ${line.slice(0, 60)}...`);
       }
-      continue;
+      // (an ending card with no words of its own is the pilot's: it has nothing else to compare)
+      if (s.words === undefined && !c.words) continue;
     }
     same(`${s.id} words`, c.words, s.words);
     // The spoken form, where the script gives one: the same sentences, said differently.
@@ -109,7 +67,10 @@ async function check(slug: string): Promise<number> {
       if (!s.screen?.includes(`"${quote}"`)) problems.push(`${s.id} quote "${name}" is not in the script's screen line, in quotation marks`);
     }
     if (c.touch?.kind === 'guess-reveal') {
-      if (!s.screen?.includes(c.touch.answerText)) problems.push(`${s.id} reveal "${c.touch.answerText}" is not in the script's screen line`);
+      // the reveal is written in the shot's screen line, or it is the label of the shot it leads into
+      const after = script.shots[script.shots.indexOf(s) + 1];
+      if (!s.screen?.includes(c.touch.answerText) && !after?.label?.split(' · ').includes(c.touch.answerText))
+        problems.push(`${s.id} reveal "${c.touch.answerText}" is not in the script's screen line, nor the next shot's label`);
     }
   }
 

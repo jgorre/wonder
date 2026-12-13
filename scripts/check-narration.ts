@@ -3,6 +3,7 @@
  * voice in use and the "your turn" cue.
  *
  *   npm run check:narration             every narrated chapter (src/voice.ts)
+ *   npm run check:narration chip        one topic
  *   npm run check:narration -- --quick  only the first two shots of each part (while working)
  *
  * It answers the start screen with "Start" and watches every narrated shot, twenty times a
@@ -15,7 +16,11 @@
  *   - each sentence's words are on screen while it is spoken (C turns them off);
  *   - each shot waits at its end;
  *   - the "your turn" cue (the forward button alight, saying "Continue") shows only while the
- *     shot is waiting, and the button is dimmed for as long as the shot plays or the narrator speaks.
+ *     shot is waiting, and the button is dimmed for as long as the shot plays or the narrator speaks;
+ *   - the cue lights as soon as the shot is really waiting: once the narrator has finished, only
+ *     what is left of the picture's own motion may come before it (never a silent reader's time);
+ *   - a guess, once locked in, plays its reveal and the film moves on by itself, without the cue
+ *     ever asking for a press.
  * Then: → in mid-shot finishes the shot, stops the narrator and shows the words; S turns the
  * sound off and on; C hides the words and shows them again; "Read instead" plays the original captioned film in
  * silence, each caption arriving at its original moment; and the same with reduced motion.
@@ -32,6 +37,7 @@ import { NARRATED } from '../src/voice';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const quick = process.argv.includes('--quick');
+const onlySlug = process.argv.slice(2).find((a) => !a.startsWith('--'));
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5192, hmr: false, watch: null } });
 await server.listen();
@@ -96,7 +102,9 @@ function checkCue(id: string, looks: Look[], reduced = false) {
     if (i > 0 && now.turn !== looks[i - 1].turn) since = now.at;
     // what the turn should be, from the facts
     const waiting = now.ready && !now.speaking && (!now.voiced || now.said >= now.sentences);
-    const want = !waiting ? 'playing' : now.touch ? (now.turn === 'ready' ? 'ready' : 'open') : 'ready';
+    // (a finished moment that carries the story on is never waiting: the film goes on by itself)
+    // (the last shot has nothing to continue to: finished, it simply rests, with no cue)
+    const want = !waiting || now.continuing ? 'playing' : now.index === now.count - 1 ? '' : now.touch ? (now.turn === 'ready' ? 'ready' : 'open') : 'ready';
     // (the turn is worked out once a frame, so a look taken on the very frame it changes may be one behind)
     wrongTurn = now.turn === want ? 0 : wrongTurn + 1;
     if (wrongTurn === 3) check(false, `${id}: the turn says "${now.turn}" at ${now.time.toFixed(2)} s when it should say "${want}"`);
@@ -114,6 +122,7 @@ function checkCue(id: string, looks: Look[], reduced = false) {
 }
 
 for (const [slug, chapters] of Object.entries(NARRATED)) {
+  if (onlySlug && slug !== onlySlug) continue;
   const manifest = JSON.parse(readFileSync(join(root, 'topics', slug, 'voice', 'manifest.json'), 'utf8')) as VoiceManifest;
   const probe = await open('#/', { query: '?sound=off' });
   const topic = (await probe.page.evaluate(() => window.__explainer.topics())).find((t) => t.slug === slug)!;
@@ -150,6 +159,9 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     let held = 0;
     let before = 0;
     const slowed: number[] = [];
+    /** The longest the cue took to light after the narrator had finished, beyond the picture's own motion. */
+    let lateness = 0;
+    let lateAt = '';
     const stops: string[] = [];
     const began = Date.now();
     for (const [n, id] of walk.entries()) {
@@ -159,7 +171,8 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
         continue;
       }
       const clips = manifest.shots[id];
-      const done = (now: Look) => now.turn === 'ready' || now.turn === 'open';
+      let carried = false;
+      const done = (now: Look) => now.turn === 'ready' || now.turn === 'open' || (now.turn === '' && now.index === now.count - 1 && now.ready);
       const looks = await watch(page, done);
       const first = looks[0];
       check(first.id === id, `expected ${id}, at ${first.id}`);
@@ -217,16 +230,27 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       const end = looks[looks.length - 1];
       check(end.ready && !end.speaking, `${id}: did not reach its end (${end.time.toFixed(1)} of ${end.duration.toFixed(1)} s)`);
 
+      // the cue lights when the shot is really waiting: once the narrator is done, only the
+      // picture's own motion still to come may delay it (the reading time a silent viewer needs does not)
+      const finished = looks.find((l) => l.said >= l.sentences && !l.speaking);
+      if (check(!!finished, `${id}: the narrator never finished`)) {
+        const motion = Math.max(0, finished!.settle - finished!.time) * 1000;
+        const late = end.at - finished!.at - motion;
+        if (late > lateness) [lateness, lateAt] = [late, id];
+        check(late < 400, `${id}: the cue lit ${((end.at - finished!.at) / 1000).toFixed(2)} s after the narrator finished, with only ${(motion / 1000).toFixed(2)} s of motion left to play`);
+      }
+
       // it waits: nothing more is said, nothing moves on
       const waiting = await watch(page, (_now, all) => all.length > 30);
       check(waiting.every((l) => l.id === id && l.spoken === before + clips.length), `${id}: did not wait at its end`);
 
       if (end.touch && end.touch !== 'guess-reveal') {
-        // another kind of touch moment: open until it is used; the check skips it with →
-        check(end.turn === 'open', `${id}: a touch moment waiting to be used should be "open", not "${end.turn}"`);
+        // another kind of touch moment: open until it is used, or ready if the shot itself played
+        // it through (a narrator walking a zoom to its end); the check skips it with →
+        check(end.turn === 'open' || end.turn === 'ready', `${id}: a touch moment at the end of its shot should be "open" or "ready", not "${end.turn}"`);
         checkCue(id, [...looks, ...waiting]);
       } else if (end.touch) {
-        // a touch moment: open until it is used, then ready once it has played out
+        // a guess: open until it is used; locked in, the answer is revealed and the film moves on by itself
         check(end.turn === 'open', `${id}: a touch moment waiting to be used should be "open", not "${end.turn}"`);
         checkCue(id, [...looks, ...waiting]);
         const handle = (await page.locator('.kit-slider-handle').boundingBox())!;
@@ -235,18 +259,27 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
         await page.mouse.move(handle.x + 160, handle.y + handle.height / 2, { steps: 12 });
         await page.mouse.up();
         await page.locator('.kit-button').click();
-        const after = await watch(page, (now, all) => now.turn === 'ready' && now.at - all.find((l) => l.turn === 'ready')!.at > 1200, 12);
-        check(after[after.length - 1].turn === 'ready', `${id}: the moment did not become ready after the guess was locked in`);
-        check(after[0].turn !== 'ready', `${id}: ready at once, before the answer had arrived`);
-        checkCue(id, after);
+        const locked = Date.now();
+        const after = await watch(page, (now) => now.id !== id, 12);
+        const stay = after.filter((l) => l.id === id);
+        check(after[after.length - 1].id !== id, `${id}: after the guess was locked in, the film did not move on by itself`);
+        check(stay.every((l) => l.turn !== 'ready' && l.label < 0.05), `${id}: "Continue" lit after the guess was locked in: the film should carry on by itself`);
+        check(stay.some((l) => l.settled), `${id}: the answer was never revealed`);
+        const took = (Date.now() - locked) / 1000;
+        check(took > 1.5 && took < 6, `${id}: moved on ${took.toFixed(1)} s after the guess was locked in (the answer needs a moment, but no more)`);
+        checkCue(id, stay);
+        console.log(`  ${id}: guess locked in; the answer was revealed and the film moved on by itself after ${took.toFixed(1)} s`);
+        carried = true;
       } else checkCue(id, [...looks, ...waiting]);
 
       console.log(`  ${id}: ${clips.length} sentence(s) spoken on cue; ${end.duration.toFixed(1)} s of timeline took ${((end.at - first.at) / 1000).toFixed(1)} s`);
       before = (await look(page)).spoken;
-      if (n < walk.length - 1) await page.keyboard.press('ArrowRight');
+      // (a guess carried the film on by itself: it is already at the next shot)
+      if (n < walk.length - 1 && !carried) await page.keyboard.press('ArrowRight');
     }
     console.log(`  the timeline waited for the narrator ${held} time(s)${slowed.length ? ` (slowed ${slowed.length} time(s), to ${Math.min(...slowed).toFixed(2)}× at the slowest)` : ''}; no sentence was cut off or talked over`);
     console.log(stops.length ? `  the picture stood still for the narrator: ${stops.join('; ')}` : '  the picture never stood still for the narrator');
+    console.log(`  the cue lit at most ${(Math.max(0, lateness) / 1000).toFixed(2)} s after the narrator and the picture had finished${lateAt ? ` (${lateAt})` : ''}`);
     console.log(`  played start to finish in ${((Date.now() - began) / 60000).toFixed(1)} min (touch moments used or skipped at once)`);
     check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
     await page.close();
@@ -365,7 +398,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
         continue;
       }
       const clips = manifest.shots[id];
-      const looks = await watch(page, (now) => now.turn === 'ready' || now.turn === 'open');
+      const looks = await watch(page, (now) => now.turn === 'ready' || now.turn === 'open' || (now.turn === '' && now.index === now.count - 1 && now.ready));
       check(looks[looks.length - 1].turn !== 'playing', `${id} (reduced motion): never finished`);
       const log = (await page.evaluate(() => window.__explainer.spoken())).slice(before);
       check(log.length === clips.length && log.every((e) => e.cut === undefined), `${id} (reduced motion): ${log.length} of ${clips.length} sentences spoken whole`);

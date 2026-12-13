@@ -92,7 +92,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
   if (source !== SOURCE || manifest.voice !== NARRATOR.voice || manifest.speed !== NARRATOR.speed || manifest.model !== NARRATOR.model || (SOURCE !== 'elevenlabs' && manifest.dtype !== MODEL.dtype)) {
     problems.push(`${slug}: the clips were made with ${source}: ${manifest.voice} (pace ${manifest.speed}, ${manifest.model}); src/voice.ts now asks for ${SOURCE}: ${NARRATOR.voice} (pace ${NARRATOR.speed}, ${NARRATOR.model})`);
   }
-  const narrated = chapters.flatMap((n) => content.chapters[n - 1].shots.filter((s) => !s.sources));
+  const narrated = chapters.flatMap((n) => content.chapters[n - 1].shots.filter((s) => !s.sources || !!s.words));
   const takeOf = new Map(chapters.flatMap((n) => content.chapters[n - 1].shots.map((s) => [s.id, n] as const)));
   for (const n of chapters) {
     const t = takeFor(slug, n);

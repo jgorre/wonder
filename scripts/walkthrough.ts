@@ -14,7 +14,8 @@
  *   3. clicks through with the mouse and the on-screen buttons. On a touch moment a click on
  *      the scene must do nothing: only the next button (or the arrow key) skips it,
  *   4. uses every touch moment with the mouse and keyboard, then checks "next" still works
- *      (and that a click on the scene advances only once a guess has been locked in),
+ *      (and that a click on the scene advances only once a guess has been locked in; a guess,
+ *      once locked in and revealed, carries the film on to the next shot by itself),
  *   5. mashes the keys far faster than anyone would,
  * and fails on any page error.
  *
@@ -208,6 +209,9 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
       check((await page.locator('.kit-slider-mark').count()) === 2, `${id}: guess and answer should both be marked`);
       check((await state(page)).settled, `${id}: the moment should be finished once the guess is locked in`);
       check(!(await page.locator('.touch-hint').isVisible()), `${id}: the hint should go once the guess is locked in`);
+      // the answer has its moment, then the story carries on by itself: no press needed
+      await page.waitForFunction((want) => window.__explainer.state()!.id === want, next, { timeout: 8000 }).catch(() => {});
+      check((await state(page)).id === next, `${id}: after the answer, the film should move on to ${next} by itself`);
     } else if (kind === 'hover-inspect') {
       const targets = page.locator('.kit-target');
       const n = await targets.count();
@@ -230,9 +234,11 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
       await drag(page, 1); // bespoke moments here lock at the end
       await page.keyboard.press('ArrowUp');
     }
-    check((await state(page)).id === id, `${id}: using the touch moment must not navigate`);
+    if (kind !== 'guess-reveal') check((await state(page)).id === id, `${id}: using the touch moment must not navigate`);
 
-    if ((await state(page)).settled) {
+    if (kind === 'guess-reveal') {
+      // (already carried on to the next shot)
+    } else if ((await state(page)).settled) {
       // finished: a click on the scene advances again
       await advance(page, id, () => page.mouse.click(60, 60), 'click');
     } else {

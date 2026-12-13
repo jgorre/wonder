@@ -401,14 +401,15 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     ? { source: SOURCE, model: NARRATOR.model, voice: NARRATOR.voice, name: NARRATOR.name, speed: NARRATOR.speed, format: `mp3, mono, ${BITRATE} kbit/s`, shots: {} }
     : { source: SOURCE, model: MODEL.id, dtype: MODEL.dtype, package: PACKAGE, voice: VOICE, speed: SPEED, format: `mp3, mono, ${BITRATE} kbit/s`, shots: {} };
   if (SOURCE === 'manual') {
-    manifest.name = [...new Set(takes.map((t) => `${t.voice} (${t.model}, manual take)`))].concat(takes.length < chapters.length ? [`${VOICE} otherwise`] : []).join('; ');
+    // (a topic with no take at all is simply Kokoro's)
+    manifest.name = takes.length ? [...new Set(takes.map((t) => `${t.voice} (${t.model}, manual take)`))].concat(takes.length < chapters.length ? [`${VOICE} otherwise`] : []).join('; ') : VOICE;
     manifest.takes = {};
   }
 
   console.log(`${slug}: narrator ${manifest.name ?? NARRATOR.name} (${SOURCE}), chapters ${chapters.join(', ')}`);
   let planned = false;
   for (const chapter of chapters) {
-    const shots = content.chapters[chapter - 1].shots.filter((s) => !s.sources);
+    const shots = content.chapters[chapter - 1].shots.filter((s) => !s.sources || !!s.words);
     if (takeFor(slug, chapter)) {
       const cut = await manualChapter(slug, dir, chapter, shots, old);
       if (cut) {

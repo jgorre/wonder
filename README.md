@@ -28,13 +28,13 @@ Pictures land in `shots/<slug>/` (not committed). Open `shots/<slug>/index.html`
 ## Check it
 
 ```
-npm run check        # fast (well under a minute): run before every commit
-npm run check:full   # slow (about 25 minutes): run at milestones
+npm run check        # fast (about three minutes, most of it check:beats): run before every commit
+npm run check:full   # slow (about an hour: every narrated shot of both topics played in real time): run at milestones
 ```
 
-`npm run check` type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, spoken forms, labels, quoted on-screen text, source links), checks the narrator's files against the script (`check:voice`), and proves that the air's out-of-focus orbs only ever fade (`check:air`).
+`npm run check` type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, spoken forms, labels, quoted on-screen text, source links), checks the narrator's files against the script (`check:voice`), proves that the air's out-of-focus orbs only ever fade (`check:air`), and proves that in beats no sentence is on screen while a picture makes its move (`check:beats`, about 3 minutes).
 
-`npm run check:full` does all of that, proves that in beats no sentence is on screen while a picture makes its move (`check:beats`, about 3 minutes), plays the narrated topic in a headless browser and checks the voice and the "your turn" cue in use (`check:narration`, below), and clicks through each topic to prove navigation never sticks: three times, normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way. Run it at milestones only: before a chapter or story gate, before shipping, or when asked.
+`npm run check:full` does all of that, plays every narrated topic in a headless browser and checks the voice and the "your turn" cue in use (`check:narration`, below), and clicks through each topic to prove navigation never sticks: three times, normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way. Run it at milestones only: before a chapter or story gate, before shipping, or when asked.
 
 ```
 npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
@@ -65,13 +65,13 @@ To watch a run of shots the way a viewer gets them, joins included: `npx tsx scr
 
 ## Narration
 
-A narrated shot plays its original timeline, and the narrator says each sentence at the moment its caption used to appear ([decision 003](docs/decisions/003-narration.md)). Only Chapter 1 of the pilot has a voice so far.
+A narrated shot plays its original timeline, and the narrator says each sentence at the moment its caption used to appear ([decision 003](docs/decisions/003-narration.md)). The pilot (`ai-chip`) is narrated throughout (Chapter 1 by a manual take, the rest by Kokoro); `chip`, the real first topic, is narrated by Kokoro throughout, as every draft is (flow step 4).
 
 - **The voice is made here, not in the browser**: `npm run voice` cuts the manual takes (or runs the open Kokoro model) on this machine and writes one small MP3 per sentence to `topics/<slug>/voice/`, with a `manifest.json` of what each says and how long it lasts. It only remakes what has changed. The files are committed.
 - **Three narrators, one switch**: `SOURCE` in [`src/voice.ts`](src/voice.ts) is `'manual'` (what is committed now), `'kokoro'` (local, free, the fallback) or `'elevenlabs'`. **Manual takes** are whole chapters recorded by hand on the ElevenLabs website and listed in `MANUAL` (Chapter 1: Danny, `eleven_v4`); `npm run voice` cuts each into one clip a sentence at the sentence boundaries, with local Whisper word timings refined by the measured pauses, and checks every clip with two recognisers ([`scripts/voice-take.ts`](scripts/voice-take.ts)). The takes are WAVs too large for git: they live in `topics/<slug>/voice/manual/` on the machine that made them, and are only needed to cut again. A chapter with no take is narrated by Kokoro. `'elevenlabs'` is the API (the voice "Danny" on `eleven_v3`; it needs a paid plan for library voices and `ELEVENLABS_API_KEY` in `.env`, which git ignores, and it spends credits). Through the API a chapter is recorded as one continuous take and cut into sentences by its character timings; unchanged sentences are never sent again; the character count is printed first, and `npm run voice -- --dry` prints it and sends nothing. A `Say:` line may carry audio tags such as `[curious]`: ElevenLabs gets them, Kokoro does not, and captions always show the Words.
 - **The narrator is one line**: `VOICE` in [`src/voice.ts`](src/voice.ts) (also the pace, and which chapters are narrated). Change it, run `npm run voice`. `#/voices` plays the same four sentences in six candidate voices (`npm run voice -- --samples` makes those).
 - **What is said** is each sentence of the shot's Words, exactly. Where that reads badly aloud, the script gives the shot a `Say:` line under its `Words:` line: the same sentences, written as they are said ("three hundred and thirty-six billion"). The meaning must not change; `check:script` insists on the same number of sentences.
-- **Pacing.** If the narrator is still on a sentence when the next one is due, the shot's timeline waits at that mark and the picture keeps breathing; it goes on a breath after they finish. The narrator is never cut off by the film and never talks over the next sentence. The shot then waits for → as before.
+- **Pacing.** If the narrator is still on a sentence when the next one is due, the shot's timeline waits at that mark and the picture keeps breathing; it goes on a breath after they finish. The narrator is never cut off by the film and never talks over the next sentence. Once the narrator has finished and the picture has stopped moving (`settle`: the end of the scene's own tweens), the shot is done: the rest of its timeline, the reading time a viewer without sound would need, is not played out to a still picture. The shot then waits for →, and only then does **Continue** light. A scene timed to its clips (as `topics/chip/parts.ts` does with `pace()`) never needs to wait at all.
 - **The words** show while they are narrated, in the same caption style, each sentence arriving as it is spoken; **C** hides them and shows them again. **S** turns the sound off, which is exactly the captioned film (turning it back on in mid-shot starts the shot again, since the narrator cannot join in mid-sentence). → in mid-shot finishes the shot, stops the narrator and shows the shot's words, so nothing is lost by skipping. The same two switches are in the bar at the bottom, for phones.
 - **The start screen** is there because a browser will not play sound until the viewer has clicked. `?sound=off` in the address answers it in advance with "Read instead" (the scripts here play with the sound off unless told otherwise).
 - `npm run voice -- --listen` has a speech recogniser write down what each new clip says and compares it with the words: the nearest thing to hearing them that a script can do. `npm run check:voice` checks the files against the script without playing anything; `npm run check:narration` plays the chapter in a browser and checks that every sentence is spoken on its cue, whole, and never over another.
@@ -80,9 +80,19 @@ A narrated shot plays its original timeline, and the narrator says each sentence
 
 The forward button says whether the film is playing or waiting. While a shot plays (or the narrator is still speaking) it is dimmed. The moment the shot is waiting for the viewer it lights, breathes slowly, and says **Continue**. A touch moment that has not been used yet shows the plain button (its hint line says what to do and how to skip); once the moment has played out (`ready()` on its handle: the answer has arrived, the build is complete) it lights the same way. The player works this out once a frame and writes it on itself as `data-turn` (`playing`, `open`, `ready`); the stylesheets do the rest. `check:narration` fails if "Continue" ever shows while a shot is playing, or does not show while one is waiting.
 
+## Topics
+
+Each topic is a folder under `topics/` with an `index.ts` that exports `topic` (picked up automatically): its working files from the flow, `content.ts` (the script's words, mirrored, and checked by `check:script`), a scene per shot, and its voice.
+
+- `ai-chip`: the private pilot. Chapter 1 is the gold standard (tag `gold-standard-ch1`); left as it is.
+- `chip`: the real first topic, at flow step 4: the narrated animatic, `#/chip/1.1`. Every shot has a placeholder scene (rough labelled shapes, timed to the narrator's clips by `pace()` in `topics/chip/parts.ts`), Kokoro narrates every sentence, and the touch moments are 1.4 (guess), 3.2 (zoom: the narrator walks the scale, the viewer can take it over) and 4.1 (scrubber, the same way).
+- **Interludes.** A script may put a short chapter between two others (`## Interlude: The surface`, scene ids `I.1`, `I.2`). It is a chapter with `interlude: true` in `content.ts`: its own marker in the progress bar, called "Interlude", and the chapters after it keep their numbers.
+- **Labels in the picture.** In the chip script a `Label:` line is short text drawn in the picture ("RUBIN · NVIDIA"), not a line under the words: such a topic sets `labels: 'picture'`, and its scenes draw the label's parts (the only names and numbers they put on screen).
+- **The ending card** is the engine's. Its sources may be written `<emoji> **Title** (https://link). Why.` (the pilot) or `Kind: Title. Why. https://link` (chip's `## Go deeper` section); a narrated card keeps its words beneath it.
+
 ## Captions
 
-The words appear as in the first production version: the caption grows sentence by sentence while the picture moves, each sentence at a cue the scene sets (`ctx.cue`).
+The words appear as in the first production version: the caption grows sentence by sentence while the picture moves, each sentence at a cue the scene sets (`ctx.cue`). A caption too long for the room above the controls (or above a touch moment's hint) is set a size smaller in the plain look.
 
 One sentence per beat ([`src/engine/captions.ts`](src/engine/captions.ts)) was tried and did not test well: it roughly doubles a chapter's length. It is still in the code, without a voice, so the two can be compared: add `?captions=new` to the address. Each Chapter 1 shot keeps a timing table for each mode (`topics/ai-chip/scenes/ch1/timing.ts`), so the art is the same and only the moments differ. `npm run check:beats` still proves its rule (no sentence on screen while the picture moves).
 
@@ -90,7 +100,7 @@ One sentence per beat ([`src/engine/captions.ts`](src/engine/captions.ts)) was t
 
 A touch moment is optional and says so: the player shows one calm line under the picture, what to do and how to skip it ("Drag to guess · or press → to skip"; "tap ›" on a touch screen). The kit supplies the first half (`hint` on the handle it returns).
 
-A click on the scene never advances during a touch moment, so a missed drag cannot jump ahead. → and the next button always skip it. A guess is locked in with its button; once it is (`settled()` on the handle), the hint goes and a click on the scene advances again.
+A click on the scene never advances during a touch moment, so a missed drag cannot jump ahead. → and the next button always skip it. A guess is locked in with its button; once it is (`settled()` on the handle), the hint goes and a click on the scene advances again. Locking in is the viewer's last press on that shot: the answer is revealed, stays a moment beside the guess, and the film moves on to the next shot by itself (`advance` on the handle; **Continue** never lights in between).
 
 ## The house style in the engine
 

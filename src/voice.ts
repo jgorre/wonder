@@ -64,8 +64,11 @@ export const SPEED = 1;
 /** The model the voice comes from, and how its weights are stored (fp32 is the unquantised one). */
 export const MODEL = { id: 'onnx-community/Kokoro-82M-v1.0-ONNX', dtype: 'fp32' } as const;
 
-/** Which chapters have a voice so far, by topic (chapters count from 1). */
-export const NARRATED: Record<string, number[]> = { 'ai-chip': [1, 2, 3, 4, 5, 6, 7] };
+/**
+ * Which chapters have a voice so far, by topic. Chapters count from 1 in the order of the topic's
+ * content, an interlude included: chip's 4 is its interlude, and its 5 is the script's Chapter 3.
+ */
+export const NARRATED: Record<string, number[]> = { 'ai-chip': [1, 2, 3, 4, 5, 6, 7], chip: [1, 2, 3, 4, 5, 6, 7] };
 
 /** The voices offered on the sample page, with how Kokoro's own voice list describes each. */
 export const CANDIDATES: { id: string; who: string }[] = [

@@ -8,7 +8,9 @@ import { createSlider } from './slider';
  *
  * The viewer drags to a guess and locks it in; the answer is then revealed on the same
  * scale, with a line left where the guess landed. There is no right or wrong, no score:
- * the point is to commit to a number before seeing the real one.
+ * the point is to commit to a number before seeing the real one. Once the answer has landed
+ * and had a moment to be taken in, the story carries on by itself (`advance`): locking in is
+ * the viewer's last press on this shot.
  */
 export interface GuessRevealOptions {
   x: number;
@@ -29,6 +31,9 @@ export interface GuessRevealOptions {
   onGuess?(n: number): void;
   onReveal?(guess: number): void;
 }
+
+/** Seconds the answer stays beside the guess, once it has arrived, before the story moves on. */
+const TAKE_IN = 1.4;
 
 const defaults = {
   /** What to do: shown by the player as the moment's hint, with the way to skip it. */
@@ -51,6 +56,8 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
 
   let guessed = false;
   let revealed = false;
+  /** The answer has arrived and been on screen long enough to take in, next to the guess. */
+  let landed = false;
 
   const box = h('div', 'kit-guess', ctx.overlay);
   box.style.left = `${o.x}px`;
@@ -107,6 +114,9 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
         { autoAlpha: 0, scale: 0.8 },
         { autoAlpha: 1, scale: 1, duration: 0.7, delay: 0.5, ease: 'power3.out' },
       );
+      gsap.delayedCall(0.5 + 0.7 + TAKE_IN, () => {
+        landed = true;
+      });
     });
     o.onReveal?.(guess);
     return true;
@@ -114,7 +124,10 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
 
   return {
     hint: s.hint,
+    advance: true,
+    landed: () => landed,
     settled: () => revealed,
+    ready: () => landed,
     nudge: (dir) => {
       if (!slider.locked()) slider.set(slider.get() + dir * 0.02);
     },
@@ -124,6 +137,7 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
       if (p > 0) slider.set(0.32 + 0.3 * p);
       if (p >= 1) {
         reveal();
+        landed = true;
         gsap.getTweensOf([answer, button]).forEach((t) => t.progress(1));
         box.querySelectorAll('.kit-slider-mark').forEach((mk) => gsap.getTweensOf(mk).forEach((t) => t.progress(1)));
       }

@@ -74,6 +74,8 @@ button { font: inherit; color: inherit; }
 .words-box { position: absolute; left: 0; right: 0; top: calc(630 * var(--u)); bottom: 0; background: linear-gradient(to bottom, transparent, var(--bg) calc(28 * var(--u))); }
 .words { position: absolute; left: 50%; top: calc(36 * var(--u)); width: calc(1220 * var(--u)); transform: translateX(-50%); font-size: calc(28 * var(--u)); line-height: 1.38; text-align: center; text-wrap: balance; }
 .sentence { visibility: hidden; }
+/* a long caption (player.ts, fitWords) is set a size smaller, so it stays clear of the hint and the controls */
+.player[data-look='']:not(.portrait) .words.long { font-size: calc(23 * var(--u)); }
 /* Beats (captions.ts): one sentence at a time. Every sentence sits in the same cell, so each one appears in the same spot. */
 .words.beats { display: grid; justify-items: center; align-items: center; }
 .words.beats .sentence { grid-area: 1 / 1; max-width: 100%; text-wrap: balance; }
@@ -209,6 +211,15 @@ button { font: inherit; color: inherit; }
 .source-link:hover, .source-link:focus-visible { color: var(--accent); outline: none; }
 .source-icon { font-size: 30px; line-height: 52px; flex: none; width: 52px; height: 52px; text-align: center; border-radius: 10px; background: rgba(255, 255, 255, 0.14); } /* the tile keeps dark emoji visible */
 .last-checked { margin: 26px 0 0; font-style: italic; color: var(--line); font-size: 20px; }
+/* A narrated ending card: its words sit beneath it, so the cards are tighter and stay above them. */
+.sources.has-words { top: 28px; }
+.sources.has-words .sources-heading { font-size: 38px; margin-bottom: 18px; }
+.sources.has-words .sources-list { gap: 12px; }
+.sources.has-words .source { padding: 12px 22px; font-size: 20px; line-height: 1.35; }
+.sources.has-words .last-checked { margin-top: 16px; font: 15px var(--mono); font-style: normal; letter-spacing: 0.08em; }
+/* "Kind: Title. Why." sources: the kind is a small eyebrow instead of an icon. */
+.source-kinded { flex-direction: column; gap: 4px; }
+.source-kind { font: 14px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 
 /* ------------------------------------------------------------ kit */
 .kit-slider { position: absolute; height: 56px; cursor: grab; touch-action: none; }
