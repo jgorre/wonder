@@ -10,3 +10,6 @@ Read `BIBLE.md` before doing anything. It defines the project's covenant (format
 Run `npm run check` (fast) before every commit. Run `npm run check:full` (slow: beats, narration and walkthroughs) only at milestones: before a chapter or story gate, before shipping, or when Jordan asks.
 
 Commit and push your work when a task is done.
+
+
+The topic process (who does what, where) is in process/README.md; the quality standard is process/soul.md. topics/ai-chip is the private pilot (tag gold-standard-ch1): don't change it unless asked. The real first topic is topics/chip.

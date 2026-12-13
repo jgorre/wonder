@@ -1,0 +1,36 @@
+# Process: how a topic gets made
+
+This folder makes the topic flow (BIBLE.md, Part 2) repeatable. Every agent gets a written brief from this folder; nobody improvises one.
+
+## Where each step happens
+Rule: words and judgment happen in the chat (Claude as product partner, running agents); code happens in Claude Code. The repo is the hand-off.
+
+| # | Step | Where | Runs | Brief | Output file (in topics/<slug>/) | Gate |
+|---|---|---|---|---|---|---|
+| 0 | Question | Chat | Claude + Jordan | (conversation) | 00-question.md | 🚦 Jordan |
+| 1 | Research | Chat | Claude + research agents | (task-specific) | 02-research.md | |
+| 1b | Spine | Chat | Fable agent | brief-spine.md | 01-spine.md | 🚦 Jordan |
+| 1b+ | Spine review | Chat | fresh agent | brief-story-editor.md (spine mode) | checks/spine-story-edit.md | |
+| 2 | Script | Chat | Fable agent | brief-script.md | 03-script.md | |
+| 3 | Script checks | Chat | fresh agents, in order | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md | |
+| 4 | Narrated animatic | Claude Code (Opus) | | prompt from chat | playable topic | 🚦 Jordan (story gate) |
+| 5 | Story fixes | Both | | | updated script + animatic | 🚦 Jordan |
+| 6 | Production | Claude Code (Fable) | | prompt from chat | finished chapter | 🚦 Jordan, per chapter |
+| 7 | Final narration | Claude Code (Opus) | | prompt from chat | narration clips | quick listen |
+| 8 | Verify | Both | agents + Claude Code + a fresh human | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
+| 9 | Ship and retro | Both | | | BIBLE.md updates | |
+
+## The context bundle
+Every writer and reviewer agent receives, and must read before working:
+1. process/soul.md (the standard)
+2. BIBLE.md Part 1 (the covenant)
+3. docs/art-direction.md (what can be drawn, and how)
+4. topics/<slug>/00-question.md and 02-research.md (the only source of facts)
+5. Its own brief
+Writers (spine, script) also receive: the touch-moment kit list (below), the pilot's Chapter 1 script as a TONE reference only (never structure to reuse), and the pilot style stills (docs/style-spike/v1/, docs/pilot/).
+
+## Touch-moment kit (what can be built)
+guess-then-reveal (log slider, lock in, reveal), hover-to-inspect, scrubber (drag through a process), zoom (drag through scale), plus at most one bespoke moment per topic when truly earned. No game mechanics, ever. Touch moments never carry essential content.
+
+## Status
+Each topic has topics/<slug>/STATUS.md: current step, what's approved, what's waiting on Jordan.

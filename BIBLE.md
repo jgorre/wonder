@@ -74,14 +74,15 @@ How a new topic gets made. **v2 (2026-12-13).** We expect to keep adjusting it.
 
 Roles: **Jordan** holds the gates 🚦. **Claude (chat)** is product, research and script. **Fresh agents** do the independent checks. **Claude Code (Opus)** does animatics, narration and plumbing. **Claude Code (Fable)** does the art.
 
-Principles: Jordan never gates a raw script; he gates a watchable story. Machine checks always run before a human gate. Fable starts only after the story is proven. Kokoro narrates every draft; Danny (ElevenLabs) only once a chapter's words are locked.
+Principles: story before facts: every scene answers the question the viewer is holding and leaves them with the next. Name companies whenever it makes an example clearer. Jordan never gates a raw script; he gates a watchable story. Machine checks always run before a human gate. Fable starts only after the story is proven. Kokoro narrates every draft; Danny (ElevenLabs) only once a chapter's words are locked.
 
 | # | Step | Who | Gate |
 |---|---|---|---|
 | 0 | **Question:** what you'll understand at the end, the awe hook, the scope | Claude (chat) | 🚦 Jordan approves the question |
-| 1 | **Rough storyboard + research:** chapters and beats; fact sheet with sources; one surprise per chapter; candidate end sources | Claude (chat) + research agents | (optional glance) |
-| 2 | **Script:** Words, Screen lines, and Say: lines written for the ear | Claude (chat) | |
-| 3 | **Script checks:** fact-check against the fact sheet; expert read (a skeptical professional's eye on wording); read-aloud pass. Claude applies the fixes | Fresh agents + Claude (chat) | |
+| 1 | **Research:** fact sheet with sources; one surprise per chapter; candidate end sources | Claude (chat) + research agents | |
+| 1b | **Spine:** each chapter's one job (what the viewer understands by its end) and its hand-off to the next; for each scene, the question the viewer arrives with, what it answers, and the question it leaves. Written for the audience: a smart, curious 14-year-old beginner | **Fable** (agent) | 🚦 Jordan approves the spine |
+| 2 | **Script:** written from the approved spine: Words, Screen lines, and Say: lines written for the ear | **Fable** (agent) | |
+| 3 | **Script checks, in this order:** story editor (developmental edit: through-line, one job per chapter, transitions, needs before solutions, the question answered); cold reader (a smart 14-year-old beginner flags every confusion, unexplained word and "wait, why?"); fact-check; expert read; read-aloud. Fixes applied after each | Fresh agents + Claude (chat) | |
 | 4 | **Narrated animatic:** the whole topic with placeholder visuals, Kokoro narration and real pacing | Claude Code (Opus) | 🚦 **Story gate:** Jordan (and ideally a fresh viewer) watches start to finish; reading the script is optional |
 | 5 | **Story fixes:** loop steps 3–4 until the story works | Claude (chat) + Claude Code (Opus) | 🚦 Re-watch what changed |
 | 6 | **Production:** real art, one chapter at a time, still narrated by Kokoro | Claude Code (Fable) | 🚦 Each chapter |
@@ -89,7 +90,9 @@ Principles: Jordan never gates a raw script; he gates a watchable story. Machine
 | 8 | **Verify:** final fact-check of on-screen text; flash, performance and accessibility checks; a fresh-eyes playthrough | Agents + Claude Code + a fresh human | 🚦 Jordan's final review |
 | 9 | **Ship and retro:** goes live with a "last checked" date; lessons folded back into this bible | Claude (chat) + Claude Code | |
 
-Each topic's working files (question, storyboard, research, script, checks) live in `topics/<slug>/`.
+Each topic's working files (question, spine, research, script, checks, STATUS.md) live in `topics/<slug>/`.
+
+**Operating detail lives in `process/`:** where each step runs (chat or Claude Code), the context bundle every agent receives, and a written brief for every agent role. Start with `process/README.md`; the standard itself is `process/soul.md`. No agent brief is ever improvised.
 
 ### Narration (decided 2026-12-13)
 - **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
@@ -127,6 +130,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-13: flow v2.1 after the first story gate: a Fable-written spine (gated) before the script; Fable writes the script; story editor and cold reader added before fact-check and expert read. The first full script failed the story gate (fact-first, no through-line); ai-chip restarts from the question with the new process.
 - 2026-12-13: topic flow v2 (checks before gates, narrated animatic as the story gate, Kokoro drafts, Danny for locked chapters). Chapter 1 is the pilot and gold standard; the rest of ai-chip becomes the real first topic.
 - 2026-12-13: narration chosen (voice on the original pacing, subtitles on by default); taste-test-first rule added.
 - 2026-12-12: added the expert read to step 6; captions change to one sentence per beat (read, then watch).
