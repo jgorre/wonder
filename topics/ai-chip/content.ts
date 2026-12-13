@@ -137,6 +137,7 @@ export const content: TopicContent = {
           id: '3.2',
           words:
             'Sand is rich in silicon. It gets purified to as much as 99.999999999%, by the industry\'s own measure: about one unwanted atom for every hundred billion.',
+          say: "Sand is rich in silicon. It gets purified to as much as ninety-nine point nine nine nine nine nine nine nine nine nine percent, eleven nines in a row by the industry's own measure: about one unwanted atom for every hundred billion.",
           screen:
             'The digits of the percentage tick up one nine at a time, each nine slower and heavier than the last.',
         },
@@ -204,6 +205,7 @@ export const content: TopicContent = {
           id: '4.5',
           words:
             'Tiny drops of molten tin fly through a chamber at 250 km/h. A laser flattens each one into a pancake. A second, stronger blast vaporizes it into a plasma hotter than the surface of the Sun. That flash is the light.',
+          say: 'Tiny drops of molten tin fly through a chamber at two hundred and fifty kilometres per hour. A laser flattens each one into a pancake. A second, stronger blast vaporizes it into a plasma hotter than the surface of the Sun. That flash is the light.',
           screen: 'Slow motion: droplet, flatten, flash. Then speed it up.',
         },
         {
