@@ -1,0 +1,993 @@
+{
+  "source": "manual",
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "dtype": "fp32",
+  "package": "kokoro-js@1.2.1",
+  "voice": "am_michael",
+  "speed": 1,
+  "format": "mp3, mono, 48 kbit/s",
+  "shots": {
+    "1.1": [
+      {
+        "file": "1.1-1.mp3",
+        "said": "You just asked an AI a question.",
+        "seconds": 2.153,
+        "bytes": 13248,
+        "sha": "706b1243092a6690"
+      },
+      {
+        "file": "1.1-2.mp3",
+        "said": "A second later, it answered.",
+        "seconds": 1.745,
+        "bytes": 10800,
+        "sha": "8f7d0af6e280b07b"
+      },
+      {
+        "file": "1.1-3.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 2.206,
+        "bytes": 13536,
+        "sha": "fb68dbc6c28283d2"
+      }
+    ],
+    "1.2": [
+      {
+        "file": "1.2-1.mp3",
+        "said": "Not in your phone.",
+        "seconds": 1.292,
+        "bytes": 8064,
+        "sha": "d93b42b0aa0bebda"
+      },
+      {
+        "file": "1.2-2.mp3",
+        "said": "Your question flew to a data centre: a building full of computers.",
+        "seconds": 4.221,
+        "bytes": 25632,
+        "sha": "9cd9ae4cdde6ee0d"
+      }
+    ],
+    "1.3": [
+      {
+        "file": "1.3-1.mp3",
+        "said": "Inside, there are rows and rows of servers, computers built for exactly this.",
+        "seconds": 5.333,
+        "bytes": 32400,
+        "sha": "64d682081cddf74b"
+      },
+      {
+        "file": "1.3-2.mp3",
+        "said": "In each one, a few special chips do the actual work.",
+        "seconds": 3.454,
+        "bytes": 21024,
+        "sha": "a11617659324a253"
+      }
+    ],
+    "1.4": [
+      {
+        "file": "1.4-1.mp3",
+        "said": "This is one of the newest AI chips.",
+        "seconds": 2.319,
+        "bytes": 14256,
+        "sha": "de8d35d45f95de8c"
+      },
+      {
+        "file": "1.4-2.mp3",
+        "said": "You could hold it in one hand.",
+        "seconds": 1.839,
+        "bytes": 11376,
+        "sha": "f341f638852fce30"
+      },
+      {
+        "file": "1.4-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 5.063,
+        "bytes": 30672,
+        "sha": "669f3f0cb6eb48fe"
+      },
+      {
+        "file": "1.4-4.mp3",
+        "said": "How many do you think there are on a single chip?",
+        "seconds": 2.549,
+        "bytes": 15696,
+        "sha": "c7c12c2fa23570fc"
+      }
+    ],
+    "1.5": [
+      {
+        "file": "1.5-1.mp3",
+        "said": "Guess.",
+        "seconds": 0.738,
+        "bytes": 4752,
+        "sha": "cfba6d01b8eac152"
+      }
+    ],
+    "1.6": [
+      {
+        "file": "1.6-1.mp3",
+        "said": "Three hundred and thirty-six billion.",
+        "seconds": 2.438,
+        "bytes": 14976,
+        "sha": "c03ed72036bd6d67"
+      },
+      {
+        "file": "1.6-2.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 4.23,
+        "bytes": 25776,
+        "sha": "30366f3b8b488bbe"
+      },
+      {
+        "file": "1.6-3.mp3",
+        "said": "And one rack of these servers holds over two hundred trillion.",
+        "seconds": 3.762,
+        "bytes": 22896,
+        "sha": "78b232780d80f871"
+      }
+    ],
+    "1.7": [
+      {
+        "file": "1.7-1.mp3",
+        "said": "No single company can make a chip like this.",
+        "seconds": 2.742,
+        "bytes": 16848,
+        "sha": "5328abe3e98d9103"
+      },
+      {
+        "file": "1.7-2.mp3",
+        "said": "It takes a chain of them, and at a few links in that chain, only one company on Earth knows how.",
+        "seconds": 6.359,
+        "bytes": 38448,
+        "sha": "cc2df5d6a2603ad6"
+      },
+      {
+        "file": "1.7-3.mp3",
+        "said": "Let's follow one chip from idea — to answer.",
+        "seconds": 2.863,
+        "bytes": 17568,
+        "sha": "de1822d2b47b24f9"
+      }
+    ],
+    "2.1": [
+      {
+        "file": "2.1-1.mp3",
+        "said": "Every chip starts as an idea: a design.",
+        "seconds": 2.878,
+        "bytes": 17568,
+        "sha": "92dc5df82578d494"
+      },
+      {
+        "file": "2.1-2.mp3",
+        "said": "And the design starts with the work the chip has to do.",
+        "seconds": 2.976,
+        "bytes": 18288,
+        "sha": "7b56ae084d7da5a5"
+      }
+    ],
+    "2.2": [
+      {
+        "file": "2.2-1.mp3",
+        "said": "To an AI, your question is a list of numbers.",
+        "seconds": 3.253,
+        "bytes": 19872,
+        "sha": "d157be0fb7a590f1"
+      },
+      {
+        "file": "2.2-2.mp3",
+        "said": "To come up with each word of its answer, it multiplies those numbers by billions of others and adds up the results.",
+        "seconds": 7.64,
+        "bytes": 46224,
+        "sha": "f0cd13d41795da59"
+      }
+    ],
+    "2.3": [
+      {
+        "file": "2.3-1.mp3",
+        "said": "None of it is hard.",
+        "seconds": 1.396,
+        "bytes": 8784,
+        "sha": "ab4f4a193a81b174"
+      },
+      {
+        "file": "2.3-2.mp3",
+        "said": "There's just an absurd amount of it.",
+        "seconds": 1.974,
+        "bytes": 12240,
+        "sha": "393c6e20b960be73"
+      },
+      {
+        "file": "2.3-3.mp3",
+        "said": "And most of these calculations don't depend on each other, so huge batches can happen at the same time.",
+        "seconds": 6.558,
+        "bytes": 39744,
+        "sha": "7ebfad49fd93907d"
+      }
+    ],
+    "2.4": [
+      {
+        "file": "2.4-1.mp3",
+        "said": "A regular processor is like a few dozen geniuses: brilliant, but few.",
+        "seconds": 4.654,
+        "bytes": 28224,
+        "sha": "9289cfb915c21f8a"
+      },
+      {
+        "file": "2.4-2.mp3",
+        "said": "An AI chip is like an army of thousands of simple clerks, all working at once.",
+        "seconds": 5.475,
+        "bytes": 33264,
+        "sha": "54746a08f149c83d"
+      }
+    ],
+    "2.5": [
+      {
+        "file": "2.5-1.mp3",
+        "said": "The clerks are made of switches.",
+        "seconds": 1.823,
+        "bytes": 11232,
+        "sha": "c9a81cb485d33d0e"
+      },
+      {
+        "file": "2.5-2.mp3",
+        "said": "Wired in the right pattern, switches can add, and adding is how you multiply.",
+        "seconds": 4.98,
+        "bytes": 30240,
+        "sha": "1ce1fde9eb1450b8"
+      },
+      {
+        "file": "2.5-3.mp3",
+        "said": "Designing the chip means deciding where each switch goes, and how they connect.",
+        "seconds": 4.854,
+        "bytes": 29520,
+        "sha": "95cb886598010806"
+      },
+      {
+        "file": "2.5-4.mp3",
+        "said": "The result is a blueprint.",
+        "seconds": 1.765,
+        "bytes": 10944,
+        "sha": "bfb35e701bb94048"
+      }
+    ],
+    "2.6": [
+      {
+        "file": "2.6-1.mp3",
+        "said": "Here's the surprise.",
+        "seconds": 1.353,
+        "bytes": 8496,
+        "sha": "6a3c62bea3da352e"
+      },
+      {
+        "file": "2.6-2.mp3",
+        "said": "Nvidia, the company most famous for designing these chips, doesn't own a single chip factory.",
+        "seconds": 5.978,
+        "bytes": 36288,
+        "sha": "480f6a6a669f538c"
+      },
+      {
+        "file": "2.6-3.mp3",
+        "said": "A company called T S M C builds them.",
+        "seconds": 2.763,
+        "bytes": 16992,
+        "sha": "3d0810d882a3ec23"
+      }
+    ],
+    "2.7": [
+      {
+        "file": "2.7-1.mp3",
+        "said": "A blueprint is just a drawing.",
+        "seconds": 1.915,
+        "bytes": 11808,
+        "sha": "8499cc9a5bbf6c06"
+      },
+      {
+        "file": "2.7-2.mp3",
+        "said": "To become a chip, it has to be built out of something real.",
+        "seconds": 3.51,
+        "bytes": 21456,
+        "sha": "ab33132005e83c26"
+      }
+    ],
+    "3.1": [
+      {
+        "file": "3.1-1.mp3",
+        "said": "It starts with something you've walked on: sand.",
+        "seconds": 2.782,
+        "bytes": 16992,
+        "sha": "70c0d2aa2ee2f9c3"
+      }
+    ],
+    "3.2": [
+      {
+        "file": "3.2-1.mp3",
+        "said": "Sand is rich in silicon.",
+        "seconds": 1.705,
+        "bytes": 10656,
+        "sha": "69059eb2c0efeaf3"
+      },
+      {
+        "file": "3.2-2.mp3",
+        "said": "It gets purified to as much as ninety-nine point nine nine nine nine nine nine nine nine nine percent: about one unwanted atom for every hundred billion.",
+        "seconds": 10.869,
+        "bytes": 65520,
+        "sha": "28c9885b48a0c689"
+      },
+      {
+        "file": "3.2-3.mp3",
+        "said": "Even a few stray atoms change how silicon carries electricity.",
+        "seconds": 4.299,
+        "bytes": 26208,
+        "sha": "c9246b4acb50bf5e"
+      }
+    ],
+    "3.3": [
+      {
+        "file": "3.3-1.mp3",
+        "said": "That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers.",
+        "seconds": 7.309,
+        "bytes": 44208,
+        "sha": "64bc32f9364e2c26"
+      },
+      {
+        "file": "3.3-2.mp3",
+        "said": "Many chips are built right into the surface of each wafer.",
+        "seconds": 3.676,
+        "bytes": 22464,
+        "sha": "0782ea890a382ac7"
+      }
+    ],
+    "3.4": [
+      {
+        "file": "3.4-1.mp3",
+        "said": "But silicon isn't alone.",
+        "seconds": 1.623,
+        "bytes": 10080,
+        "sha": "8b863af14a9ff4c4"
+      },
+      {
+        "file": "3.4-2.mp3",
+        "said": "A modern chip mixes more than twenty-five different elements.",
+        "seconds": 3.924,
+        "bytes": 23904,
+        "sha": "ad2f381991b664ec"
+      },
+      {
+        "file": "3.4-3.mp3",
+        "said": "Hover to see what some of them do.",
+        "seconds": 1.965,
+        "bytes": 12096,
+        "sha": "f27a00fa355286d9"
+      }
+    ],
+    "3.5": [
+      {
+        "file": "3.5-1.mp3",
+        "said": "Here's the hard part.",
+        "seconds": 1.403,
+        "bytes": 8784,
+        "sha": "29512449f59d8e96"
+      },
+      {
+        "file": "3.5-2.mp3",
+        "said": "Each switch is so small that about seventeen hundred of them would fit side by side across a single human hair.",
+        "seconds": 7.566,
+        "bytes": 45792,
+        "sha": "9d6fd6941f82434a"
+      },
+      {
+        "file": "3.5-3.mp3",
+        "said": "How do you build that?",
+        "seconds": 1.326,
+        "bytes": 8352,
+        "sha": "dbb7e174712406a1"
+      }
+    ],
+    "4.1": [
+      {
+        "file": "4.1-1.mp3",
+        "said": "You can't build something that small by hand.",
+        "seconds": 2.531,
+        "bytes": 15552,
+        "sha": "d7deea3d5de972df"
+      },
+      {
+        "file": "4.1-2.mp3",
+        "said": "You print its pattern, with light.",
+        "seconds": 1.793,
+        "bytes": 11088,
+        "sha": "210d57f8e5656acd"
+      },
+      {
+        "file": "4.1-3.mp3",
+        "said": "A chip is built in layers, and each layer's blueprint becomes a mask: a master plate holding its pattern.",
+        "seconds": 7.044,
+        "bytes": 42624,
+        "sha": "1ee865fd1c97e05d"
+      }
+    ],
+    "4.2": [
+      {
+        "file": "4.2-1.mp3",
+        "said": "The wafer gets a coating that reacts to light, like camera film.",
+        "seconds": 3.934,
+        "bytes": 23904,
+        "sha": "848b68532da0588e"
+      },
+      {
+        "file": "4.2-2.mp3",
+        "said": "Light hits the mask, picks up its pattern, and is shrunk down onto that coating.",
+        "seconds": 4.626,
+        "bytes": 28080,
+        "sha": "de8de16416218408"
+      },
+      {
+        "file": "4.2-3.mp3",
+        "said": "Where the light lands, the coating changes, and a rinse washes it off, leaving a stencil of the pattern behind.",
+        "seconds": 7.031,
+        "bytes": 42480,
+        "sha": "6a6aa48b5c5afd37"
+      }
+    ],
+    "4.3": [
+      {
+        "file": "4.3-1.mp3",
+        "said": "But the smaller the details, the shorter the light's waves need to be.",
+        "seconds": 4.121,
+        "bytes": 25056,
+        "sha": "be1836abd9157a46"
+      },
+      {
+        "file": "4.3-2.mp3",
+        "said": "Long waves blur them, like drawing a fine line with a fat brush.",
+        "seconds": 4.238,
+        "bytes": 25776,
+        "sha": "7cdc098793b8454a"
+      }
+    ],
+    "4.4": [
+      {
+        "file": "4.4-1.mp3",
+        "said": "Drag to shrink the light.",
+        "seconds": 1.554,
+        "bytes": 9648,
+        "sha": "0815f67692ff7862"
+      }
+    ],
+    "4.5": [
+      {
+        "file": "4.5-1.mp3",
+        "said": "For the smallest details of all, the finest light we have is extreme ultraviolet.",
+        "seconds": 5.188,
+        "bytes": 31536,
+        "sha": "87f11fde183169c5"
+      },
+      {
+        "file": "4.5-2.mp3",
+        "said": "In nature, it never reaches the ground.",
+        "seconds": 2.612,
+        "bytes": 15984,
+        "sha": "14341396d06a71df"
+      },
+      {
+        "file": "4.5-3.mp3",
+        "said": "So a machine has to make it.",
+        "seconds": 1.712,
+        "bytes": 10656,
+        "sha": "94efc9b69f44ccc2"
+      },
+      {
+        "file": "4.5-4.mp3",
+        "said": "Here's how.",
+        "seconds": 0.968,
+        "bytes": 6192,
+        "sha": "fa82b7c0a6854514"
+      }
+    ],
+    "4.6": [
+      {
+        "file": "4.6-1.mp3",
+        "said": "Tiny drops of molten tin fly through a chamber at two hundred and fifty kilometres per hour.",
+        "seconds": 6.089,
+        "bytes": 36864,
+        "sha": "81909584bda7fd88"
+      },
+      {
+        "file": "4.6-2.mp3",
+        "said": "A laser flattens each one into a pancake.",
+        "seconds": 2.68,
+        "bytes": 16416,
+        "sha": "019cd01f12d0652c"
+      },
+      {
+        "file": "4.6-3.mp3",
+        "said": "A second, stronger blast vaporises it into a plasma hotter than the surface of the Sun.",
+        "seconds": 5.883,
+        "bytes": 35712,
+        "sha": "eea96297261a433e"
+      },
+      {
+        "file": "4.6-4.mp3",
+        "said": "That flash is the extreme ultraviolet light we need.",
+        "seconds": 3.534,
+        "bytes": 21600,
+        "sha": "66b8bc5ce3e1ad85"
+      }
+    ],
+    "4.7": [
+      {
+        "file": "4.7-1.mp3",
+        "said": "This happens fifty thousand times every second.",
+        "seconds": 2.891,
+        "bytes": 17712,
+        "sha": "6806e808feec7691"
+      }
+    ],
+    "4.8": [
+      {
+        "file": "4.8-1.mp3",
+        "said": "Air and glass would swallow this light.",
+        "seconds": 2.109,
+        "bytes": 12960,
+        "sha": "80a0f8c83857653f"
+      },
+      {
+        "file": "4.8-2.mp3",
+        "said": "So it travels through a vacuum, bouncing from mirror to mirror, off the mask, and down onto the wafer.",
+        "seconds": 6.586,
+        "bytes": 39888,
+        "sha": "404d493a2b6036c5"
+      }
+    ],
+    "4.9": [
+      {
+        "file": "4.9-1.mp3",
+        "said": "These are the most precise mirrors in the world.",
+        "seconds": 2.629,
+        "bytes": 16128,
+        "sha": "7712411a5ba006b6"
+      },
+      {
+        "file": "4.9-2.mp3",
+        "said": "Make one as big as Germany, and its biggest bump would be a tenth of a millimetre high.",
+        "seconds": 5.388,
+        "bytes": 32688,
+        "sha": "3878159eee7e33b4"
+      }
+    ],
+    "4.10": [
+      {
+        "file": "4.10-1.mp3",
+        "said": "All of this sits inside a machine the size of a bus, with about a hundred thousand parts.",
+        "seconds": 5.698,
+        "bytes": 34560,
+        "sha": "3d76c6adb7311c1c"
+      },
+      {
+        "file": "4.10-2.mp3",
+        "said": "It took seventeen years and nine billion dollars to develop.",
+        "seconds": 3.92,
+        "bytes": 23904,
+        "sha": "7d89c55b47b0ac91"
+      },
+      {
+        "file": "4.10-3.mp3",
+        "said": "Shipping one takes several jumbo jets.",
+        "seconds": 2.431,
+        "bytes": 14976,
+        "sha": "74b425c587b6fa28"
+      }
+    ],
+    "4.11": [
+      {
+        "file": "4.11-1.mp3",
+        "said": "Only one company in the world builds it: A S M L, in the Netherlands.",
+        "seconds": 4.903,
+        "bytes": 29808,
+        "sha": "4393a6fc8e5d7bff"
+      },
+      {
+        "file": "4.11-2.mp3",
+        "said": "Its mirrors come from Zeiss and its lasers from Trumpf, both in Germany.",
+        "seconds": 4.73,
+        "bytes": 28800,
+        "sha": "92e9f753af8ca951"
+      }
+    ],
+    "4.12": [
+      {
+        "file": "4.12-1.mp3",
+        "said": "Each one costs hundreds of millions of dollars.",
+        "seconds": 2.925,
+        "bytes": 17856,
+        "sha": "779e312606f2cbbe"
+      },
+      {
+        "file": "4.12-2.mp3",
+        "said": "So if you had the money, could you buy one and start making chips?",
+        "seconds": 3.981,
+        "bytes": 24192,
+        "sha": "3c104116cb3861cc"
+      }
+    ],
+    "5.1": [
+      {
+        "file": "5.1-1.mp3",
+        "said": "No.",
+        "seconds": 0.659,
+        "bytes": 4320,
+        "sha": "6fb3c4d88b5500bc"
+      },
+      {
+        "file": "5.1-2.mp3",
+        "said": "That machine does one thing: it draws the pattern.",
+        "seconds": 3.139,
+        "bytes": 19152,
+        "sha": "95c24bbbcaaff040"
+      },
+      {
+        "file": "5.1-3.mp3",
+        "said": "Everything else happens in other machines.",
+        "seconds": 2.514,
+        "bytes": 15408,
+        "sha": "12f629aea94f6dd0"
+      }
+    ],
+    "5.2": [
+      {
+        "file": "5.2-1.mp3",
+        "said": "Here's one layer.",
+        "seconds": 1.215,
+        "bytes": 7632,
+        "sha": "c93fbce465052721"
+      },
+      {
+        "file": "5.2-2.mp3",
+        "said": "One machine lays down a thin film.",
+        "seconds": 2.275,
+        "bytes": 13968,
+        "sha": "10b14c2ca9a49690"
+      },
+      {
+        "file": "5.2-3.mp3",
+        "said": "The light machine draws the pattern on it.",
+        "seconds": 2.321,
+        "bytes": 14256,
+        "sha": "91abee9ed36c2ede"
+      },
+      {
+        "file": "5.2-4.mp3",
+        "said": "Another carves away whatever the pattern leaves uncovered.",
+        "seconds": 3.591,
+        "bytes": 21888,
+        "sha": "f14104bcb4a14f30"
+      },
+      {
+        "file": "5.2-5.mp3",
+        "said": "Then the wafer is cleaned and checked.",
+        "seconds": 2.036,
+        "bytes": 12528,
+        "sha": "a4557aab63338d0e"
+      }
+    ],
+    "5.3": [
+      {
+        "file": "5.3-1.mp3",
+        "said": "That's one layer.",
+        "seconds": 1.18,
+        "bytes": 7488,
+        "sha": "5c21038f710e31e4"
+      },
+      {
+        "file": "5.3-2.mp3",
+        "said": "A chip needs dozens: the switches at the bottom, then wires stacked above them, carved as grooves and filled with copper.",
+        "seconds": 7.611,
+        "bytes": 46080,
+        "sha": "e997c70ee9bb01b1"
+      },
+      {
+        "file": "5.3-3.mp3",
+        "said": "Only the finest layers need the extreme ultraviolet machine.",
+        "seconds": 4.32,
+        "bytes": 26352,
+        "sha": "a809c21c7ba01808"
+      },
+      {
+        "file": "5.3-4.mp3",
+        "said": "Higher up, longer waves are good enough.",
+        "seconds": 2.38,
+        "bytes": 14688,
+        "sha": "59327852bf206797"
+      }
+    ],
+    "5.4": [
+      {
+        "file": "5.4-1.mp3",
+        "said": "Drag to build a chip.",
+        "seconds": 1.466,
+        "bytes": 9216,
+        "sha": "b1b2adc845c84307"
+      }
+    ],
+    "5.5": [
+      {
+        "file": "5.5-1.mp3",
+        "said": "Hundreds of steps, over about three months.",
+        "seconds": 2.699,
+        "bytes": 16560,
+        "sha": "17c03bd95d016ec3"
+      },
+      {
+        "file": "5.5-2.mp3",
+        "said": "And every one must be nearly perfect, because one speck of dust in the wrong place can break a wire and ruin a chip.",
+        "seconds": 7.188,
+        "bytes": 43488,
+        "sha": "98e730a72add09d4"
+      }
+    ],
+    "5.6": [
+      {
+        "file": "5.6-1.mp3",
+        "said": "So chips are made in the cleanest rooms on Earth.",
+        "seconds": 3.072,
+        "bytes": 18864,
+        "sha": "0821ab5e153070c1"
+      },
+      {
+        "file": "5.6-2.mp3",
+        "said": "City air holds tens of millions of dust specks in every cubic metre.",
+        "seconds": 4.52,
+        "bytes": 27504,
+        "sha": "b429b1af1cf0d1b7"
+      },
+      {
+        "file": "5.6-3.mp3",
+        "said": "Here, there are almost none.",
+        "seconds": 1.608,
+        "bytes": 9936,
+        "sha": "d24826721f8705fb"
+      }
+    ],
+    "5.7": [
+      {
+        "file": "5.7-1.mp3",
+        "said": "Samsung owns the same machines as T S M C, and a few years ago even reached the newest generation of chips first.",
+        "seconds": 8.182,
+        "bytes": 49392,
+        "sha": "1b6aa16e12a2bc67"
+      }
+    ],
+    "5.8": [
+      {
+        "file": "5.8-1.mp3",
+        "said": "But reports said that at times, one in five or fewer of its newest chips worked.",
+        "seconds": 5.106,
+        "bytes": 30960,
+        "sha": "55402c15ecba43df"
+      },
+      {
+        "file": "5.8-2.mp3",
+        "said": "Customers kept choosing T S M C.",
+        "seconds": 2.358,
+        "bytes": 14544,
+        "sha": "0eb93422685b75b9"
+      }
+    ],
+    "5.9": [
+      {
+        "file": "5.9-1.mp3",
+        "said": "The secret isn't the machine.",
+        "seconds": 1.78,
+        "bytes": 11088,
+        "sha": "1ce0e4b8ed7cefec"
+      },
+      {
+        "file": "5.9-2.mp3",
+        "said": "It's decades of know-how in getting hundreds of steps right, at enormous scale.",
+        "seconds": 4.88,
+        "bytes": 29664,
+        "sha": "452b83e594062f82"
+      }
+    ],
+    "5.10": [
+      {
+        "file": "5.10-1.mp3",
+        "said": "Three months later, the wafer is finished, full of chips.",
+        "seconds": 3.296,
+        "bytes": 20160,
+        "sha": "7117f5549ea746b8"
+      },
+      {
+        "file": "5.10-2.mp3",
+        "said": "But one chip on its own still can't answer your question.",
+        "seconds": 3.291,
+        "bytes": 20160,
+        "sha": "050cfb0d452c906a"
+      }
+    ],
+    "6.1": [
+      {
+        "file": "6.1-1.mp3",
+        "said": "Remember the army of clerks?",
+        "seconds": 1.868,
+        "bytes": 11520,
+        "sha": "0300920d901aabea"
+      },
+      {
+        "file": "6.1-2.mp3",
+        "said": "They're useless if they sit around waiting for paperwork.",
+        "seconds": 3.498,
+        "bytes": 21312,
+        "sha": "cc4a8d029b8f5dd2"
+      },
+      {
+        "file": "6.1-3.mp3",
+        "said": "An AI chip needs a flood of data, fast.",
+        "seconds": 2.731,
+        "bytes": 16704,
+        "sha": "2dd3bc935d8d0697"
+      }
+    ],
+    "6.2": [
+      {
+        "file": "6.2-1.mp3",
+        "said": "So the chip is placed right next to towers of memory: memory chips stacked on top of each other, like floors of a building.",
+        "seconds": 7.661,
+        "bytes": 46368,
+        "sha": "f369dbe1771c860d"
+      }
+    ],
+    "6.3": [
+      {
+        "file": "6.3-1.mp3",
+        "said": "Chip and memory sit side by side on a thin base packed with tiny wires.",
+        "seconds": 5.161,
+        "bytes": 31392,
+        "sha": "9d5083002814a01f"
+      },
+      {
+        "file": "6.3-2.mp3",
+        "said": "This step is called packaging.",
+        "seconds": 1.813,
+        "bytes": 11232,
+        "sha": "926d2ebdfc5d89f9"
+      },
+      {
+        "file": "6.3-3.mp3",
+        "said": "In twenty twenty-three, when the world couldn't get enough AI chips, T S M C's chairman said the shortage wasn't really the chips.",
+        "seconds": 8.88,
+        "bytes": 53568,
+        "sha": "8ab68fdad3189e7b"
+      },
+      {
+        "file": "6.3-4.mp3",
+        "said": "It was packaging them.",
+        "seconds": 1.42,
+        "bytes": 8928,
+        "sha": "a1c2b4da6fa285ad"
+      }
+    ],
+    "6.4": [
+      {
+        "file": "6.4-1.mp3",
+        "said": "Now zoom back out.",
+        "seconds": 1.379,
+        "bytes": 8640,
+        "sha": "d214b3244d4b304f"
+      }
+    ],
+    "7.1": [
+      {
+        "file": "7.1-1.mp3",
+        "said": "A blueprint for an army of switches.",
+        "seconds": 2.127,
+        "bytes": 13104,
+        "sha": "84d07c9d7826d811"
+      },
+      {
+        "file": "7.1-2.mp3",
+        "said": "Sand, purified beyond belief.",
+        "seconds": 2.215,
+        "bytes": 13680,
+        "sha": "0a7d49dfb5a93286"
+      },
+      {
+        "file": "7.1-3.mp3",
+        "said": "Light from exploding tin.",
+        "seconds": 1.685,
+        "bytes": 10512,
+        "sha": "34e4fc473b25c670"
+      },
+      {
+        "file": "7.1-4.mp3",
+        "said": "Dozens of near-perfect layers.",
+        "seconds": 2.136,
+        "bytes": 13248,
+        "sha": "349709b69814d188"
+      },
+      {
+        "file": "7.1-5.mp3",
+        "said": "Towers of memory.",
+        "seconds": 1.25,
+        "bytes": 7920,
+        "sha": "2bbe0961a030bf69"
+      }
+    ],
+    "7.2": [
+      {
+        "file": "7.2-1.mp3",
+        "said": "All of that, so you could ask a question and get an answer in a second.",
+        "seconds": 4.183,
+        "bytes": 25488,
+        "sha": "d013f0f960f562ab"
+      }
+    ],
+    "7.3": [
+      {
+        "file": "7.3-1.mp3",
+        "said": "No single company, and no single country, can make this chip alone.",
+        "seconds": 4.26,
+        "bytes": 25920,
+        "sha": "01512850ba0ddba4"
+      },
+      {
+        "file": "7.3-2.mp3",
+        "said": "That makes it a miracle of cooperation.",
+        "seconds": 2.556,
+        "bytes": 15696,
+        "sha": "36fd084ba24cfbd1"
+      },
+      {
+        "file": "7.3-3.mp3",
+        "said": "It's also why the world argues over who controls each step.",
+        "seconds": 3.918,
+        "bytes": 23904,
+        "sha": "ec3f483d7abab6d1"
+      }
+    ],
+    "7.4": [
+      {
+        "file": "7.4-1.mp3",
+        "said": "And it's not finished.",
+        "seconds": 1.344,
+        "bytes": 8496,
+        "sha": "c839e39051b205e8"
+      },
+      {
+        "file": "7.4-2.mp3",
+        "said": "Printing ever-smaller details keeps getting harder.",
+        "seconds": 2.879,
+        "bytes": 17568,
+        "sha": "58b5b29241bc96d6"
+      },
+      {
+        "file": "7.4-3.mp3",
+        "said": "Chips use enormous amounts of power.",
+        "seconds": 2.439,
+        "bytes": 14976,
+        "sha": "cda6e4f09808f3a8"
+      },
+      {
+        "file": "7.4-4.mp3",
+        "said": "The next breakthroughs haven't been invented yet.",
+        "seconds": 2.619,
+        "bytes": 16128,
+        "sha": "432c1282dc413521"
+      },
+      {
+        "file": "7.4-5.mp3",
+        "said": "Someone will invent them.",
+        "seconds": 1.518,
+        "bytes": 9504,
+        "sha": "87097450fd58ecee"
+      },
+      {
+        "file": "7.4-6.mp3",
+        "said": "Maybe someone who just learned how this works.",
+        "seconds": 2.854,
+        "bytes": 17424,
+        "sha": "81f5bfd308a29523"
+      }
+    ]
+  },
+  "name": "am_michael",
+  "takes": {}
+}

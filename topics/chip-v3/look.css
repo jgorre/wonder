@@ -1,0 +1,2 @@
+/* The chip topic's palette for the house style (src/engine/house.css): deep blue and violet. */
+.player[data-topic='chip-v3'][data-look='house'] { --bg: #04051a; --ink: #f4f0ff; --line: #8f8bd0; --dim: #3a3880; --faint: #1f1e52; --panel: #0d0e36; --accent: #b9ccff; --glow: 185, 204, 255; --halo: 124, 106, 255; --scrim: 4, 5, 26; }

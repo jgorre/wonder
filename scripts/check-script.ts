@@ -4,7 +4,7 @@
  *   npm run check:script            (all topics)
  *   npm run check:script ai-chip
  *
- * Parses topics/<slug>/03-script.md (scripts/lib/script-md.ts) and compares: the chapters (an
+ * Parses topics/<slug>/03-script.md, or the file SCRIPT_FILES names (scripts/lib/script-md.ts), and compares: the chapters (an
  * interlude included, in its place), and shot by shot the words, the optional Say line (how the
  * narrator says them), label, screen line, hover items, sources, and the last-checked line.
  * Exits non-zero on any difference.
@@ -15,13 +15,14 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { TopicContent } from '../src/engine/types';
 import { splitSentences } from '../src/engine/util';
-import { chapterHeading, parseScript } from './lib/script-md';
+import { chapterHeading, parseScript, scriptFile } from './lib/script-md';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 async function check(slug: string): Promise<number> {
   const dir = join(root, 'topics', slug);
-  const script = parseScript(readFileSync(join(dir, '03-script.md'), 'utf8'));
+  const file = scriptFile(slug);
+  const script = parseScript(readFileSync(join(root, file), 'utf8'));
   const mod = (await import(pathToFileURL(join(dir, 'content.ts')).href)) as { content: TopicContent };
   const content = mod.content;
   const problems: string[] = [];
@@ -76,10 +77,10 @@ async function check(slug: string): Promise<number> {
 
   const words = contentShots.reduce((n, s) => n + s.words.split(/\s+/).filter(Boolean).length, 0);
   if (problems.length) {
-    console.error(`✗ ${slug}: ${problems.length} difference(s) from 03-script.md`);
+    console.error(`✗ ${slug}: ${problems.length} difference(s) from ${file}`);
     for (const p of problems) console.error('  - ' + p);
   } else {
-    console.log(`✓ ${slug}: ${contentShots.length} shots, ${words} words${says ? `, ${says} spoken form(s)` : ''}, all match 03-script.md`);
+    console.log(`✓ ${slug}: ${contentShots.length} shots, ${words} words${says ? `, ${says} spoken form(s)` : ''}, all match ${file}`);
   }
   return problems.length;
 }

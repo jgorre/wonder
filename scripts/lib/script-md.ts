@@ -1,5 +1,6 @@
 /**
- * Reads a topic's approved script (topics/<slug>/03-script.md) into plain data.
+ * Reads a topic's approved script (topics/<slug>/03-script.md, or the file SCRIPT_FILES names)
+ * into plain data.
  *
  * The format (process/brief-script.md):
  *   ## Chapter 2: Printed with light        a chapter
@@ -12,6 +13,15 @@
  *                                           topic's last shot, the ending card
  * The pilot's older form, a shot headed **7.5: Go deeper** with its sources as bullets, still reads.
  */
+/**
+ * Topics whose script is not topics/<slug>/03-script.md: a build of another topic's newer
+ * draft (chip-v3 plays topics/chip/03-script-v3.md). Paths from the repository root.
+ */
+export const SCRIPT_FILES: Record<string, string> = { 'chip-v3': 'topics/chip/03-script-v3.md' };
+
+/** The script a topic is checked against, from the repository root. */
+export const scriptFile = (slug: string) => SCRIPT_FILES[slug] ?? `topics/${slug}/03-script.md`;
+
 export interface ScriptShot {
   id: string;
   heading?: string;
