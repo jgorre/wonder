@@ -70,47 +70,26 @@ Learned while building the first animatic. These apply to every topic.
 
 ## Part 2: The Topic Flow
 
-How a new topic gets made. This is v1, and we expect to change it as we learn.
+How a new topic gets made. **v2 (2026-12-13).** We expect to keep adjusting it.
 
-Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and the fact-check in step 6. **Claude Code** owns steps 4–5. Every gate sits where changes are still cheap.
+Roles: **Jordan** holds the gates 🚦. **Claude (chat)** is product, research and script. **Fresh agents** do the independent checks. **Claude Code (Opus)** does animatics, narration and plumbing. **Claude Code (Fable)** does the art.
 
-### 0. The question
-- One sentence: *what will someone understand at the end that they don't now?*
-- The awe hook: why would a smart 14-year-old care?
-- Scope check: is this one topic or two?
-- 🚦 **Gate:** Jordan says "yes, that's the one."
+Principles: Jordan never gates a raw script; he gates a watchable story. Machine checks always run before a human gate. Fable starts only after the story is proven. Kokoro narrates every draft; Danny (ElevenLabs) only once a chapter's words are locked.
 
-### 1. Rough storyboard
-- One page of chapters and beats in plain words, written from intuition, before any research.
-- Its real job is to expose what we don't know. Every beat becomes a research question.
+| # | Step | Who | Gate |
+|---|---|---|---|
+| 0 | **Question:** what you'll understand at the end, the awe hook, the scope | Claude (chat) | 🚦 Jordan approves the question |
+| 1 | **Rough storyboard + research:** chapters and beats; fact sheet with sources; one surprise per chapter; candidate end sources | Claude (chat) + research agents | (optional glance) |
+| 2 | **Script:** Words, Screen lines, and Say: lines written for the ear | Claude (chat) | |
+| 3 | **Script checks:** fact-check against the fact sheet; expert read (a skeptical professional's eye on wording); read-aloud pass. Claude applies the fixes | Fresh agents + Claude (chat) | |
+| 4 | **Narrated animatic:** the whole topic with placeholder visuals, Kokoro narration and real pacing | Claude Code (Opus) | 🚦 **Story gate:** Jordan (and ideally a fresh viewer) watches start to finish; reading the script is optional |
+| 5 | **Story fixes:** loop steps 3–4 until the story works | Claude (chat) + Claude Code (Opus) | 🚦 Re-watch what changed |
+| 6 | **Production:** real art, one chapter at a time, still narrated by Kokoro | Claude Code (Fable) | 🚦 Each chapter |
+| 7 | **Final narration:** Danny, one take per chapter once its words are locked | Claude Code (Opus) | Quick listen |
+| 8 | **Verify:** final fact-check of on-screen text; flash, performance and accessibility checks; a fresh-eyes playthrough | Agents + Claude Code + a fresh human | 🚦 Jordan's final review |
+| 9 | **Ship and retro:** goes live with a "last checked" date; lessons folded back into this bible | Claude (chat) + Claude Code | |
 
-### 2. Research
-- Verify every claim, and hunt for the surprising facts. The best beats usually come from research.
-- Outputs: a fact sheet with sources, candidate end-of-topic sources, and a revised storyboard.
-
-### 3. Script
-- For each step: the exact words, and what is on screen.
-- Touch moments are picked from the kit. Bespoke ones are flagged as exceptions.
-- 🚦 **Gate (the most important one):** Jordan reads it start to finish. If the words alone don't make you curious, no animation will save it.
-
-### 4. Animatic
-- Claude Code builds the whole topic end to end with rough placeholder visuals and real pacing.
-- Tests flow and timing before any effort goes into beauty.
-- 🚦 **Gate:** Jordan clicks through it. Does it drag? Does it land?
-
-### 5. Production
-- Real visuals and motion, built scene by scene with the screenshot loop.
-
-### 6. Verify
-- On-screen text is fact-checked against the fact sheet by a fresh agent that did not write it.
-- **Expert read:** a fresh agent reads the script as a skeptical professional in the field and flags wording an insider would wince at (amateur terms, broken analogies, oversimplifications). Real terms get named once, taught in the same breath. Run it at the script stage, before production, when changes are cheap.
-- Performance and accessibility checks.
-- A fresh-eyes playthrough, ideally by a real human who isn't Jordan.
-- 🚦 **Gate:** Jordan's vicious review.
-
-### 7. Ship and retro
-- It goes live with a "last checked" date.
-- Retro: does the kit need a new primitive? Should the flow change? Fold what we learned back into this bible.
+Each topic's working files (question, storyboard, research, script, checks) live in `topics/<slug>/`.
 
 ### Narration (decided 2026-12-13)
 - **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
@@ -129,8 +108,8 @@ Fable usage is limited (about half of the plan's usage), so it is spent only whe
 ### Taste test first
 Any new medium or big idea (a voice, sound, a new interaction) gets a quick, raw taste test before any build: a few samples to listen to or look at, no integration. Only build once the sample passes.
 
-### The gold standard (the private pilot)
-The first ai-chip topic is our **private pilot**. We build it all the way to finished, with its script frozen at v1.2, to find out what's really possible and to nail every part of the craft and the process. When it's done it gets saved permanently and kept for ourselves: it is the gold standard every future topic is measured against. The public chips topic is made separately afterwards, starting from the pilot and adjusting the content. The point of the pilot is the craft (engine, kit, style, motion, quality bar, process), not the content.
+### The gold standard
+Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard every future chapter and topic is measured against. It is tagged in git as `gold-standard-ch1`. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
 
 ### Notes
 - The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow.
@@ -148,6 +127,7 @@ The first ai-chip topic is our **private pilot**. We build it all the way to fin
 ---
 
 ## Changelog
+- 2026-12-13: topic flow v2 (checks before gates, narrated animatic as the story gate, Kokoro drafts, Danny for locked chapters). Chapter 1 is the pilot and gold standard; the rest of ai-chip becomes the real first topic.
 - 2026-12-13: narration chosen (voice on the original pacing, subtitles on by default); taste-test-first rule added.
 - 2026-12-12: added the expert read to step 6; captions change to one sentence per beat (read, then watch).
 - 2026-12-12: house style found: art direction v1 approved after the first motion test. Open question parked for the first full run-through: do the captions read like subtitles, and can viewers read the words and watch the animation at the same time?
