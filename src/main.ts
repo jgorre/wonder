@@ -176,7 +176,7 @@ const api = {
   hold: (time: number, film: number) => player?.seek(time, film),
   /** Answer the start screen the way a viewer would: true for "Start" (with sound), false for "Read instead". */
   choose: (sound: boolean) => player?.choose(sound),
-  /** Sound on or off (the S key), and the words shown or hidden while they are narrated (the C key). */
+  /** Sound on or off (the S key), and the words shown (the default) or hidden while they are narrated (the C key). */
   sound: (on: boolean) => player?.setSound(on),
   showCaptions: (on: boolean) => player?.setCaptionsOn(on),
   /** What the narrator has said so far and when (performance.now() milliseconds): the recording's soundtrack. */

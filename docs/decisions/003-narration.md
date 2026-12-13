@@ -23,7 +23,7 @@ What is in the repo and reaches a viewer is only the sound files. Everything els
 | `onnxruntime-node` (comes with it) | 1.21.0 | MIT | npm |
 | `phonemizer` (comes with `kokoro-js`; turns text into sounds) | 1.2.1 | Apache 2.0 for the package; it contains **eSpeak NG, which is GPL 3** | npm, and the package's README |
 | `wasm-media-encoders` (writes the MP3 files) | 0.7.0 | MIT for the package; it contains the **LAME encoder, which is LGPL** | npm, and the package's README |
-| Whisper, `Xenova/whisper-small.en` and `whisper-base.en` (only for `npm run voice -- --listen` and the recorder's transcript) | | Apache 2.0 | the models' pages on Hugging Face |
+| Whisper, `Xenova/whisper-small.en` and `whisper-base.en` (only for `npm run voice -- --listen`) | | Apache 2.0 | the models' pages on Hugging Face |
 
 Notes for the day the project is open-sourced:
 
@@ -68,7 +68,7 @@ Kokoro's best-graded voices blur "ch" after "one" in exactly the phrase this top
 - **`npm install` is heavier**: about 290 MB more in `node_modules` (mostly `onnxruntime-node`), and the model downloads on the first `npm run voice`. None of it is needed to run, build or check the site; only to make a voice.
 - **A changed word means a remade clip.** `npm run check:voice` fails if a clip no longer says what the script says, so a stale voice cannot ship unnoticed.
 - **A machine voice.** It does not act. Emphasis, a pause for effect, a smile in the voice: none of that can be directed, beyond punctuation and the `Say:` line.
-- **No audio in the screenshot loop.** A browser's screen recording is silent. `scripts/record.ts --voice` rebuilds the soundtrack from the player's own log of what was said when, and lays it over the film.
+- **No audio in the screenshot loop.** A browser's screen recording is silent. `scripts/record.ts --voice` records the narrated pacing as a silent film, its frames labelled with the sentence being spoken; hearing it means opening the site.
 
 ## Considered and not chosen
 

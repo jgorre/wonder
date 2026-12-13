@@ -157,7 +157,9 @@ async function run(slug: string, ids: string[], touch: Record<string, string>, c
         await page.mouse.click(60, 60);
         await settle(page);
         const after = await state(page);
-        check(after.id === ids[i] && after.showing.join() === before.showing.join(), `${ids[i]}: a click on the scene must not advance during a touch moment`);
+        // (in beats the words change only on a press; in the original pacing they arrive on their own, so there only the shot is compared)
+        const same = before.captions === 'beats' ? after.showing.join() === before.showing.join() : true;
+        check(after.id === ids[i] && same, `${ids[i]}: a click on the scene must not advance during a touch moment (at ${after.id}; words ${before.showing.join() || 'none'} then ${after.showing.join() || 'none'})`);
         await advance(page, ids[i], () => page.locator('.nav-next').click(), 'click on the next button');
       } else await advance(page, ids[i], () => page.mouse.click(60, 60), 'click'); // an empty corner of the stage
       check((await state(page)).id === ids[i + 1], `click: stuck at ${ids[i]}`);

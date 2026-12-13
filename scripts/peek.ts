@@ -5,7 +5,7 @@
  *   npx tsx scripts/peek.ts '#/ai-chip/4.5' 1 4 9 --reduced       as someone who asked for reduced motion
  *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 2 --mobile            on a phone-sized portrait screen
  *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 1 --gate              a narrated topic's start screen, left up
- *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 1 4 12 --voice        with the sound on ("Start"); add --captions to show the words too
+ *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 1 4 12 --voice        with the sound on ("Start"); add --no-captions to hide the words
  *
  * Without --gate or --voice a narrated topic plays with the sound off ("Read instead").
  *
@@ -46,7 +46,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(`${server.resolvedUrls!.local[0]}${gate || voice || hash.includes('sound=') ? '' : '?sound=off'}${hash}`);
 if (voice) {
   await page.locator('.gate-start').click();
-  if (args.includes('--captions')) await page.keyboard.press('c');
+  if (args.includes('--no-captions')) await page.keyboard.press('c');
 }
 const started = Date.now();
 const out = join(root, 'shots', 'peek');

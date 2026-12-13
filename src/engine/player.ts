@@ -29,7 +29,7 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *    sentence at the moment its caption would appear. If the narrator is still speaking when
  *    the next sentence is due, the timeline waits for them (the picture keeps breathing): the
  *    narrator is never cut off by the film and never talks over the next sentence. The words
- *    are hidden while they are being said (C shows them); with the sound off (S, or "Read
+ *    show while they are being said (C hides them); with the sound off (S, or "Read
  *    instead") the shot is exactly the captioned one.
  *  - The forward button says whose turn it is: dimmed while a shot plays, alive and labelled
  *    the moment the shot is waiting for the viewer.
@@ -165,7 +165,7 @@ export interface PlayerState {
   said: number;
   /** Narrated: the timeline is waiting for the narrator to finish a sentence. */
   held: boolean;
-  /** The viewer has asked to see the words while they are narrated (C). */
+  /** The words show while they are narrated (the default; C turns them off and on). */
   captionsOn: boolean;
   /** Whose turn it is, as the forward button shows it. */
   turn: Turn;
@@ -198,8 +198,8 @@ export class Player {
   private sound: boolean | null;
   /** The start screen is up, and the shot behind it is waiting. */
   private gated = false;
-  /** Show the words even while they are narrated. */
-  private captionsOn = false;
+  /** Show the words while they are narrated: on unless the viewer turns them off (C). */
+  private captionsOn = true;
   private turn: Turn = '';
   private shownChapter = -1;
   private debug = false;
@@ -267,7 +267,7 @@ export class Player {
     };
   }
 
-  /** What the narrator has said so far, and when (for the recording's soundtrack). */
+  /** What the narrator has said so far, and when (for the checks). */
   spoken(): Spoken[] {
     return this.narrator.log;
   }
@@ -594,7 +594,7 @@ export class Player {
     this.say(this.sound !== true ? 'The words stay on while the sound is off' : on ? 'Captions on' : 'Captions off');
   }
 
-  /** The words are hidden only while the narrator is saying them, and only if the viewer has not asked to see them. */
+  /** The words are hidden only while the narrator is saying them, and only if the viewer has turned them off (C). */
   private syncWords() {
     const hidden = !!this.current?.voiced && !this.captionsOn;
     this.root.classList.toggle('words-hidden', hidden);

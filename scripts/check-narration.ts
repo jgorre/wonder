@@ -12,12 +12,12 @@
  *     pacing (never before), or as soon as the narrator has finished the sentence before;
  *   - the narrator is never cut off and never talks over the next sentence; where a sentence
  *     runs past its time, the shot's timeline waits for it;
- *   - the words are hidden while they are spoken, unless asked for (C);
+ *   - each sentence's words are on screen while it is spoken (C turns them off);
  *   - each shot waits at its end;
  *   - the "your turn" cue (the forward button alight, saying "Continue") shows only while the
  *     shot is waiting, and the button is dimmed for as long as the shot plays or the narrator speaks.
  * Then: → in mid-shot finishes the shot, stops the narrator and shows the words; S turns the
- * sound off and on; C shows the words; "Read instead" plays the original captioned film in
+ * sound off and on; C hides the words and shows them again; "Read instead" plays the original captioned film in
  * silence, each caption arriving at its original moment; and the same with reduced motion.
  *
  * (The narrator really speaks in the page; nothing is sent to the speakers.)
@@ -177,7 +177,9 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       for (const l of looks) {
         if (l.held && !check(l.said < l.sentences, `${id}: the timeline is held with nothing left to say`)) break;
       }
-      check(looks.every((l) => !l.voiced || l.showing.length === 0), `${id}: the words are showing while they are narrated`);
+      clips.forEach((_, k) => {
+        check(looks.some((l) => l.voiced && l.said === k + 1 && l.showing.includes(k)), `${id}: sentence ${k + 1}'s words never showed while it was narrated`);
+      });
       const end = looks[looks.length - 1];
       check(end.ready && !end.speaking, `${id}: did not reach its end (${end.time.toFixed(1)} of ${end.duration.toFixed(1)} s)`);
 
@@ -263,16 +265,18 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     s = await look(page);
     check(s.sound === true && s.voiced && s.time < 1, `${id}: S again should start the shot over with its voice`);
 
-    // C: the words, while they are spoken
-    await watch(page, (now) => now.speaking);
-    check((await look(page)).showing.length === 0, `${id}: the words should be hidden while narrated`);
+    // C: the words are on while they are spoken; C hides them, and C again shows them
+    await watch(page, (now) => now.speaking && now.time > 0.8);
+    s = await look(page);
+    check(s.captionsOn && s.showing.length >= 1 && s.voiced, `${id}: the words should show while they are narrated`);
     await page.keyboard.press('c');
     await page.waitForTimeout(500);
     s = await look(page);
-    check(s.captionsOn && s.showing.length >= 1 && s.voiced, `${id}: C should show the words while they are narrated`);
+    check(!s.captionsOn && s.showing.length === 0 && s.voiced, `${id}: C should hide the words while they are narrated`);
     await page.keyboard.press('c');
     await page.waitForTimeout(500);
-    check((await look(page)).showing.length === 0, `${id}: C again should hide them`);
+    s = await look(page);
+    check(s.captionsOn && s.showing.length >= 1, `${id}: C again should show them`);
     console.log(`  ${id}: → finishes and silences, ← steps back, S and C switch: ok`);
     check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
     await page.close();
