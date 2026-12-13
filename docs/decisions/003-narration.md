@@ -2,6 +2,13 @@
 
 Date: 2026-12-13. Status: a test, on Chapter 1 of the pilot only. Updated the same day, twice: an ElevenLabs API source added as an option, then a take made by hand on the ElevenLabs website made the default for Chapter 1 (see the updates below). Nothing here is settled until Jordan has heard it.
 
+## Update, 2026-12-13: the whole topic narrated (step 4 of flow v2); the shot slows instead of stopping
+
+Status: **in use.** `NARRATED` in `src/voice.ts` is chapters 1–7. Chapter 1 keeps Danny's take; Chapters 2–7 are Kokoro (`am_michael`), the `Say:` line where a shot has one and the Words otherwise (03-script.md v1.4). 7.5 (the sources card) has no voice. All of ai-chip is 110 clips, 415 s of speech, 2.5 MB.
+
+- **The shot slows rather than stops.** Until now, a sentence that ran past the next sentence's mark stopped the shot's timeline dead at that mark until the narrator had finished and taken a breath. Where the timeline carries continuous motion (1.4's turning chip), that read as the whole scene freezing, for 0.3 s even when the sentence overran by 30 ms. Now, when a sentence starts, its clip's length is known, so the player runs the shot's clock just slow enough to reach the next mark as the breath ends (in 1.4: 0.89× and 0.70×). Below 0.35× slowing reads as stuck, so the clock never goes slower than that; anything still left over is a hold at the mark, as before. `check:narration` accepts either, and lists every place the picture still stands still for more than 0.15 s.
+- **Clips are loaded a chapter at a time.** When a shot starts, every clip of its chapter and of the next chapter is fetched (and decoded, once sound is allowed). The narrator had been loading only the current and next shot. That was not the cause of the 1.4 freeze: a frame-by-frame probe found no slow frames there, only the hold.
+
 ## Update, 2026-12-13: a manual take (Danny) narrates Chapter 1; Kokoro is the fallback
 
 Status: **in use** for Chapter 1 of the pilot. `SOURCE` in [`src/voice.ts`](../../src/voice.ts) is `'manual'`; `'kokoro'` brings Kokoro back with one line and `npm run voice`.
@@ -74,7 +81,7 @@ Notes for the day the project is open-sourced:
 
 ## The files
 
-- MP3, one channel, 24,000 samples a second, 48 kbit/s: about 6 kB for each second spoken. Chapter 1 is 18 files, 54 seconds, 328 kB. A whole ten-minute topic would be about 3.5 MB, loaded a shot ahead as it plays.
+- MP3, one channel, 24,000 samples a second, 48 kbit/s: about 6 kB for each second spoken. Chapter 1 is 18 files, 54 seconds, 328 kB. A whole ten-minute topic would be about 3.5 MB, loaded a chapter ahead as it plays (ai-chip: 2.5 MB).
 - MP3 because every browser plays it, including the one the checks run in.
 - Each clip is trimmed to the sentence (30 ms before the first sound, 140 ms after the last) and faded at both ends, so clips can follow one another closely without a click.
 - The same text, voice and pace always give the same file on the same machine, so `npm run voice` only remakes what has changed.

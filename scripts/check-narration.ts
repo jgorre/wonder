@@ -127,7 +127,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
 
   /** A shot with no clip, among narrated ones: it plays to its end with nothing said and nothing held. */
   const passSilently = async (page: Page, id: string, before: number, label = '') => {
-    const looks = await watch(page, (now) => now.turn === 'ready' || now.turn === 'open');
+    const looks = await watch(page, (now) => now.turn !== 'playing' && (now.turn !== '' || now.index === now.count - 1));
     check(looks[0].id === id, `expected ${id}${label}, at ${looks[0].id}`);
     check(looks.every((l) => !l.voiced && !l.speaking && !l.held && l.spoken === before), `${id}${label}: has no clip, but something was said or held`);
     check(looks[looks.length - 1].turn !== 'playing', `${id}${label}: never finished`);
@@ -149,6 +149,9 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
 
     let held = 0;
     let before = 0;
+    const slowed: number[] = [];
+    const stops: string[] = [];
+    const began = Date.now();
     for (const [n, id] of walk.entries()) {
       if (!manifest.shots[id]) {
         await passSilently(page, id, before);
@@ -183,17 +186,31 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
           check(began!.time >= first.cues[k] - 0.02, `${id}: sentence ${k + 1} began at ${began!.time.toFixed(2)} s, before its caption's moment (${first.cues[k]} s)`);
           check(began!.time <= first.cues[k] + 0.25, `${id}: sentence ${k + 1} began at ${began!.time.toFixed(2)} s, long after its caption's moment (${first.cues[k]} s)`);
         }
-        // a sentence longer than its time in the original pacing must have held the timeline
+        // a sentence longer than its time in the original pacing must have made the timeline
+        // wait for it: slowed down on the way to the next mark, or (past the slowest pace) held there
         const gap = (first.cues[k + 1] ?? Infinity) - first.cues[k];
         if (clips[k].seconds > gap + 0.05) {
-          const waited = looks.some((l) => l.held && l.said === k + 1 && Math.abs(l.time - first.cues[k + 1]) < 0.02);
+          const waited = looks.some((l) => l.said === k + 1 && (l.rate < 1 || (l.held && Math.abs(l.time - first.cues[k + 1]) < 0.02)));
           check(waited, `${id}: sentence ${k + 1} (${clips[k].seconds} s) is longer than its ${gap.toFixed(2)} s, but the timeline did not wait for it`);
           if (waited) held++;
+          const slowest = Math.min(...looks.filter((l) => l.said === k + 1).map((l) => l.rate));
+          if (slowest < 1) slowed.push(slowest);
         }
       });
       for (const l of looks) {
         if (l.held && !check(l.said < l.sentences, `${id}: the timeline is held with nothing left to say`)) break;
       }
+      // where the picture stood still waiting for the narrator (a hold, not a slowdown)
+      let from: Look | null = null;
+      looks.forEach((l, i) => {
+        if (l.held && !from) from = l;
+        const ends = !looks[i + 1]?.held;
+        if (from && l.held && ends) {
+          const stood = (l.at - from.at) / 1000 + 0.05;
+          if (stood > 0.15) stops.push(`${id} before sentence ${from.said + 1}: ${stood.toFixed(2)} s`);
+          from = null;
+        }
+      });
       clips.forEach((_, k) => {
         check(looks.some((l) => l.voiced && l.said === k + 1 && l.showing.includes(k)), `${id}: sentence ${k + 1}'s words never showed while it was narrated`);
       });
@@ -204,7 +221,11 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       const waiting = await watch(page, (_now, all) => all.length > 30);
       check(waiting.every((l) => l.id === id && l.spoken === before + clips.length), `${id}: did not wait at its end`);
 
-      if (end.touch) {
+      if (end.touch && end.touch !== 'guess-reveal') {
+        // another kind of touch moment: open until it is used; the check skips it with →
+        check(end.turn === 'open', `${id}: a touch moment waiting to be used should be "open", not "${end.turn}"`);
+        checkCue(id, [...looks, ...waiting]);
+      } else if (end.touch) {
         // a touch moment: open until it is used, then ready once it has played out
         check(end.turn === 'open', `${id}: a touch moment waiting to be used should be "open", not "${end.turn}"`);
         checkCue(id, [...looks, ...waiting]);
@@ -224,7 +245,9 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       before = (await look(page)).spoken;
       if (n < walk.length - 1) await page.keyboard.press('ArrowRight');
     }
-    console.log(`  the timeline waited for the narrator ${held} time(s); no sentence was cut off or talked over`);
+    console.log(`  the timeline waited for the narrator ${held} time(s)${slowed.length ? ` (slowed ${slowed.length} time(s), to ${Math.min(...slowed).toFixed(2)}× at the slowest)` : ''}; no sentence was cut off or talked over`);
+    console.log(stops.length ? `  the picture stood still for the narrator: ${stops.join('; ')}` : '  the picture never stood still for the narrator');
+    console.log(`  played start to finish in ${((Date.now() - began) / 60000).toFixed(1)} min (touch moments used or skipped at once)`);
     check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
     await page.close();
   }

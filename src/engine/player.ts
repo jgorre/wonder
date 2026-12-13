@@ -81,6 +81,12 @@ interface Mounted {
   stalled: number;
   /** Narrated: the clock is waiting at a sentence's mark for the narrator to finish the one before. */
   held: boolean;
+  /**
+   * Narrated: how fast the clock runs (1 is real time). Below 1 when the sentence being said
+   * will run past the next one's mark: the shot slows just enough to reach that mark as the
+   * narrator finishes, instead of running on and stopping dead there.
+   */
+  rate: number;
   /** The touch moment's hint ("Drag to guess · or press → to skip"), if the shot has a moment. */
   hintEl: HTMLElement | null;
   /** Set once the hint has been put away because the moment is finished. */
@@ -131,6 +137,12 @@ export type Turn = '' | 'playing' | 'open' | 'ready';
 /** The breath the narrator leaves between two sentences when one has run into the next one's time. */
 const BREATH = 0.28;
 
+/**
+ * The slowest a narrated shot's clock will run to wait for the narrator. Slower than this
+ * reads as stuck rather than calm: the clock runs at this pace and waits the rest at the mark.
+ */
+const SLOWEST = 0.35;
+
 export interface PlayerState {
   id: string;
   index: number;
@@ -165,6 +177,8 @@ export interface PlayerState {
   said: number;
   /** Narrated: the timeline is waiting for the narrator to finish a sentence. */
   held: boolean;
+  /** Narrated: how fast the shot's clock runs (below 1 while it slows for a long sentence). */
+  rate: number;
   /** The words show while they are narrated (the default; C turns them off and on). */
   captionsOn: boolean;
   /** Whose turn it is, as the forward button shows it. */
@@ -261,6 +275,7 @@ export class Player {
       speaking: this.narrator.speaking,
       said: m.said,
       held: m.held,
+      rate: m.rate,
       captionsOn: this.captionsOn,
       turn: this.turn,
       cues: m.ats,
@@ -293,6 +308,21 @@ export class Player {
     return this.current?.surface?.stats(reset) ?? null;
   }
 
+  /**
+   * Fetch (and, once sound is unlocked, decode) every clip of this shot's chapter and of the
+   * next chapter, so no sentence ever waits on the network or the decoder.
+   * A chapter is a few hundred kilobytes; clips already fetched are not fetched again.
+   */
+  private preloadAround(index: number) {
+    const voice = this.topic.voice;
+    if (!voice) return;
+    const chapter = this.flat[index].chapter;
+    const ids = this.flat.filter((f) => f.chapter === chapter || f.chapter === chapter + 1).map((f) => f.shot.id);
+    // this shot first, then the rest in order
+    const order = [this.flat[index].shot.id, ...ids.filter((id) => id !== this.flat[index].shot.id)];
+    this.narrator.preload(order.flatMap((id) => voice[id] ?? []));
+  }
+
   /** Show a shot. 'play' runs it from the start, 'end' shows its finished state, a number freezes it at that second. */
   show(index: number, mode: ShowMode = 'play') {
     index = Math.max(0, Math.min(this.flat.length - 1, index));
@@ -308,9 +338,7 @@ export class Player {
     // A narrated topic asks first: with sound, or to read. The shot waits behind the question.
     const ask = mode === 'play' && this.undecided;
     this.setGate(ask);
-    if (this.sound !== false && this.topic.voice) {
-      this.narrator.preload([...(m.clips ?? []), ...(this.topic.voice[this.flat[index + 1]?.shot.id] ?? [])]);
-    }
+    if (this.sound !== false) this.preloadAround(index);
 
     old?.lead?.kill();
     if (old) {
@@ -510,7 +538,7 @@ export class Player {
       this.setSound(false, 'The sound stopped: showing the words');
       return;
     }
-    let t = m.at + dt;
+    let t = m.at + dt * m.rate;
     m.held = false;
     while (m.said < m.gates.length && t >= m.gates[m.said]) {
       const clip = m.clips![m.said];
@@ -522,6 +550,12 @@ export class Player {
       const free = !this.narrator.speaking && (m.said === 0 || this.narrator.quietFor >= BREATH);
       if (status === 'ready' && free && this.narrator.say(clip)) {
         m.said++;
+        // The clip's length is known now: if it (and the breath after it) will outlast the
+        // way to the next mark, slow the shot so it arrives there as the narrator is ready.
+        const next = m.gates[m.said];
+        const room = next === undefined ? Infinity : next - m.gates[m.said - 1];
+        const need = (this.narrator.lengthOf(clip) ?? clip.seconds) + BREATH;
+        m.rate = need > room ? Math.max(SLOWEST, room / need) : 1;
         continue;
       }
       t = m.gates[m.said];
@@ -578,7 +612,7 @@ export class Player {
         if (!this.frozen && clock.progress() < 1) clock.play();
       }
     } else if (m && !this.frozen) {
-      this.narrator.preload([...(m.clips ?? []), ...(this.topic.voice[this.flat[m.index + 1]?.shot.id] ?? [])]);
+      this.preloadAround(m.index);
       // part-way through a shot, the narrator cannot join in mid-sentence: the shot starts again
       if (m.clips && !m.beats && m.tl.progress() < 1) this.show(m.index, 'play');
     }
@@ -981,6 +1015,7 @@ export class Player {
       at: 0,
       stalled: 0,
       held: false,
+      rate: 1,
       hintEl,
       hintGone: false,
       beats: null,
