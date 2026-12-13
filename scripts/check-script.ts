@@ -4,14 +4,16 @@
  *   npm run check:script            (all topics)
  *   npm run check:script ai-chip
  *
- * Parses topics/<slug>/03-script.md and compares, shot by shot: words, label, screen line,
- * hover items, sources, and the last-checked line. Exits non-zero on any difference.
+ * Parses topics/<slug>/03-script.md and compares, shot by shot: words, the optional Say line
+ * (how the narrator says them), label, screen line, hover items, sources, and the last-checked
+ * line. Exits non-zero on any difference.
  * This is the mechanical half of the bible's rule: on-screen text comes from the script.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { TopicContent } from '../src/engine/types';
+import { splitSentences } from '../src/engine/util';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -19,6 +21,7 @@ interface ScriptShot {
   id: string;
   heading?: string;
   words?: string;
+  say?: string;
   screen?: string;
   label?: string;
   bullets: string[];
@@ -51,6 +54,7 @@ function parseScript(md: string) {
     }
     if (!cur) continue;
     if (line.startsWith('Words: ')) cur.words = line.slice(7);
+    else if (line.startsWith('Say: ')) cur.say = line.slice(5);
     else if (line.startsWith('Screen: ')) cur.screen = line.slice(8);
     else if (line.startsWith('Label: ')) cur.label = line.slice(7).replace(/^\*|\*$/g, '');
     else if (line.startsWith('- ')) cur.bullets.push(line.slice(2));
@@ -64,6 +68,7 @@ async function check(slug: string): Promise<number> {
   const mod = (await import(pathToFileURL(join(dir, 'content.ts')).href)) as { content: TopicContent };
   const content = mod.content;
   const problems: string[] = [];
+  let says = 0;
   const same = (what: string, got: string | undefined, want: string | undefined) => {
     if ((got ?? '') !== (want ?? '')) problems.push(`${what}\n    content: ${got ?? '(none)'}\n    script:  ${want ?? '(none)'}`);
   };
@@ -87,6 +92,14 @@ async function check(slug: string): Promise<number> {
       continue;
     }
     same(`${s.id} words`, c.words, s.words);
+    // The spoken form, where the script gives one: the same sentences, said differently.
+    same(`${s.id} say`, c.say, s.say);
+    if (c.say !== undefined) {
+      says++;
+      const [w, y] = [splitSentences(c.words), splitSentences(c.say)];
+      if (w.length !== y.length) problems.push(`${s.id} Say line has ${y.length} sentence(s), the words have ${w.length}: it must be the same sentences, written as they are said`);
+      if (c.say === c.words) problems.push(`${s.id} Say line is the same as the words: leave it out`);
+    }
     same(`${s.id} label`, c.label, s.label);
     same(`${s.id} screen`, c.screen, s.screen);
     if (c.touch?.kind === 'hover-inspect') {
@@ -105,7 +118,7 @@ async function check(slug: string): Promise<number> {
     console.error(`✗ ${slug}: ${problems.length} difference(s) from 03-script.md`);
     for (const p of problems) console.error('  - ' + p);
   } else {
-    console.log(`✓ ${slug}: ${contentShots.length} shots, ${words} words, all match 03-script.md`);
+    console.log(`✓ ${slug}: ${contentShots.length} shots, ${words} words${says ? `, ${says} spoken form(s)` : ''}, all match 03-script.md`);
   }
   return problems.length;
 }

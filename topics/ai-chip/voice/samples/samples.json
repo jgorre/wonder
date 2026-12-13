@@ -1,0 +1,210 @@
+{
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "dtype": "fp32",
+  "package": "kokoro-js@1.2.1",
+  "speed": 1,
+  "lines": [
+    {
+      "shot": "1.1",
+      "sentence": 3,
+      "text": "But where did the thinking actually happen?"
+    },
+    {
+      "shot": "1.2",
+      "sentence": 2,
+      "text": "Your question flew to a data center: a building full of machines, somewhere far away."
+    },
+    {
+      "shot": "1.4",
+      "sentence": 3,
+      "text": "Inside it are billions of tiny switches called transistors, flicking on and off."
+    },
+    {
+      "shot": "1.6",
+      "sentence": 2,
+      "text": "That's about forty switches for every person on Earth, on one chip."
+    }
+  ],
+  "voices": {
+    "af_heart": [
+      {
+        "file": "af_heart-1.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 1.897,
+        "bytes": 11808,
+        "sha": "311a03048daee88b"
+      },
+      {
+        "file": "af_heart-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 5.103,
+        "bytes": 30960,
+        "sha": "b9b6c92f3c3db398"
+      },
+      {
+        "file": "af_heart-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 4.61,
+        "bytes": 28080,
+        "sha": "72233b9430ba21c2"
+      },
+      {
+        "file": "af_heart-4.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 3.619,
+        "bytes": 22032,
+        "sha": "cace951f278b8840"
+      }
+    ],
+    "af_bella": [
+      {
+        "file": "af_bella-1.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 1.988,
+        "bytes": 12240,
+        "sha": "937ca70df41f3ee3"
+      },
+      {
+        "file": "af_bella-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 5.278,
+        "bytes": 31968,
+        "sha": "79bc5d41252e397e"
+      },
+      {
+        "file": "af_bella-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 4.798,
+        "bytes": 29088,
+        "sha": "134ddc37aeb6924a"
+      },
+      {
+        "file": "af_bella-4.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 3.827,
+        "bytes": 23328,
+        "sha": "9a0ae9acd46b0e48"
+      }
+    ],
+    "am_michael": [
+      {
+        "file": "am_michael-1.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 2.206,
+        "bytes": 13536,
+        "sha": "fb68dbc6c28283d2"
+      },
+      {
+        "file": "am_michael-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 5.571,
+        "bytes": 33840,
+        "sha": "b4eebb911dd1fb11"
+      },
+      {
+        "file": "am_michael-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 5.063,
+        "bytes": 30672,
+        "sha": "669f3f0cb6eb48fe"
+      },
+      {
+        "file": "am_michael-4.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 4.23,
+        "bytes": 25776,
+        "sha": "30366f3b8b488bbe"
+      }
+    ],
+    "am_fenrir": [
+      {
+        "file": "am_fenrir-1.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 1.957,
+        "bytes": 12096,
+        "sha": "75bbaf7e01ef5635"
+      },
+      {
+        "file": "am_fenrir-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 5.019,
+        "bytes": 30528,
+        "sha": "35630ae1ff8357da"
+      },
+      {
+        "file": "am_fenrir-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 4.998,
+        "bytes": 30384,
+        "sha": "c1096489bd633436"
+      },
+      {
+        "file": "am_fenrir-4.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 3.848,
+        "bytes": 23472,
+        "sha": "47a5c961ce07f098"
+      }
+    ],
+    "bf_emma": [
+      {
+        "file": "bf_emma-1.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 2.151,
+        "bytes": 13248,
+        "sha": "4ee3409863cce520"
+      },
+      {
+        "file": "bf_emma-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 4.731,
+        "bytes": 28800,
+        "sha": "c8894563d60cc865"
+      },
+      {
+        "file": "bf_emma-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 4.5,
+        "bytes": 27360,
+        "sha": "7da34950bc809de9"
+      },
+      {
+        "file": "bf_emma-4.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 3.649,
+        "bytes": 22320,
+        "sha": "f671e90523d204d0"
+      }
+    ],
+    "bm_george": [
+      {
+        "file": "bm_george-1.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 2.56,
+        "bytes": 15696,
+        "sha": "8b9d4d21fcb7d786"
+      },
+      {
+        "file": "bm_george-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 5.767,
+        "bytes": 34992,
+        "sha": "93c0d29532853b26"
+      },
+      {
+        "file": "bm_george-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 5.511,
+        "bytes": 33408,
+        "sha": "03ca819d8bce677a"
+      },
+      {
+        "file": "bm_george-4.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 4.512,
+        "bytes": 27504,
+        "sha": "1530e4bb217cb855"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+/* The voice-sample page (#/voices), in the chip topic's palette and the house type. */
+.voices { --ink: #f4f0ff; --line: #8f8bd0; --dim: #3a3880; --glow: 185, 204, 255; --halo: 124, 106, 255; --serif: 'Newsreader Variable', Georgia, serif; --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif; min-height: 100vh; margin: 0 auto; padding: 7vh 32px 10vh; max-width: 940px; color: var(--ink); font-family: var(--sans); }
+body:has(.voices) { background: radial-gradient(ellipse 90% 70% at 50% 20%, #0d0e36, #04051a 70%) fixed #04051a; }
+.voices-back { color: var(--line); text-decoration: none; font-size: 14px; letter-spacing: 0.04em; }
+.voices-back:hover { color: var(--ink); }
+.voices h1 { margin: 26px 0 8px; font: 440 54px/1.1 var(--serif); letter-spacing: -0.012em; text-shadow: 0 0 40px rgba(var(--halo), 0.6); }
+.voices-note { margin: 0 0 30px; color: var(--line); font-size: 16px; }
+.voices-lines { margin: 0 0 34px; padding: 0 0 0 1.3em; display: grid; gap: 8px; font: 420 22px/1.38 var(--serif); }
+.voices-lines li::marker { font: 600 13px var(--sans); color: rgba(var(--glow), 0.7); }
+.voices-list { display: grid; gap: 10px; }
+.voice { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(var(--glow), 0.14); background: rgba(var(--glow), 0.03); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.voice.is-narrator { border-color: rgba(var(--glow), 0.5); }
+.voice.is-playing { border-color: rgba(255, 255, 255, 0.85); background: rgba(var(--glow), 0.08); box-shadow: 0 0 30px rgba(var(--halo), 0.35); }
+.voices button { font: inherit; color: inherit; cursor: pointer; }
+.voice-name { flex: 1; display: flex; align-items: baseline; gap: 14px; padding: 8px 6px; border: 0; background: none; text-align: left; border-radius: 8px; }
+.voice-name strong { font: 600 17px var(--sans); letter-spacing: 0.02em; }
+.voice-name span { font-size: 14px; color: var(--line); }
+.voice-name:hover strong { text-shadow: 0 0 14px rgba(var(--glow), 0.8); }
+.voice-clip { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(var(--glow), 0.45); background: rgba(var(--glow), 0.06); font: 600 15px var(--sans); transition: background 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.voice-clip:hover { background: rgba(var(--glow), 0.18); }
+.voice-clip.is-playing { border-color: #fff; background: linear-gradient(to bottom, rgba(var(--glow), 0.5), rgba(var(--halo), 0.42)); box-shadow: 0 0 22px 2px rgba(var(--halo), 0.8); }
+.voices button:focus-visible { outline: 2px solid rgba(var(--glow), 0.9); outline-offset: 2px; }
+.voices-how { margin: 34px 0 0; color: var(--line); font-size: 15px; line-height: 1.6; }
+.voices-how code { padding: 1px 6px; border-radius: 5px; background: rgba(var(--glow), 0.1); color: var(--ink); font: 14px ui-monospace, 'SF Mono', Menlo, monospace; }
+@media (max-width: 560px) {
+  .voices { padding: 5vh 18px; }
+  .voices h1 { font-size: 38px; }
+  .voices-lines { font-size: 18px; }
+  .voice { flex-wrap: wrap; }
+  .voice-name { flex-basis: 100%; }
+}

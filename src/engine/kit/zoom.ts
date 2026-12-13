@@ -147,6 +147,7 @@ export function zoom(ctx: SceneContext, o: ZoomOptions): TouchHandle {
 
   return {
     hint: s.hint,
+    ready: () => ended,
     nudge: (dir) => slider.set(slider.get() + dir * 0.04),
     demo: (p) => slider.set(p),
     destroy: () => {

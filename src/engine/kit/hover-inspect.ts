@@ -25,6 +25,7 @@ const defaults = {
 export function hoverInspect(ctx: SceneContext, o: HoverInspectOptions): TouchHandle {
   const s = { ...defaults, ...o.strings };
   let active = -1;
+  const seen = new Set<number>();
 
   const card = h('div', 'kit-card', ctx.overlay);
   card.style.left = `${o.card.x}px`;
@@ -36,6 +37,7 @@ export function hoverInspect(ctx: SceneContext, o: HoverInspectOptions): TouchHa
     if (i === active) return;
     if (active >= 0) for (const e of o.items[active].els) e.classList.remove('is-active');
     active = i;
+    seen.add(i);
     const item = o.items[i];
     for (const e of item.els) e.classList.add('is-active', 'is-seen');
     body.classList.remove('is-hint');
@@ -61,6 +63,8 @@ export function hoverInspect(ctx: SceneContext, o: HoverInspectOptions): TouchHa
 
   return {
     hint: s.hint,
+    // every item looked at: there is nothing left to find
+    ready: () => seen.size >= o.items.length,
     nudge: (dir) => {
       const n = o.items.length;
       show(active < 0 ? (dir > 0 ? 0 : n - 1) : (active + dir + n) % n);

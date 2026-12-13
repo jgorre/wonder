@@ -47,7 +47,7 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 Learned while building the first animatic. These apply to every topic.
 
 - **Touch moments never carry essential content.** Anything the viewer needs to understand must also be in the Words, so someone who skips every touch moment still gets the whole story.
-- **Navigation.** → / space / click: the first press completes the current shot's text, the second goes to the next shot. ← goes back. ↑ / ↓ / Enter work the touch moment. Next always works.
+- **Captions and navigation.** One sentence per beat: each sentence appears alone and whole in the same spot, replacing the previous one; the scene stays calm while it can be read, and the big motion plays between sentences. Sentences advance on their own at reading pace; each shot waits for → at its end. → / space / click: moves on (never skipping a shot's motion). ← goes back. ↑ / ↓ / Enter work the touch moment; clicking the scene during a touch moment never advances. Next always works.
 - **On-screen text beyond the Words.** Short labels, slider labels and prompts ("Drag to guess") are allowed without being in the script. Any number, name or claim shown on screen must be in the script and come from the fact sheet.
 - **Sources are links.** The script lists each end-of-topic source with a verified URL, not just a title.
 - **No harmful flashing.** Rapid flashes (e.g. the tin plasma) must stay below accessibility flash thresholds, and the experience respects the system's reduced-motion setting.
@@ -112,6 +112,16 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and t
 - It goes live with a "last checked" date.
 - Retro: does the kit need a new primitive? Should the flow change? Fold what we learned back into this bible.
 
+### Narration (decided 2026-12-13)
+- **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
+- **Subtitles are on by default** (toggle with C). "Read instead" gives the captioned version without sound.
+- **A clear "your turn" cue:** the forward button is calm while a shot plays and clearly comes alive (with "Continue") when it's waiting.
+- **Voice quality is a gate of its own.** Kokoro (free, local) works but sounds a little bland; ElevenLabs is the next candidate if Kokoro can't be made more expressive.
+- Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
+
+### Taste test first
+Any new medium or big idea (a voice, sound, a new interaction) gets a quick, raw taste test before any build: a few samples to listen to or look at, no integration. Only build once the sample passes.
+
 ### The gold standard (the private pilot)
 The first ai-chip topic is our **private pilot**. We build it all the way to finished, with its script frozen at v1.2, to find out what's really possible and to nail every part of the craft and the process. When it's done it gets saved permanently and kept for ourselves: it is the gold standard every future topic is measured against. The public chips topic is made separately afterwards, starting from the pilot and adjusting the content. The point of the pilot is the craft (engine, kit, style, motion, quality bar, process), not the content.
 
@@ -131,6 +141,7 @@ The first ai-chip topic is our **private pilot**. We build it all the way to fin
 ---
 
 ## Changelog
+- 2026-12-13: narration chosen (voice on the original pacing, subtitles on by default); taste-test-first rule added.
 - 2026-12-12: added the expert read to step 6; captions change to one sentence per beat (read, then watch).
 - 2026-12-12: house style found: art direction v1 approved after the first motion test. Open question parked for the first full run-through: do the captions read like subtitles, and can viewers read the words and watch the animation at the same time?
 - 2026-12-12: art direction v1 replaces v0: show the idea, not the world; angle rule; a palette per topic; stills before motion (docs/art-direction.md).

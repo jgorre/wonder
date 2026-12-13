@@ -10,7 +10,9 @@ npx playwright install chromium   # once, for the screenshot loop and the checks
 npm run dev                       # then open the address it prints
 ```
 
-Keys: **→** or **space** or a click moves on: to the next sentence in a produced shot, and from a shot's end to the next shot (in an animatic shot, the first press finishes the words on screen and the next goes on). **←** goes back. **m** switches between the two caption modes. **↑ ↓ Enter** work a touch moment. **r** replays the shot, **d** shows the script's Screen line and the clock, **Esc** goes to the topic list. Any shot has its own address, for example `#/ai-chip/4.5`.
+A narrated topic opens on a start screen: **Start** (with sound) or **Read instead** (no sound).
+
+Keys: **→** or **space** or a click moves on: while a shot is still playing, the first press finishes it (and stops the narrator) and the next goes to the next shot. **←** goes back. **S** turns the sound on or off, **C** shows or hides the words while they are narrated. **↑ ↓ Enter** work a touch moment. **r** replays the shot, **d** shows the script's Screen line and the clock, **Esc** goes to the topic list. Any shot has its own address, for example `#/ai-chip/4.5`.
 
 ## Look at it without clicking
 
@@ -29,7 +31,7 @@ Pictures land in `shots/<slug>/` (not committed). Open `shots/<slug>/index.html`
 npm run check
 ```
 
-Type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, labels, quoted on-screen text, source links), proves that the air's out-of-focus orbs only ever fade (`check:air`) and that no sentence is ever on screen while a picture makes its move (`check:beats`, below), and clicks through each topic in a headless browser to prove navigation never sticks. It clicks through three times: normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way.
+Type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, spoken forms, labels, quoted on-screen text, source links), checks the narrator's files against the script (`check:voice`), proves that the air's out-of-focus orbs only ever fade (`check:air`) and that in beats no sentence is on screen while a picture makes its move (`check:beats`), plays the narrated chapter in a headless browser and checks the voice and the "your turn" cue in use (`check:narration`, below), and clicks through each topic to prove navigation never sticks. It clicks through three times: normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way.
 
 ```
 npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
@@ -56,17 +58,29 @@ To look at a shot as it really plays (not frozen), at any second: `npx tsx scrip
 
 To look at a shot's motion, frame by frame: `npx tsx scripts/strip.ts ai-chip 1.3 --n 16` makes one sheet of the shot frozen at sixteen moments (`--from 2 --to 4` for a closer look, `--at 5.2` for one full-size frame, `--demo 1` for a touch moment in use, `--mobile`, `--landscape`, `--reduced`).
 
-To watch a run of shots the way a viewer gets them, joins included: `npx tsx scripts/record.ts ai-chip 1.1 1.7 --guess` plays them in real time and writes a recording and a sheet of every join (the frame before each cut and the frames after) to `shots/rec/`. Add `--frames 0.5` to also get the run as contact sheets, a frame every half second, each labelled with its shot, its time and the sentence that was up; add `--captions=old` to record the earlier caption mode. Recordings are not committed.
+To watch a run of shots the way a viewer gets them, joins included: `npx tsx scripts/record.ts ai-chip 1.1 1.7 --guess` plays them in real time and writes a recording and a sheet of every join (the frame before each cut and the frames after) to `shots/rec/`. Add `--frames 0.5` to also get the run as contact sheets, a frame every half second, each labelled with its shot, its time and the sentence that was up. Add `--voice` to record it as it plays with the narrator: the recording has the narrated pacing but no sound (a browser's screen recording is silent), and the frame labels say which sentence was being spoken. To hear it, open the site and press Start. Recordings are not committed.
 
-## Captions: one sentence per beat
+## Narration
 
-Produced shots show their words one sentence at a time, always in the same spot ([`src/engine/captions.ts`](src/engine/captions.ts)). The rhythm is read, then watch: a sentence arrives whole, is held for as long as it takes to read (0.6 s plus 0.3 s a word, never under 1.6 s), leaves, and only then does the picture make its move. While a sentence is up, only idle motion runs (the air, the camera's breathing, switches flickering). A shot ends on its last move, with no sentence up, and waits for →.
+A narrated shot plays its original timeline, and the narrator says each sentence at the moment its caption used to appear ([decision 003](docs/decisions/003-narration.md)). Only Chapter 1 of the pilot has a voice so far.
 
-- → goes to the next sentence: the next one in this shot, or the first of the next shot. ← goes back a shot.
-- A chapter's title counts as a sentence: when a chapter opens, the title is up alone and the first sentence waits for it.
-- A scene opts in by giving the player its beats: `ctx.beats(list)`, where each beat is when a sentence arrives and when it starts to leave. `beatScript(words)` builds that list and the times of the moves between sentences (`say()`, `move(seconds)`); `topics/ai-chip/scenes/ch1/timing.ts` shows the pattern. A scene that does not call `ctx.beats` (the animatic) keeps the earlier captions.
-- The earlier mode, where the words build up into a block while the picture moves, is still there for comparison. Press **M** to switch while watching (the current shot starts again), or add `?captions=old` to the address (`?captions=new` to go back). Each produced shot keeps a timing table for each mode, so the art is the same and only the moments differ.
-- `npm run check:beats` proves the rule. It steps through every beats shot a tenth of a second at a time with the film's clock held still, so idle motion cannot change the picture, and fails if the picture changes at all while a sentence is up, or if two sentences are ever up together. `--sheet` writes a timeline of each shot to `shots/beats/`.
+- **The voice is made here, not in the browser**: `npm run voice` runs the open Kokoro model on this machine and writes one small MP3 per sentence to `topics/<slug>/voice/`, with a `manifest.json` of what each says and how long it lasts. It only remakes what has changed. The files are committed.
+- **The narrator is one line**: `VOICE` in [`src/voice.ts`](src/voice.ts) (also the pace, and which chapters are narrated). Change it, run `npm run voice`. `#/voices` plays the same four sentences in six candidate voices (`npm run voice -- --samples` makes those).
+- **What is said** is each sentence of the shot's Words, exactly. Where that reads badly aloud, the script gives the shot a `Say:` line under its `Words:` line: the same sentences, written as they are said ("three hundred and thirty-six billion"). The meaning must not change; `check:script` insists on the same number of sentences.
+- **Pacing.** If the narrator is still on a sentence when the next one is due, the shot's timeline waits at that mark and the picture keeps breathing; it goes on a breath after they finish. The narrator is never cut off by the film and never talks over the next sentence. The shot then waits for → as before.
+- **The words** are hidden while they are narrated; **C** shows them, in the same caption style. **S** turns the sound off, which is exactly the captioned film (turning it back on in mid-shot starts the shot again, since the narrator cannot join in mid-sentence). → in mid-shot finishes the shot, stops the narrator and shows the shot's words, so nothing is lost by skipping. The same two switches are in the bar at the bottom, for phones.
+- **The start screen** is there because a browser will not play sound until the viewer has clicked. `?sound=off` in the address answers it in advance with "Read instead" (the scripts here play with the sound off unless told otherwise).
+- `npm run voice -- --listen` has a speech recogniser write down what each new clip says and compares it with the words: the nearest thing to hearing them that a script can do. `npm run check:voice` checks the files against the script without playing anything; `npm run check:narration` plays the chapter in a browser and checks that every sentence is spoken on its cue, whole, and never over another.
+
+## Whose turn it is
+
+The forward button says whether the film is playing or waiting. While a shot plays (or the narrator is still speaking) it is dimmed. The moment the shot is waiting for the viewer it lights, breathes slowly, and says **Continue**. A touch moment that has not been used yet shows the plain button (its hint line says what to do and how to skip); once the moment has played out (`ready()` on its handle: the answer has arrived, the build is complete) it lights the same way. The player works this out once a frame and writes it on itself as `data-turn` (`playing`, `open`, `ready`); the stylesheets do the rest. `check:narration` fails if "Continue" ever shows while a shot is playing, or does not show while one is waiting.
+
+## Captions
+
+The words appear as in the first production version: the caption grows sentence by sentence while the picture moves, each sentence at a cue the scene sets (`ctx.cue`).
+
+One sentence per beat ([`src/engine/captions.ts`](src/engine/captions.ts)) was tried and did not test well: it roughly doubles a chapter's length. It is still in the code, without a voice, so the two can be compared: add `?captions=new` to the address. Each Chapter 1 shot keeps a timing table for each mode (`topics/ai-chip/scenes/ch1/timing.ts`), so the art is the same and only the moments differ. `npm run check:beats` still proves its rule (no sentence on screen while the picture moves).
 
 ## Touch moments
 

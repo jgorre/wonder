@@ -1,0 +1,150 @@
+{
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "dtype": "fp32",
+  "package": "kokoro-js@1.2.1",
+  "voice": "am_michael",
+  "speed": 1,
+  "format": "mp3, mono, 48 kbit/s",
+  "shots": {
+    "1.1": [
+      {
+        "file": "1.1-1.mp3",
+        "said": "You just asked an AI a question.",
+        "seconds": 2.153,
+        "bytes": 13248,
+        "sha": "706b1243092a6690"
+      },
+      {
+        "file": "1.1-2.mp3",
+        "said": "A second later, it answered.",
+        "seconds": 1.745,
+        "bytes": 10800,
+        "sha": "8f7d0af6e280b07b"
+      },
+      {
+        "file": "1.1-3.mp3",
+        "said": "But where did the thinking actually happen?",
+        "seconds": 2.206,
+        "bytes": 13536,
+        "sha": "fb68dbc6c28283d2"
+      }
+    ],
+    "1.2": [
+      {
+        "file": "1.2-1.mp3",
+        "said": "Not in your phone.",
+        "seconds": 1.292,
+        "bytes": 8064,
+        "sha": "d93b42b0aa0bebda"
+      },
+      {
+        "file": "1.2-2.mp3",
+        "said": "Your question flew to a data center: a building full of machines, somewhere far away.",
+        "seconds": 5.571,
+        "bytes": 33840,
+        "sha": "b4eebb911dd1fb11"
+      }
+    ],
+    "1.3": [
+      {
+        "file": "1.3-1.mp3",
+        "said": "Inside: row after row of servers, computers built for exactly this.",
+        "seconds": 4.964,
+        "bytes": 30096,
+        "sha": "b626e1123d47558b"
+      },
+      {
+        "file": "1.3-2.mp3",
+        "said": "In each one, a few special chips do the actual work.",
+        "seconds": 3.454,
+        "bytes": 21024,
+        "sha": "a11617659324a253"
+      }
+    ],
+    "1.4": [
+      {
+        "file": "1.4-1.mp3",
+        "said": "This is one of the newest AI chips.",
+        "seconds": 2.319,
+        "bytes": 14256,
+        "sha": "de8d35d45f95de8c"
+      },
+      {
+        "file": "1.4-2.mp3",
+        "said": "You could hold it in one hand.",
+        "seconds": 1.839,
+        "bytes": 11376,
+        "sha": "f341f638852fce30"
+      },
+      {
+        "file": "1.4-3.mp3",
+        "said": "Inside it are billions of tiny switches called transistors, flicking on and off.",
+        "seconds": 5.063,
+        "bytes": 30672,
+        "sha": "669f3f0cb6eb48fe"
+      },
+      {
+        "file": "1.4-4.mp3",
+        "said": "How many?",
+        "seconds": 0.936,
+        "bytes": 5904,
+        "sha": "464e01b3a5436066"
+      }
+    ],
+    "1.5": [
+      {
+        "file": "1.5-1.mp3",
+        "said": "Guess.",
+        "seconds": 0.738,
+        "bytes": 4752,
+        "sha": "cfba6d01b8eac152"
+      }
+    ],
+    "1.6": [
+      {
+        "file": "1.6-1.mp3",
+        "said": "336 billion.",
+        "seconds": 1.883,
+        "bytes": 11664,
+        "sha": "951b6aebc11dd775"
+      },
+      {
+        "file": "1.6-2.mp3",
+        "said": "That's about forty switches for every person on Earth, on one chip.",
+        "seconds": 4.23,
+        "bytes": 25776,
+        "sha": "30366f3b8b488bbe"
+      },
+      {
+        "file": "1.6-3.mp3",
+        "said": "And one rack of these servers holds over 200 trillion.",
+        "seconds": 3.762,
+        "bytes": 22896,
+        "sha": "78b232780d80f871"
+      }
+    ],
+    "1.7": [
+      {
+        "file": "1.7-1.mp3",
+        "said": "Nobody builds something like this alone.",
+        "seconds": 2.378,
+        "bytes": 14688,
+        "sha": "b0d8b56efa072bb8"
+      },
+      {
+        "file": "1.7-2.mp3",
+        "said": "Making it takes many companies, and a handful of them do something almost no one else on Earth can.",
+        "seconds": 6.482,
+        "bytes": 39312,
+        "sha": "043a155bfde53f80"
+      },
+      {
+        "file": "1.7-3.mp3",
+        "said": "Let's follow one chip from idea to answer.",
+        "seconds": 2.691,
+        "bytes": 16560,
+        "sha": "09076f4823e3f4e1"
+      }
+    ]
+  }
+}

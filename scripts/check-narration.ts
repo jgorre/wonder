@@ -1,0 +1,339 @@
+/**
+ * Plays the narrated chapters in a real browser, the way a viewer gets them, and checks the
+ * voice in use and the "your turn" cue.
+ *
+ *   npm run check:narration             every narrated chapter (src/voice.ts)
+ *   npm run check:narration -- --quick  only the first two shots of each part (while working)
+ *
+ * It answers the start screen with "Start" and watches every narrated shot, twenty times a
+ * second, to its end. It fails unless:
+ *   - every sentence has a clip the browser can decode, and each lasts what the manifest says;
+ *   - every sentence is spoken, in order, at the moment its caption appears in the original
+ *     pacing (never before), or as soon as the narrator has finished the sentence before;
+ *   - the narrator is never cut off and never talks over the next sentence; where a sentence
+ *     runs past its time, the shot's timeline waits for it;
+ *   - the words are hidden while they are spoken, unless asked for (C);
+ *   - each shot waits at its end;
+ *   - the "your turn" cue (the forward button alight, saying "Continue") shows only while the
+ *     shot is waiting, and the button is dimmed for as long as the shot plays or the narrator speaks.
+ * Then: → in mid-shot finishes the shot, stops the narrator and shows the words; S turns the
+ * sound off and on; C shows the words; "Read instead" plays the original captioned film in
+ * silence, each caption arriving at its original moment; and the same with reduced motion.
+ *
+ * (The narrator really speaks in the page; nothing is sent to the speakers.)
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, type Page } from '@playwright/test';
+import { createServer } from 'vite';
+import type { VoiceManifest } from '../src/engine/voice-files';
+import { NARRATED } from '../src/voice';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const quick = process.argv.includes('--quick');
+
+const server = await createServer({ root, logLevel: 'error', server: { port: 5192, hmr: false, watch: null } });
+await server.listen();
+const base = server.resolvedUrls!.local[0];
+const browser = await chromium.launch({ args: ['--mute-audio'] });
+
+let failures = 0;
+const check = (ok: boolean, what: string) => {
+  if (!ok) {
+    failures++;
+    console.error(`  ✗ ${what}`);
+  }
+  return ok;
+};
+
+/** One look at the page: the player's state, and how the forward button really looks. */
+const look = (page: Page) =>
+  page.evaluate(() => {
+    const s = window.__explainer.state()!;
+    const btn = document.querySelector('.nav-next')!;
+    const label = document.querySelector('.turn-label')!;
+    return {
+      ...s,
+      at: performance.now(),
+      spoken: window.__explainer.spoken().length,
+      button: Number(getComputedStyle(btn).opacity),
+      label: Number(getComputedStyle(label).opacity),
+      pulse: getComputedStyle(btn).animationName,
+    };
+  });
+type Look = Awaited<ReturnType<typeof look>>;
+
+async function open(hash: string, opts: { reduced?: boolean; query?: string } = {}) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await page.goto(`${base}${opts.query ?? ''}${hash}`);
+  await page.waitForFunction((home) => !!window.__explainer && (home || !!window.__explainer.state()), hash === '#/');
+  return { page, errors };
+}
+
+/** Watch the current shot until `until` says so (or too long passes), a look every 50 ms. */
+async function watch(page: Page, until: (now: Look, all: Look[]) => boolean, limit = 40): Promise<Look[]> {
+  const all: Look[] = [];
+  const began = Date.now();
+  for (;;) {
+    const now = await look(page);
+    all.push(now);
+    if (until(now, all) || Date.now() - began > limit * 1000) return all;
+    await page.waitForTimeout(50);
+  }
+}
+
+/** The cue must match the turn once the turn has stood for long enough for its fade to finish. */
+function checkCue(id: string, looks: Look[], reduced = false) {
+  let since = looks[0]?.at ?? 0;
+  let wrongTurn = 0;
+  looks.forEach((now, i) => {
+    if (i > 0 && now.turn !== looks[i - 1].turn) since = now.at;
+    // what the turn should be, from the facts
+    const waiting = now.ready && !now.speaking && (!now.voiced || now.said >= now.sentences);
+    const want = !waiting ? 'playing' : now.touch ? (now.turn === 'ready' ? 'ready' : 'open') : 'ready';
+    // (the turn is worked out once a frame, so a look taken on the very frame it changes may be one behind)
+    wrongTurn = now.turn === want ? 0 : wrongTurn + 1;
+    if (wrongTurn === 3) check(false, `${id}: the turn says "${now.turn}" at ${now.time.toFixed(2)} s when it should say "${want}"`);
+    if (now.at - since < 800) return;
+    if (now.turn === 'ready') {
+      check(now.label > 0.95, `${id}: waiting, but "Continue" is not showing (opacity ${now.label})`);
+      check(now.button > 0.95, `${id}: waiting, but the forward button is dimmed (opacity ${now.button})`);
+      if (!reduced) check(now.pulse !== 'none', `${id}: waiting, but the forward button is not breathing`);
+    } else {
+      check(now.label < 0.05, `${id}: "Continue" is showing while the shot is ${now.turn || 'not waiting'} (${now.time.toFixed(2)} s, opacity ${now.label})`);
+      check(now.pulse === 'none', `${id}: the forward button is breathing while the shot is ${now.turn || 'not waiting'}`);
+      if (now.turn === 'playing') check(now.button < 0.5, `${id}: playing, but the forward button is not dimmed (opacity ${now.button})`);
+    }
+  });
+}
+
+for (const [slug, chapters] of Object.entries(NARRATED)) {
+  const manifest = JSON.parse(readFileSync(join(root, 'topics', slug, 'voice', 'manifest.json'), 'utf8')) as VoiceManifest;
+  const probe = await open('#/', { query: '?sound=off' });
+  const topic = (await probe.page.evaluate(() => window.__explainer.topics())).find((t) => t.slug === slug)!;
+  await probe.page.close();
+  let ids = topic.shots.filter((s) => chapters.includes(s.chapter + 1) && manifest.shots[s.id]).map((s) => s.id);
+  if (quick) ids = ids.slice(0, 2);
+  console.log(`\n${slug}: ${ids.length} narrated shots (${manifest.voice})`);
+
+  // ---------------------------------------------------------------- the chapter, with sound
+  {
+    const { page, errors } = await open(`#/${slug}/${ids[0]}`);
+    let s = await look(page);
+    check(s.gate && s.sound === null, 'a narrated topic should open on its start screen');
+    await page.mouse.click(40, 40);
+    await page.waitForTimeout(300);
+    s = await look(page);
+    check(s.gate && s.time < 0.05, 'a click beside the buttons should not start the film');
+    await page.locator('.gate-start').click();
+    s = await look(page);
+    check(!s.gate && s.sound === true, '"Start" should turn the sound on and begin');
+
+    let held = 0;
+    let before = 0;
+    for (const [n, id] of ids.entries()) {
+      const clips = manifest.shots[id];
+      const done = (now: Look) => now.turn === 'ready' || now.turn === 'open';
+      const looks = await watch(page, done);
+      const first = looks[0];
+      check(first.id === id, `expected ${id}, at ${first.id}`);
+      check(first.voiced, `${id}: should be narrated`);
+      check(first.sentences === clips.length, `${id}: ${clips.length} clips for ${first.sentences} sentences`);
+
+      // every clip decodes, and lasts what the manifest says
+      const lengths = await page.evaluate(() => window.__explainer.clipLengths());
+      clips.forEach((c, k) => {
+        const real = lengths[k];
+        check(real !== null && real !== undefined && Math.abs(real - c.seconds) < 0.13, `${id} sentence ${k + 1}: the browser's ${real?.toFixed(3) ?? 'no'} s is not the manifest's ${c.seconds} s`);
+      });
+
+      // every sentence spoken, in order, never early, never over the next, never cut
+      const log = (await page.evaluate(() => window.__explainer.spoken())).slice(before);
+      check(log.length === clips.length, `${id}: ${log.length} sentences spoken, of ${clips.length}`);
+      log.forEach((entry, k) => {
+        check(entry.url.includes(clips[k]?.file.replace('.mp3', '') ?? '?'), `${id}: sentence ${k + 1} was spoken out of order`);
+        check(entry.cut === undefined, `${id}: sentence ${k + 1} was cut off`);
+        if (k > 0) check(entry.at >= log[k - 1].at + log[k - 1].seconds * 1000 + 200, `${id}: sentence ${k + 1} began ${(entry.at - log[k - 1].at - log[k - 1].seconds * 1000).toFixed(0)} ms after sentence ${k} ended (talking over it, or no breath)`);
+        // the moment it began, on the shot's own clock: the first look in which it had been started
+        const began = looks.find((l) => l.said > k);
+        if (check(!!began, `${id}: sentence ${k + 1} was never started`)) {
+          check(began!.time >= first.cues[k] - 0.02, `${id}: sentence ${k + 1} began at ${began!.time.toFixed(2)} s, before its caption's moment (${first.cues[k]} s)`);
+          check(began!.time <= first.cues[k] + 0.25, `${id}: sentence ${k + 1} began at ${began!.time.toFixed(2)} s, long after its caption's moment (${first.cues[k]} s)`);
+        }
+        // a sentence longer than its time in the original pacing must have held the timeline
+        const gap = (first.cues[k + 1] ?? Infinity) - first.cues[k];
+        if (clips[k].seconds > gap + 0.05) {
+          const waited = looks.some((l) => l.held && l.said === k + 1 && Math.abs(l.time - first.cues[k + 1]) < 0.02);
+          check(waited, `${id}: sentence ${k + 1} (${clips[k].seconds} s) is longer than its ${gap.toFixed(2)} s, but the timeline did not wait for it`);
+          if (waited) held++;
+        }
+      });
+      for (const l of looks) {
+        if (l.held && !check(l.said < l.sentences, `${id}: the timeline is held with nothing left to say`)) break;
+      }
+      check(looks.every((l) => !l.voiced || l.showing.length === 0), `${id}: the words are showing while they are narrated`);
+      const end = looks[looks.length - 1];
+      check(end.ready && !end.speaking, `${id}: did not reach its end (${end.time.toFixed(1)} of ${end.duration.toFixed(1)} s)`);
+
+      // it waits: nothing more is said, nothing moves on
+      const waiting = await watch(page, (_now, all) => all.length > 30);
+      check(waiting.every((l) => l.id === id && l.spoken === before + clips.length), `${id}: did not wait at its end`);
+
+      if (end.touch) {
+        // a touch moment: open until it is used, then ready once it has played out
+        check(end.turn === 'open', `${id}: a touch moment waiting to be used should be "open", not "${end.turn}"`);
+        checkCue(id, [...looks, ...waiting]);
+        const handle = (await page.locator('.kit-slider-handle').boundingBox())!;
+        await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(handle.x + 160, handle.y + handle.height / 2, { steps: 12 });
+        await page.mouse.up();
+        await page.locator('.kit-button').click();
+        const after = await watch(page, (now, all) => now.turn === 'ready' && now.at - all.find((l) => l.turn === 'ready')!.at > 1200, 12);
+        check(after[after.length - 1].turn === 'ready', `${id}: the moment did not become ready after the guess was locked in`);
+        check(after[0].turn !== 'ready', `${id}: ready at once, before the answer had arrived`);
+        checkCue(id, after);
+      } else checkCue(id, [...looks, ...waiting]);
+
+      console.log(`  ${id}: ${clips.length} sentence(s) spoken on cue; ${end.duration.toFixed(1)} s of timeline took ${((end.at - first.at) / 1000).toFixed(1)} s`);
+      before = (await look(page)).spoken;
+      if (n < ids.length - 1) await page.keyboard.press('ArrowRight');
+    }
+    console.log(`  the timeline waited for the narrator ${held} time(s); no sentence was cut off or talked over`);
+    check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- → , ← , S and C
+  {
+    // (a shot with several sentences, so there is a middle to interrupt)
+    const id = ids.find((x) => manifest.shots[x].length >= 3) ?? ids[0];
+    const next = topic.shots[topic.shots.findIndex((x) => x.id === id) + 1].id;
+    const { page, errors } = await open(`#/${slug}/${id}`);
+    await page.keyboard.press('ArrowRight'); // the start screen: → is "Start"
+    let s = await look(page);
+    check(!s.gate && s.sound === true, 'on the start screen, → should start with sound');
+    await watch(page, (now) => now.said >= 2 && now.speaking);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(350);
+    s = await look(page);
+    check(s.id === id && s.ready, `${id}: → in mid-shot should finish the shot, not leave it`);
+    check(!s.speaking, `${id}: → in mid-shot should stop the narrator`);
+    check(s.showing.length === s.sentences, `${id}: after → in mid-shot the shot's words should all be showing (${s.showing.length} of ${s.sentences})`);
+    const cut = await page.evaluate(() => window.__explainer.spoken().at(-1));
+    check(cut?.cut !== undefined, `${id}: the narrator should have been stopped mid-sentence`);
+    await page.waitForTimeout(900);
+    s = await look(page);
+    check(s.turn === 'ready' && s.label > 0.95, `${id}: a finished shot should say it is the viewer's turn`);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(200);
+    s = await look(page);
+    check(s.id === next, `${id}: the second → should go to ${next}`);
+
+    // ← : back to the finished shot, silent, with its words
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(900);
+    s = await look(page);
+    check(s.id === id && s.ready && !s.speaking && !s.voiced, `${id}: ← should show the finished shot, in silence`);
+    check(s.showing.length === s.sentences, `${id}: stepping back should show the shot's words`);
+    check(s.turn === 'ready', `${id}: stepping back lands on a shot that is waiting`);
+
+    // S: off in mid-shot is the captioned shot from that frame on; on again starts the shot over, narrated
+    await page.keyboard.press('r');
+    await watch(page, (now) => now.said >= 1 && now.speaking && now.time > 0.8);
+    const said = (await look(page)).spoken;
+    await page.keyboard.press('s');
+    await page.waitForTimeout(300);
+    s = await look(page);
+    check(s.sound === false && !s.speaking && !s.voiced, `${id}: S should turn the sound off`);
+    check(s.showing.length >= 1, `${id}: with the sound off the words should show`);
+    const t0 = s.time;
+    await page.waitForTimeout(1200);
+    s = await look(page);
+    check(s.time > t0 + 0.8, `${id}: with the sound off the shot should carry on (from ${t0.toFixed(2)} to ${s.time.toFixed(2)} s)`);
+    check(s.spoken === said, `${id}: nothing should be said with the sound off`);
+    await page.keyboard.press('s');
+    await page.waitForTimeout(250);
+    s = await look(page);
+    check(s.sound === true && s.voiced && s.time < 1, `${id}: S again should start the shot over with its voice`);
+
+    // C: the words, while they are spoken
+    await watch(page, (now) => now.speaking);
+    check((await look(page)).showing.length === 0, `${id}: the words should be hidden while narrated`);
+    await page.keyboard.press('c');
+    await page.waitForTimeout(500);
+    s = await look(page);
+    check(s.captionsOn && s.showing.length >= 1 && s.voiced, `${id}: C should show the words while they are narrated`);
+    await page.keyboard.press('c');
+    await page.waitForTimeout(500);
+    check((await look(page)).showing.length === 0, `${id}: C again should hide them`);
+    console.log(`  ${id}: → finishes and silences, ← steps back, S and C switch: ok`);
+    check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- "Read instead": the original film
+  for (const reduced of [false, true]) {
+    const { page, errors } = await open(`#/${slug}/${ids[0]}`, { reduced });
+    await page.locator('.gate-read').click();
+    let s = await look(page);
+    check(!s.gate && s.sound === false, '"Read instead" should begin with the sound off');
+    for (const id of ids.slice(0, quick ? 1 : 2)) {
+      const began = Date.now();
+      const looks = await watch(page, (now) => now.turn === 'ready');
+      const first = looks[0];
+      check(looks.every((l) => !l.voiced && !l.speaking && l.spoken === 0 && !l.held), `${id}: nothing should be said, or held, when reading`);
+      if (!reduced) {
+        // each caption arrives at its original moment, and the shot takes exactly its own length
+        first.cues.forEach((cue, k) => {
+          const seen = looks.find((l) => l.showing.includes(k));
+          check(!!seen && seen.time >= cue - 0.02 && seen.time <= cue + 0.3, `${id}: caption ${k + 1} appeared at ${seen?.time.toFixed(2)} s, not at its ${cue} s`);
+        });
+        const took = (Date.now() - began) / 1000;
+        check(Math.abs(took - first.duration) < 0.6, `${id}: reading, the shot took ${took.toFixed(1)} s, not its ${first.duration.toFixed(1)} s`);
+      }
+      const end = looks[looks.length - 1];
+      check(end.showing.length === end.sentences, `${id}: reading, all the words should be up at the end`);
+      checkCue(id, [...looks, ...(await watch(page, (_now, all) => all.length > 24))], reduced);
+      await page.keyboard.press('ArrowRight');
+    }
+    s = await look(page);
+    console.log(`  read instead${reduced ? ' (reduced motion)' : ''}: silent, captions on their original cues, cue only while waiting: ok`);
+    check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- with sound, reduced motion
+  {
+    const { page, errors } = await open(`#/${slug}/${ids[0]}`, { reduced: true });
+    await page.locator('.gate-start').click();
+    let before = 0;
+    for (const id of quick ? ids.slice(0, 1) : ids) {
+      const clips = manifest.shots[id];
+      const looks = await watch(page, (now) => now.turn === 'ready' || now.turn === 'open');
+      check(looks[looks.length - 1].turn !== 'playing', `${id} (reduced motion): never finished`);
+      const log = (await page.evaluate(() => window.__explainer.spoken())).slice(before);
+      check(log.length === clips.length && log.every((e) => e.cut === undefined), `${id} (reduced motion): ${log.length} of ${clips.length} sentences spoken whole`);
+      log.forEach((entry, k) => {
+        if (k > 0) check(entry.at >= log[k - 1].at + log[k - 1].seconds * 1000 + 200, `${id} (reduced motion): sentence ${k + 1} talks over sentence ${k}`);
+      });
+      checkCue(id, [...looks, ...(await watch(page, (_now, all) => all.length > 24))], true);
+      before = (await look(page)).spoken;
+      await page.keyboard.press('ArrowRight');
+    }
+    console.log('  with sound, reduced motion: every sentence spoken whole, in turn: ok');
+    check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
+    await page.close();
+  }
+}
+
+await browser.close();
+await server.close();
+console.log(failures ? `\n${failures} failure(s)` : '\nAll good: the narrator keeps to the original pacing, and the cue shows only while a shot is waiting.');
+process.exit(failures ? 1 : 0);

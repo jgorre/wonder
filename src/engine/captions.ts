@@ -1,23 +1,24 @@
 /**
  * Captions: how a shot's words reach the viewer.
  *
- *   'beats'  One sentence per beat (the default). Only one sentence is ever on screen, always
- *            in the same spot. It arrives whole, stays for as long as it takes to read, and
- *            leaves; only then does the picture make its move. Read, then watch: while a
- *            sentence is up the scene is calm (it may breathe, nothing more).
- *   'flow'   The earlier mode, kept for comparison: the caption grows sentence by sentence
- *            while the picture moves.
+ *   'flow'   The original pacing, and the default: the caption grows sentence by sentence
+ *            while the picture moves. This is the mode the narrator speaks over (player.ts):
+ *            each sentence is said at the moment its caption appears.
+ *   'beats'  One sentence per beat. Only one sentence is ever on screen, always in the same
+ *            spot. It arrives whole, stays for as long as it takes to read, and leaves; only
+ *            then does the picture make its move. It did not test well (it roughly doubles a
+ *            chapter's length); it is kept, without a voice, so the two can still be compared.
  *
  * A shot plays in beats only if its scene has been timed for them (`ctx.beats(...)`); shots
- * that have not been produced yet keep the earlier captions whatever the switch says.
+ * that have not been produced yet keep the flow captions whatever the switch says.
  *
- * Switch: press M in the player, or open the page with `?captions=old` (`?captions=new`).
+ * Switch: open the page with `?captions=new` for beats (`?captions=old` for flow).
  */
 import { splitSentences } from './util';
 
 export type CaptionMode = 'beats' | 'flow';
 
-let mode: CaptionMode = 'beats';
+let mode: CaptionMode = 'flow';
 export const captionMode = (): CaptionMode => mode;
 export function setCaptionMode(next: CaptionMode) {
   mode = next;

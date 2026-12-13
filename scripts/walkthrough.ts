@@ -7,9 +7,9 @@
  *   npm run walkthrough -- --mobile      the same, on a phone-sized portrait screen
  *
  * In a real browser, at real speed, it:
- *   1. steps forward through every shot with the right arrow. In beats (one sentence at a
- *      time) every press must bring the next sentence, alone; in the earlier caption mode a
- *      shot takes at most two presses,
+ *   1. steps forward through every shot with the right arrow. A shot takes at most two
+ *      presses (the first finishes it, the second goes on); in beats (one sentence at a time)
+ *      every press must bring the next sentence, alone,
  *   2. steps all the way back with the left arrow,
  *   3. clicks through with the mouse and the on-screen buttons. On a touch moment a click on
  *      the scene must do nothing: only the next button (or the arrow key) skips it,
@@ -18,7 +18,10 @@
  *   5. mashes the keys far faster than anyone would,
  * and fails on any page error.
  *
- *   npm run walkthrough -- --captions=old    the same, in the earlier caption mode
+ *   npm run walkthrough -- --captions=new    the same, with one sentence per beat
+ *
+ * The sound is off throughout ("Read instead"): the narrated film has its own check,
+ * `npm run check:narration`.
  */
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +33,7 @@ const argv = process.argv.slice(2);
 const only = argv.find((a) => !a.startsWith('--'));
 const reduced = argv.includes('--reduced');
 const mobile = argv.includes('--mobile');
-const oldCaptions = argv.includes('--captions=old');
+const beats = argv.includes('--captions=new');
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5198, hmr: false, watch: null } });
 await server.listen();
@@ -62,7 +65,7 @@ async function open(slug: string, shot?: string) {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto(`${base}${oldCaptions ? '?captions=old' : ''}#/${slug}${shot ? `/${shot}` : ''}`);
+  await page.goto(`${base}?sound=off${beats ? '&captions=new' : ''}#/${slug}${shot ? `/${shot}` : ''}`);
   await page.waitForFunction((needShot) => !!window.__explainer && (!needShot || !!window.__explainer.state()), !!slug);
   return { page, errors };
 }

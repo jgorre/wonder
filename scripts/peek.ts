@@ -4,6 +4,10 @@
  *   npx tsx scripts/peek.ts '#/ai-chip/4.5' 1 4 9                 pictures 1, 4 and 9 seconds in
  *   npx tsx scripts/peek.ts '#/ai-chip/4.5' 1 4 9 --reduced       as someone who asked for reduced motion
  *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 2 --mobile            on a phone-sized portrait screen
+ *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 1 --gate              a narrated topic's start screen, left up
+ *   npx tsx scripts/peek.ts '#/ai-chip/1.1' 1 4 12 --voice        with the sound on ("Start"); add --captions to show the words too
+ *
+ * Without --gate or --voice a narrated topic plays with the sound off ("Read instead").
  *
  * Pictures land in shots/peek/ (not committed), with one contact sheet.
  */
@@ -26,7 +30,10 @@ if (!hash) {
 }
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, hmr: false, watch: null } });
 await server.listen();
-const browser = await chromium.launch();
+const gate = args.includes('--gate');
+const voice = args.includes('--voice');
+// (the narrator really speaks in the page; nothing is sent to the speakers)
+const browser = await chromium.launch({ args: ['--mute-audio'] });
 const page = await browser.newPage({
   viewport: mobile ? { width: 390, height: 844 } : landscape ? { width: 844, height: 390 } : { width: 1600, height: 900 },
   deviceScaleFactor: mobile || landscape ? 2 : 1,
@@ -36,11 +43,15 @@ const page = await browser.newPage({
 });
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(`${server.resolvedUrls!.local[0]}${hash}`);
+await page.goto(`${server.resolvedUrls!.local[0]}${gate || voice || hash.includes('sound=') ? '' : '?sound=off'}${hash}`);
+if (voice) {
+  await page.locator('.gate-start').click();
+  if (args.includes('--captions')) await page.keyboard.press('c');
+}
 const started = Date.now();
 const out = join(root, 'shots', 'peek');
 mkdirSync(out, { recursive: true });
-const name = hash.replace(/[^a-z0-9.]+/gi, '-').replace(/^-|-$/g, '') + (reduced ? '-reduced' : '') + (mobile ? '-mobile' : '') + (landscape ? '-landscape' : '');
+const name = hash.replace(/[^a-z0-9.]+/gi, '-').replace(/^-|-$/g, '') + (gate ? '-gate' : '') + (voice ? '-voice' : '') + (reduced ? '-reduced' : '') + (mobile ? '-mobile' : '') + (landscape ? '-landscape' : '');
 const files: string[] = [];
 for (const t of (times.length ? times : ['1']).map(Number)) {
   await page.waitForTimeout(Math.max(0, t * 1000 - (Date.now() - started)));

@@ -18,9 +18,12 @@ import { findTopic, topics } from './topics';
  *   ?demo=0.5               put its touch moment in a sample state
  *   ?hud=0                  hide words and chrome      ?debug=1  show the script's Screen line
  *   ?rm=1                   behave as if the system asked for reduced motion
- * How the words are shown (captions.ts): one sentence per beat by default.
- *   ?captions=old           the earlier mode, for comparison (?captions=new to go back; M switches in the player)
- *                           works after the address (/?captions=old#/ai-chip/1.1) or after the route (#/ai-chip/1.1?captions=old)
+ *   #/voices                the narrator's candidate voices, side by side
+ * A narrated topic first asks "Start" (with sound) or "Read instead". To skip the question:
+ *   ?sound=off              read instead (there is no sound=on: a browser plays nothing before a click)
+ * How the words are shown (captions.ts): the original pacing by default.
+ *   ?captions=new           one sentence per beat, for comparison (no voice; ?captions=old to go back)
+ * Both work after the address (/?sound=off#/ai-chip/1.1) or after the route (#/ai-chip/1.1?sound=off).
  */
 const app = document.getElementById('app')!;
 let player: Player | null = null;
@@ -34,6 +37,7 @@ function parseHash() {
 }
 
 let disposeSpike: (() => void) | null = null;
+let disposeVoices: (() => void) | null = null;
 let captionsSet = false;
 
 function route() {
@@ -56,6 +60,24 @@ function route() {
   }
   disposeSpike?.();
   disposeSpike = null;
+  // The voice-sample page: the same sentences in each candidate voice, to pick the narrator by ear.
+  if (slug === 'voices') {
+    player?.destroy();
+    player = null;
+    playerSlug = '';
+    disposeHome?.();
+    disposeHome = null;
+    document.title = 'Voices · explainers';
+    if (!disposeVoices) {
+      disposeVoices = () => {};
+      void import('./voices').then((m) => {
+        if (disposeVoices) disposeVoices = m.renderVoices(app);
+      });
+    }
+    return;
+  }
+  disposeVoices?.();
+  disposeVoices = null;
   const topic = slug ? findTopic(slug) : undefined;
   if (params.has('rm')) setReducedMotion(params.get('rm') === '1');
   const captions = params.get('captions') ?? new URLSearchParams(location.search).get('captions');
@@ -64,6 +86,8 @@ function route() {
     captionsSet = true;
     setCaptionMode(captions === 'old' || captions === 'flow' ? 'flow' : 'beats');
   }
+  const soundParam = params.get('sound') ?? new URLSearchParams(location.search).get('sound');
+  const sound = soundParam === 'off' || soundParam === '0' ? false : null;
 
   if (!topic) {
     player?.destroy();
@@ -80,6 +104,7 @@ function route() {
     player?.destroy();
     playerSlug = topic.content.slug;
     player = new Player(app, topic, {
+      sound,
       onExit: () => {
         location.hash = '#/';
       },
@@ -120,12 +145,14 @@ const api = {
   /** Open a shot frozen at `at` seconds ('end' for its finished state). */
   freeze: (id: string, at: number | 'end' = 'end') => {
     if (!player) return null;
+    player.decide();
     player.show(player.indexOf(id), at === 'end' ? Number.MAX_VALUE : at);
     return player.state();
   },
   /** Play a shot in real time, entering from the previous shot the way a viewer would. */
   play: (id: string) => {
     if (!player) return null;
+    player.decide();
     const i = player.indexOf(id);
     if (i > 0) {
       player.show(i - 1, 'end');
@@ -136,6 +163,7 @@ const api = {
   /** Play a shot from its start, with no shot before it (the style spike's motion tab). */
   start: (id: string) => {
     if (!player) return null;
+    player.decide();
     player.show(player.indexOf(id), 'play');
     return player.state();
   },
@@ -146,6 +174,15 @@ const api = {
   captions: (mode: 'beats' | 'flow') => player?.setCaptions(mode),
   /** Freeze the current shot at a moment of its timeline with the film's clock held where it is told: what moves between two such frames is the shot's own motion, not its idling. */
   hold: (time: number, film: number) => player?.seek(time, film),
+  /** Answer the start screen the way a viewer would: true for "Start" (with sound), false for "Read instead". */
+  choose: (sound: boolean) => player?.choose(sound),
+  /** Sound on or off (the S key), and the words shown or hidden while they are narrated (the C key). */
+  sound: (on: boolean) => player?.setSound(on),
+  showCaptions: (on: boolean) => player?.setCaptionsOn(on),
+  /** What the narrator has said so far and when (performance.now() milliseconds): the recording's soundtrack. */
+  spoken: () => player?.spoken() ?? [],
+  /** How long each of the current shot's clips lasts once the browser has decoded it. */
+  clipLengths: () => player?.clipLengths() ?? [],
   /** Canvas scenes: how long recent frames took to paint (the performance check). */
   paint: (reset = false) => player?.paintStats(reset) ?? null,
   /** Make every canvas paint take at least this long (the performance check's own test). */

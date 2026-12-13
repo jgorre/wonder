@@ -40,6 +40,8 @@ export function scrubber(ctx: SceneContext, o: ScrubberOptions): TouchHandle {
 
   return {
     hint: s.hint,
+    // dragged all the way through: there is nothing left to see
+    ready: () => slider.get() >= 0.985,
     nudge: (dir) => slider.set(slider.get() + dir * 0.02),
     demo: (p) => slider.set(p),
     destroy: () => slider.destroy(),

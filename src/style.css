@@ -95,8 +95,40 @@ button { font: inherit; color: inherit; }
 .nav { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; border: calc(1.5 * var(--u)) solid var(--dim); background: var(--panel); font-size: calc(26 * var(--u)); line-height: 1; padding: 0 0 calc(4 * var(--u)); cursor: pointer; flex: none; }
 .nav:hover:not(:disabled) { border-color: var(--ink); }
 .nav:disabled { opacity: 0.25; cursor: default; }
-.nav-next.ready { border-color: var(--accent); color: var(--accent); animation: ready 1.6s ease-in-out infinite; }
-@keyframes ready { 50% { box-shadow: 0 0 0 calc(5 * var(--u)) rgba(255, 194, 71, 0.18); } }
+/* Whose turn it is (player.ts sets data-turn). The forward button is long enough to hold a word.
+   'playing': the shot is still playing, and the button is calm and dimmed. 'ready': the shot is
+   waiting for you: the button lights, breathes slowly, and says "Continue". 'open' (a touch
+   moment in use) and '' (a frozen frame): plain. */
+.nav-next { width: calc(150 * var(--u)); border-radius: 999px; display: flex; align-items: center; justify-content: flex-end; gap: calc(10 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(18 * var(--u)); transition: opacity 0.45s ease, border-color 0.45s ease, background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease; }
+.nav-arrow { padding-bottom: calc(4 * var(--u)); }
+.turn-label { flex: 1; text-align: center; font: 600 calc(15 * var(--u)) var(--font); letter-spacing: 0.04em; white-space: nowrap; opacity: 0; transition: opacity 0.45s ease; }
+.player[data-turn='playing'] .nav-next { opacity: 0.4; }
+.player[data-turn='ready'] .nav-next { border-color: var(--accent); color: var(--accent); background: rgba(255, 194, 71, 0.1); animation: ready 2.6s ease-in-out infinite; }
+.player[data-turn='ready'] .turn-label { opacity: 1; }
+@keyframes ready { 50% { box-shadow: 0 0 calc(18 * var(--u)) rgba(255, 194, 71, 0.45); } }
+
+/* The narrator's two switches in the bar (the S and C keys, for anyone without a keyboard). */
+.opt { all: unset; pointer-events: auto; cursor: pointer; color: var(--line); }
+.opt:hover:not(:disabled), .opt:focus-visible { color: var(--ink); }
+.opt:disabled { opacity: 0.45; cursor: default; }
+/* Words that are being spoken are hidden unless asked for (C). (A filter, so the fade cannot fight the captions' own.) */
+.words { transition: filter 0.35s ease; }
+.player.words-hidden .words { filter: opacity(0); }
+
+/* The start screen of a narrated topic: "Start" (with sound) or "Read instead". */
+.gate { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(40 * var(--u)); padding-bottom: calc(30 * var(--u)); visibility: hidden; pointer-events: auto; background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(14, 17, 22, 0.7), rgba(14, 17, 22, 0.2)); }
+.gate-title { font-size: calc(64 * var(--u)); font-weight: 700; text-align: center; }
+.gate-choices { display: flex; gap: calc(22 * var(--u)); }
+.gate-btn { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); min-width: calc(250 * var(--u)); padding: calc(16 * var(--u)) calc(34 * var(--u)); border-radius: 999px; border: calc(2 * var(--u)) solid var(--dim); background: var(--panel); cursor: pointer; }
+.gate-btn strong { font-size: calc(24 * var(--u)); }
+.gate-btn span { font-size: calc(15 * var(--u)); color: var(--line); }
+.gate-start { border-color: var(--accent); }
+.gate-start strong { color: var(--accent); }
+.gate-btn:hover, .gate-btn:focus-visible { border-color: var(--ink); outline: none; }
+.gate-keys { display: flex; gap: calc(26 * var(--u)); font-size: calc(15 * var(--u)); color: var(--line); }
+.gate-keys kbd { display: inline-block; min-width: 1.7em; margin-right: 0.3em; padding: 0.05em 0.35em 0.1em; border: 1px solid var(--dim); border-radius: 0.35em; font: inherit; font-weight: 600; color: var(--ink); text-align: center; }
+/* While it is up there is nothing else to read or press. */
+.player.gated .chrome, .player.gated .words-box, .player.gated .chapter-card, .player.gated .rotate-hint { visibility: hidden !important; }
 .chrome-mid { flex: 1; min-width: 0; }
 .chrome-labels { overflow: hidden; display: flex; align-items: baseline; gap: calc(12 * var(--u)); font-size: calc(14 * var(--u)); color: var(--line); margin-bottom: calc(6 * var(--u)); white-space: nowrap; }
 .chrome .home { all: unset; cursor: pointer; pointer-events: auto; color: var(--line); font-weight: 600; }
@@ -137,6 +169,14 @@ button { font: inherit; color: inherit; }
 /* On a phone the picture is small, so the chapter title sits in the words area instead of over the picture. */
 .portrait .chapter-card { --u: 0.62px; left: 18px; top: auto; bottom: 68px; }
 .portrait .shot-label-touch { display: none; }
+/* Upright there is no room for the word: the forward button is a circle that lights. */
+.portrait .nav-next { width: calc(40 * var(--u)); padding: 0; justify-content: center; }
+.portrait .turn-label { display: none; }
+.portrait .gate { position: fixed; --u: 1px; gap: 28px; padding: 0 18px; background: rgba(14, 17, 22, 0.78); }
+.portrait .gate-title { font-size: 34px; }
+.portrait .gate-choices { flex-direction: column; gap: 14px; }
+.portrait .gate-btn { min-width: 240px; }
+.portrait .gate-keys { display: none; }
 /* Touch moments on a phone held upright. The picture is about a quarter of its laptop size, so
    controls are drawn larger and can be grabbed from well outside their own outline: every one
    has a touch target of at least 44 real pixels, whatever the scale. */
@@ -221,6 +261,7 @@ button { font: inherit; color: inherit; }
 /* Fingers, at any size (a phone held sideways shows the laptop layout at under half scale):
    everything you can operate can be grabbed from at least 44 real pixels, however small it is drawn. */
 @media (pointer: coarse) {
+  .gate-keys { display: none; } /* no keyboard: the two switches are in the bar */
   .kit-slider::after { content: ''; position: absolute; inset: calc(-16px / var(--s)) calc(-10px / var(--s)); }
   .kit-button::after { content: ''; position: absolute; inset: calc(-12px / var(--s)) calc(-4px / var(--s)); }
   .nav { position: relative; }

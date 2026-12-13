@@ -12,6 +12,7 @@
  */
 import type { Painter } from './canvas';
 import type { Beat, CaptionMode } from './captions';
+import type { Clip } from './narrator';
 
 /** Logical stage size. Every scene draws in these coordinates; the engine scales to fit. */
 export const STAGE_W = 1600;
@@ -43,6 +44,12 @@ export interface ShotContent {
   id: string;
   /** The exact on-screen words from the approved script. Never edited here. */
   words: string;
+  /**
+   * The script's optional "Say:" line: the same sentences as the words, written the way the
+   * narrator should say them (a long number, an abbreviation). Never shown; the meaning must
+   * not differ. Without it the narrator says the words exactly.
+   */
+  say?: string;
   /** Optional company label line ("This is what X does: ..."). */
   label?: string;
   /** The script's "Screen:" line. Not shown to viewers; shown in the debug overlay (D). */
@@ -100,6 +107,12 @@ export interface TouchHandle {
    * moment with nothing to finish never settles.
    */
   settled?(): boolean;
+  /**
+   * True once the moment has played out and there is nothing left to watch (the answer has
+   * arrived, the build is complete): the player then shows that it is the viewer's turn to
+   * move on. Default: as soon as it is settled.
+   */
+  ready?(): boolean;
   /** What to do, for the hint the player shows ("Drag to guess"). Default: by kind. */
   hint?: string;
   /** Put the moment in a representative state, p in 0..1. Used by the screenshot loop. */
@@ -179,4 +192,9 @@ export interface Topic {
   content: TopicContent;
   /** Scene per shot id. A missing scene falls back to a card showing the script's Screen line. */
   scenes: Record<string, Scene>;
+  /**
+   * The narrator's clips, by shot id: one a sentence, in order (made by `npm run voice`). A
+   * shot with none is shown with its captions, as before.
+   */
+  voice?: Record<string, Clip[]>;
 }

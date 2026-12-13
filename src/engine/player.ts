@@ -15,15 +15,24 @@ import { fallbackScene, sourcesScene } from './scenes';
 import { prefersReducedMotion } from './motion';
 import { CanvasSurface, type PaintStats } from './canvas';
 import { BEAT, captionMode, holdTime, setCaptionMode, type Beat, type CaptionMode } from './captions';
+import { Narrator, type Clip, type Spoken } from './narrator';
 
 /**
  * The player: one topic, stepped through shot by shot.
  *
  * Rules it guarantees for every topic:
- *  - Right arrow / space always moves forward, and a touch moment never blocks them. In
- *    beats (captions.ts) a press goes to the next sentence: the next one in this shot, or the
- *    first of the next shot. In the earlier caption mode, the first press shows the rest of
- *    the shot's words and the second goes to the next shot.
+ *  - Right arrow / space always moves forward, and a touch moment never blocks them. While a
+ *    shot is still bringing its words, the first press finishes the shot (and stops the
+ *    narrator) and the second goes to the next shot. (In beats, captions.ts, a press goes to
+ *    the next sentence instead.)
+ *  - With the sound on, a narrated shot plays its own timeline and the narrator says each
+ *    sentence at the moment its caption would appear. If the narrator is still speaking when
+ *    the next sentence is due, the timeline waits for them (the picture keeps breathing): the
+ *    narrator is never cut off by the film and never talks over the next sentence. The words
+ *    are hidden while they are being said (C shows them); with the sound off (S, or "Read
+ *    instead") the shot is exactly the captioned one.
+ *  - The forward button says whose turn it is: dimmed while a shot plays, alive and labelled
+ *    the moment the shot is waiting for the viewer.
  *  - A click on the scene does the same, except during a touch moment: there it does nothing
  *    until the viewer has finished the moment, so a stray click cannot jump ahead.
  *  - Left arrow goes back to the previous shot in its finished state.
@@ -56,6 +65,22 @@ interface Mounted {
   wordsEl: HTMLElement;
   /** The words, one element a sentence. */
   spans: HTMLElement[];
+  /** When each sentence's caption appears on the shot's timeline (the flow captions). */
+  ats: number[];
+  /** The narrator's clips for this shot, one a sentence, if it has them. */
+  clips: Clip[] | null;
+  /** True while this shot is being narrated: the player drives its clock, and its words are hidden. */
+  voiced: boolean;
+  /** Narrated: when each sentence is due on the clock that is running (the timeline, or the stepper). */
+  gates: number[];
+  /** Narrated: how many sentences have been started. */
+  said: number;
+  /** Narrated: where the shot's clock has got to (it can run past the end of a stepper that has no more stills to show). */
+  at: number;
+  /** Narrated: for how long a sentence has been due to sound but the browser has not been playing it. */
+  stalled: number;
+  /** Narrated: the clock is waiting at a sentence's mark for the narrator to finish the one before. */
+  held: boolean;
   /** The touch moment's hint ("Drag to guess · or press → to skip"), if the shot has a moment. */
   hintEl: HTMLElement | null;
   /** Set once the hint has been put away because the moment is finished. */
@@ -96,6 +121,16 @@ interface Mounted {
 
 export type ShowMode = 'play' | 'end' | number;
 
+/**
+ * Whose turn it is. 'playing': the shot is still playing (or the narrator still speaking).
+ * 'ready': it has finished and is waiting for the viewer to move on. 'open': a touch moment
+ * that is waiting to be used (or skipped). '': not saying (a frozen frame, the last shot).
+ */
+export type Turn = '' | 'playing' | 'open' | 'ready';
+
+/** The breath the narrator leaves between two sentences when one has run into the next one's time. */
+const BREATH = 0.28;
+
 export interface PlayerState {
   id: string;
   index: number;
@@ -118,6 +153,24 @@ export interface PlayerState {
   beats: Beat[] | null;
   /** True if the shot has a touch moment the viewer has finished (or it has none to finish). */
   settled: boolean;
+  /** The viewer's choice: true with the sound on, false off, null while the start screen is up or was never shown. */
+  sound: boolean | null;
+  /** The start screen ("Start" / "Read instead") is up. */
+  gate: boolean;
+  /** This shot is being narrated right now (sound on, and it has clips). */
+  voiced: boolean;
+  /** The narrator is in the middle of a sentence. */
+  speaking: boolean;
+  /** Narrated: how many of the shot's sentences have been started. */
+  said: number;
+  /** Narrated: the timeline is waiting for the narrator to finish a sentence. */
+  held: boolean;
+  /** The viewer has asked to see the words while they are narrated (C). */
+  captionsOn: boolean;
+  /** Whose turn it is, as the forward button shows it. */
+  turn: Turn;
+  /** The original pacing: when each sentence's caption appears on the shot's timeline. */
+  cues: number[];
 }
 
 export class Player {
@@ -137,6 +190,17 @@ export class Player {
   private debugEl!: HTMLElement;
   private chapterCard!: HTMLElement;
   private toast!: HTMLElement;
+  private gateEl!: HTMLElement;
+  private soundBtn: HTMLButtonElement | null = null;
+  private wordsBtn: HTMLButtonElement | null = null;
+  private narrator = new Narrator();
+  /** Sound on (true), off (false), or not chosen yet (null: a narrated topic then asks before it plays). */
+  private sound: boolean | null;
+  /** The start screen is up, and the shot behind it is waiting. */
+  private gated = false;
+  /** Show the words even while they are narrated. */
+  private captionsOn = false;
+  private turn: Turn = '';
   private shownChapter = -1;
   private debug = false;
   private frozen = false;
@@ -148,8 +212,9 @@ export class Player {
   constructor(
     host: HTMLElement,
     private topic: Topic,
-    private opts: { onExit: () => void; onShot?: (id: string) => void },
+    private opts: { onExit: () => void; onShot?: (id: string) => void; sound?: boolean | null },
   ) {
+    this.sound = opts.sound ?? null;
     topic.content.chapters.forEach((c, chapter) => c.shots.forEach((shot) => this.flat.push({ shot, chapter })));
     this.root = h('div', 'player', host);
     // so a topic's stylesheet can dress the player (words, colours) for that topic alone
@@ -187,10 +252,40 @@ export class Player {
       captions: m.beats ? 'beats' : 'flow',
       sentences: m.spans.length,
       // (a sentence is showing only if the words as a whole are: they are held back while a chapter's title is up)
-      showing: Number(getComputedStyle(m.wordsEl).opacity) > 0.02 ? m.spans.flatMap((s, i) => (Number(getComputedStyle(s).opacity) > 0.02 && getComputedStyle(s).visibility !== 'hidden' ? [i] : [])) : [],
+      showing: Number(getComputedStyle(m.wordsEl).opacity) > 0.02 && !this.root.classList.contains('words-hidden') ? m.spans.flatMap((s, i) => (Number(getComputedStyle(s).opacity) > 0.02 && getComputedStyle(s).visibility !== 'hidden' ? [i] : [])) : [],
       beats: m.beats,
       settled: !!m.touch?.settled?.(),
+      sound: this.sound,
+      gate: this.gated,
+      voiced: m.voiced,
+      speaking: this.narrator.speaking,
+      said: m.said,
+      held: m.held,
+      captionsOn: this.captionsOn,
+      turn: this.turn,
+      cues: m.ats,
     };
+  }
+
+  /** What the narrator has said so far, and when (for the recording's soundtrack). */
+  spoken(): Spoken[] {
+    return this.narrator.log;
+  }
+
+  /** How long each of the current shot's clips really lasts once decoded (the voice check). */
+  clipLengths(): (number | null)[] {
+    return (this.current?.clips ?? []).map((c) => this.narrator.lengthOf(c));
+  }
+
+  /** True if this topic has a narrator and the viewer has not yet said whether they want the sound. */
+  private get undecided() {
+    return this.sound === null && !!this.topic.voice && captionMode() === 'flow';
+  }
+
+  /** Settle the sound question without asking (the screenshot loop, the checks): off, unless it was already chosen. */
+  decide(sound = false) {
+    if (this.sound === null) this.sound = sound;
+    if (this.gated) this.choose(this.sound);
   }
 
   /** How long the current shot's canvas frames took to paint (the performance check). */
@@ -203,10 +298,19 @@ export class Player {
     index = Math.max(0, Math.min(this.flat.length - 1, index));
     const old = this.current;
     this.dropLeaving();
+    // Whatever was being said belonged to the shot that is leaving.
+    this.narrator.stop();
+    this.narrator.fresh();
     const m = this.mount(index);
     this.current = m;
     this.frozen = typeof mode === 'number';
     this.root.classList.toggle('frozen', this.frozen);
+    // A narrated topic asks first: with sound, or to read. The shot waits behind the question.
+    const ask = mode === 'play' && this.undecided;
+    this.setGate(ask);
+    if (this.sound !== false && this.topic.voice) {
+      this.narrator.preload([...(m.clips ?? []), ...(this.topic.voice[this.flat[index + 1]?.shot.id] ?? [])]);
+    }
 
     old?.lead?.kill();
     if (old) {
@@ -232,8 +336,18 @@ export class Player {
 
     const reduced = prefersReducedMotion();
     this.root.classList.toggle('reduced-motion', reduced);
-    if (mode === 'play') {
-      if (reduced) this.playStepped(m);
+    if (ask) {
+      m.tl.pause(0);
+    } else if (mode === 'play') {
+      // Narrated: the player moves the clock itself (see drive), so it can wait for the narrator.
+      m.voiced = this.sound === true && !!m.clips && !m.beats && this.narrator.unlocked;
+      // (each sentence is due at its caption's moment, whichever clock is running: under
+      // reduced motion the stills change at those same moments)
+      m.gates = m.ats;
+      if (reduced) {
+        this.playStepped(m);
+        if (m.voiced) m.stepper!.pause();
+      } else if (m.voiced) m.tl.pause(0);
       else m.tl.play(0);
     } else if (mode === 'end') {
       m.tl.progress(1);
@@ -244,7 +358,11 @@ export class Player {
       // (not on a touch moment: there the hint is the thing to read)
       if (m.beats && m.spans.length && !m.touch) gsap.set(m.spans[m.spans.length - 1], { autoAlpha: 1 });
     } else this.seek(mode);
-    const card = this.updateChrome(mode === 'play' && !!m.beats, mode === 'end' && !!m.beats);
+    const card = this.updateChrome(mode === 'play' && !!m.beats, (mode === 'end' && !!m.beats) || ask);
+    // (behind the start screen the chapter has not been announced yet: it will be when the film starts)
+    if (ask) this.shownChapter = -1;
+    this.syncWords();
+    this.updateTurn(m);
     if (card > 0) {
       // In beats a chapter's title is a sentence like any other: it is read alone, and the
       // shot's first sentence waits for it to leave.
@@ -338,7 +456,7 @@ export class Player {
 
   next() {
     const m = this.current;
-    if (!m) return;
+    if (!m || this.gated) return;
     if (m.beats) {
       // In beats, next is always the next sentence: the next one in this shot if there is
       // one, otherwise the first of the next shot.
@@ -357,11 +475,153 @@ export class Player {
         }
       }
     } else if (!this.frozen && m.tl.time() < m.wordsDone - 0.01) {
+      // Finish the shot. The narrator stops, and the words they had not reached are shown
+      // instead (as the captioned shot shows them), so nothing is lost by skipping.
       m.stepper?.kill();
+      this.hush(m);
       m.tl.progress(1);
       return;
     }
     if (m.index < this.flat.length - 1) this.show(m.index + 1, 'play');
+  }
+
+  /** Stop narrating this shot: the narrator falls silent and the shot is the captioned one from here on. */
+  private hush(m: Mounted) {
+    this.narrator.stop();
+    if (!m.voiced) return;
+    m.voiced = false;
+    m.held = false;
+    this.syncWords();
+  }
+
+  /**
+   * A narrated shot's clock, moved by hand so that it can wait. It runs at the speed of real
+   * time, exactly as the timeline would on its own, except at the mark where a sentence is
+   * due: there the sentence is started if the narrator is free (and its clip has arrived),
+   * and otherwise the clock stays on the mark until they are. Idle motion is not on this
+   * clock, so the picture keeps breathing while it waits.
+   */
+  private drive(m: Mounted, dt: number) {
+    const clock = m.stepper ?? m.tl;
+    // If the browser has stopped playing sound (the device went away, the page lost its
+    // permission), the narrator would never finish and the shot would wait for ever.
+    m.stalled = this.narrator.speaking && !this.narrator.running ? m.stalled + dt : 0;
+    if (m.stalled > 2) {
+      this.setSound(false, 'The sound stopped: showing the words');
+      return;
+    }
+    let t = m.at + dt;
+    m.held = false;
+    while (m.said < m.gates.length && t >= m.gates[m.said]) {
+      const clip = m.clips![m.said];
+      const status = this.narrator.status(clip);
+      if (status === 'failed') {
+        this.setSound(false, 'The voice could not be loaded: showing the words');
+        return;
+      }
+      const free = !this.narrator.speaking && (m.said === 0 || this.narrator.quietFor >= BREATH);
+      if (status === 'ready' && free && this.narrator.say(clip)) {
+        m.said++;
+        continue;
+      }
+      t = m.gates[m.said];
+      m.held = true;
+      break;
+    }
+    m.at = t;
+    const shown = Math.min(t, clock.duration());
+    if (shown !== clock.time()) clock.totalTime(shown, false);
+  }
+
+  // ------------------------------------------------------------ sound and words
+
+  /** The start screen: put it up or take it down. */
+  private setGate(on: boolean) {
+    if (on === this.gated) return;
+    this.gated = on;
+    this.root.classList.toggle('gated', on);
+    gsap.killTweensOf(this.gateEl);
+    if (on) {
+      gsap.fromTo(this.gateEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out' });
+      // (once it can be seen: a hidden button cannot take the focus)
+      requestAnimationFrame(() => this.gated && this.gateEl.querySelector<HTMLButtonElement>('.gate-start')?.focus({ preventScroll: true }));
+    } else {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      gsap.to(this.gateEl, { autoAlpha: 0, duration: 0.35, ease: 'power1.in' });
+    }
+  }
+
+  /** The viewer's answer on the start screen. Must be called from the click or key press itself: that is what lets a browser play sound. */
+  choose(sound: boolean) {
+    this.sound = sound && this.narrator.unlock();
+    this.setGate(false);
+    this.syncSound();
+    if (this.current && !this.frozen) this.show(this.current.index, 'play');
+  }
+
+  /** Sound on or off (S). Off is exactly the captioned film. */
+  setSound(on: boolean, note?: string) {
+    if (!this.topic.voice || this.gated) return;
+    const m = this.current;
+    if (on && !this.narrator.unlock()) {
+      this.say('Sound is not available in this browser');
+      return;
+    }
+    this.sound = on;
+    this.syncSound();
+    if (!on) {
+      this.narrator.stop();
+      if (m?.voiced) {
+        // carry on from this very frame, as the captioned shot: the clock is the timeline's own again
+        const clock = m.stepper ?? m.tl;
+        this.hush(m);
+        if (!this.frozen && clock.progress() < 1) clock.play();
+      }
+    } else if (m && !this.frozen) {
+      this.narrator.preload([...(m.clips ?? []), ...(this.topic.voice[this.flat[m.index + 1]?.shot.id] ?? [])]);
+      // part-way through a shot, the narrator cannot join in mid-sentence: the shot starts again
+      if (m.clips && !m.beats && m.tl.progress() < 1) this.show(m.index, 'play');
+    }
+    this.say(note ?? (on ? 'Sound on' : 'Sound off: showing the words'));
+  }
+
+  /** Show or hide the words while they are narrated (C). */
+  setCaptionsOn(on: boolean) {
+    if (!this.topic.voice || this.gated) return;
+    this.captionsOn = on;
+    this.syncSound();
+    this.syncWords();
+    this.say(this.sound !== true ? 'The words stay on while the sound is off' : on ? 'Captions on' : 'Captions off');
+  }
+
+  /** The words are hidden only while the narrator is saying them, and only if the viewer has not asked to see them. */
+  private syncWords() {
+    const hidden = !!this.current?.voiced && !this.captionsOn;
+    this.root.classList.toggle('words-hidden', hidden);
+    // (hidden words are being spoken: a screen reader must not read them out as well)
+    if (hidden) this.current?.wordsEl.setAttribute('aria-hidden', 'true');
+    else this.current?.wordsEl.removeAttribute('aria-hidden');
+  }
+
+  private syncSound() {
+    this.root.classList.toggle('sound-on', this.sound === true);
+    if (this.soundBtn) {
+      this.soundBtn.textContent = this.sound === true ? 'Sound on' : 'Sound off';
+      this.soundBtn.setAttribute('aria-pressed', String(this.sound === true));
+    }
+    if (this.wordsBtn) {
+      const shown = this.sound !== true || this.captionsOn;
+      this.wordsBtn.textContent = shown ? 'Captions on' : 'Captions off';
+      this.wordsBtn.setAttribute('aria-pressed', String(shown));
+      this.wordsBtn.disabled = this.sound !== true;
+    }
+  }
+
+  /** A short notice at the top of the frame. */
+  private say(text: string) {
+    this.toast.textContent = text;
+    gsap.killTweensOf(this.toast);
+    gsap.timeline().fromTo(this.toast, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }).to(this.toast, { autoAlpha: 0, duration: 0.6 }, 2.4);
   }
 
   /** The chapter's title has had its time (or the viewer skipped it): the shot begins. */
@@ -412,18 +672,16 @@ export class Player {
     setCaptionMode(mode);
     this.root.dataset.captions = mode;
     if (this.current && !this.frozen) this.show(this.current.index, 'play');
-    this.toast.textContent = mode === 'beats' ? 'Captions: one sentence per beat' : 'Captions: earlier mode (the block that grows)';
-    gsap.killTweensOf(this.toast);
-    gsap.timeline().fromTo(this.toast, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }).to(this.toast, { autoAlpha: 0, duration: 0.6 }, 2.4);
+    this.say(mode === 'beats' ? 'Captions: one sentence per beat' : 'Captions: the original pacing');
   }
 
   prev() {
     const m = this.current;
-    if (m && m.index > 0) this.show(m.index - 1, 'end');
+    if (m && m.index > 0 && !this.gated) this.show(m.index - 1, 'end');
   }
 
   replay() {
-    if (this.current) this.show(this.current.index, 'play');
+    if (this.current && !this.gated) this.show(this.current.index, 'play');
   }
 
   setDebug(on: boolean) {
@@ -440,7 +698,8 @@ export class Player {
     if (this.current) this.unmount(this.current);
     this.current = null;
     for (const d of this.disposers) d();
-    gsap.killTweensOf([this.chapterCard, this.toast]);
+    this.narrator.destroy();
+    gsap.killTweensOf([this.chapterCard, this.toast, this.gateEl]);
     this.root.remove();
   }
 
@@ -463,6 +722,19 @@ export class Player {
     home.setAttribute('aria-label', 'Back to all topics');
     home.addEventListener('click', () => this.opts.onExit());
     this.chapterLabel = h('span', 'chapter-label', labels);
+    if (this.topic.voice) {
+      // The same two switches as the S and C keys, for anyone without a keyboard.
+      this.soundBtn = h('button', 'opt opt-sound', labels);
+      this.soundBtn.addEventListener('click', () => {
+        this.soundBtn!.blur();
+        this.setSound(this.sound !== true);
+      });
+      this.wordsBtn = h('button', 'opt opt-words', labels);
+      this.wordsBtn.addEventListener('click', () => {
+        this.wordsBtn!.blur();
+        this.setCaptionsOn(!this.captionsOn);
+      });
+    }
     this.shotLabel = h('span', 'shot-label', labels);
 
     const bar = h('div', 'progress', mid);
@@ -486,7 +758,11 @@ export class Player {
       this.chapEls.push(chap);
     });
 
-    this.nextBtn = h('button', 'nav nav-next', chrome, '›');
+    // The forward button is long enough to hold a word: "Continue" is written in it while
+    // the shot is waiting for the viewer, and only then (see data-turn in the stylesheet).
+    this.nextBtn = h('button', 'nav nav-next', chrome);
+    h('span', 'turn-label', this.nextBtn, 'Continue');
+    h('span', 'nav-arrow', this.nextBtn, '›');
     this.nextBtn.setAttribute('aria-label', 'Next');
     this.prevBtn.addEventListener('click', () => {
       this.prevBtn.blur();
@@ -501,6 +777,28 @@ export class Player {
     this.chapterCard = h('div', 'chapter-card', hud);
     this.toast = h('div', 'toast', hud);
     this.toast.setAttribute('role', 'status');
+
+    // The start screen of a narrated topic: sound needs a click, so the film asks before it begins.
+    this.gateEl = h('div', 'gate', hud);
+    this.gateEl.setAttribute('role', 'dialog');
+    this.gateEl.setAttribute('aria-label', 'Start');
+    h('div', 'gate-title', this.gateEl, this.topic.content.title);
+    const choices = h('div', 'gate-choices', this.gateEl);
+    const start = h('button', 'gate-btn gate-start', choices);
+    h('strong', '', start, 'Start');
+    h('span', '', start, 'with sound');
+    const read = h('button', 'gate-btn gate-read', choices);
+    h('strong', '', read, 'Read instead');
+    h('span', '', read, 'no sound');
+    start.addEventListener('click', () => this.choose(true));
+    read.addEventListener('click', () => this.choose(false));
+    const keys = h('div', 'gate-keys', this.gateEl);
+    for (const [key, what] of [['→', 'next'], ['←', 'back'], ['S', 'sound'], ['C', 'captions']]) {
+      const item = h('span', '', keys);
+      h('kbd', '', item, key);
+      item.append(` ${what}`);
+    }
+    this.syncSound();
     // Shown only on a phone held upright (see the stylesheet), between the words and the controls.
     hud.insertBefore(h('div', 'rotate-hint', null, 'Turn your phone sideways for a bigger picture.'), chrome);
   }
@@ -511,6 +809,18 @@ export class Player {
       const active = document.activeElement;
       const onControl = active instanceof HTMLButtonElement || active instanceof HTMLAnchorElement;
       if (onControl && (e.key === 'Enter' || e.key === ' ')) return; // let the focused control act
+      if (this.gated) {
+        // The start screen: → / space / Enter start with sound (a focused button acts for itself, above), R reads.
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') this.choose(true);
+        else if (e.key === 'r' || e.key === 'R') this.choose(false);
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          const btns = [...this.gateEl.querySelectorAll<HTMLButtonElement>('.gate-btn')];
+          btns[(btns.indexOf(active as HTMLButtonElement) + 1) % btns.length]?.focus();
+        } else if (e.key === 'Escape') this.opts.onExit();
+        else return;
+        e.preventDefault();
+        return;
+      }
       const touch = this.current?.touch;
       switch (e.key) {
         case 'ArrowRight':
@@ -543,8 +853,13 @@ export class Player {
         case 'd':
           this.setDebug(!this.debug);
           break;
-        case 'm':
-          this.setCaptions(captionMode() === 'beats' ? 'flow' : 'beats');
+        case 's':
+        case 'S':
+          this.setSound(this.sound !== true);
+          break;
+        case 'c':
+        case 'C':
+          this.setCaptionsOn(!this.captionsOn);
           break;
         case 'Escape':
           this.opts.onExit();
@@ -562,7 +877,7 @@ export class Player {
     };
     const onClick = (e: MouseEvent) => {
       // A click advances, unless it started or ended on something you can operate.
-      if (this.downOnInteractive || interactive(e.target)) return;
+      if (this.downOnInteractive || interactive(e.target) || this.gated) return;
       // During a touch moment a click on the scene does nothing, so a stray click cannot
       // jump ahead: the arrow key and the next button skip it, and once the viewer has
       // finished the moment a click advances again. The hint stirs, to say where to look.
@@ -658,6 +973,14 @@ export class Player {
       layer,
       wordsEl,
       spans,
+      ats: [],
+      clips: null,
+      voiced: false,
+      gates: [],
+      said: 0,
+      at: 0,
+      stalled: 0,
+      held: false,
       hintEl,
       hintGone: false,
       beats: null,
@@ -807,6 +1130,10 @@ export class Player {
           t = at + readTime(s);
         });
         let end = t;
+        m.ats = ats;
+        // (a voice only if there is a clip for every sentence: a shot is narrated whole or not at all)
+        const clips = this.topic.voice?.[shot.id];
+        if (clips && clips.length === sentences.length && sentences.length) m.clips = clips;
         m.wordsDone = lastAt + 0.45;
         if (labelEl && shot.label) {
           const at = labelTime ?? t;
@@ -904,6 +1231,23 @@ export class Player {
     return alone ? BEAT.in + holdTime(c.title) + BEAT.out + BEAT.breath : 0;
   }
 
+  /**
+   * Whose turn it is, shown on the forward button (see the stylesheet: `data-turn`). A shot is
+   * still playing while its timeline runs or its narrator speaks; after that it is waiting.
+   */
+  private updateTurn(m: Mounted) {
+    let turn: Turn;
+    const { shot } = this.flat[m.index];
+    if (this.frozen || this.gated) turn = '';
+    else if (m.tl.progress() < 1 || m.lead || (m.voiced && (m.said < m.gates.length || this.narrator.speaking))) turn = 'playing';
+    else if (m.index >= this.flat.length - 1) turn = '';
+    else if (shot.touch) turn = (m.touch?.ready?.() ?? m.touch?.settled?.() ?? false) ? 'ready' : 'open';
+    else turn = 'ready';
+    if (turn === this.turn) return;
+    this.turn = turn;
+    this.root.dataset.turn = turn;
+  }
+
   private onTick(deltaMs: number) {
     const m = this.current;
     if (!m) return;
@@ -912,14 +1256,14 @@ export class Player {
       m.life += deltaMs / 1000;
       m.film += deltaMs / 1000;
     }
+    if (m.voiced && !this.frozen && !this.gated) this.drive(m, deltaMs / 1000);
     this.paintShot(m);
     // the hint has done its work once the viewer has finished the moment
     if (m.hintEl && !m.hintGone && m.touch?.settled?.()) {
       m.hintGone = true;
       gsap.to(m.hintEl, { autoAlpha: 0, duration: this.frozen ? 0 : 0.4, overwrite: true });
     }
-    const done = m.tl.progress() >= 1;
-    this.nextBtn.classList.toggle('ready', done && m.index < this.flat.length - 1);
+    this.updateTurn(m);
     if (this.debug) {
       const { shot } = this.flat[m.index];
       this.debugEl.textContent = `${shot.id}  ${m.tl.time().toFixed(1)}s / ${m.tl.duration().toFixed(1)}s\nScreen: ${shot.screen}`;

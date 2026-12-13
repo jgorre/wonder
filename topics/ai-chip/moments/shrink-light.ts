@@ -103,6 +103,7 @@ export function shrinkLight(ctx: SceneContext): TouchHandle {
 
   return {
     hint: 'Drag to shrink the light',
+    ready: () => slider.locked(),
     nudge: (dir) => {
       if (!slider.locked()) slider.set(slider.get() + dir * 0.03);
     },

@@ -49,6 +49,14 @@ export function splitSentences(words: string): string[] {
     .filter((s) => s.length > 0);
 }
 
+/**
+ * What the narrator says for a shot, a sentence at a time: its words exactly, or the spoken
+ * form the script gives in a `Say:` line (the same sentences, written the way they are said).
+ */
+export function spoken(shot: { words: string; say?: string }): string[] {
+  return splitSentences(shot.say ?? shot.words);
+}
+
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 /** Seconds a viewer needs for a piece of text: about 215 words a minute plus a beat. */

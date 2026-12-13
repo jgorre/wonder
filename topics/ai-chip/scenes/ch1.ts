@@ -94,6 +94,8 @@ export const ch1: Record<string, Scene> = {
     tl.from(ctx.overlay.querySelector('.kit-guess'), { autoAlpha: 0, duration: T.line[1] - T.line[0], ease: 'power1.out' }, T.line[0]);
     ctx.touch({
       ...handle,
+      // the answer has arrived and its light has settled: nothing left to watch
+      ready: () => state.reveal >= 1,
       demo: (p) => {
         handle.demo(p);
         // a photograph of the answer shows it settled

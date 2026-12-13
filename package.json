@@ -12,7 +12,7 @@
     "shots": "tsx scripts/capture.ts",
     "walkthrough": "tsx scripts/walkthrough.ts",
     "check:repo": "tsx scripts/check-repo.ts",
-    "check": "npm run typecheck && npm run check:repo && npm run check:script && npm run check:air && npm run check:beats && npm run walkthrough && npm run walkthrough -- --reduced && npm run walkthrough -- --mobile",
+    "check": "npm run typecheck && npm run check:repo && npm run check:script && npm run check:voice && npm run check:air && npm run check:beats && npm run check:narration && npm run walkthrough && npm run walkthrough -- --reduced && npm run walkthrough -- --mobile",
     "check:flash": "tsx scripts/check-flash.ts",
     "check:perf": "tsx scripts/perf.ts",
     "spike:shots": "tsx scripts/spike-shots.ts",
@@ -21,7 +21,10 @@
     "v1:shots": "tsx scripts/v1-shots.ts",
     "v1:motion": "tsx scripts/v1-motion.ts",
     "check:beats": "tsx scripts/check-beats.ts",
-    "check:air": "tsx scripts/check-air.ts"
+    "check:air": "tsx scripts/check-air.ts",
+    "voice": "tsx scripts/voice.ts",
+    "check:voice": "tsx scripts/check-voice.ts",
+    "check:narration": "tsx scripts/check-narration.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -35,9 +38,11 @@
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
+    "kokoro-js": "^1.2.1",
     "pngjs": "^7.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "wasm-media-encoders": "^0.7.0"
   }
 }
