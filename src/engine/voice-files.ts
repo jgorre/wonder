@@ -24,11 +24,31 @@ export interface VoiceClip {
   /** Hosted narrator only: the id of the request that made this clip (a whole-chapter take shares one), and when. */
   request?: string;
   made?: string;
+  /** Cut from a manual take: where in the chapter's take the clip begins and ends (seconds). */
+  take?: { start: number; end: number };
+}
+
+/** A chapter's manual take, as the manifest records it. */
+export interface VoiceTake {
+  /** Under the topic's voice folder; not in git. */
+  file: string;
+  /** The start of the take's SHA-256: a different take means the clips are cut again. */
+  sha: string;
+  seconds: number;
+  service: string;
+  voice: string;
+  model: string;
+  settings: string;
+  made: string;
+  /** Shots the take does not say. */
+  missing: string[];
 }
 
 export interface VoiceManifest {
-  /** 'kokoro' (also when absent) or 'elevenlabs'. */
+  /** 'kokoro' (also when absent), 'elevenlabs' or 'manual'. With 'manual', the fields below describe the Kokoro voice of any chapter without a take. */
   source?: string;
+  /** 'manual' only: the chapters cut from a take recorded by hand, by chapter number. */
+  takes?: Record<string, VoiceTake>;
   model: string;
   /** Kokoro only: how the weights are stored, and the package that ran them. */
   dtype?: string;

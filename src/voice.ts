@@ -5,14 +5,47 @@
  * committed as small sound files, one a sentence. Nothing is synthesised in the viewer's
  * browser. See docs/decisions/003-narration.md.
  *
- * SOURCE is the one switch between the two narrators:
- *   'elevenlabs'  a hosted voice (needs ELEVENLABS_API_KEY in .env, and spends credits);
+ * SOURCE is the one switch between the narrators:
+ *   'manual'      takes recorded by hand (a whole chapter in one file, see MANUAL), cut here
+ *                 into sentences; a chapter with no take is narrated by Kokoro;
+ *   'elevenlabs'  a hosted voice through its API (needs ELEVENLABS_API_KEY in .env, a paid
+ *                 plan for library voices, and spends credits);
  *   'kokoro'      the open Kokoro model, run on this machine: free, the fallback.
  * Change it, then run `npm run voice`.
  */
 import { spoken, stripTags } from './engine/util';
 
-export const SOURCE = 'kokoro' as 'elevenlabs' | 'kokoro';
+export const SOURCE = 'manual' as 'manual' | 'elevenlabs' | 'kokoro';
+
+/** A take recorded by hand: one chapter, its sentences in order, in one sound file. */
+export interface ManualTake {
+  /** The take, under topics/<slug>/voice/. Kept out of git (too large): it lives on the machine that made it. */
+  file: string;
+  /** Who made it, where, and how: a record, so the take can be made again. */
+  service: string;
+  voice: string;
+  model: string;
+  settings: string;
+  made: string;
+  /** Shots of the chapter the take does not say. They get no clip and play with their words only. */
+  missing?: string[];
+}
+
+/** The takes recorded by hand, by topic and chapter (from 1). Used when SOURCE is 'manual'. */
+export const MANUAL: Record<string, Record<number, ManualTake>> = {
+  'ai-chip': {
+    1: {
+      file: 'manual/ch1-danny.wav',
+      service: 'ElevenLabs website, free plan',
+      voice: 'Danny',
+      model: 'eleven_v4',
+      settings: 'stability 50, similarity 75',
+      made: '2026-12-13',
+      // 1.5's one word ("Guess.") was not in the text the take was made from
+      missing: ['1.5'],
+    },
+  },
+};
 
 /**
  * The ElevenLabs narrator: the voice (by its id, with its name for people) and the model.
@@ -54,15 +87,22 @@ export const SAMPLE_LINES: Record<string, [string, number][]> = {
   ],
 };
 
-/** The narrator in use: what the manifest of a topic's clips must say. */
+/**
+ * The narrator in use: what the manifest of a topic's clips must say. With manual takes, this
+ * is the Kokoro voice that narrates any chapter without a take; the takes are listed apart.
+ */
 export const NARRATOR =
   SOURCE === 'elevenlabs'
     ? { source: SOURCE, voice: ELEVENLABS.voice as string, name: ELEVENLABS.name as string, model: ELEVENLABS.model as string, speed: 1 }
     : { source: SOURCE, voice: VOICE as string, name: VOICE as string, model: MODEL.id as string, speed: SPEED };
 
+/** The manual take for a chapter, if manual takes are in use and that chapter has one. */
+export const takeFor = (slug: string, chapter: number): ManualTake | undefined => (SOURCE === 'manual' ? MANUAL[slug]?.[chapter] : undefined);
+
 /**
  * What the narrator in use is given for a shot, a sentence at a time. ElevenLabs gets the
  * script's audio tags ([curious]); Kokoro would read them out, so for Kokoro they are removed.
+ * A manual take was given the tags too, but they are not spoken, so its clips say the text without them.
  */
 export function narratorSays(shot: { words: string; say?: string }, source: string = SOURCE): string[] {
   return source === 'elevenlabs' ? spoken(shot) : spoken(shot).map(stripTags);

@@ -10,10 +10,20 @@
  *   npm run voice -- --only 1.4   just that shot
  *   npm run voice -- --dry        say what would be made and how many characters it would cost; make nothing
  *   npm run voice -- --take 1     (ElevenLabs) record chapter 1 again as one new take
+ *                                 (manual takes) cut chapter 1's take again
  *
  * It runs here, on a developer's machine, never in the viewer's browser. Which narrator, and
  * which chapters are narrated, is set in src/voice.ts (SOURCE is the switch).
  * Licences and terms: docs/decisions/003-narration.md.
+ *
+ * Manual takes (the default) are whole chapters recorded by hand, on the ElevenLabs website,
+ * dropped in under topics/<slug>/voice/ and listed in MANUAL in src/voice.ts. Each is cut into
+ * one clip a sentence at the sentences' own boundaries (scripts/voice-take.ts: local word
+ * timings from Whisper, aligned with the known sentences, then moved into the measured quiet
+ * between sentences), and every clip is checked by ear-substitute: two recognisers must each
+ * hear exactly its sentence. Nothing is sent anywhere. A take is cut again only if it, or the
+ * words, change; the take itself is not in git (too large), so on a machine without it the
+ * committed clips are simply kept. A chapter without a take is narrated by Kokoro.
  *
  * Kokoro (the fallback) is an open text-to-speech model with Apache 2.0 weights, run through
  * the kokoro-js package; the model is downloaded once and kept inside node_modules. It is
@@ -45,8 +55,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createMp3Encoder } from 'wasm-media-encoders';
 import type { TopicContent } from '../src/engine/types';
 import { AUDIO_TAG, spoken, stripTags } from '../src/engine/util';
-import { CANDIDATES, ELEVENLABS, MODEL, NARRATED, NARRATOR, narratorSays, SAMPLE_LINES, SOURCE, SPEED, VOICE } from '../src/voice';
-import { BITRATE, clipName, type VoiceClip, type VoiceManifest, type VoiceSamples } from '../src/engine/voice-files';
+import { CANDIDATES, ELEVENLABS, MODEL, NARRATED, NARRATOR, narratorSays, SAMPLE_LINES, SOURCE, SPEED, takeFor, VOICE } from '../src/voice';
+import { BITRATE, clipName, type VoiceClip, type VoiceManifest, type VoiceSamples, type VoiceTake } from '../src/engine/voice-files';
+import { cutTake, readWav, resample } from './voice-take';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // (a refusal from the voice service is a message for a person, not a stack of code)
@@ -317,6 +328,61 @@ async function elevenChapter(slug: string, dir: string, chapter: number, shots: 
   return byShot();
 }
 
+// ------------------------------------------------------------ manual takes
+
+/**
+ * One chapter cut from a take recorded by hand. Returns its clips by shot and the take's record.
+ * The cut is made again only if the take or the words have changed (or with --all / --take).
+ */
+async function manualChapter(slug: string, dir: string, chapter: number, shots: { id: string; words: string; say?: string }[], old: VoiceManifest | null): Promise<{ clips: Record<string, VoiceClip[]>; take: VoiceTake } | null> {
+  const t = takeFor(slug, chapter)!;
+  const missing = t.missing ?? [];
+  const path = join(dir, t.file);
+  const where = `topics/${slug}/voice/${t.file}`;
+  const lines = shots.filter((s) => !missing.includes(s.id)).flatMap((shot) => narratorSays(shot).map((text, k) => ({ shot: shot.id, k, file: clipName(shot.id, k), text })));
+  const have = existsSync(path);
+  const takeSha = have ? sha(readFileSync(path)) : null;
+  const was = old?.source === 'manual' ? old.takes?.[chapter] : undefined;
+  const record = (seconds: number): VoiceTake => ({ file: t.file, sha: takeSha ?? was!.sha, seconds, service: t.service, voice: t.voice, model: t.model, settings: t.settings, made: t.made, missing });
+  const byShot = (clipOf: (l: (typeof lines)[number]) => VoiceClip) => Object.fromEntries(shots.filter((s) => !missing.includes(s.id)).map((s) => [s.id, lines.filter((l) => l.shot === s.id).map(clipOf)]));
+
+  const current = (l: (typeof lines)[number]) => {
+    const c = old?.shots[l.shot]?.[l.k];
+    return !!c?.take && c.said === l.text && existsSync(join(dir, l.file)) && sha(readFileSync(join(dir, l.file))) === c.sha;
+  };
+  const sameTake = !!was && was.file === t.file && was.model === t.model && was.voice === t.voice && was.settings === t.settings && (takeSha === null || takeSha === was.sha);
+  if (!all && takeAgain !== chapter && sameTake && lines.every(current)) {
+    console.log(`  chapter ${chapter}: cut from ${t.file} (${t.voice}, ${t.model}), nothing has changed${have ? '' : ' (the take is not on this machine; the committed clips are kept)'}`);
+    return { clips: byShot((l) => old!.shots[l.shot][l.k]), take: record(was!.seconds) };
+  }
+  if (!have) throw new Error(`Chapter ${chapter} must be cut again, but its take (${where}) is not on this machine. It is not in git: see docs/decisions/003-narration.md. Put it back, or set SOURCE to 'kokoro' in src/voice.ts.`);
+  console.log(`  chapter ${chapter}: cutting ${t.file} (${t.voice}, ${t.model}) into ${lines.length} sentences${missing.length ? ` (the take does not say ${missing.join(', ')})` : ''}`);
+  if (dry) return null;
+
+  const { pcm, rate } = readWav(path);
+  const cuts = await cutTake(pcm, rate, lines.map((l) => l.text));
+  let bad = 0;
+  const cutClips: VoiceClip[] = lines.map((l, i) => {
+    const c = cuts[i];
+    // the web's copy: 24,000 samples a second, as every other clip, then MP3
+    const out = resample(c.pcm, rate, RATE);
+    const data = mp3(out, RATE);
+    writeFileSync(join(dir, l.file), data);
+    made.push({ file: join(dir, l.file), text: l.text, pcm: out, rate: RATE });
+    const seconds = Math.round((out.length / RATE) * 1000) / 1000;
+    if (c.problems.length) bad++;
+    console.log(
+      `  ${c.problems.length ? '✗' : '✓'} ${l.file.padEnd(10)} ${c.start.toFixed(2).padStart(5)}–${c.end.toFixed(2).padEnd(5)} s  ${seconds.toFixed(2)} s  quiet ${(c.quietBefore * 1000).toFixed(0).padStart(4)} / ${(c.quietAfter * 1000).toFixed(0).padStart(4)} ms  "${l.text}"` +
+        c.heard.map((h, j) => `\n${' '.repeat(16)}heard (${j ? 'base.en' : 'small.en'}): ${h}`).join('') +
+        (c.problems.length ? `\n${' '.repeat(16)}✗ ${c.problems.join('; ')}` : '') +
+        (c.notes.length ? `\n${' '.repeat(16)}note: ${c.notes.join('; ')}` : ''),
+    );
+    return { file: l.file, said: l.text, seconds, bytes: data.length, sha: sha(data), take: { start: Math.round(c.start * 1000) / 1000, end: Math.round(c.end * 1000) / 1000 } };
+  });
+  if (bad) throw new Error(`${bad} clip(s) of chapter ${chapter} did not cut cleanly (above). The manifest was not changed.`);
+  return { clips: byShot((l) => cutClips[lines.indexOf(l)]), take: record(Math.round((pcm.length / rate) * 1000) / 1000) };
+}
+
 // ------------------------------------------------------------ topics
 
 for (const [slug, chapters] of Object.entries(NARRATED)) {
@@ -326,16 +392,31 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
   const old = readJson<VoiceManifest>(join(dir, 'manifest.json'));
   // a different narrator, pace or model: nothing that is there can be kept
   const eleven = SOURCE === 'elevenlabs';
-  const sameSource = !!old && (old.source ?? 'kokoro') === SOURCE && old.voice === NARRATOR.voice && old.speed === NARRATOR.speed && old.model === NARRATOR.model;
+  // (manual takes and Kokoro share the Kokoro voice: Kokoro narrates any chapter without a take)
+  const kind = (s: string) => (s === 'manual' ? 'kokoro' : s);
+  const sameSource = !!old && kind(old.source ?? 'kokoro') === kind(SOURCE) && old.voice === NARRATOR.voice && old.speed === NARRATOR.speed && old.model === NARRATOR.model;
   const sameVoice = sameSource && (eleven || (old!.dtype === MODEL.dtype && old!.package === PACKAGE));
+  const takes = chapters.map((n) => takeFor(slug, n)).filter((t) => !!t);
   const manifest: VoiceManifest = eleven
     ? { source: SOURCE, model: NARRATOR.model, voice: NARRATOR.voice, name: NARRATOR.name, speed: NARRATOR.speed, format: `mp3, mono, ${BITRATE} kbit/s`, shots: {} }
     : { source: SOURCE, model: MODEL.id, dtype: MODEL.dtype, package: PACKAGE, voice: VOICE, speed: SPEED, format: `mp3, mono, ${BITRATE} kbit/s`, shots: {} };
+  if (SOURCE === 'manual') {
+    manifest.name = [...new Set(takes.map((t) => `${t.voice} (${t.model}, manual take)`))].concat(takes.length < chapters.length ? [`${VOICE} otherwise`] : []).join('; ');
+    manifest.takes = {};
+  }
 
-  console.log(`${slug}: narrator ${NARRATOR.name} (${SOURCE}), chapters ${chapters.join(', ')}`);
+  console.log(`${slug}: narrator ${manifest.name ?? NARRATOR.name} (${SOURCE}), chapters ${chapters.join(', ')}`);
   let planned = false;
   for (const chapter of chapters) {
     const shots = content.chapters[chapter - 1].shots.filter((s) => !s.sources);
+    if (takeFor(slug, chapter)) {
+      const cut = await manualChapter(slug, dir, chapter, shots, old);
+      if (cut) {
+        Object.assign(manifest.shots, cut.clips);
+        manifest.takes![chapter] = cut.take;
+      } else planned = true;
+      continue;
+    }
     if (eleven) {
       const clips = await elevenChapter(slug, dir, chapter, shots, sameVoice ? old!.shots : {});
       if (clips) Object.assign(manifest.shots, clips);
@@ -349,7 +430,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     }
     for (const shot of shots) {
       const sentences = narratorSays(shot);
-      const had = sameVoice ? (old!.shots[shot.id] ?? []) : [];
+      const had = sameVoice ? (old!.shots[shot.id] ?? []).map((c) => (c.take ? undefined : c)) : [];
       const clips: VoiceClip[] = [];
       for (const [k, text] of sentences.entries()) {
         const fresh = all || !sameVoice || (!!only && only === shot.id);

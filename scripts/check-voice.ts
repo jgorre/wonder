@@ -9,6 +9,10 @@
  *   - every clip is the file the manifest describes (same bytes), in the configured voice;
  *   - every clip lasts as long as the manifest says (measured from the file itself);
  *   - no sound file is lying about that the manifest does not name.
+ * With manual takes (SOURCE 'manual'), a chapter that has a take must have been cut from it:
+ * the manifest records the take as src/voice.ts describes it, every clip says it came from the
+ * take, the shots the take does not say have no clip, and, where the take is on this machine
+ * (it is not in git), it is the same file the clips were cut from.
  * The voice-sample page's clips are checked the same way, if they have been made.
  *
  * (`npm run check:narration` then plays the chapter in a browser and checks the voice in use.)
@@ -20,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { TopicContent } from '../src/engine/types';
 import { spoken, stripTags } from '../src/engine/util';
 import { clipName, type VoiceClip, type VoiceManifest, type VoiceSamples } from '../src/engine/voice-files';
-import { CANDIDATES, MODEL, NARRATED, NARRATOR, narratorSays, SAMPLE_LINES, SOURCE, VOICE } from '../src/voice';
+import { CANDIDATES, MODEL, NARRATED, NARRATOR, narratorSays, SAMPLE_LINES, SOURCE, takeFor, VOICE } from '../src/voice';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex').slice(0, 16);
@@ -85,13 +89,36 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
   }
   const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as VoiceManifest;
   const source = manifest.source ?? 'kokoro';
-  if (source !== SOURCE || manifest.voice !== NARRATOR.voice || manifest.speed !== NARRATOR.speed || manifest.model !== NARRATOR.model || (SOURCE === 'kokoro' && manifest.dtype !== MODEL.dtype)) {
+  if (source !== SOURCE || manifest.voice !== NARRATOR.voice || manifest.speed !== NARRATOR.speed || manifest.model !== NARRATOR.model || (SOURCE !== 'elevenlabs' && manifest.dtype !== MODEL.dtype)) {
     problems.push(`${slug}: the clips were made with ${source}: ${manifest.voice} (pace ${manifest.speed}, ${manifest.model}); src/voice.ts now asks for ${SOURCE}: ${NARRATOR.voice} (pace ${NARRATOR.speed}, ${NARRATOR.model})`);
   }
   const narrated = chapters.flatMap((n) => content.chapters[n - 1].shots.filter((s) => !s.sources));
+  const takeOf = new Map(chapters.flatMap((n) => content.chapters[n - 1].shots.map((s) => [s.id, n] as const)));
+  for (const n of chapters) {
+    const t = takeFor(slug, n);
+    const had = manifest.takes?.[n];
+    if (!t) {
+      if (had) problems.push(`${slug} chapter ${n}: the manifest says it was cut from ${had.file}, but src/voice.ts has no take for it`);
+      continue;
+    }
+    if (!had) {
+      problems.push(`${slug} chapter ${n}: src/voice.ts has a take for it (${t.file}), but its clips were not cut from one`);
+      continue;
+    }
+    if (had.file !== t.file || had.voice !== t.voice || had.model !== t.model || had.settings !== t.settings || had.made !== t.made || had.missing.join() !== (t.missing ?? []).join())
+      problems.push(`${slug} chapter ${n}: the manifest's take (${had.file}, ${had.voice}, ${had.model}) is not the one src/voice.ts describes (${t.file}, ${t.voice}, ${t.model})`);
+    const path = join(dir, t.file);
+    if (existsSync(path) && sha(readFileSync(path)) !== had.sha) problems.push(`${slug} chapter ${n}: ${t.file} is not the take the clips were cut from`);
+  }
   for (const shot of narrated) {
-    const sentences = narratorSays(shot);
+    const take = takeFor(slug, takeOf.get(shot.id)!);
     const clips = manifest.shots[shot.id] ?? [];
+    if (take?.missing?.includes(shot.id)) {
+      if (clips.length) problems.push(`${slug} ${shot.id}: the take does not say this shot, but the manifest has clips for it`);
+      continue;
+    }
+    for (const c of clips) if (!!c.take !== !!take) problems.push(`${slug} ${shot.id}: ${c.file} ${c.take ? 'was cut from a take, but this chapter has none' : 'was not cut from the chapter\'s take'}`);
+    const sentences = narratorSays(shot);
     if (clips.length > sentences.length) problems.push(`${slug} ${shot.id}: ${clips.length} clips for ${sentences.length} sentences`);
     sentences.forEach((text, k) => checkClip(dir, `${slug} ${shot.id} sentence ${k + 1}`, clips[k], text, clipName(shot.id, k)));
   }
@@ -119,4 +146,4 @@ if (problems.length) {
   for (const p of problems) console.error('  - ' + p);
   process.exit(1);
 }
-console.log(`✓ voice check: ${clipsChecked} clips (${NARRATOR.name}, ${SOURCE}), ${seconds.toFixed(0)} s, ${(bytes / 1000).toFixed(0)} kB; every narrated sentence has its clip, and each lasts what the manifest says`);
+console.log(`✓ voice check: ${clipsChecked} clips (${SOURCE === 'manual' ? `manual takes; ${NARRATOR.name} otherwise` : NARRATOR.name}, ${SOURCE}), ${seconds.toFixed(0)} s, ${(bytes / 1000).toFixed(0)} kB; every narrated sentence has its clip, and each lasts what the manifest says`);

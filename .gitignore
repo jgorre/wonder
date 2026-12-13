@@ -19,3 +19,7 @@ docs/**/video/
 
 # Whole-chapter takes from the hosted narrator, kept so that cutting them again costs nothing.
 .cache/
+
+# Takes recorded by hand (whole chapters, as WAV): too large for git, and cut into the committed
+# clips by `npm run voice`. They live on the machine that made them: see docs/decisions/003-narration.md.
+topics/*/voice/manual/

@@ -118,9 +118,21 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
   const probe = await open('#/', { query: '?sound=off' });
   const topic = (await probe.page.evaluate(() => window.__explainer.topics())).find((t) => t.slug === slug)!;
   await probe.page.close();
-  let ids = topic.shots.filter((s) => chapters.includes(s.chapter + 1) && manifest.shots[s.id]).map((s) => s.id);
-  if (quick) ids = ids.slice(0, 2);
-  console.log(`\n${slug}: ${ids.length} narrated shots (${manifest.name ?? manifest.voice})`);
+  // every shot of the narrated chapters, in order; a shot with no clip (one a manual take does not say) plays silently among them
+  let walk = topic.shots.filter((s) => chapters.includes(s.chapter + 1)).map((s) => s.id);
+  let ids = walk.filter((id) => manifest.shots[id]);
+  if (quick) ids = walk = walk.slice(0, 2).filter((id) => manifest.shots[id]);
+  const silent = walk.filter((id) => !manifest.shots[id]);
+  console.log(`\n${slug}: ${ids.length} narrated shots (${manifest.name ?? manifest.voice})${silent.length ? `; without a voice: ${silent.join(', ')}` : ''}`);
+
+  /** A shot with no clip, among narrated ones: it plays to its end with nothing said and nothing held. */
+  const passSilently = async (page: Page, id: string, before: number, label = '') => {
+    const looks = await watch(page, (now) => now.turn === 'ready' || now.turn === 'open');
+    check(looks[0].id === id, `expected ${id}${label}, at ${looks[0].id}`);
+    check(looks.every((l) => !l.voiced && !l.speaking && !l.held && l.spoken === before), `${id}${label}: has no clip, but something was said or held`);
+    check(looks[looks.length - 1].turn !== 'playing', `${id}${label}: never finished`);
+    console.log(`  ${id}${label}: no clip; played silently, then waited`);
+  };
 
   // ---------------------------------------------------------------- the chapter, with sound
   {
@@ -137,7 +149,12 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
 
     let held = 0;
     let before = 0;
-    for (const [n, id] of ids.entries()) {
+    for (const [n, id] of walk.entries()) {
+      if (!manifest.shots[id]) {
+        await passSilently(page, id, before);
+        if (n < walk.length - 1) await page.keyboard.press('ArrowRight');
+        continue;
+      }
       const clips = manifest.shots[id];
       const done = (now: Look) => now.turn === 'ready' || now.turn === 'open';
       const looks = await watch(page, done);
@@ -205,7 +222,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
 
       console.log(`  ${id}: ${clips.length} sentence(s) spoken on cue; ${end.duration.toFixed(1)} s of timeline took ${((end.at - first.at) / 1000).toFixed(1)} s`);
       before = (await look(page)).spoken;
-      if (n < ids.length - 1) await page.keyboard.press('ArrowRight');
+      if (n < walk.length - 1) await page.keyboard.press('ArrowRight');
     }
     console.log(`  the timeline waited for the narrator ${held} time(s); no sentence was cut off or talked over`);
     check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
@@ -318,7 +335,12 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     const { page, errors } = await open(`#/${slug}/${ids[0]}`, { reduced: true });
     await page.locator('.gate-start').click();
     let before = 0;
-    for (const id of quick ? ids.slice(0, 1) : ids) {
+    for (const id of quick ? ids.slice(0, 1) : walk) {
+      if (!manifest.shots[id]) {
+        await passSilently(page, id, before, ' (reduced motion)');
+        await page.keyboard.press('ArrowRight');
+        continue;
+      }
       const clips = manifest.shots[id];
       const looks = await watch(page, (now) => now.turn === 'ready' || now.turn === 'open');
       check(looks[looks.length - 1].turn !== 'playing', `${id} (reduced motion): never finished`);

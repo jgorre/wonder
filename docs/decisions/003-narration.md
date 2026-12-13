@@ -1,6 +1,24 @@
 # 003: Narration
 
-Date: 2026-12-13. Status: a test, on Chapter 1 of the pilot only. Updated the same day: an ElevenLabs API source added as an option, not the default (see the update below). Nothing here is settled until Jordan has heard it.
+Date: 2026-12-13. Status: a test, on Chapter 1 of the pilot only. Updated the same day, twice: an ElevenLabs API source added as an option, then a take made by hand on the ElevenLabs website made the default for Chapter 1 (see the updates below). Nothing here is settled until Jordan has heard it.
+
+## Update, 2026-12-13: a manual take (Danny) narrates Chapter 1; Kokoro is the fallback
+
+Status: **in use** for Chapter 1 of the pilot. `SOURCE` in [`src/voice.ts`](../../src/voice.ts) is `'manual'`; `'kokoro'` brings Kokoro back with one line and `npm run voice`.
+
+- **The take.** Jordan made Chapter 1 as one continuous take on the ElevenLabs website (not the API): voice **"Danny"** ("Rich, Conversational Narrator"), model **`eleven_v4`**, **stability 50, similarity 75**, on 2026-12-13. Its text was Chapter 1's narration in order, the `Say:` line where a shot has one and the Words otherwise (03-script.md v1.4), audio tags included; the tags are not spoken. It is a 60.0 s WAV (16-bit, mono, 44.1 kHz, 5.3 MB). This is recorded in `MANUAL` in `src/voice.ts` and in the manifest's `takes`.
+- **Licence: ElevenLabs free plan.** The take was made on the free plan, which is **non-commercial and requires attribution to ElevenLabs**. It is used only for the private pilot test. Before anything narrated with it is shown publicly, the attribution has to be on screen, and anything commercial needs a paid plan (or another voice).
+- **Where the take lives.** `topics/ai-chip/voice/manual/ch1-danny.wav`, on Jordan's machine only. It is over the repository's 2 MB file limit, so git ignores `topics/*/voice/manual/`; **keep a copy somewhere safe**. What is committed is the 17 clips cut from it and the manifest (which records the take's SHA-256 prefix). Without the take, `npm run voice` keeps the committed clips; it is needed only to cut again.
+- **What the take does not say.** Shot 1.5's one word, "Guess.", was not in the text the take was made from. 1.5 has no clip (`missing: ['1.5']`) and plays with its words only, silently, in the middle of the narrated chapter (`check:narration` walks it). Kokoro was not used to fill the gap: a second voice for one word mid-chapter would be worse than none. To fix it, make "Guess." in the same voice and settings and it can be cut in the same way.
+- **How it is cut** (`scripts/voice-take.ts`, all on this machine, nothing sent anywhere):
+  1. Whisper `small.en` (already here through transformers.js, for `--listen`) transcribes the take with the time of every word.
+  2. Its words are aligned with the 17 known sentences by edit distance (forgiving "336" for "three hundred and thirty-six"), which gives each sentence's first and last word.
+  3. Word times are rough, so each boundary is moved into the measured pause: the longest stretch below speech level (−44 dBFS, in 10 ms steps) between one sentence's last word and the next one's first, ±0.3 s. A boundary with no pause of at least 120 ms is refused, not guessed. Each clip keeps 60 ms before its first sound and 160 ms after its last, never past the pause's middle, with 10 ms and 40 ms fades.
+  4. Every clip is checked. Its first and last 20 ms must be below speech level, and Whisper `small.en` and `base.en` must each hear it, on its own, as exactly its sentence. If a recogniser makes a word of the quiet lead (it happened once, below), the clip passes only if the sentence's own sound, without the lead and tail, is heard exactly by both, and the extra word sits at the edge.
+  5. Clips are resampled to 24 kHz (windowed sinc) and encoded like every other clip: MP3, mono, 48 kbit/s. Chapter 1: 17 clips, 56.0 s, 342 kB.
+- **What the check found.** All 17 clips heard as written, except one note. Cut at its natural start, "Not in your phone." is heard as "It's not in your phone." by both recognisers. The extra word comes from the 60 ms before the "N", which is about −45 dB, close to the room tone (a breath or mouth noise). Without the lead, both hear it exactly, and the result flips with the amount of padding the recognisers are given, so it is a recogniser artefact; it is still worth an ear.
+- **Timing against Kokoro.** About the same overall (56.0 s against Kokoro's 54 s for 18 sentences). The directed line is longer: "Let's follow one chip [short pause] from idea — to answer" is 3.7 s against 2.9 s, with two pauses of about 0.4 s where the direction asked for them. The `[short pause]` that opens 1.6 falls between clips, so it is not heard: the player's own pacing decides that gap. `check:narration` counts five places in Chapter 1 where the timeline holds for the narrator.
+- **If the words change**, the clips no longer match the script and `npm run check:voice` fails: make a new take (or switch to Kokoro). `npm run voice -- --take 1` cuts Chapter 1's take again.
 
 ## Update, 2026-12-13: an ElevenLabs API source, as an option
 
@@ -37,7 +55,8 @@ What is in the repo and reaches a viewer is only the sound files. Everything els
 | `onnxruntime-node` (comes with it) | 1.21.0 | MIT | npm |
 | `phonemizer` (comes with `kokoro-js`; turns text into sounds) | 1.2.1 | Apache 2.0 for the package; it contains **eSpeak NG, which is GPL 3** | npm, and the package's README |
 | `wasm-media-encoders` (writes the MP3 files) | 0.7.0 | MIT for the package; it contains the **LAME encoder, which is LGPL** | npm, and the package's README |
-| Whisper, `Xenova/whisper-small.en` and `whisper-base.en` (only for `npm run voice -- --listen`) | | Apache 2.0 | the models' pages on Hugging Face |
+| Whisper, `Xenova/whisper-small.en` and `whisper-base.en` (for `npm run voice -- --listen`, and for cutting manual takes) | | Apache 2.0 | the models' pages on Hugging Face |
+| Chapter 1's manual take (ElevenLabs, voice Danny, `eleven_v4`), and the clips cut from it | 2026-12-13 | ElevenLabs free plan: **non-commercial, attribution required** | stated by Jordan, who made it; see the manual-take update above |
 
 Notes for the day the project is open-sourced:
 
