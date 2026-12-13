@@ -57,6 +57,16 @@ export function spoken(shot: { words: string; say?: string }): string[] {
   return splitSentences(shot.say ?? shot.words);
 }
 
+/**
+ * A `Say:` line may direct the narrator with audio tags in square brackets ([curious],
+ * [short pause]). A narrator that understands them is given them; for one that does not,
+ * and for anything compared with what was heard, this takes them out.
+ */
+export const AUDIO_TAG = /\[[^\]\n]+\]/g;
+export function stripTags(text: string): string {
+  return text.replace(AUDIO_TAG, ' ').replace(/\s+/g, ' ').replace(/\s+([.,;:?!])/g, '$1').trim();
+}
+
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 /** Seconds a viewer needs for a piece of text: about 215 words a minute plus a beat. */

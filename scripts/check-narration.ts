@@ -120,7 +120,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
   await probe.page.close();
   let ids = topic.shots.filter((s) => chapters.includes(s.chapter + 1) && manifest.shots[s.id]).map((s) => s.id);
   if (quick) ids = ids.slice(0, 2);
-  console.log(`\n${slug}: ${ids.length} narrated shots (${manifest.voice})`);
+  console.log(`\n${slug}: ${ids.length} narrated shots (${manifest.name ?? manifest.voice})`);
 
   // ---------------------------------------------------------------- the chapter, with sound
   {

@@ -1,13 +1,28 @@
 /**
  * The narrator.
  *
- * The voice is made on a developer's machine by `npm run voice` (scripts/voice.ts), with the
- * open Kokoro text-to-speech model, and committed as small sound files, one a sentence. Nothing
- * is synthesised in the viewer's browser. See docs/decisions/003-narration.md.
+ * The voice is made on a developer's machine by `npm run voice` (scripts/voice.ts) and
+ * committed as small sound files, one a sentence. Nothing is synthesised in the viewer's
+ * browser. See docs/decisions/003-narration.md.
  *
- * To change the narrator: change VOICE, then run `npm run voice`. `#/voices` plays the
- * candidates side by side.
+ * SOURCE is the one switch between the two narrators:
+ *   'elevenlabs'  a hosted voice (needs ELEVENLABS_API_KEY in .env, and spends credits);
+ *   'kokoro'      the open Kokoro model, run on this machine: free, the fallback.
+ * Change it, then run `npm run voice`.
  */
+import { spoken, stripTags } from './engine/util';
+
+export const SOURCE = 'kokoro' as 'elevenlabs' | 'kokoro';
+
+/**
+ * The ElevenLabs narrator: the voice (by its id, with its name for people) and the model.
+ * `stitching` says whether the model accepts the request ids of neighbouring clips when one
+ * sentence is made again (ElevenLabs: "Request stitching is not available for the eleven_v3
+ * model"); without it, the neighbouring sentences' text is sent instead.
+ */
+export const ELEVENLABS = { voice: 'klk1EIvBNZXZ2vDZxoLF', name: 'Danny', model: 'eleven_v3', stitching: false } as const;
+
+/** The Kokoro narrator. `#/voices` plays the Kokoro candidates side by side. */
 export const VOICE = 'am_michael';
 
 /** Speaking pace: 1 is the voice's own. */
@@ -38,3 +53,17 @@ export const SAMPLE_LINES: Record<string, [string, number][]> = {
     ['1.6', 2],
   ],
 };
+
+/** The narrator in use: what the manifest of a topic's clips must say. */
+export const NARRATOR =
+  SOURCE === 'elevenlabs'
+    ? { source: SOURCE, voice: ELEVENLABS.voice as string, name: ELEVENLABS.name as string, model: ELEVENLABS.model as string, speed: 1 }
+    : { source: SOURCE, voice: VOICE as string, name: VOICE as string, model: MODEL.id as string, speed: SPEED };
+
+/**
+ * What the narrator in use is given for a shot, a sentence at a time. ElevenLabs gets the
+ * script's audio tags ([curious]); Kokoro would read them out, so for Kokoro they are removed.
+ */
+export function narratorSays(shot: { words: string; say?: string }, source: string = SOURCE): string[] {
+  return source === 'elevenlabs' ? spoken(shot) : spoken(shot).map(stripTags);
+}

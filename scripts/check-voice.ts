@@ -18,9 +18,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { TopicContent } from '../src/engine/types';
-import { spoken } from '../src/engine/util';
+import { spoken, stripTags } from '../src/engine/util';
 import { clipName, type VoiceClip, type VoiceManifest, type VoiceSamples } from '../src/engine/voice-files';
-import { CANDIDATES, MODEL, NARRATED, SAMPLE_LINES, SPEED, VOICE } from '../src/voice';
+import { CANDIDATES, MODEL, NARRATED, NARRATOR, narratorSays, SAMPLE_LINES, SOURCE, VOICE } from '../src/voice';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex').slice(0, 16);
@@ -84,12 +84,13 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     continue;
   }
   const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as VoiceManifest;
-  if (manifest.voice !== VOICE || manifest.speed !== SPEED || manifest.model !== MODEL.id || manifest.dtype !== MODEL.dtype) {
-    problems.push(`${slug}: the clips were made with ${manifest.voice} (pace ${manifest.speed}, ${manifest.model} ${manifest.dtype}); src/voice.ts now asks for ${VOICE} (pace ${SPEED}, ${MODEL.id} ${MODEL.dtype})`);
+  const source = manifest.source ?? 'kokoro';
+  if (source !== SOURCE || manifest.voice !== NARRATOR.voice || manifest.speed !== NARRATOR.speed || manifest.model !== NARRATOR.model || (SOURCE === 'kokoro' && manifest.dtype !== MODEL.dtype)) {
+    problems.push(`${slug}: the clips were made with ${source}: ${manifest.voice} (pace ${manifest.speed}, ${manifest.model}); src/voice.ts now asks for ${SOURCE}: ${NARRATOR.voice} (pace ${NARRATOR.speed}, ${NARRATOR.model})`);
   }
   const narrated = chapters.flatMap((n) => content.chapters[n - 1].shots.filter((s) => !s.sources));
   for (const shot of narrated) {
-    const sentences = spoken(shot);
+    const sentences = narratorSays(shot);
     const clips = manifest.shots[shot.id] ?? [];
     if (clips.length > sentences.length) problems.push(`${slug} ${shot.id}: ${clips.length} clips for ${sentences.length} sentences`);
     sentences.forEach((text, k) => checkClip(dir, `${slug} ${shot.id} sentence ${k + 1}`, clips[k], text, clipName(shot.id, k)));
@@ -105,11 +106,11 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
   if (existsSync(join(samplesDir, 'samples.json'))) {
     const samples = JSON.parse(readFileSync(join(samplesDir, 'samples.json'), 'utf8')) as VoiceSamples;
     const shots = content.chapters.flatMap((c) => c.shots);
-    const lines = (SAMPLE_LINES[slug] ?? []).map(([id, n]) => spoken(shots.find((s) => s.id === id)!)[n - 1]);
+    const lines = (SAMPLE_LINES[slug] ?? []).map(([id, n]) => stripTags(spoken(shots.find((s) => s.id === id)!)[n - 1]));
     for (const { id } of CANDIDATES) {
       lines.forEach((text, k) => checkClip(samplesDir, `${slug} sample ${id} line ${k + 1}`, samples.voices[id]?.[k], text, `${id}-${k + 1}.mp3`));
     }
-    if (!CANDIDATES.some((c) => c.id === VOICE)) problems.push(`${slug}: the narrator (${VOICE}) is not among the voices on the sample page`);
+    if (SOURCE === 'kokoro' && !CANDIDATES.some((c) => c.id === VOICE)) problems.push(`${slug}: the narrator (${VOICE}) is not among the voices on the sample page`);
   }
 }
 
@@ -118,4 +119,4 @@ if (problems.length) {
   for (const p of problems) console.error('  - ' + p);
   process.exit(1);
 }
-console.log(`✓ voice check: ${clipsChecked} clips (${VOICE}), ${seconds.toFixed(0)} s, ${(bytes / 1000).toFixed(0)} kB; every narrated sentence has its clip, and each lasts what the manifest says`);
+console.log(`✓ voice check: ${clipsChecked} clips (${NARRATOR.name}, ${SOURCE}), ${seconds.toFixed(0)} s, ${(bytes / 1000).toFixed(0)} kB; every narrated sentence has its clip, and each lasts what the manifest says`);

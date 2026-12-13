@@ -13,7 +13,10 @@ import '@fontsource-variable/instrument-sans';
 import './voices.css';
 import type { VoiceSamples } from '../engine/voice-files';
 import { h } from '../engine/util';
-import { CANDIDATES, VOICE } from '../voice';
+import { CANDIDATES, SOURCE, VOICE as KOKORO_VOICE } from '../voice';
+
+/** The Kokoro voice that is the narrator now, if the narrator is a Kokoro voice at all. */
+const VOICE = SOURCE === 'kokoro' ? KOKORO_VOICE : '';
 
 const sets = import.meta.glob<VoiceSamples>('../../topics/*/voice/samples/samples.json', { eager: true, import: 'default' });
 const files = import.meta.glob<string>('../../topics/*/voice/samples/*.mp3', { eager: true, query: '?url', import: 'default' });

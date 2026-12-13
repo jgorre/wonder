@@ -119,6 +119,13 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** owns steps 0–3 and t
 - **Voice quality is a gate of its own.** Kokoro (free, local) works but sounds a little bland; ElevenLabs is the next candidate if Kokoro can't be made more expressive.
 - Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
 
+### Model budget (operational)
+Fable usage is limited (about half of the plan's usage), so it is spent only where it shows on screen.
+- **Fable:** new shots and visual production, showpiece moments, style decisions, engine design, and work where the quality bar is fuzzy.
+- **Opus:** integration and plumbing (APIs, narration, build steps, checks), fixes from clear review notes, script and text updates, housekeeping.
+- Keep Fable runs small: one chapter at a time, clear sessions between jobs, taste tests before builds.
+- Planned experiment: produce one simpler chapter (e.g. Ch 3) with Opus and compare it against the Fable chapters.
+
 ### Taste test first
 Any new medium or big idea (a voice, sound, a new interaction) gets a quick, raw taste test before any build: a few samples to listen to or look at, no integration. Only build once the sample passes.
 

@@ -1,4 +1,5 @@
 {
+  "source": "kokoro",
   "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
   "dtype": "fp32",
   "package": "kokoro-js@1.2.1",
@@ -85,10 +86,10 @@
       },
       {
         "file": "1.4-4.mp3",
-        "said": "How many?",
-        "seconds": 0.936,
-        "bytes": 5904,
-        "sha": "464e01b3a5436066"
+        "said": "How many transistors do you think there are on a single chip?",
+        "seconds": 3.577,
+        "bytes": 21888,
+        "sha": "a6232ec0cc3945be"
       }
     ],
     "1.5": [
@@ -103,10 +104,10 @@
     "1.6": [
       {
         "file": "1.6-1.mp3",
-        "said": "336 billion.",
-        "seconds": 1.883,
-        "bytes": 11664,
-        "sha": "951b6aebc11dd775"
+        "said": "Three hundred and thirty-six billion.",
+        "seconds": 2.438,
+        "bytes": 14976,
+        "sha": "c03ed72036bd6d67"
       },
       {
         "file": "1.6-2.mp3",
@@ -117,7 +118,7 @@
       },
       {
         "file": "1.6-3.mp3",
-        "said": "And one rack of these servers holds over 200 trillion.",
+        "said": "And one rack of these servers holds over two hundred trillion.",
         "seconds": 3.762,
         "bytes": 22896,
         "sha": "78b232780d80f871"
@@ -140,10 +141,10 @@
       },
       {
         "file": "1.7-3.mp3",
-        "said": "Let's follow one chip from idea to answer.",
-        "seconds": 2.691,
-        "bytes": 16560,
-        "sha": "09076f4823e3f4e1"
+        "said": "Let's follow one chip from idea — to answer.",
+        "seconds": 2.863,
+        "bytes": 17568,
+        "sha": "de1822d2b47b24f9"
       }
     ]
   }

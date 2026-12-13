@@ -1,6 +1,6 @@
 # Step 3: Script (ai-chip)
 
-Status: v1.3 (expert read applied: real terms named once, analogies fixed; see 05-expert-read.md), v1.2 (fact-check 04 applied, all 16 findings), v1.1, approved for animatic, 2026-12-12; animatic feedback applied (answer text, 4.4 timing, 5.4 now names the loop, 7.1 pairs with the five stations, source links) (Jordan read Ch 1; open judgement calls stay as drafted and get revisited at the animatic gate). Every fact here comes from 02-research.md (✅ items only).
+Status: v1.4 (1.4 question line; first narrator direction in 1.7), v1.3 (expert read applied: real terms named once, analogies fixed; see 05-expert-read.md), v1.2 (fact-check 04 applied, all 16 findings), v1.1, approved for animatic, 2026-12-12; animatic feedback applied (answer text, 4.4 timing, 5.4 now names the loop, 7.1 pairs with the five stations, source links) (Jordan read Ch 1; open judgement calls stay as drafted and get revisited at the animatic gate). Every fact here comes from 02-research.md (✅ items only).
 Working title: **The Chip That Thinks** (alternatives: *Printed With Light*, *From Sand to Thought*)
 
 Format: each numbered step is one "shot". **Words** is the on-screen text. **Each sentence is one beat:** it appears alone, whole, in the same spot, replacing the previous one; the scene stays calm while it can be read, and the big motion plays between sentences. Sentences advance on their own at reading pace (→ skips ahead); each shot waits for → at its end. **Screen** is what moves. **Say** (optional, straight after Words) is the same sentences written the way the narrator should say them, where the words read badly aloud; the meaning never differs, and without it the narrator says the Words exactly. 🖐 marks a touch moment (4 in total: 3 from the kit, 1 bespoke). Target: about 1,300 words of text, roughly 10 minutes including touch moments.
@@ -11,6 +11,7 @@ Format: each numbered step is one "shot". **Words** is the on-screen text. **Eac
 
 **1.1**
 Words: You just asked an AI a question. A second later, it answered. But where did the thinking actually happen?
+Say: You just asked an AI a question. A second later, it answered. [curious] But where did the thinking actually happen?
 Screen: A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out: "Sunlight contains every color. Air scatters blue light far more than red, so blue reaches your eyes from every direction." Then the whole bubble shrinks to a glowing dot.
 
 **1.2**
@@ -22,7 +23,8 @@ Words: Inside: row after row of servers, computers built for exactly this. In ea
 Screen: Continuous zoom: building → aisle → rack → a server board → one chip package, lit from within.
 
 **1.4**
-Words: This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches called transistors, flicking on and off. How many?
+Words: This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches called transistors, flicking on and off. How many transistors do you think there are on a single chip?
+Say: This is one of the newest AI chips. You could hold it in one hand. Inside it are billions of tiny switches called transistors, flicking on and off. [curious] How many transistors do you think there are on a single chip?
 Screen: The package rotates slowly. Its surface starts to shimmer, hinting at structure.
 
 **1.5** 🖐 *Guess-then-reveal (kit)*
@@ -31,10 +33,12 @@ Screen: A logarithmic slider from one thousand to one trillion. The viewer drags
 
 **1.6**
 Words: 336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.
+Say: [short pause] Three hundred and thirty-six billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over two hundred trillion.
 Screen: The number counts up. Tiny dots pour out of the chip and fill a world map, densely.
 
 **1.7**
 Words: Nobody builds something like this alone. Making it takes many companies, and a handful of them do something almost no one else on Earth can. Let's follow one chip from idea to answer.
+Say: Nobody builds something like this alone. Making it takes many companies, and a handful of them do something almost no one else on Earth can. Let's follow one chip [short pause] from idea — to answer.
 Screen: The chip splits into a faint chain of five glowing stations. They become the chapter markers for the rest of the journey.
 
 ---

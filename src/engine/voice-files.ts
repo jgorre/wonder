@@ -19,13 +19,23 @@ export interface VoiceClip {
   bytes: number;
   /** The start of the file's SHA-256, so a clip that has been swapped or damaged is noticed. */
   sha: string;
+  /** Hosted narrator only: a fingerprint of the spoken text, the voice and the model. Unchanged means never made again. */
+  key?: string;
+  /** Hosted narrator only: the id of the request that made this clip (a whole-chapter take shares one), and when. */
+  request?: string;
+  made?: string;
 }
 
 export interface VoiceManifest {
+  /** 'kokoro' (also when absent) or 'elevenlabs'. */
+  source?: string;
   model: string;
-  dtype: string;
-  package: string;
+  /** Kokoro only: how the weights are stored, and the package that ran them. */
+  dtype?: string;
+  package?: string;
   voice: string;
+  /** The voice's name for people, where its id is not one. */
+  name?: string;
   speed: number;
   format: string;
   /** Shot id -> its clips, one a sentence, in order. */

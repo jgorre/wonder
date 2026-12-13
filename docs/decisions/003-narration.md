@@ -1,8 +1,22 @@
 # 003: Narration
 
-Date: 2026-12-13. Status: a test, on Chapter 1 of the pilot only. Nothing here is settled until Jordan has heard it.
+Date: 2026-12-13. Status: a test, on Chapter 1 of the pilot only. Updated the same day: an ElevenLabs API source added as an option, not the default (see the update below). Nothing here is settled until Jordan has heard it.
 
-## Decision
+## Update, 2026-12-13: an ElevenLabs API source, as an option
+
+Status: **built, not yet recorded, not the default.** The first take was refused, and cost nothing: *"Free users cannot use library voices via the API."* Danny is a library voice, so the account needs a paid plan before he can narrate. Until then the switch stays on Kokoro and the committed clips are Kokoro's.
+
+- **One switch**: `SOURCE` in [`src/voice.ts`](../../src/voice.ts), `'elevenlabs'` or `'kokoro'`. Then `npm run voice`.
+- **Voice**: "Danny", voice ID `klk1EIvBNZXZ2vDZxoLF`. **Model**: `eleven_v3`. Both are in `ELEVENLABS` in `src/voice.ts`, and in each topic's `manifest.json` once clips are made.
+- **Not confirmed through the API.** The key in `.env` may only make speech: asking it for the list of models, for the voice or for the credits left is refused (`models_read`, `voices_read`, `user_read`). From ElevenLabs' documentation, read 2026-12-13: `eleven_v3` exists (5,000 characters a request) and takes audio tags; **`eleven_v4` also exists** (described as the most emotive model, 100,000 characters a request, same tags). We have not switched to it.
+- **Whole-chapter takes.** A chapter is sent as one request (its sentences in order: `Say:` where the script has one, the Words otherwise) to the "convert with timestamps" endpoint, which returns the time of every character. The take is cut into one clip a sentence, in the middle of the silence between one sentence's last character and the next one's first, then trimmed and faded like any other clip. The narrator keeps a natural flow across sentences, and the player still gets one file a sentence.
+- **Small fixes.** When some sentences of a recorded chapter change, only those are sent, each with its neighbours as context. ElevenLabs' request stitching (passing the neighbours' request IDs) **is not available for `eleven_v3`** (their documentation says so), so for v3 the neighbours' text is sent instead (`previous_text`, `next_text`). The request ID and time of every clip are kept in the manifest, and are sent (IDs under two hours old, at most three) if `ELEVENLABS.stitching` is turned on for a model that accepts them. `npm run voice -- --take 1` records a whole chapter again. This path has not been run against the service yet.
+- **Audio tags.** A `Say:` line may carry tags in square brackets (`[curious]`, `[short pause]`). ElevenLabs is given them; for Kokoro they are removed. Captions always show the Words, never the `Say:` line. `[short pause]` is not in ElevenLabs' documented list of tags (their examples use `[pauses]` and an ellipsis); it may work, and needs an ear.
+- **Credits.** Each clip carries a fingerprint of its spoken text, the voice and the model; a clip whose fingerprint matches is never made again. The raw take is kept in `.cache/` (not committed), so cutting it again is free. The number of characters is printed before anything is sent, and `npm run voice -- --dry` prints it and sends nothing. Chapter 1 is 957 characters.
+- **The key** is `ELEVENLABS_API_KEY` in `.env`, which git ignores. It is never printed: anything the service says is shown with the key taken out. `npm run check:repo` fails if `.env` is tracked or not ignored, or if any tracked file contains something shaped like a key.
+- **What this gives up**, against the reasons below for choosing Kokoro: an account and a fee, the script's words leaving the machine, and terms on the output (ElevenLabs' terms need reading before the project is open-sourced; a free plan does not include a commercial licence).
+
+## Decision (the first one: Kokoro)
 
 - **The narrator is Kokoro**, an open text-to-speech model, run on a developer's machine as a build step: `npm run voice`. Nothing is synthesised in the viewer's browser, and nothing is sent to any service.
 - **One small sound file per sentence**, committed to the repo beside the topic (`topics/<slug>/voice/`), with a manifest (`manifest.json`) that names each file, the words it says, how long it lasts and a fingerprint of its bytes.

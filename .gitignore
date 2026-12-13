@@ -11,3 +11,11 @@ shots/
 *.mov
 *.mkv
 docs/**/video/
+
+# Secrets. Never committed; `npm run check` enforces this.
+.env
+.env.*
+!.env.example
+
+# Whole-chapter takes from the hosted narrator, kept so that cutting them again costs nothing.
+.cache/
