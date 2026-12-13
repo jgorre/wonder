@@ -7,6 +7,8 @@ Read `BIBLE.md` before doing anything. It defines the project's covenant (format
 - Laptop first. Keyboard arrows advance.
 - Never put an unverified claim on screen. Text comes from the approved script in `topics/<slug>/`.
 
+**Testing is proportional.** Nothing is production yet. For drafts, animatics and taste tests: run the typecheck/build and open the page once to confirm it loads and plays. That's it. No narration playthroughs, no walkthroughs, no recogniser listen-checks, no check:full, unless the prompt asks for them. Kokoro mispronunciations don't matter; Kokoro is only for drafts. Full checks are for milestones Jordan names.
+
 Run `npm run check` (fast: typecheck, repo, script, voice, air and beats) before every commit. Run `npm run check:full` (slow: everything in `check`, plus the narrated playthrough and the walkthroughs) only at milestones: before a chapter or story gate, before shipping, or when Jordan asks.
 
 Commit and push your work when a task is done.

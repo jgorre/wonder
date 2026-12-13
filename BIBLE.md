@@ -130,6 +130,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-13: chip script reset. The pilot's full script (right pacing, depth and energy) becomes the base; Fable's draft 3 is set aside (too long and dense). Claude in the chat now writes spines and scripts; agents only check, in "repair, don't inflate" mode (process/README.md).
 - 2026-12-13: flow v2.1 after the first story gate: a Fable-written spine (gated) before the script; Fable writes the script; story editor and cold reader added before fact-check and expert read. The first full script failed the story gate (fact-first, no through-line); ai-chip restarts from the question with the new process.
 - 2026-12-13: topic flow v2 (checks before gates, narrated animatic as the story gate, Kokoro drafts, Danny for locked chapters). Chapter 1 is the pilot and gold standard; the rest of ai-chip becomes the real first topic.
 - 2026-12-13: narration chosen (voice on the original pacing, subtitles on by default); taste-test-first rule added.

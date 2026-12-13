@@ -11,3 +11,6 @@ For every factual claim: find its support in the research, and where possible op
 
 ## Output (checks/fact-check.md or checks/final-fact-check.md)
 A table: location | claim | verdict | evidence | suggested fix. Then a summary of counts. Report only; don't rewrite the script.
+
+## Scope
+Flag only what is wrong, unsupported or misleading. Never flag a line for being incomplete or simplified, if the simplification is true.

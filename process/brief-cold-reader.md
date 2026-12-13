@@ -17,3 +17,6 @@ Read the script in order. Stop and write a note every time you:
 
 ## Output (checks/cold-read.md)
 A list in script order: location | your exact reaction in your own (14-year-old) words | what would have helped. Then a short paragraph: could you now explain the answer to the opening question to a friend? Try it, in three sentences, and note where you got stuck.
+
+## Note
+Say where you got lost, not what should be added. The writer decides the fix.

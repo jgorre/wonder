@@ -27,6 +27,15 @@ The first full script was written fact-first: a chain of true, impressive facts.
 - **Phrases that age or offend.** "During the AI boom" (as if it's over); "somewhere far away" (data centres are somebody's neighbours).
 - **A whole chapter without a point.** Chapter 5 left the viewer with "there are layers" and nothing else. Every chapter must leave the viewer able to explain something.
 
+## What the pilot's full script got right (keep)
+Jordan, 2026-12-13: the pilot's full script (topics/ai-chip/03-script.md) had the right pacing, depth and energy: scene lengths and chapter lengths were correct. It failed only on coherence. A more detailed script is not a better one; the goal is the gist, plus awe, plus the wish to find out more.
+
+## Standing rules for coherence
+- **One central picture.** Every topic has one mental model at its centre that the viewer must be able to see (for chip: light draws a stencil on the wafer, other machines carve and fill through it, repeat layer by layer). Everything before builds the need for it; everything after builds on it.
+- **Every chapter's last line makes the viewer want the next chapter's first question.**
+- **No word before it's earned.** A term ("special", "die", "extreme ultraviolet") is set up before it's used, never after.
+- **Small fixes from Jordan's notes:** present tense for things that still happen ("shipping one takes four jumbo jets"); cut filler lines ("And here's the thing: they sell it").
+
 ## Awe, deliberately placed
 - Awe comes from: scale made human; facts that sound impossible but are true (tin vaporised hotter than the Sun's surface, 50,000 times a second); a "wait, what?" turn that overturns an assumption (the most famous AI chip company owns no factory).
 - Awe must be earned: the setup has to make the viewer care before the reveal.

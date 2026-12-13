@@ -12,3 +12,6 @@ Fixes must stay simple enough for a smart 14-year-old beginner; a real term may 
 1. One paragraph: would an insider respect this?
 2. Table, most important first: location | current wording | why an insider winces | suggested wording | severity (would scoff / would wince / nitpick).
 3. Lines that are especially good and must not be touched.
+
+## Scope
+Flag only wording that is wrong or misleading to an insider. A missing detail is not a finding. Follow process/README.md "Repair, don't inflate".

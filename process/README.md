@@ -9,10 +9,10 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 |---|---|---|---|---|---|---|
 | 0 | Question | Chat | Claude + Jordan | (conversation) | 00-question.md | 🚦 Jordan |
 | 1 | Research | Chat | Claude + research agents | (task-specific) | 02-research.md | |
-| 1b | Spine | Chat | Fable agent | brief-spine.md | 01-spine.md | 🚦 Jordan |
+| 1b | Spine | Chat | Claude (chat) | brief-spine.md | 01-spine.md | 🚦 Jordan |
 | 1b+ | Spine review | Chat | fresh agent | brief-story-editor.md (spine mode) | checks/spine-story-edit.md | |
-| 2 | Script | Chat | Fable agent | brief-script.md | 03-script.md | |
-| 3 | Script checks | Chat | fresh agents, in order | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md | |
+| 2 | Script | Chat | Claude (chat), one chapter first as a taste test | brief-script.md | 03-script.md | 🚦 Jordan (Chapter 1 taste test) |
+| 3 | Script checks | Chat | fresh agents (Opus), in order; Claude decides which fixes go in | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md | |
 | 4 | Narrated animatic | Claude Code (Opus) | | prompt from chat | playable topic | 🚦 Jordan (story gate) |
 | 5 | Story fixes | Both | | | updated script + animatic | 🚦 Jordan |
 | 6 | Production | Claude Code (Fable) | | prompt from chat | finished chapter | 🚦 Jordan, per chapter |
@@ -27,7 +27,17 @@ Every writer and reviewer agent receives, and must read before working:
 3. docs/art-direction.md (what can be drawn, and how)
 4. topics/<slug>/00-question.md and 02-research.md (the only source of facts)
 5. Its own brief
-Writers (spine, script) also receive: the touch-moment kit list (below), the pilot's Chapter 1 script as a TONE reference only (never structure to reuse), and the pilot style stills (docs/style-spike/v1/, docs/pilot/).
+Writers (spine, script) also receive: the touch-moment kit list (below), Jordan's story-gate notes on any earlier draft, and the pilot style stills (docs/style-spike/v1/, docs/pilot/).
+
+## Who writes, who checks (decided 2026-12-13)
+Claude in the chat writes the spine and the script, because it holds the topic's energy and Jordan's notes most completely. Agents only check. They report; they never rewrite. Claude decides which fixes go in, so the topic keeps one voice.
+Why: the Fable-written draft 3 of topics/chip was more correct but lost the energy, pacing and depth of the pilot's script. It kept the old skeleton and piled precision on top.
+
+## Repair, don't inflate (rules for every revision)
+1. **Budget.** When revising an existing script, its shape is the budget: same chapters, roughly the same scene count, each scene within about ±10% of its old word count. A new script gets a budget at the spine stage, from the pilot.
+2. **No net growth.** A fix that needs a new line names the line it removes. Fixes are, in order of preference: cut, reorder, swap, a one-line bridge.
+3. **Checks flag what's wrong, never what's incomplete.** "Could also mention" is not a finding. Accuracy comes from careful omission, not from adding nuance.
+4. **The one test above every check:** does this line help the viewer follow the story from start to answer, or feel the awe of it? If not, it is a cut candidate, however true it is.
 
 ## Touch-moment kit (what can be built)
 guess-then-reveal (log slider, lock in, reveal), hover-to-inspect, scrubber (drag through a process), zoom (drag through scale), plus at most one bespoke moment per topic when truly earned. No game mechanics, ever. Touch moments never carry essential content.

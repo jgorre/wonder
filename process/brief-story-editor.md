@@ -25,3 +25,6 @@ The context bundle (process/README.md), especially soul.md and its "What went wr
 2. Findings, most important first: location | problem | why it matters to the viewer | suggested fix. Severity: breaks the story / weakens it / polish.
 3. What is strong and must be kept.
 Be honest and specific. Do not pad with praise. Do not rewrite the whole thing.
+
+## Constraint on fixes
+Follow process/README.md "Repair, don't inflate". Every suggested fix is a cut, a reorder, a swap or a one-line bridge, and any added line names the line it replaces. Never suggest adding explanation where reordering would do.
