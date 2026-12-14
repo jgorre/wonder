@@ -87,6 +87,8 @@ if (!shots.length) {
 const files: { file: string; caption: string }[] = [];
 const timing: { id: string; seconds: number; touch: string | null }[] = [];
 const snap = async (file: string, caption: string) => {
+  // (the title card takes a moment to fade away on the first one)
+  if (!files.length) await page.waitForTimeout(900);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.screenshot({ path: join(out, file) });
   files.push({ file, caption });

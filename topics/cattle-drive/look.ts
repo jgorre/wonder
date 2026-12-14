@@ -2,7 +2,8 @@
  * cattle-drive: the topic's look in the house style (docs/art-direction.md, v1). Dusk oranges
  * and purples, and the topic's air: dust hanging in low sun, at low intensity.
  *
- * Animatic: every shot is a placeholder. The palette and the air are the real ones.
+ * Chapter 1 is produced; Chapters 2 to 5 are still the animatic's placeholders, in the same
+ * palette and air and with the same herd (herd.ts).
  */
 import './look.css';
 import { AIR, atmosphere, type AirMoment, type Atmosphere } from '../../src/engine/atmosphere';
@@ -32,6 +33,7 @@ export const C = {
   water: '#7E6A8A',
   green: '#6F9A5A',
   night: '#070818',
+  shadow: '#07030C',
 };
 
 /** The middle of the picture above the words. */

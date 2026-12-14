@@ -7,7 +7,7 @@ import { clamp, ease, lerp, mixHex, prng, rgba, seg, W, type Ctx } from '../../.
 import { glow, haze, tag } from '../../../src/engine/house';
 import type { Scene } from '../../../src/engine/types';
 import { horseman, longhorn } from '../figures';
-import { label } from '../herd';
+import { drawHerd, label, MAIN_HEAD, mainView, makeHerd } from '../herd';
 import { air, C, framed, shot, timesOf } from '../look';
 import { baseMap, cities, KANSAS, lineTo, OTHER_TRAILS, RAILHEAD, SOUTH_TRACKS, TEXAS, TRACK, TRAIL } from '../map';
 import { overhead } from './common';
@@ -16,12 +16,15 @@ import { AH } from './ch2';
 const AM = air(2, [900, 200], 900);
 const AT = air(8, [1250, 330], 1000);
 const ANT = air(12, [1000, 300], 800);
+const AF = air(14, [1100, 240], 900);
+/** A small herd of today. */
+const FEW = makeHerd(46, 9);
 
 const T51 = timesOf('5.1', { 0: 5.4 }, 0.4, 2.0);
 const T52 = timesOf('5.2', { 0: 1.0, 1: 3.6 });
-const T53 = timesOf('5.3', { 0: 0.8, 1: 3.4 });
-const T54 = timesOf('5.4', { 0: 3.6, 1: 4.2 });
-const T55 = timesOf('5.5', { 0: 2.4, 1: 5.0, 2: 2.6, 3: 1.8, 4: 0.6, 5: 0.6, 6: 1.0 }, 0.4, 2.0);
+const T53 = timesOf('5.3', { 0: 3.6, 1: 4.2 });
+const T54 = timesOf('5.4', { 0: 2.4, 1: 1.6, 2: 2.0, 3: 2.0, 4: 2.2, 5: 2.0 }, 0.4, 2.0);
+const T55 = timesOf('5.5', { 1: 1.0 }, 0.6, 2.4);
 
 // ---------------------------------------------------------------- side-on pieces
 
@@ -269,43 +272,21 @@ export const ch5: Record<string, Scene> = {
       { cut: true },
     ),
 
-  // The $2 tag returns on one steer in a rail car. As the train pulls away east, the tag swells to $40.
+  // Riders walk into the lit town. Later, a few ride south at dawn.
   '5.3': (ctx) =>
     shot(
       ctx,
       T53,
       (c, f) =>
-        framed(c, f, AT, 0.3, () => {
-          const t = f.t;
-          land(c, 380);
-          const go = seg(t, T53.at[1] + 0.2, T53.at[1] + 3.4, ease.in);
-          const x = 560 + 520 * go;
-          rails(c, 0, W, 492);
-          stockCar(c, x - 300, 476, 1.9);
-          stockCar(c, x, 476, 1.9, true);
-          const tagA = seg(t, 0.2, 0.9, ease.out);
-          const swell = seg(t, T53.at[1] + 0.5, T53.at[1] + 1.5, ease.back);
-          glow(c, x + 142, 250, 80 + 40 * swell, C.sun, (0.4 + 0.3 * swell) * tagA);
-          tag(c, swell > 0.5 ? '$40' : '$2', x + 142, 262, C.sun, tagA, 'center', 30 + 24 * swell);
-        }),
-      { cut: true },
-    ),
-
-  // Riders walk into the lit town. Later, a few ride south at dawn.
-  '5.4': (ctx) =>
-    shot(
-      ctx,
-      T54,
-      (c, f) =>
         framed(c, f, ANT, 0.25, () => {
           const t = f.t;
-          const dawn = seg(t, T54.at[1] + 0.2, T54.at[1] + 1.4, ease.io);
+          const dawn = seg(t, T53.at[1] + 0.2, T53.at[1] + 1.4, ease.io);
           if (dawn < 1) {
             c.save();
             c.globalAlpha *= 1 - dawn;
             land(c, 470, 0.85);
             town(c, 820, 500, 62, 1);
-            const walk = seg(t, T54.at[0] + 0.2, T54.at[0] + 3.6, ease.io);
+            const walk = seg(t, T53.at[0] + 0.2, T53.at[0] + 3.6, ease.io);
             for (let i = 0; i < 4; i++) horseman(c, lerp(80, 900, walk) - i * 90, 560 + (i % 2) * 10, 0.9, '#100810', C.sun, f.life * 2 * (walk > 0 && walk < 1 ? 1 : 0.2) + i);
             c.restore();
           }
@@ -316,7 +297,7 @@ export const ch5: Record<string, Scene> = {
             glow(c, 200, 470, 520, C.amber, 0.4);
             glow(c, 200, 470, 120, C.sun, 0.8);
             town(c, 1180, 470, 30, 0.15, '#1A0E18');
-            const ride = seg(t, T54.at[1] + 0.8, T54.at[1] + 4.2, ease.io);
+            const ride = seg(t, T53.at[1] + 0.8, T53.at[1] + 4.2, ease.io);
             for (let i = 0; i < 3; i++) {
               c.save();
               c.translate(lerp(1060, 520, ride) + i * 70, 520 + i * 6);
@@ -332,13 +313,13 @@ export const ch5: Record<string, Scene> = {
 
   // The trail lines on the map fade one by one as fences and track spread. Then, one last time, the
   // overhead herd from Chapter 2: the long line moving, the leaders lit. Hold.
-  '5.5': (ctx) =>
+  '5.4': (ctx) =>
     shot(
       ctx,
-      T55,
+      T54,
       (c, f) => {
         const t = f.t;
-        const herdA = seg(t, T55.at[3] + 0.3, T55.at[3] + 1.6, ease.io);
+        const herdA = seg(t, T54.at[5] + 0.3, T54.at[5] + 1.6, ease.io);
         if (herdA < 1)
           framed(c, f, AM, 0.25, () => {
             c.save();
@@ -348,12 +329,12 @@ export const ch5: Record<string, Scene> = {
             lineTo(c, [...TRACK].reverse(), 1, C.rider, 0.85, 2, 'ties');
             const trails = [TRAIL, ...OTHER_TRAILS];
             trails.forEach((tr, i) => {
-              const fade = 1 - seg(t, T55.at[2] + 0.3 + i * 0.7, T55.at[2] + 1.0 + i * 0.7, ease.io);
-              const draw = i === 0 ? 1 : seg(t, T55.at[0] + 0.3 + i * 0.5, T55.at[0] + 1.8 + i * 0.5, ease.io);
+              const fade = 1 - seg(t, T54.at[4] + 0.3 + i * 0.7, T54.at[4] + 1.0 + i * 0.7, ease.io);
+              const draw = i === 0 ? 1 : seg(t, T54.at[0] + 0.3 + i * 0.5, T54.at[0] + 1.8 + i * 0.5, ease.io);
               lineTo(c, tr, draw, C.sun, 0.95 * fade, 3, 'dash');
             });
             // the states shut out Texas cattle; barbed wire; track deep into Texas
-            const shut = seg(t, T55.at[1] + 0.3, T55.at[1] + 1.2, ease.out);
+            const shut = seg(t, T54.at[1] + 0.3, T54.at[1] + 1.2, ease.out);
             if (shut > 0) {
               c.strokeStyle = rgba(C.rose, 0.9 * shut);
               c.lineWidth = 3;
@@ -362,20 +343,35 @@ export const ch5: Record<string, Scene> = {
               c.closePath();
               c.stroke();
             }
-            fences(c, seg(t, T55.at[1] + 1.4, T55.at[1] + 3.0, ease.io));
-            SOUTH_TRACKS.forEach((tr, i) => lineTo(c, tr, seg(t, T55.at[1] + 3.0 + i * 0.4, T55.at[1] + 4.6 + i * 0.4, ease.io), C.rider, 0.85, 2, 'ties'));
+            fences(c, seg(t, T54.at[3] + 0.3, T54.at[3] + 1.9, ease.io));
+            SOUTH_TRACKS.forEach((tr, i) => lineTo(c, tr, seg(t, T54.at[2] + 0.3 + i * 0.4, T54.at[2] + 1.9 + i * 0.4, ease.io), C.rider, 0.85, 2, 'ties'));
             c.restore();
           });
         if (herdA > 0)
           framed(c, f, AH, 0.3, () => {
             c.save();
             c.globalAlpha *= herdA;
-            const lead = seg(t, T55.at[4], T55.at[4] + 0.8, ease.out);
-            const edges = seg(t, T55.at[5], T55.at[5] + 0.8, ease.out);
+            const lead = seg(t, T54.at[5] + 1.6, T54.at[5] + 2.4, ease.out);
+            const edges = seg(t, T54.at[5] + 2.4, T54.at[5] + 3.2, ease.out);
             overhead(c, f, { view: { leaders: 0.3 + 0.7 * lead }, crew: { lit: (r) => (r.role === 'point' ? 0.4 + 0.6 * lead : 0.3 + 0.6 * edges) } });
             c.restore();
           });
       },
+      { cut: true },
+    ),
+
+  // Present day, soft morning light: a small herd crosses a green field in a loose line. No riders. The leaders glow faintly.
+  '5.5': (ctx) =>
+    shot(
+      ctx,
+      T55,
+      (c, f) =>
+        framed(c, f, AF, 0.2, () => {
+          haze(c, 800, 330, 1100, 420, C.green, 0.2);
+          haze(c, 1100, 240, 700, 260, '#DCE9B0', 0.1);
+          const lead = seg(f.t, T55.at[2], T55.at[2] + 1.0, ease.out);
+          drawHerd(c, { ...mainView(f.life), length: 420, width: 26, head: MAIN_HEAD - 520 + f.life * 5, leaders: 0.25 + 0.5 * lead, shadows: 0.5 }, FEW);
+        }),
       { cut: true },
     ),
 };
@@ -391,18 +387,21 @@ function fences(c: Ctx, p: number) {
   c.strokeStyle = rgba(C.horn, 0.45);
   c.lineWidth = 1;
   c.setLineDash([5, 3]);
+  const xs = TEXAS.map((q) => q[0]);
+  const ys = TEXAS.map((q) => q[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   for (let i = 0; i < 16; i++) {
     const k = clamp(p * 1.6 - i / 16);
     if (k <= 0) continue;
-    const x = 520 + i * 32;
+    const x = x0 + ((i + 0.5) / 16) * (x1 - x0);
     c.beginPath();
-    c.moveTo(x, 200);
-    c.lineTo(x, 200 + 360 * k);
+    c.moveTo(x, y0);
+    c.lineTo(x, y0 + (y1 - y0) * k);
     c.stroke();
-    const y = 230 + i * 22;
+    const y = y0 + ((i + 0.5) / 16) * (y1 - y0);
     c.beginPath();
-    c.moveTo(520, y);
-    c.lineTo(520 + 500 * k, y);
+    c.moveTo(x0, y);
+    c.lineTo(x0 + (x1 - x0) * k, y);
     c.stroke();
   }
   c.restore();

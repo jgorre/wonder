@@ -46,13 +46,13 @@ export const content: TopicContent = {
         },
         {
           id: "1.6",
-          words: "But first, it has to reach that railroad in Kansas. Getting the herd there, on foot, is the cattle drive.",
+          words: "But first, it has to reach that railroad in Kansas. Getting the herd there on foot: that's what we call a cattle drive.",
           screen: "A dotted path draws itself from Texas to the end of the track. The herd appears at its start.",
         },
         {
           id: "1.7",
-          words: "Twelve riders, 3,000 animals, and 800 miles with no fences. What now?",
-          say: "Twelve riders, three thousand animals, and eight hundred miles with no fences. [curious] What now?",
+          words: "Twelve riders, 3,000 animals, and 800 miles with no fences. Let's see how a cattle drive actually worked.",
+          say: "Twelve riders, three thousand animals, and eight hundred miles with no fences. Let's see how a cattle drive actually worked.",
           screen: "Rise straight up above the herd until it becomes a shape on the land.",
         },
       ],
@@ -62,7 +62,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: "2.1",
-          words: "From above, a herd on the move looks like a slow river. It stretches out a mile or more.",
+          words: "From above, the herd looks like a slow-moving river. It stretches out a mile or more.",
           screen: "Overhead: the herd strung out in a long, loose line, flowing across the plain. A faint scale bar: one mile.",
         },
         {
@@ -82,11 +82,6 @@ export const content: TopicContent = {
         },
         {
           id: "2.5",
-          words: "And most of these riders are young. Many are still teenagers.",
-          screen: "Close on two riders side by side: slight, young, hats too big.",
-        },
-        {
-          id: "2.6",
           words: "Hover over a rider to see their job.",
           screen: "The overhead herd, paused. Each rider can be hovered:",
           touch: { kind: 'hover-inspect', items: [
@@ -96,13 +91,11 @@ export const content: TopicContent = {
             { md: "**Trail boss:** picks the route, the water and the camps. Paid about $100 a month or more.", targets: ["boss"] },
             { md: "**Cook:** three meals a day, first aid, and the wagon. Often the second-best paid.", targets: ["cook"] },
             { md: "**Wrangler:** minds the horse herd. Riders swap horses through the day.", targets: ["wrangler"] },
-            { md: "**Pay (coin):** a cowboy earned about $25–40 a month, paid all at once at the end of the drive.", targets: ["pay"] },
-            { md: "**Who rode (a group of riders):** most were White. Many were Black, many of them born into slavery; others were Mexican, Mexican American or Native. Historians still argue about how many of each.", targets: ["riders"] },
-            { md: "**Where it came from (a coiled rope on the wagon):** many of the skills came from the vaqueros, Mexico's horsemen, who worked cattle long before cowboys did. So did the words: lasso, rodeo, chaps, bronco.", targets: ["rope"] },
+            { md: "**Pay (coin):** a cowboy earned about $25–40 a month.", targets: ["pay"] },
           ] },
         },
         {
-          id: "2.7",
+          id: "2.6",
           words: "A mile of cattle, and only a dozen riders. How can so few control so many?",
           screen: "Pull back: twelve tiny lit riders around a mile of cattle.",
         },
@@ -113,7 +106,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: "3.1",
-          words: "They don't have to control every animal. Cattle are herd animals: they stay together, and they follow. A few animals end up at the front, and the rest follow wherever those leaders go.",
+          words: "They don't have to control every animal. Cattle are herd animals. The same few tend to take the lead, day after day, and the rest follow wherever those leaders go.",
           screen: "The same overhead herd, no riders. A handful of animals at the front light up. They turn; the line behind them turns too.",
         },
         {
@@ -125,12 +118,6 @@ export const content: TopicContent = {
           id: "3.3",
           words: "And the herd walks slowly, on purpose: ten to fifteen miles a day, for two or three months, grazing as it goes.",
           screen: "Cattle drift forward, heads down, eating as they walk. Days flicker past over the moving herd.",
-        },
-        {
-          id: "3.4",
-          words: "Walked like this, a steer could arrive 80 to 100 pounds heavier than when it left. And the heavier the steer, the more it sells for.",
-          say: "Walked like this, a steer could arrive eighty to a hundred pounds heavier than when it left. And the heavier the steer, the more it sells for.",
-          screen: "One steer, side view, at the start and at the end of the trail. The second is visibly fuller.",
         },
       ],
     },
@@ -144,7 +131,7 @@ export const content: TopicContent = {
         },
         {
           id: "4.2",
-          words: "There are no bridges. When a river runs deep, the herd has to swim it. In spring, the rivers run high and fast. And most cowboys can't swim.",
+          words: "When a river runs deep, the herd has to swim it. In spring, the rivers run high and fast. And many cowboys are bad swimmers.",
           screen: "The herd bunches at the bank. Brown water, fast.",
         },
         {
@@ -154,7 +141,7 @@ export const content: TopicContent = {
         },
         {
           id: "4.4",
-          words: "Some riders drowned too. Nobody kept count.",
+          words: "Sometimes, riders drowned too.",
           screen: "The far bank, quiet. One riderless horse climbs out.",
         },
         {
@@ -164,18 +151,18 @@ export const content: TopicContent = {
         },
         {
           id: "4.6",
-          words: "One crack of thunder, and 3,000 terrified, half-wild animals explode into a run. In the dark. All at once.",
-          say: "One crack of thunder, and three thousand terrified, half-wild animals explode into a run. [short pause] In the dark. All at once.",
+          words: "One crack of thunder, and 3,000 terrified, half-wild animals explode into a run in the dark, all at once.",
+          say: "One crack of thunder, and three thousand terrified, half-wild animals [short pause] explode into a run in the dark, all at once.",
           screen: "A lightning flash freezes the herd for an instant. Then everything runs.",
         },
         {
           id: "4.7",
-          words: "Once a stampede breaks out, you cannot stop it from behind. So riders gallop up beside the leaders, in the dark, and turn them. If a horse stumbles, its rider can be trampled.",
+          words: "Once a stampede breaks out, you cannot stop it from behind. So riders gallop up beside the leaders and turn them. If a horse stumbles, its rider can be trampled.",
           screen: "Two riders sprint along the side of the running herd toward its front.",
         },
         {
           id: "4.8",
-          words: "The leaders curve, and the herd follows them into a circle. Tighter and tighter, until it spins itself to a stop. This time, the circle saves the herd. Cowboys called it milling.",
+          words: "The leaders curve, and the herd follows them into a circle. Tighter and tighter, until it spins itself to a stop. Cowboys called it milling.",
           screen: "Overhead, the running line bends after the leaders and winds into a circle. It slows, tightens, and stops. Dust settles. Silence.",
         },
       ],
@@ -190,25 +177,25 @@ export const content: TopicContent = {
         },
         {
           id: "5.2",
-          words: "The cattle wait on the grass outside town until a buyer comes. Then they're driven into pens, loaded onto trains, and sent east, many to Chicago.",
+          words: "The cattle wait on the grass outside town until a buyer comes. Then they're driven into pens, loaded onto trains, and sent east. Most go to Chicago, and some travel on as far as New York.",
           screen: "Cattle file through pens and up a chute into a line of rail cars. The train pulls away east.",
         },
         {
           id: "5.3",
-          words: "That $2 steer from Texas? In Chicago, it's worth twenty times as much.",
-          say: "That two-dollar steer from Texas? [short pause] In Chicago, it's worth twenty times as much.",
-          screen: "The $2 tag from Chapter 1 returns on one steer in a rail car. As the train pulls away east, the tag swells to $40.",
-        },
-        {
-          id: "5.4",
-          words: "The riders get all their pay at once, and many spend it in town. Then they head home to Texas.",
+          words: "And the riders finally get paid. Many spend much of it in town before heading home to Texas.",
           screen: "Riders walk into the lit town. Later, a few ride south at dawn.",
         },
         {
+          id: "5.4",
+          words: "For about 25 years, millions of cattle walked north this way. But then states banned Texas cattle, because they carried ticks that spread a deadly fever to other herds. Railroads reached deeper into Texas. And barbed-wire fences went up across the open country. The long trails closed. But for a while, this is how a dozen riders walked thousands of cattle across hundreds of miles.",
+          say: "For about twenty-five years, millions of cattle walked north this way. But then states banned Texas cattle, because they carried ticks that spread a deadly fever to other herds. Railroads reached deeper into Texas. And barbed-wire fences went up across the open country. The long trails closed. [short pause] But for a while, this is how a dozen riders walked thousands of cattle across hundreds of miles.",
+          screen: "The trail lines on the map fade one by one as fences and track spread. Then, one last time, the overhead herd from Chapter 2: the long line moving, the leaders lit.",
+        },
+        {
           id: "5.5",
-          words: "For about 25 years, millions of cattle walked north this way. Then states banned Texas cattle over a fever spread by ticks, barbed wire fenced the land, and railroads reached deep into Texas. The long trails closed. But for a while, this is how a dozen riders, many still teenagers, walked 3,000 cattle across 800 miles. Steer the leaders. Hold the edges. Let the herd walk.",
-          say: "For about twenty-five years, millions of cattle walked north this way. Then states banned Texas cattle over a fever spread by ticks, barbed wire fenced the land, and railroads reached deep into Texas. The long trails closed. But for a while, this is how a dozen riders, many still teenagers, walked three thousand cattle across eight hundred miles. [short pause] Steer the leaders. Hold the edges. Let the herd walk.",
-          screen: "The trail lines on the map fade one by one as fences and track spread. Then, one last time, the overhead herd from Chapter 2: the long line moving, the leaders lit. Hold.",
+          words: "Today, most cattle travel by truck. But watch a herd cross a field, and you'll see what those riders knew. A few lead. The rest follow.",
+          say: "Today, most cattle travel by truck. But watch a herd cross a field, and you'll see what those riders knew. [short pause] A few lead. The rest follow.",
+          screen: "Present day, soft morning light: a small herd crosses a green field in a loose line, a few animals in front. No riders. The leaders glow faintly, as in Chapter 3. Hold.",
         },
         {
           id: "5.6",

@@ -1,5 +1,14 @@
 # Status: cattle-drive
 
+Current step: production. Chapter 1 produced 2026-12-14 (Claude Code, Fable) from script v3; waiting on Jordan's look. Chapters 2 to 5 are still the animatic's placeholders.
+- Production, Chapter 1 (shots 1.1–1.7): stills in stills/ch1/. Play it at #/cattle-drive/1.1.
+  - The herd (herd.ts, ground.ts, figures.ts) is one model on a flat ground, seen through a camera: from low down the animals stand up as side views (1.1); straight above, it is the overhead herd every later chapter uses. 1.7 is the one move between the two.
+  - The map (map.ts, geo.ts) uses real outlines (Natural Earth, public domain; made by scripts/us-outline.ts) in an Albers projection.
+  - content.ts now mirrors script v3 for the whole topic. The Chapter 2–5 placeholder scenes were only renumbered to v3's shots (old 2.5, 3.4 and old 5.3 are gone; 5.5 is a new rough placeholder); they pick up the new herd as they are.
+  - Kokoro scratch voice: 73 clips. Only lines whose words changed in v3 were remade (in Chapter 1: 1.6 sentence 2 and 1.7 sentence 2).
+  - scripts/draw.ts renders one painter function to a PNG (used for the figure model sheet, sheet.ts).
+
+Earlier:
 Current step: 5 (story fixes). Animatic rebuilt from script v2, 2026-12-14. Waiting on Jordan's re-watch.
 - Step 0 question: approved 2026-12-14.
 - Step 1 research: groundwork + 02b-research-gaps.md + 02c-research-rivers-arrival.md.

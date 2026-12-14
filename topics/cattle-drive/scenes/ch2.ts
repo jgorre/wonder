@@ -1,13 +1,12 @@
 import type { Frame } from '../../../src/engine/canvas';
-import { ease, lerp, mixHex, rgba, seg, TAU, W, type Ctx } from '../../../src/engine/draw';
+import { ease, lerp, mixHex, rgba, seg } from '../../../src/engine/draw';
 import { glow, haze } from '../../../src/engine/house';
 import { hoverInspect } from '../../../src/engine/kit';
 import { circle as svgCircle, g as svgG } from '../../../src/engine/svg';
 import type { Scene } from '../../../src/engine/types';
-import { horseman } from '../figures';
-import { CREW, label, mainView, REMUDA_AT, rider, riderAt, WAGON_AT, type Role } from '../herd';
+import { CREW, label, mainView, REMUDA_AT, riderAt, WAGON_AT, type Role } from '../herd';
 import { air, C, framed, shot, timesOf } from '../look';
-import { HORIZON, overhead, SUN } from './common';
+import { overhead } from './common';
 
 export const AH = air(3, [1250, 280], 950);
 
@@ -18,27 +17,7 @@ const T21 = timesOf('2.1', { 1: 1.2 });
 const T22 = timesOf('2.2', { 0: 0.8, 1: 0.8, 2: 0.6 });
 const T23 = timesOf('2.3', { 0: 1.0 });
 const T24 = timesOf('2.4', { 0: 0.8, 1: 1.4, 2: 1.0 });
-const T25 = timesOf('2.5', { 0: 0.6 }, 0.6, 1.6);
-const T27 = timesOf('2.7', { 0: 2.4 }, 0.4, 1.6);
-
-const A25 = air(5, SUN, 1000);
-
-/** A coiled rope (the vaqueros' lazo), from above. */
-function coil(c: Ctx, x: number, y: number, r: number, lit: number) {
-  glow(c, x, y, r * 3, C.sun, 0.15 + 0.45 * lit);
-  c.save();
-  c.strokeStyle = mixHex(C.horn, C.hot, lit);
-  c.lineWidth = 1.6;
-  for (let k = 0; k < 3; k++) {
-    c.beginPath();
-    c.ellipse(x, y, r - k * 2.6, r * 0.8 - k * 2.2, 0.3, 0, TAU);
-    c.stroke();
-  }
-  c.restore();
-}
-
-/** Where the group of riders for "who rode" stands, off the line in the open. */
-const GROUP: [number, number][] = [[200, 520], [232, 506], [262, 528], [226, 546], [292, 512]];
+const T26 = timesOf('2.6', { 0: 2.4 }, 0.4, 1.6);
 
 /** Chapter 2: The machine */
 export const ch2: Record<string, Scene> = {
@@ -121,39 +100,8 @@ export const ch2: Record<string, Scene> = {
       }),
     ),
 
-  // Close on two riders side by side: slight, young, hats too big.
-  '2.5': (ctx) =>
-    shot(
-      ctx,
-      T25,
-      (c, f) =>
-        framed(c, f, A25, 0.3, () => {
-          const sky = c.createLinearGradient(0, 0, 0, HORIZON + 100);
-          sky.addColorStop(0, rgba(C.dusk, 0));
-          sky.addColorStop(0.7, rgba(C.rose, 0.16));
-          sky.addColorStop(1, rgba(C.amber, 0.4));
-          c.fillStyle = sky;
-          c.fillRect(0, 0, W, HORIZON + 100);
-          glow(c, SUN[0], SUN[1] + 100, 480, C.amber, 0.4);
-          glow(c, SUN[0], SUN[1] + 100, 110, C.sun, 0.8);
-          const land = c.createLinearGradient(0, HORIZON + 100, 0, 640);
-          land.addColorStop(0, mixHex(C.ground, C.amber, 0.22));
-          land.addColorStop(1, '#0B0612');
-          c.fillStyle = land;
-          c.fillRect(0, HORIZON + 100, W, 900);
-          haze(c, 900, HORIZON + 96, 700, 50, C.dust, 0.2);
-          // slowly closer
-          const near = seg(f.t, 0, T25.seconds, ease.sine);
-          const s = lerp(2.5, 2.7, near);
-          const walk = f.life * 2.4;
-          horseman(c, 560, 600, s, '#140A14', C.sun, walk, 1.55, 0.78);
-          horseman(c, 900, 590, s * 0.96, '#120912', C.sun, walk + 1.3, 1.7, 0.72);
-        }),
-      { cut: true },
-    ),
-
   // Hover-to-inspect: the overhead herd, paused. Each rider can be hovered.
-  '2.6': (ctx) => {
+  '2.5': (ctx) => {
     const { shot: s } = ctx;
     if (s.touch?.kind !== 'hover-inspect') return;
     ctx.look('house');
@@ -161,9 +109,8 @@ export const ch2: Record<string, Scene> = {
     const LIFE = 30;
     const view = mainView(LIFE);
     const state = { active: -1 };
-    const ROLES: Role[][] = [['point'], ['swing', 'flank'], ['drag'], ['boss'], [], ['wrangler'], [], [], []];
+    const ROLES: Role[][] = [['point'], ['swing', 'flank'], ['drag'], ['boss'], [], ['wrangler'], []];
     const wagonAt = riderAt(WAGON_AT, view);
-    const ROPE: [number, number] = [wagonAt.x - 30, wagonAt.y + 4];
     const PAY: [number, number] = [1380, 500];
     const still: Frame = { t: 0, duration: 0, life: LIFE, film: LIFE, k: 1, scale: 1, reduced: false, live: false };
     ctx.paint(
@@ -183,12 +130,6 @@ export const ch2: Record<string, Scene> = {
           c.textAlign = 'center';
           c.fillText('$', PAY[0], PAY[1] + 7);
           label(c, 'pay', PAY[0], PAY[1] + 42, 0.8, C.dim, 13);
-          // who rode: a group of riders, off in the open
-          const group = state.active === 7 ? 1 : 0.35;
-          GROUP.forEach(([gx, gy], i) => rider(c, gx, gy, -0.2 + i * 0.15, group, 1.05, [C.rider, C.amber, C.rose, '#F0C98A', C.sun][i]));
-          label(c, 'who rode', 246, 612, 0.8, C.dim, 13);
-          // where it came from: a coiled rope on the wagon
-          coil(c, ROPE[0], ROPE[1], 9, state.active === 8 ? 1 : 0.3);
         }),
       { seconds: 1.2, ambient: true },
     );
@@ -209,14 +150,12 @@ export const ch2: Record<string, Scene> = {
       cook: [hit(wagonAt.x + 6, wagonAt.y, 18)],
       wrangler: [hit(crew[11].x, crew[11].y, 28), hit(riderAt(REMUDA_AT, view).x, riderAt(REMUDA_AT, view).y, 50)],
       pay: [hit(PAY[0], PAY[1], 30)],
-      riders: [hit(246, 526, 64)],
-      rope: [hit(ROPE[0], ROPE[1], 14)],
     };
     ctx.touch(
       hoverInspect(ctx, {
         items: s.touch.items.map((item) => ({ md: item.md.replace(/ \([^)]*\):\*\*/, ':**'), els: item.targets.flatMap((t) => targets[t]) })),
         card: { x: 1040, y: 24, w: 500 },
-        strings: { hint: 'Point at a rider, the coin or the rope' },
+        strings: { hint: 'Point at a rider or the coin' },
         onInspect: (i) => {
           state.active = i;
           ctx.repaint();
@@ -226,13 +165,13 @@ export const ch2: Record<string, Scene> = {
   },
 
   // Pull back: twelve tiny lit riders around a mile of cattle.
-  '2.7': (ctx) =>
+  '2.6': (ctx) =>
     shot(
       ctx,
-      T27,
+      T26,
       (c, f) =>
         framed(c, f, AH, 0.3, () => {
-          const back = seg(f.t, 0.2, T27.at[0] + 1.6, ease.io);
+          const back = seg(f.t, 0.2, T26.at[0] + 1.6, ease.io);
           overhead(c, f, { zoom: { s: lerp(1, 0.66, back), x: 800, y: 330 }, crew: { lit: () => 0.9 } });
         }),
       { cut: true },

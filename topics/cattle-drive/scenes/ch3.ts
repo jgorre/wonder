@@ -1,24 +1,20 @@
-import { ease, lerp, rgba, seg, W } from '../../../src/engine/draw';
+import { ease, rgba, seg, W } from '../../../src/engine/draw';
 import { haze } from '../../../src/engine/house';
 import type { Scene } from '../../../src/engine/types';
-import { longhorn } from '../figures';
 import { CREW, drawCrew, drawHerd, ground, HERD, label, placeBeast, smooth, Trail, type HerdView } from '../herd';
-import { air, C, framed, shot, timesOf } from '../look';
+import { C, framed, shot, timesOf } from '../look';
 import { overhead } from './common';
 import { AH } from './ch2';
 
 const T31 = timesOf('3.1', { 1: 0.6, 2: 4.6 });
 const T32 = timesOf('3.2', { 0: 5.4 });
 const T33 = timesOf('3.3', { 0: 4.0 });
-const T34 = timesOf('3.4', { 0: 1.6 });
 
 /** A straight trail that bends up and away in front: the leaders turn, and the line follows. */
 const BEND = new Trail(smooth([[-1100, 350], [0, 350], [700, 345], [950, 330], [1150, 280], [1300, 190], [1420, 60], [1520, -120]], 30));
 const BEND_HEAD = 1100 + 880;
 /** The same bend the other way: down and away (3.2). */
 const DOWN = new Trail(smooth([[-1100, 330], [0, 330], [700, 335], [950, 350], [1150, 400], [1300, 490], [1420, 620], [1520, 800]], 30));
-
-const AS = air(4, [800, 260], 900);
 
 /** Chapter 3: The leaders */
 export const ch3: Record<string, Scene> = {
@@ -78,26 +74,4 @@ export const ch3: Record<string, Scene> = {
       { cut: true },
     ),
 
-  // One steer, side view, at the start and at the end of the trail. The second is visibly fuller.
-  '3.4': (ctx) =>
-    shot(
-      ctx,
-      T34,
-      (c, f) =>
-        framed(c, f, AS, 0.3, () => {
-          const fill = seg(f.t, T34.at[0] + 0.1, T34.at[0] + 1.4, ease.io);
-          c.strokeStyle = rgba(C.faint, 0.9);
-          c.lineWidth = 1;
-          c.beginPath();
-          c.moveTo(200, 430);
-          c.lineTo(1400, 430);
-          c.stroke();
-          longhorn(c, 470, 430, 3.4, '#4A2E3C', C.sun, 0, 0);
-          longhorn(c, 1050, 430, 3.4, '#4A2E3C', C.sun, lerp(0, 1, fill), 0);
-          label(c, 'start', 520, 480, 1, C.dim);
-          label(c, 'end of the trail', 1100, 480, 1, C.dim);
-          label(c, '80 to 100 pounds heavier', 1100, 160, fill, C.sun, 17);
-        }),
-      { cut: true },
-    ),
 };
