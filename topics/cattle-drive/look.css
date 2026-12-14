@@ -1,0 +1,2 @@
+/* The cattle drive's palette for the house style (src/engine/house.css): dusk oranges and purples. */
+.player[data-topic='cattle-drive'][data-look='house'] { --bg: #0b0612; --ink: #fff1e2; --line: #c9a6a0; --dim: #5a3a4a; --faint: #2a1726; --panel: #1a0d1e; --accent: #ffc58a; --glow: 255, 197, 138; --halo: 232, 120, 70; --scrim: 11, 6, 18; }

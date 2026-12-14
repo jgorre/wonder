@@ -85,6 +85,19 @@ export const AIR = {
     dust: 0,
     motes: 9,
   },
+  /** The cattle drive: dust hanging in low sun. Dusk oranges and purples; no orbs, no rings, just warm haze and dust. */
+  cattle: {
+    palette: { bg0: '#0B0612', bg1: '#170B19', tint: '#5C2E1C', orbs: [], line: '#E8A15C', dust: '#FFCF94' },
+    haze: 0.75,
+    lamp: 0,
+    bokeh: 0,
+    near: 0,
+    flare: false,
+    rings: false,
+    ledger: 0,
+    dust: 46,
+    motes: 0,
+  },
 } satisfies Record<string, AirPreset>;
 
 /** The default intensity: barely there. */

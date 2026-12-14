@@ -21,6 +21,7 @@ const AIRS: { name: string; preset: AirPreset; air: Air }[] = [
   { name: 'chip, nothing to keep clear of', preset: AIR.chip, air: { seed: 3, light: [800, 330] } },
   { name: 'chip, light off-centre', preset: AIR.chip, air: { seed: 24, light: [420, 300], clear: [[420, 300, 180], [1100, 380, 220]] } },
   { name: 'bank', preset: AIR.bank, air: { seed: 5, light: [800, 330] } },
+  { name: 'cattle drive', preset: AIR.cattle, air: { seed: 7, light: [1250, 260] } },
 ];
 
 const DT = 1 / 60;
