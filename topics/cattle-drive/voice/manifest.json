@@ -17,10 +17,10 @@
       },
       {
         "file": "1.1-2.mp3",
-        "said": "A dozen riders, many of them teenagers, are about to walk three thousand half-wild cattle north.",
-        "seconds": 6.715,
-        "bytes": 40608,
-        "sha": "f6f19c0477f2c8ed"
+        "said": "A dozen riders are about to walk three thousand half-wild cattle north.",
+        "seconds": 4.416,
+        "bytes": 26928,
+        "sha": "9323305542dc4915"
       },
       {
         "file": "1.1-3.mp3",
@@ -47,17 +47,17 @@
       },
       {
         "file": "1.2-2.mp3",
-        "said": "Texas has millions of cattle, and almost no money.",
-        "seconds": 3.346,
-        "bytes": 20448,
-        "sha": "5fd7c6db16f67cbc"
+        "said": "Texas has millions of cattle.",
+        "seconds": 1.95,
+        "bytes": 12096,
+        "sha": "beef2bcf9bd4f942"
       },
       {
         "file": "1.2-3.mp3",
-        "said": "Up north, the cities are hungry for beef.",
-        "seconds": 2.546,
-        "bytes": 15696,
-        "sha": "1554c2c15443f022"
+        "said": "And up north, the cities are hungry for beef.",
+        "seconds": 2.871,
+        "bytes": 17568,
+        "sha": "c8aa8945a04317d2"
       }
     ],
     "1.3": [
@@ -70,24 +70,17 @@
       },
       {
         "file": "1.3-2.mp3",
-        "said": "Here's the question.",
-        "seconds": 1.231,
-        "bytes": 7776,
-        "sha": "f54946e5b1f8a8ed"
+        "said": "One steer is worth only about two dollars in Texas.",
+        "seconds": 3.461,
+        "bytes": 21168,
+        "sha": "49311c591361feae"
       },
       {
         "file": "1.3-3.mp3",
-        "said": "One steer, a beef animal, is worth about two dollars in Texas.",
-        "seconds": 4.403,
-        "bytes": 26784,
-        "sha": "9a008dcc35e9deb9"
-      },
-      {
-        "file": "1.3-4.mp3",
-        "said": "What's it worth up north?",
-        "seconds": 1.464,
-        "bytes": 9072,
-        "sha": "01a380e7555a2acb"
+        "said": "How much do you think one is worth up north?",
+        "seconds": 2.613,
+        "bytes": 15984,
+        "sha": "1a5b3b52e84d7dcc"
       }
     ],
     "1.4": [
@@ -102,40 +95,49 @@
     "1.5": [
       {
         "file": "1.5-1.mp3",
-        "said": "Forty dollars or more.",
-        "seconds": 1.566,
-        "bytes": 9792,
-        "sha": "47c525557a9bd0e3"
+        "said": "In Chicago, it could sell for forty dollars or more.",
+        "seconds": 3.329,
+        "bytes": 20304,
+        "sha": "7c3fcaddd06708d3"
       },
       {
         "file": "1.5-2.mp3",
-        "said": "Twenty times the price, if you can get them there.",
-        "seconds": 3.1,
-        "bytes": 19008,
-        "sha": "3bfa0dff597952d1"
-      },
-      {
-        "file": "1.5-3.mp3",
-        "said": "And walking them is the cheapest way.",
-        "seconds": 2.258,
-        "bytes": 13968,
-        "sha": "016325460a51b2f9"
+        "said": "Twenty times as much.",
+        "seconds": 1.576,
+        "bytes": 9792,
+        "sha": "6bda9692ad99472c"
       }
     ],
     "1.6": [
       {
         "file": "1.6-1.mp3",
-        "said": "Twelve riders, three thousand animals, and no fences for eight hundred miles.",
-        "seconds": 5.125,
-        "bytes": 31104,
-        "sha": "03aa4279c1877591"
+        "said": "But first, it has to reach that railroad in Kansas.",
+        "seconds": 3.319,
+        "bytes": 20304,
+        "sha": "01d9f34f967ec526"
       },
       {
         "file": "1.6-2.mp3",
-        "said": "Where does each rider even go?",
-        "seconds": 1.934,
-        "bytes": 11952,
-        "sha": "d7da01d1a0c0481e"
+        "said": "Getting the herd there, on foot, is the cattle drive.",
+        "seconds": 3.164,
+        "bytes": 19296,
+        "sha": "46a92bdd79eaaeeb"
+      }
+    ],
+    "1.7": [
+      {
+        "file": "1.7-1.mp3",
+        "said": "Twelve riders, three thousand animals, and eight hundred miles with no fences.",
+        "seconds": 5.11,
+        "bytes": 30960,
+        "sha": "f5ee37453daa53d2"
+      },
+      {
+        "file": "1.7-2.mp3",
+        "said": "What now?",
+        "seconds": 0.898,
+        "bytes": 5760,
+        "sha": "9ac855ab7ec8c0cd"
       }
     ],
     "2.1": [
@@ -187,6 +189,13 @@
       },
       {
         "file": "2.3-2.mp3",
+        "said": "This is the worst job.",
+        "seconds": 1.597,
+        "bytes": 9936,
+        "sha": "b210b711c06e8750"
+      },
+      {
+        "file": "2.3-3.mp3",
         "said": "They eat everyone's dust, all day long.",
         "seconds": 2.472,
         "bytes": 15120,
@@ -210,242 +219,302 @@
       },
       {
         "file": "2.4-3.mp3",
-        "said": "And a wrangler minds the horse herd: eight to ten for every rider, so each can switch to a fresh horse during the day.",
-        "seconds": 7.48,
-        "bytes": 45216,
-        "sha": "592adef91d9d0de1"
+        "said": "And a wrangler minds the horse herd.",
+        "seconds": 2.187,
+        "bytes": 13536,
+        "sha": "be3f1f5cb63b5184"
+      },
+      {
+        "file": "2.4-4.mp3",
+        "said": "Each rider has eight to ten horses, and swaps them through the day.",
+        "seconds": 4.073,
+        "bytes": 24768,
+        "sha": "9093f2860739119f"
       }
     ],
     "2.5": [
       {
         "file": "2.5-1.mp3",
+        "said": "And most of these riders are young.",
+        "seconds": 1.955,
+        "bytes": 12096,
+        "sha": "49321bc8f3471f66"
+      },
+      {
+        "file": "2.5-2.mp3",
+        "said": "Many are still teenagers.",
+        "seconds": 1.755,
+        "bytes": 10944,
+        "sha": "3ff5a918f9f761cf"
+      }
+    ],
+    "2.6": [
+      {
+        "file": "2.6-1.mp3",
         "said": "Hover over a rider to see their job.",
         "seconds": 2.391,
         "bytes": 14688,
         "sha": "db68c3bf512179f6"
       }
     ],
-    "2.6": [
+    "2.7": [
       {
-        "file": "2.6-1.mp3",
-        "said": "But twelve riders cannot herd three thousand animals one by one.",
-        "seconds": 4.073,
-        "bytes": 24768,
-        "sha": "84516de4c0600d52"
+        "file": "2.7-1.mp3",
+        "said": "A mile of cattle, and only a dozen riders.",
+        "seconds": 3.059,
+        "bytes": 18720,
+        "sha": "adc5ec9928606a52"
       },
       {
-        "file": "2.6-2.mp3",
-        "said": "So what actually moves the herd?",
-        "seconds": 1.904,
-        "bytes": 11808,
-        "sha": "c8ed173212a87f90"
+        "file": "2.7-2.mp3",
+        "said": "How can so few control so many?",
+        "seconds": 2.278,
+        "bytes": 13968,
+        "sha": "993e6ef8a5e833db"
       }
     ],
     "3.1": [
       {
         "file": "3.1-1.mp3",
-        "said": "The cattle do.",
-        "seconds": 1.088,
-        "bytes": 6912,
-        "sha": "a699e704f3242107"
+        "said": "They don't have to control every animal.",
+        "seconds": 2.292,
+        "bytes": 14112,
+        "sha": "996fe6a1d1651098"
       },
       {
         "file": "3.1-2.mp3",
-        "said": "Early on, the herd sorts itself out.",
-        "seconds": 2.2,
-        "bytes": 13536,
-        "sha": "ee445bc31bcd0fda"
+        "said": "Cattle are herd animals: they stay together, and they follow.",
+        "seconds": 3.776,
+        "bytes": 23040,
+        "sha": "e272248f01e4c7a3"
       },
       {
         "file": "3.1-3.mp3",
-        "said": "A few animals push to the front and take the lead.",
-        "seconds": 2.952,
-        "bytes": 18144,
-        "sha": "e4c0857b3f9a2cae"
-      },
-      {
-        "file": "3.1-4.mp3",
-        "said": "The rest find their places in line behind them.",
-        "seconds": 2.742,
-        "bytes": 16848,
-        "sha": "a0bf84e3d911c39d"
+        "said": "A few animals end up at the front, and the rest follow wherever those leaders go.",
+        "seconds": 5.026,
+        "bytes": 30528,
+        "sha": "dde9a224ba0ebee5"
       }
     ],
     "3.2": [
       {
         "file": "3.2-1.mp3",
-        "said": "So the riders don't drive every animal.",
-        "seconds": 2.446,
-        "bytes": 14976,
-        "sha": "103057dcd9dbdab3"
-      },
-      {
-        "file": "3.2-2.mp3",
-        "said": "They steer the leaders, hold the edges, and let the herd walk itself.",
-        "seconds": 4.26,
-        "bytes": 25920,
-        "sha": "8cfa580992ca56bd"
-      },
-      {
-        "file": "3.2-3.mp3",
-        "said": "One famous lead steer, Old Blue, was said to be worth a dozen extra cowboys.",
-        "seconds": 5.419,
-        "bytes": 32832,
-        "sha": "af43fae8c15a8f96"
+        "said": "So the riders steer the leaders, hold the edges, and let the herd walk itself.",
+        "seconds": 4.886,
+        "bytes": 29664,
+        "sha": "df4393104a23593e"
       }
     ],
     "3.3": [
       {
         "file": "3.3-1.mp3",
-        "said": "And the herd walks slowly, on purpose: ten to fifteen miles a day, grazing as it goes.",
-        "seconds": 6.096,
-        "bytes": 36864,
-        "sha": "aef26621fccfa0df"
+        "said": "And the herd walks slowly, on purpose: ten to fifteen miles a day, for two or three months, grazing as it goes.",
+        "seconds": 7.595,
+        "bytes": 45936,
+        "sha": "8f6bb0655ca0b2f2"
       }
     ],
     "3.4": [
       {
         "file": "3.4-1.mp3",
-        "said": "A thin steer sells for less than a fat one.",
-        "seconds": 2.581,
-        "bytes": 15840,
-        "sha": "38884fcf86a6012c"
+        "said": "Walked like this, a steer could arrive eighty to a hundred pounds heavier than when it left.",
+        "seconds": 5.421,
+        "bytes": 32832,
+        "sha": "921a6cebe4eea6d7"
       },
       {
         "file": "3.4-2.mp3",
-        "said": "So a well-walked steer could arrive 80 to 100 pounds heavier than when it left.",
-        "seconds": 5.362,
-        "bytes": 32544,
-        "sha": "f32fdff166b2636e"
-      }
-    ],
-    "3.5": [
-      {
-        "file": "3.5-1.mp3",
-        "said": "Day after day, for two or three months.",
-        "seconds": 2.427,
-        "bytes": 14976,
-        "sha": "6913bdd6104cba2e"
-      },
-      {
-        "file": "3.5-2.mp3",
-        "said": "That works when the trail is calm.",
-        "seconds": 1.888,
-        "bytes": 11664,
-        "sha": "b18178106fe2f8c7"
-      },
-      {
-        "file": "3.5-3.mp3",
-        "said": "It isn't always.",
-        "seconds": 1.292,
-        "bytes": 8064,
-        "sha": "bdf261a0f481adc7"
+        "said": "And the heavier the steer, the more it sells for.",
+        "seconds": 2.658,
+        "bytes": 16272,
+        "sha": "406f6e96b70d3b82"
       }
     ],
     "4.1": [
       {
         "file": "4.1-1.mp3",
-        "said": "First, rivers.",
-        "seconds": 1.185,
-        "bytes": 7488,
-        "sha": "85ac90b152081953"
+        "said": "Two or three months is a long time.",
+        "seconds": 2.254,
+        "bytes": 13824,
+        "sha": "bf0d0c5f8d935ba8"
       },
       {
         "file": "4.1-2.mp3",
-        "said": "Most cowboys couldn't swim, and some drowned.",
-        "seconds": 2.692,
-        "bytes": 16560,
-        "sha": "e40a95c14f51486e"
+        "said": "And a lot can go wrong on a cattle drive.",
+        "seconds": 2.58,
+        "bytes": 15840,
+        "sha": "f70b435bdfd6de4a"
       },
       {
         "file": "4.1-3.mp3",
-        "said": "But the same trick works: get the leaders into the water, and the rest follow them across.",
-        "seconds": 5.555,
-        "bytes": 33696,
-        "sha": "a2ce2a3001aec3de"
+        "said": "The first danger: rivers.",
+        "seconds": 1.917,
+        "bytes": 11808,
+        "sha": "b9832003049cf5eb"
       }
     ],
     "4.2": [
       {
         "file": "4.2-1.mp3",
-        "said": "Then, night.",
-        "seconds": 0.939,
-        "bytes": 6048,
-        "sha": "24f77fb3684417ab"
+        "said": "There are no bridges.",
+        "seconds": 1.393,
+        "bytes": 8784,
+        "sha": "92d5259533c22063"
       },
       {
         "file": "4.2-2.mp3",
-        "said": "The herd beds down on open ground.",
-        "seconds": 2.34,
-        "bytes": 14400,
-        "sha": "c4d7c3cc13c17bcd"
+        "said": "When a river runs deep, the herd has to swim it.",
+        "seconds": 2.858,
+        "bytes": 17568,
+        "sha": "cae94b4d2acef8c0"
       },
       {
         "file": "4.2-3.mp3",
-        "said": "Riders circle it slowly in shifts, singing, to keep the cattle calm.",
-        "seconds": 4.543,
-        "bytes": 27648,
-        "sha": "d7aac4444ac7047c"
+        "said": "In spring, the rivers run high and fast.",
+        "seconds": 2.479,
+        "bytes": 15264,
+        "sha": "9c99ce4b41430b38"
+      },
+      {
+        "file": "4.2-4.mp3",
+        "said": "And most cowboys can't swim.",
+        "seconds": 1.811,
+        "bytes": 11232,
+        "sha": "7237a62e11735cf4"
       }
     ],
     "4.3": [
       {
         "file": "4.3-1.mp3",
-        "said": "Because what every cowboy dreads is a stampede.",
-        "seconds": 2.748,
-        "bytes": 16848,
-        "sha": "f6bc5379b0bb8217"
+        "said": "Riders drive the leaders into the water, and the rest follow.",
+        "seconds": 3.656,
+        "bytes": 22320,
+        "sha": "82797b780140ac39"
       },
       {
         "file": "4.3-2.mp3",
-        "said": "A crack of thunder, a flash of lightning, and 3,000 frightened animals run, in the dark.",
-        "seconds": 6.163,
-        "bytes": 37296,
-        "sha": "04a7c58b93491e48"
+        "said": "But if the leaders panic midstream, they swim in a circle.",
+        "seconds": 3.538,
+        "bytes": 21600,
+        "sha": "2e0514eca260f4b4"
+      },
+      {
+        "file": "4.3-3.mp3",
+        "said": "Cattle caught in the middle can be pushed under and drown.",
+        "seconds": 3.179,
+        "bytes": 19440,
+        "sha": "8b42f12a114924e3"
+      },
+      {
+        "file": "4.3-4.mp3",
+        "said": "Riders have to break the circle, in the water.",
+        "seconds": 2.774,
+        "bytes": 16992,
+        "sha": "78b6d02089d8ee1b"
       }
     ],
     "4.4": [
       {
         "file": "4.4-1.mp3",
-        "said": "You cannot stop a stampede from behind.",
-        "seconds": 2.51,
-        "bytes": 15408,
-        "sha": "0549afa6c826c2fa"
+        "said": "Some riders drowned too.",
+        "seconds": 1.677,
+        "bytes": 10368,
+        "sha": "9a59864554278e70"
       },
       {
         "file": "4.4-2.mp3",
-        "said": "So riders race up beside the leaders, at full gallop, and turn them.",
-        "seconds": 4.27,
-        "bytes": 25920,
-        "sha": "61aea078a1f74edc"
-      },
-      {
-        "file": "4.4-3.mp3",
-        "said": "If a horse stumbled, its rider could be trampled.",
-        "seconds": 3.157,
-        "bytes": 19296,
-        "sha": "d3ba73996b641b73"
+        "said": "Nobody kept count.",
+        "seconds": 1.45,
+        "bytes": 9072,
+        "sha": "2ef4f29ff246982b"
       }
     ],
     "4.5": [
       {
         "file": "4.5-1.mp3",
-        "said": "Now you turn the leaders.",
-        "seconds": 1.549,
-        "bytes": 9648,
-        "sha": "b5e0723f6ac08c94"
+        "said": "But the danger every cowboy feared most was the stampede.",
+        "seconds": 3.752,
+        "bytes": 22896,
+        "sha": "29ac71130e664a08"
+      },
+      {
+        "file": "4.5-2.mp3",
+        "said": "So at night, riders circle the sleeping herd in shifts, singing softly to keep it calm.",
+        "seconds": 5.922,
+        "bytes": 35856,
+        "sha": "c0db404a357df237"
       }
     ],
     "4.6": [
       {
         "file": "4.6-1.mp3",
-        "said": "The herd runs in a circle, tighter and tighter, until it spins itself to a stop.",
-        "seconds": 5.354,
-        "bytes": 32544,
-        "sha": "8e5ec899a248f007"
+        "said": "One crack of thunder, and three thousand terrified, half-wild animals explode into a run.",
+        "seconds": 6.151,
+        "bytes": 37296,
+        "sha": "c6e8c7e2a868da17"
       },
       {
         "file": "4.6-2.mp3",
+        "said": "In the dark.",
+        "seconds": 1.033,
+        "bytes": 6624,
+        "sha": "c5a866978fcbdd97"
+      },
+      {
+        "file": "4.6-3.mp3",
+        "said": "All at once.",
+        "seconds": 0.985,
+        "bytes": 6336,
+        "sha": "d79bd51a381dddba"
+      }
+    ],
+    "4.7": [
+      {
+        "file": "4.7-1.mp3",
+        "said": "Once a stampede breaks out, you cannot stop it from behind.",
+        "seconds": 4,
+        "bytes": 24336,
+        "sha": "6c63247dab8df496"
+      },
+      {
+        "file": "4.7-2.mp3",
+        "said": "So riders gallop up beside the leaders, in the dark, and turn them.",
+        "seconds": 4.024,
+        "bytes": 24480,
+        "sha": "ec40e6b8dd7ae894"
+      },
+      {
+        "file": "4.7-3.mp3",
+        "said": "If a horse stumbles, its rider can be trampled.",
+        "seconds": 3.131,
+        "bytes": 19152,
+        "sha": "5a0c3ce8723f6644"
+      }
+    ],
+    "4.8": [
+      {
+        "file": "4.8-1.mp3",
+        "said": "The leaders curve, and the herd follows them into a circle.",
+        "seconds": 3.569,
+        "bytes": 21744,
+        "sha": "db3e9de462fadd71"
+      },
+      {
+        "file": "4.8-2.mp3",
+        "said": "Tighter and tighter, until it spins itself to a stop.",
+        "seconds": 3.414,
+        "bytes": 20880,
+        "sha": "359512a8cbdbf51b"
+      },
+      {
+        "file": "4.8-3.mp3",
+        "said": "This time, the circle saves the herd.",
+        "seconds": 2.185,
+        "bytes": 13536,
+        "sha": "58b0ba44c95b3030"
+      },
+      {
+        "file": "4.8-4.mp3",
         "said": "Cowboys called it milling.",
         "seconds": 1.574,
         "bytes": 9792,
@@ -455,158 +524,105 @@
     "5.1": [
       {
         "file": "5.1-1.mp3",
-        "said": "So who were these riders?",
-        "seconds": 1.572,
-        "bytes": 9792,
-        "sha": "22ececdd1d9d3e45"
-      },
-      {
-        "file": "5.1-2.mp3",
-        "said": "In the movies, they all look the same.",
-        "seconds": 2.088,
-        "bytes": 12816,
-        "sha": "12a2ede66b82d145"
-      },
-      {
-        "file": "5.1-3.mp3",
-        "said": "They didn't.",
-        "seconds": 0.909,
-        "bytes": 5760,
-        "sha": "2977b03f70bfc432"
+        "said": "Two or three months after leaving Texas, the herd reaches Abilene, Kansas.",
+        "seconds": 5.04,
+        "bytes": 30672,
+        "sha": "1c623a86ce7e74fb"
       }
     ],
     "5.2": [
       {
         "file": "5.2-1.mp3",
-        "said": "Most were young, many still teenagers.",
-        "seconds": 2.438,
-        "bytes": 14976,
-        "sha": "cdd0230d3bf9e588"
+        "said": "The cattle wait on the grass outside town until a buyer comes.",
+        "seconds": 4.074,
+        "bytes": 24768,
+        "sha": "888e4f14e63d0552"
       },
       {
         "file": "5.2-2.mp3",
-        "said": "Most were White.",
-        "seconds": 1.145,
-        "bytes": 7200,
-        "sha": "f2c7603d82c3c2e5"
-      },
-      {
-        "file": "5.2-3.mp3",
-        "said": "Estimates say between one in twenty-five and one in four were Black, many born into slavery.",
-        "seconds": 6.151,
-        "bytes": 37296,
-        "sha": "64e4d89ed3c1bfa3"
-      },
-      {
-        "file": "5.2-4.mp3",
-        "said": "Others were Mexican or Mexican American, or Native.",
-        "seconds": 3.569,
-        "bytes": 21744,
-        "sha": "4644217007242ae6"
+        "said": "Then they're driven into pens, loaded onto trains, and sent east, many to Chicago.",
+        "seconds": 5.719,
+        "bytes": 34704,
+        "sha": "d2c062c6e7351d22"
       }
     ],
     "5.3": [
       {
         "file": "5.3-1.mp3",
-        "said": "Many of the skills came from Mexican cowboys, the vaqueros.",
-        "seconds": 4.183,
-        "bytes": 25488,
-        "sha": "d922976f66ffd05f"
+        "said": "That two-dollar steer from Texas?",
+        "seconds": 1.994,
+        "bytes": 12384,
+        "sha": "31a65d0e6615396c"
       },
       {
         "file": "5.3-2.mp3",
-        "said": "So did the words: lasso, rodeo, shaps, bronco.",
-        "seconds": 3.558,
-        "bytes": 21744,
-        "sha": "8f0804808e972025"
+        "said": "In Chicago, it's worth twenty times as much.",
+        "seconds": 2.945,
+        "bytes": 18000,
+        "sha": "104f8993fcbd7ba1"
       }
     ],
     "5.4": [
       {
         "file": "5.4-1.mp3",
-        "said": "And the trails crossed the land of Native nations, who charged a toll to cross.",
-        "seconds": 5.096,
-        "bytes": 30960,
-        "sha": "27766c88db992683"
+        "said": "The riders get all their pay at once, and many spend it in town.",
+        "seconds": 3.882,
+        "bytes": 23616,
+        "sha": "8a468a1a2d7fc1aa"
+      },
+      {
+        "file": "5.4-2.mp3",
+        "said": "Then they head home to Texas.",
+        "seconds": 1.7,
+        "bytes": 10512,
+        "sha": "38c4f8cde2c7145d"
       }
     ],
-    "6.1": [
+    "5.5": [
       {
-        "file": "6.1-1.mp3",
-        "said": "It didn't last.",
-        "seconds": 1.142,
-        "bytes": 7200,
-        "sha": "e1fbb049dc70dabd"
+        "file": "5.5-1.mp3",
+        "said": "For about twenty-five years, millions of cattle walked north this way.",
+        "seconds": 4.472,
+        "bytes": 27216,
+        "sha": "576f7f0dc4768d78"
       },
       {
-        "file": "6.1-2.mp3",
-        "said": "Within about 25 years, railroads spread across Texas.",
-        "seconds": 3.998,
-        "bytes": 24336,
-        "sha": "feef604fc333968f"
+        "file": "5.5-2.mp3",
+        "said": "Then states banned Texas cattle over a fever spread by ticks, barbed wire fenced the land, and railroads reached deep into Texas.",
+        "seconds": 8.85,
+        "bytes": 53424,
+        "sha": "434e7086ae401510"
       },
       {
-        "file": "6.1-3.mp3",
-        "said": "Barbed wire fenced the open range.",
-        "seconds": 2.352,
-        "bytes": 14544,
-        "sha": "c63e4f7168b126d9"
+        "file": "5.5-3.mp3",
+        "said": "The long trails closed.",
+        "seconds": 1.552,
+        "bytes": 9648,
+        "sha": "7ca6d65e5990dcb0"
       },
       {
-        "file": "6.1-4.mp3",
-        "said": "And states shut out Texas cattle, whose ticks spread a fever that killed northern cattle.",
-        "seconds": 5.292,
-        "bytes": 32112,
-        "sha": "192bd744e2fc90cb"
-      }
-    ],
-    "6.2": [
-      {
-        "file": "6.2-1.mp3",
-        "said": "Today, trucks do most of the moving.",
-        "seconds": 2.101,
-        "bytes": 12960,
-        "sha": "a6348acb45692aee"
+        "file": "5.5-4.mp3",
+        "said": "But for a while, this is how a dozen riders, many still teenagers, walked three thousand cattle across eight hundred miles.",
+        "seconds": 8.398,
+        "bytes": 50688,
+        "sha": "dd4807c564f515e5"
       },
       {
-        "file": "6.2-2.mp3",
-        "said": "But every summer in Wyoming, riders still walk about six and a half thousand cattle into the mountains.",
-        "seconds": 6.358,
-        "bytes": 38448,
-        "sha": "7b587fe66cee8b93"
-      },
-      {
-        "file": "6.2-3.mp3",
-        "said": "Some sixty miles.",
-        "seconds": 1.397,
-        "bytes": 8784,
-        "sha": "52079d3e18be0107"
-      }
-    ],
-    "6.3": [
-      {
-        "file": "6.3-1.mp3",
-        "said": "The way a dozen teenagers did it in the eighteen hundreds.",
-        "seconds": 3.772,
-        "bytes": 23040,
-        "sha": "611ee3f45844db79"
-      },
-      {
-        "file": "6.3-2.mp3",
+        "file": "5.5-5.mp3",
         "said": "Steer the leaders.",
         "seconds": 1.208,
         "bytes": 7632,
         "sha": "14b19a870aa0b63e"
       },
       {
-        "file": "6.3-3.mp3",
+        "file": "5.5-6.mp3",
         "said": "Hold the edges.",
         "seconds": 1.226,
         "bytes": 7776,
         "sha": "4275f306b5a29412"
       },
       {
-        "file": "6.3-4.mp3",
+        "file": "5.5-7.mp3",
         "said": "Let the herd walk.",
         "seconds": 1.303,
         "bytes": 8208,

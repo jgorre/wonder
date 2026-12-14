@@ -61,43 +61,52 @@ export function longhorn(c: Ctx, x: number, y: number, s: number, fill: string, 
   c.restore();
 }
 
-/** A rider on a horse, from the side, facing right. */
-export function horseman(c: Ctx, x: number, y: number, s: number, fill: string, rim: string, step = 0) {
+/** A rider on a horse, from the side, facing right. `hat` scales the hat; `slight` narrows the rider. */
+export function horseman(c: Ctx, x: number, y: number, s: number, fill: string, rim: string, step = 0, hat = 1, slight = 1) {
   c.save();
   c.translate(x, y);
   c.scale(s, s);
   c.strokeStyle = fill;
   c.lineCap = 'round';
-  c.lineWidth = 3;
+  c.lineWidth = 3.6;
   for (const [lx, dir] of [[-16, 1], [-11, -1], [14, -1], [19, 1]] as [number, number][]) {
     c.beginPath();
-    c.moveTo(lx, -30);
+    c.moveTo(lx, -32);
     c.lineTo(lx + Math.sin(step) * 4 * dir, 0);
     c.stroke();
   }
   c.fillStyle = fill;
   c.beginPath();
-  c.ellipse(0, -36, 24, 9, 0, 0, TAU);
+  c.ellipse(0, -38, 25, 11, 0, 0, TAU);
   c.fill();
   // neck and head
   c.beginPath();
-  c.moveTo(16, -42);
-  c.lineTo(28, -60);
-  c.lineTo(36, -56);
-  c.lineTo(24, -36);
+  c.moveTo(13, -46);
+  c.quadraticCurveTo(22, -60, 28, -66);
+  c.lineTo(36, -60);
+  c.quadraticCurveTo(30, -48, 26, -36);
   c.fill();
+  c.beginPath();
+  c.ellipse(36, -58, 8, 4, 0.6, 0, TAU);
+  c.fill();
+  // tail
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(-24, -42);
+  c.quadraticCurveTo(-32, -30, -30, -16);
+  c.stroke();
   // the rider: body, hat
   c.beginPath();
-  c.roundRect(-6, -68, 11, 26, 4);
+  c.roundRect(-6 * slight, -68, 11 * slight, 26, 4 * slight);
   c.fill();
   c.beginPath();
-  c.arc(0, -74, 5, 0, TAU);
+  c.arc(0, -74, 5 * slight, 0, TAU);
   c.fill();
   c.beginPath();
-  c.ellipse(0, -78, 11, 2.2, 0, 0, TAU);
+  c.ellipse(0, -78, 11 * hat, 2.2 * hat, 0, 0, TAU);
   c.fill();
   c.beginPath();
-  c.roundRect(-5, -86, 10, 8, 3);
+  c.roundRect(-5 * hat, -78 - 8 * hat, 10 * hat, 8 * hat, 3);
   c.fill();
   c.strokeStyle = rgba(rim, 0.8);
   c.lineWidth = 1.3;

@@ -4,7 +4,7 @@ import { guessReveal } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
 import { beast } from '../herd';
 import { air, C, framed, shot, timesOf } from '../look';
-import { baseMap, cities, lineTo, RAILHEAD, START, TEXAS_DOTS, TRACK, TRAIL } from '../map';
+import { baseMap, CHICAGO, cities, lineTo, RAILHEAD, START, TEXAS_DOTS, TRACK, TRAIL } from '../map';
 import { overhead, plain, SUN } from './common';
 
 const A1 = air(1, SUN, 1000);
@@ -34,8 +34,31 @@ function steer(c: Ctx, a: number, price: string, swell = 0) {
 const T11 = timesOf('1.1', { 2: 0.6 }, 1.0);
 const T12 = timesOf('1.2', { 0: 0.5, 1: 1.4, 2: 1.0 });
 const T13 = timesOf('1.3', { 0: 1.6, 2: 0.6 });
-const T15 = timesOf('1.5', { 0: 1.2, 2: 1.6 });
-const T16 = timesOf('1.6', { 0: 2.4 }, 0.4, 1.6);
+const T15 = timesOf('1.5', { 0: 1.4 });
+const T16 = timesOf('1.6', { 0: 2.4, 1: 1.2 });
+const T17 = timesOf('1.7', { 0: 2.4 }, 0.4, 1.6);
+
+/** The map as 1.3 leaves it: Texas full of cattle, the track from Kansas east to Chicago. */
+function gapMap(c: Ctx, life: number) {
+  baseMap(c, 1);
+  herds(c, 1);
+  cities(c, 1, life);
+  lineTo(c, [...TRACK].reverse(), 1, C.rider, 0.85, 2, 'ties');
+  glow(c, RAILHEAD[0], RAILHEAD[1], 40, C.sun, 0.6);
+  tag(c, 'Chicago', CHICAGO[0], CHICAGO[1] - 18, C.dim, 1, 'center', 15);
+}
+
+/** The herd at the start of the trail, on the map: a small bright knot of cattle. */
+const KNOT = Array.from({ length: 16 }, (_, i) => ({ dx: Math.cos(i * 2.4) * (4 + (i % 5) * 3.2), dy: Math.sin(i * 2.4) * (3 + (i % 4) * 2.4) }));
+function knot(c: Ctx, a: number) {
+  if (a <= 0) return;
+  const [x, y] = START;
+  c.save();
+  c.globalAlpha *= a;
+  glow(c, x, y, 46, C.sun, 0.55);
+  for (const k of KNOT) beast(c, x + k.dx, y + k.dy, -1.1, 0.7, C.hot, C.horn);
+  c.restore();
+}
 
 
 /** Chapter 1: The gap */
@@ -72,6 +95,7 @@ export const ch1: Record<string, Scene> = {
         const track = seg(f.t, T13.at[0] + 0.3, T13.at[0] + 2.0, ease.io);
         lineTo(c, [...TRACK].reverse(), track, C.rider, 0.85, 2, 'ties');
         if (track >= 1) glow(c, RAILHEAD[0], RAILHEAD[1], 40, C.sun, 0.6);
+        tag(c, 'Chicago', CHICAGO[0], CHICAGO[1] - 18, C.dim, seg(f.t, T13.at[0] + 0.3, T13.at[0] + 0.9), 'center', 15);
         steer(c, seg(f.t, T13.at[2], T13.at[2] + 0.8, ease.out), '$2');
       }),
     ),
@@ -116,33 +140,40 @@ export const ch1: Record<string, Scene> = {
     ctx.touch({ ...handle, demo: (p) => handle.demo(p) });
   },
 
-  // The $2 tag swells to $40. A dotted path draws itself from Texas to the end of the track.
+  // The $2 tag swells to $40.
   '1.5': (ctx) =>
     shot(
       ctx,
       T15,
       (c, f) =>
         framed(c, f, AM, 0.3, () => {
-          baseMap(c, 1);
-          herds(c, 1);
-          cities(c, 1, f.life);
-          lineTo(c, [...TRACK].reverse(), 1, C.rider, 0.85, 2, 'ties');
-          glow(c, RAILHEAD[0], RAILHEAD[1], 40, C.sun, 0.6);
+          gapMap(c, f.life);
           const swell = seg(f.t, T15.at[0] + 0.2, T15.at[0] + 1.2, ease.back);
           steer(c, 1, swell > 0.5 ? '$40' : '$2', swell);
-          lineTo(c, TRAIL, seg(f.t, T15.at[2] + 0.2, T15.at[2] + 2.2, ease.io), C.sun, 0.95, 3, 'dash');
         }),
       { cut: true },
     ),
 
-  // Rise straight up above the herd until it becomes a shape on the land.
+  // A dotted path draws itself from Texas to the end of the track. The herd appears at its start.
   '1.6': (ctx) =>
+    shot(ctx, T16, (c, f) =>
+      framed(c, f, AM, 0.3, () => {
+        gapMap(c, f.life);
+        const away = seg(f.t, T16.at[0] + 0.1, T16.at[0] + 0.7, ease.io);
+        steer(c, 1 - away, '$40', 1);
+        lineTo(c, TRAIL, seg(f.t, T16.at[0] + 0.3, T16.at[0] + 2.3, ease.io), C.sun, 0.95, 3, 'dash');
+        knot(c, seg(f.t, T16.at[1] + 0.2, T16.at[1] + 1.0, ease.out));
+      }),
+    ),
+
+  // Rise straight up above the herd until it becomes a shape on the land.
+  '1.7': (ctx) =>
     shot(
       ctx,
-      T16,
+      T17,
       (c, f) =>
         framed(c, f, A1, 0.3, () => {
-          const rise = seg(f.t, T16.at[0] + 0.6, T16.at[0] + 3.6, ease.io);
+          const rise = seg(f.t, T17.at[0] + 0.6, T17.at[0] + 3.6, ease.io);
           if (rise < 1) plain(c, f, 1 - seg(rise, 0, 0.45));
           if (rise > 0.2) {
             c.save();

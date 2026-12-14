@@ -1,5 +1,5 @@
 /**
- * The map of Chapters 1, 5 and 6: Texas, Kansas, between them the Native nations' land, the
+ * The map of Chapters 1 and 5: Texas, Kansas, between them the Native nations' land, the
  * railhead, the trail north, and the cities' lights. Simplified outlines in longitude and
  * latitude, drawn small in the middle of the stage. Animatic: placeholder shapes.
  */
@@ -28,9 +28,15 @@ export const NATIVE = poly([[-100.0, 37.0], [-94.6, 37.0], [-94.43, 35.4], [-94.
 export const RAILHEAD = P(-97.2, 38.9);
 export const START = P(-98.5, 29.4);
 export const TRAIL = poly([[-98.5, 29.4], [-97.7, 30.3], [-97.3, 32.75], [-97.9, 33.9], [-97.95, 35.5], [-97.6, 37.2], [-97.2, 38.9]]);
+/** The other long trails north (5.5): unnamed placeholders, west and east of the first. */
+export const OTHER_TRAILS = [
+  poly([[-98.5, 29.4], [-99.2, 31.5], [-99.3, 33.5], [-99.6, 35.5], [-100.0, 37.75]]),
+  poly([[-97.7, 30.3], [-96.8, 31.5], [-96.4, 33.6], [-95.4, 35.6], [-94.7, 37.0], [-93.2, 38.7]]),
+];
+export const CHICAGO = P(-87.6, 41.9);
 /** The track east from the railhead, to the cities. */
 export const TRACK = poly([[-97.2, 38.9], [-95.7, 39.05], [-94.6, 39.1], [-92.3, 38.9], [-90.2, 38.6], [-89.0, 40.0], [-87.6, 41.9]]);
-/** Later lines, south into Texas (6.1). */
+/** Later lines, south into Texas (5.5). */
 export const SOUTH_TRACKS = [
   poly([[-94.6, 39.1], [-95.4, 37.0], [-95.9, 35.0], [-96.6, 33.6], [-97.3, 32.75], [-97.7, 30.3], [-98.5, 29.4]]),
   poly([[-97.2, 38.9], [-97.4, 37.0], [-97.5, 35.5], [-97.9, 33.9], [-98.5, 33.0], [-101.8, 33.5]]),

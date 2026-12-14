@@ -1,6 +1,6 @@
 /**
  * The herd: the topic's recurring image. A long overhead line of small longhorns walking a
- * trail, with the crew at its edges. Built once here and used by Chapters 2, 3, 4 and 6.3.
+ * trail, with the crew at its edges. Built once here and used by Chapters 2, 3, 4 and 5.5.
  *
  * A herd is laid along a Trail (a polyline with arc lengths). Every animal has a place in the
  * line (`lag`, 0 at the front, 1 at the back) and across it (`side`, -1..1); the trail decides
@@ -259,7 +259,7 @@ export const CREW: Rider[] = [
   { role: 'drag', lag: 1.04, side: -0.4 },
   { role: 'drag', lag: 1.05, side: 0.45 },
   { role: 'boss', lag: -0.2, side: 0.6 },
-  { role: 'wrangler', lag: 0.88, side: -3.2 },
+  { role: 'wrangler', lag: 0.62, side: -3.4 },
 ];
 
 export function riderAt(r: Rider, v: HerdView, extra = { lag: 0, side: 0 }): Placed {
@@ -311,6 +311,10 @@ export function drawCrew(c: Ctx, v: HerdView, opts: { lit?: (r: Rider, i: number
 }
 
 // ---------------------------------------------------------------- around the herd
+
+/** Where the chuck wagon and the horse herd go, beside the line (the horses off to one side, out of the dust). */
+export const WAGON_AT: Rider = { role: 'boss', lag: 0.36, side: 2.4 };
+export const REMUDA_AT: Rider = { role: 'wrangler', lag: 0.6, side: -4.8 };
 
 /** The chuck wagon from above: a pale canvas cover on a box, with its team ahead. */
 export function wagon(c: Ctx, x: number, y: number, a: number, lit = 0.4) {

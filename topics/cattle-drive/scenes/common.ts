@@ -1,12 +1,12 @@
 /**
- * Pictures more than one shot shares: the plain in low sun (1.1, 1.6), and the overhead herd
- * with its crew (Chapters 2, 3, 4 and 6.3).
+ * Pictures more than one shot shares: the plain in low sun (1.1, 1.7), and the overhead herd
+ * with its crew (Chapters 2, 3, 4 and 5.5).
  */
 import type { Frame } from '../../../src/engine/canvas';
 import { clamp, lerp, mixHex, prng, rgba, W, type Ctx } from '../../../src/engine/draw';
 import { glow, haze } from '../../../src/engine/house';
 import { horseman, longhorn } from '../figures';
-import { drawCrew, drawHerd, dust, ground, mainView, remuda, riderAt, wagon, type HerdView, type Placed, type Rider } from '../herd';
+import { drawCrew, drawHerd, dust, ground, mainView, REMUDA_AT, remuda, riderAt, wagon, WAGON_AT, type HerdView, type Placed, type Rider } from '../herd';
 import { C } from '../look';
 
 // ---------------------------------------------------------------- the plain, side on
@@ -74,6 +74,8 @@ export interface OverheadOpts {
   /** The dust at the back of the herd, 0..1. */
   dust?: number;
   wagon?: number;
+  /** Where the wagon is, if not in its usual place (it rolls ahead to the next camp in 2.4). */
+  wagonAt?: Rider;
   remuda?: number;
   lit?: { wagon?: number; remuda?: number };
   /** How fast the ground goes by (0: still). */
@@ -93,14 +95,14 @@ export function overhead(c: Ctx, f: Frame, o: OverheadOpts = {}): { view: HerdVi
   }
   ground(c, f.life, o.pace ?? 10);
   if ((o.remuda ?? 0) > 0) {
-    const p = riderAt({ role: 'wrangler', lag: 0.86, side: -4.4 }, view);
+    const p = riderAt(REMUDA_AT, view);
     c.save();
     c.globalAlpha *= o.remuda!;
     remuda(c, p.x, p.y, p.a, f.life, o.lit?.remuda ?? 0);
     c.restore();
   }
   if ((o.wagon ?? 0) > 0) {
-    const p = riderAt({ role: 'boss', lag: 0.36, side: 2.4 }, view);
+    const p = riderAt(o.wagonAt ?? WAGON_AT, view);
     c.save();
     c.globalAlpha *= o.wagon!;
     wagon(c, p.x, p.y, p.a, o.lit?.wagon ?? 0.3);
