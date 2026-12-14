@@ -1,0 +1,31 @@
+# Expert read: cattle-drive script (03-script.md, draft 2026-12-14)
+
+Readers: historian of the West and the cattle trade; working rancher who still moves cattle horseback; historian of Black, Mexican and Native people in the West.
+
+## Would an insider respect this?
+Mostly, yes. The central picture (lead animals, riders on point, swing, flank and drag, slow grazing pace, turning a stampede into a mill) is how it actually worked. It avoids the usual traps: no gunfights, no "Indian attacks", no lone hero. Four things would bother these readers. First, "riders don't push the herd" overstates the point: a rancher moves cattle by pressure, and drag riders push all day. Second, 6.1 suggests rail reached Texas only after about 25 years, and it calls Texas cattle carriers of a "deadly fever" without saying the irony that longhorns weren't harmed by it. Third, 5.2 lists Black, Mexican and Native riders but never says most were White, and its colon attaches the 1-in-25 to 1-in-4 range to "formerly enslaved". Fourth, "chaps" has no pronunciation note. Every fix below stays the same length or shorter.
+
+## Findings (most important first)
+
+| Location | Current wording | Why an insider winces | Suggested wording | Severity |
+|---|---|---|---|---|
+| 2.6 Words + Screen; 3.2 | "But twelve riders can't push 3,000 animals." / Screen: "The riders all lean in at once; the herd doesn't budge." / "So the riders don't push the herd." | A working stockman moves cattle *by* pressure. Cattle move away from a rider easily, and 2.3 has the drag riders "pushing" all day. A herd that "doesn't budge" when riders come at it is the opposite of real cattle. The real point is that you can't force or control every animal. | 2.6: "But twelve riders can't herd 3,000 animals one by one. So what actually moves the herd?" Screen: "The riders chase single animals; others spill out behind them." 3.2: "So the riders don't drive every animal. They steer the leaders, hold the edges, and let the herd walk itself." | would scoff (rancher) |
+| 6.1 | "Within about 25 years, railroads reached Texas itself." | Railroads reached North Texas in the early 1870s. The trails kept running for years after that. As written, the line implies rail arrived around 1890. | "It lasted about 25 years. Railroads spread across Texas itself." | would wince (historian) |
+| 6.1 | "Texas cattle, which carried a tick that spread a deadly fever." | It sounds as if the fever was deadly to people or to the longhorns. The famous irony is that longhorns carried the ticks and weren't harmed, while northern cattle died. | "Texas cattle, whose ticks spread a fever that killed northern cattle." | would wince |
+| 5.2 | "Many were Black, some of them formerly enslaved: historians' estimates range from one in twenty-five to one in four. Others were Mexican, or Native." | (a) The colon makes the range read as the share of formerly enslaved riders. (b) "Some" understates it: in 1860s Texas, most Black hands had been born into slavery and learned cattle work while enslaved. (c) After "they didn't all look the same", the line never says most were White (about two-thirds), so it overcorrects. (d) Many "Mexican" hands were Tejanos, Texans of Mexican descent, not foreigners. | "Most were young, many still teenagers. Most were White. Estimates say between one in twenty-five and one in four were Black, many born into slavery. Others were Mexican or Mexican American, or Native." (same length) | would wince (historian of the Black and Mexican West) |
+| 5.3 Say (missing) | "lasso, rodeo, chaps, bronco" | Cowboys say "shaps" (from chaparreras). A narrator saying "chaps" like the word for boys will get laughed at by anyone who has worn them. | Add Say: "…lasso, rodeo, [shaps] chaps, bronco." | would scoff (rancher) if mispronounced |
+| 1.3 | "What's it worth at the railroad?" | The $40-plus price was the northern market price. At the Kansas railhead itself, prices were usually lower. "At the railroad" makes a historian stop. | "What's it worth up north?" | would wince |
+| 2.4 | "a wrangler minds the spare horses" | They weren't spares. The remuda held each rider's working mounts, his "string", and he changed horses through the day. "Spare" sounds like a reserve that sits unused. | "And a wrangler minds the horse herd: eight to ten for every rider." (riders swap horses through the day; hover text can say so) | nitpick |
+| 5.3 | "The skills came from Mexican cowboys, the vaqueros." | Phrased as the only source. Texas cattle work blended vaquero practice with Anglo and Black herding traditions from the US South. The words really did come from Spanish; the skills mostly did. | "Many of the skills came from Mexican cowboys, the vaqueros." | nitpick |
+| 6.2 | "Today, trucks move cattle in hours. But every summer in Wyoming…" | This reads as if horseback drives survive in one place only. A rancher still trails cattle to summer grass on horseback every year, like many others across the West. | "Today, trucks do most of the moving. But every summer in Wyoming…" | nitpick |
+
+Checked and fine as written: "half-wild cattle"; point and drag roles; "milling"; "you can't stop a stampede from behind"; night guard circling and singing; most cowboys couldn't swim; 5.4's Native beat. It names the land as Native nations' land and treats their fees as an owner's right, not a hold-up. Keep it that way, and don't let a later fix turn it into "Indian attacks."
+
+## Especially good; do not touch
+- **1.5** "Twenty times the price, if you can get them there." This is the whole economic engine of the trade in one line.
+- **3.1–3.2 idea** (with only the "push" wording fixed): the cattle sort themselves out, and the riders steer the leaders and hold the edges. This is exactly how a drover would explain it.
+- **4.4** "You can't stop a stampede from behind. So riders race up beside the leaders, at full gallop, and turn them." It's accurate, and an old hand would nod.
+- **4.6** "spins itself to a stop. Cowboys called it milling." The right term, earned and explained.
+- **2.3** "They eat everyone's dust, all day long." A drag rider would agree.
+- **5.4** It is restrained and correct in tone, and it frames the trails as crossing Native nations' land.
+- **6.3** "Steer the leaders. Hold the edges. Let the herd walk." It's still true on drives today.
