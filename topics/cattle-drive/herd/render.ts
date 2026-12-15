@@ -19,7 +19,7 @@ import { glow, haze } from '../../../src/engine/house';
 import { CATTLE } from '../look';
 import { outlined, shaded, steerSide, steerSideRim, type SidePose } from './anatomy';
 import { groundRow, horizon, see, type Lens, type Seen } from './camera';
-import { place, type Herd, type Placed } from './herd';
+import { place, type Beast, type Herd, type Placed } from './herd';
 import { COATS, FINE, HIDES, NEAR, drawBack, drawHat, drawHead, drawHorse, drawPuff, drawSide, drawSteerFar, drawTail, drawWagonSide, drawWagonTop, isRehearsing, rehearse } from './sprites';
 
 const DEG = Math.PI / 180;
@@ -88,7 +88,18 @@ export interface View {
   far?: boolean;
   /** Dust hanging over the herd, seen from above. */
   cloud?: Billow[];
+  /**
+   * The shadows alone, thrown another way and another length than the sun's own (the sun going
+   * down through a day): the way to the light along the ground, and the length for each unit of
+   * height. The land and the light on the backs stay as the sun has them.
+   */
+  cast?: { bearing: number; stretch: number };
+  /** How far each steer's head is down in the grass, 0..1 (seen from above: in its shadow, and in how its head swings). */
+  graze?: (b: Beast) => number;
 }
+
+/** How much of a leader's light is on a steer, 0..1 and a little over: all of it on one marked as a leader, else whatever a shot has put on it. */
+const ledBy = (b: Beast) => (b.kind !== 'steer' ? 0 : b.lead ? 1 : b.light);
 
 /** One billow of a dust cloud seen from above: where, how large, how thick (0..1), which shape. */
 export interface Billow {
@@ -578,7 +589,9 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.clearRect(0, 0, cv.width, cv.height);
-    const fall = sun.stretch;
+    const fall = view.cast?.stretch ?? sun.stretch;
+    const castX = view.cast ? Math.cos(view.cast.bearing) : toSunX;
+    const castZ = view.cast ? Math.sin(view.cast.bearing) : toSunZ;
     for (let n = 0; n < count; n++) {
       const o = order[n];
       if (o.puff) continue;
@@ -587,10 +600,21 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       const ca = Math.cos(p.a) * sc;
       const sa = Math.sin(p.a) * sc;
       // the side view, laid on the ground away from the sun: its height runs along the light
-      const len = card(g, seen[o.i], ca, 0, sa, -toSunX * fall * sc, 0, -toSunZ * fall * sc, true);
+      const len = card(g, seen[o.i], ca, 0, sa, -castX * fall * sc, 0, -castZ * fall * sc, true);
       g.globalAlpha = p.b.show;
       if (p.b.kind === 'wagon') drawWagonSide(g, Math.min(1.3, len * K), floor);
-      else drawSide(g, p.b.kind, p.b.variant, p.phase, Math.min(1.3, len * K), false, floor);
+      else {
+        // (a steer with its head down throws the shadow of one grazing: the one shadow gives way to the other)
+        const gz = view.graze && p.b.kind === 'steer' ? view.graze(p.b) : 0;
+        if (gz < 0.997) {
+          g.globalAlpha = p.b.show * (1 - gz);
+          drawSide(g, p.b.kind, p.b.variant, p.phase, Math.min(1.3, len * K), false, floor);
+        }
+        if (gz > 0.003) {
+          g.globalAlpha = p.b.show * gz;
+          drawSide(g, 'grazer', 0, p.phase, Math.min(1.3, len * K), false, floor);
+        }
+      }
     }
     g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -610,12 +634,13 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       const o = order[n];
       if (o.puff) continue;
       const p = placed[o.i];
-      const light = p.b.kind === 'steer' ? (p.b.lead ? 1 : 0) : p.b.light * p.b.show;
+      const gold = p.b.kind === 'steer';
+      const light = gold ? ledBy(p.b) : p.b.light * p.b.show;
       if (light <= 0.003) continue;
       const s = seen[o.i];
       // (from very high a pool of light would be a speck: it keeps a size that can be seen)
-      const r = Math.max((p.b.lead ? 116 : 92) * S * s.w, view.far && !p.b.lead ? 24 : 0);
-      glow(c, s.x, s.y, r, p.b.lead ? '#FFCE78' : '#FFECC8', Math.min(1, (p.b.lead ? 0.42 : 0.3) * W.top * light));
+      const r = Math.max((gold ? 116 : 92) * S * s.w, view.far ? (gold ? 17 : 24) : 0);
+      glow(c, s.x, s.y, r, gold ? '#FFCE78' : '#FFECC8', Math.min(1, (gold ? 0.42 : 0.3) * W.top * light));
     }
 
   // far to near
@@ -688,20 +713,43 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
         const need = len * K;
         // from very high it is one picture; nearer, its head and tail come to life (the one is laid over the other in between)
         const whole = view.far ? 1 - smooth(need, WHOLE[0], WHOLE[1]) : 0;
-        if (whole > 0 || both) drawSteerFar(c, b.hide, b.horn, turn, b.lead, need);
+        // a leader's light: all of it, and the lit picture is the only one; some of it, and the lit one is laid over the plain
+        const led = Math.min(1, ledBy(b));
+        const lit = led >= 0.997;
+        const part = led > 0.003 && !lit;
+        if (whole > 0 || both) {
+          drawSteerFar(c, b.hide, b.horn, turn, lit, need);
+          if (part) {
+            c.globalAlpha = topA * led;
+            drawSteerFar(c, b.hide, b.horn, turn, true, need);
+          }
+        }
         if (whole < 1 || both) {
-          c.globalAlpha = topA * (1 - whole);
+          const partA = topA * (1 - whole);
+          c.globalAlpha = partA;
           const H = HIDES[b.hide % HIDES.length];
+          const gz = view.graze ? view.graze(b) : 0;
           c.rotate(swing * 0.02);
           c.translate(-43, 0);
           c.rotate(Math.sin(TAU * p.phase + 2) * 0.3 + 0.25 * Math.sin(time * 1.1 + b.r * 30) ** 3);
           drawTail(c, H.base, need);
           card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
           c.rotate(swing * 0.02);
-          drawBack(c, b.hide, turn, b.lead, need);
+          drawBack(c, b.hide, turn, lit, need);
+          if (part) {
+            c.globalAlpha = partA * led;
+            drawBack(c, b.hide, turn, true, need);
+            c.globalAlpha = partA;
+          }
           c.translate(34, 0);
-          c.rotate((b.r - 0.5) * 0.3 - swing * 0.05 + 0.12 * Math.sin(time * 0.31 + b.r * 50));
-          drawHead(c, b.hide, b.horn, b.lead, need);
+          // (grazing, the head is down and reaching: shorter from above, and it swings slowly from side to side as it crops)
+          c.rotate((b.r - 0.5) * 0.3 - swing * 0.05 + 0.12 * Math.sin(time * 0.31 + b.r * 50) + gz * 0.42 * Math.sin(time * 0.74 + b.r * 70));
+          if (gz > 0.003) c.scale(1 - 0.2 * gz, 1);
+          drawHead(c, b.hide, b.horn, lit, need);
+          if (part) {
+            c.globalAlpha = partA * led;
+            drawHead(c, b.hide, b.horn, true, need);
+          }
         }
       } else if (b.kind === 'wagon') {
         const t = see(L, p.x, 96, p.z, P1);
@@ -740,9 +788,11 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
   if (W.top > 0.003)
     for (let n = 0; n < count; n++) {
       const p = placed[order[n].i];
-      if (order[n].puff || !p.b.lead) continue;
+      if (order[n].puff) continue;
+      const led = ledBy(p.b);
+      if (led <= 0.003) continue;
       const t = see(L, p.x + Math.cos(p.a) * 32, 58, p.z + Math.sin(p.a) * 32, P1);
-      glow(c, t.x, t.y, 52 * S * t.w, '#FFE6AA', 0.28 * W.top);
+      glow(c, t.x, t.y, 52 * S * t.w, '#FFE6AA', Math.min(1, 0.28 * W.top * led));
     }
 
   // the dust that hangs over the herd, from above: it hides what is under it

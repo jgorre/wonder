@@ -83,15 +83,15 @@ Screen: Pull back: twelve tiny lit riders around a mile of cattle.
 
 **3.1**
 Words: They don't have to control every animal. Cattle are herd animals. The same few tend to take the lead, day after day, and the rest follow wherever those leaders go.
-Screen: The same overhead herd, no riders. A handful of animals at the front light up. They turn; the line behind them turns too.
+Screen: 2.6's picture: the riders' lights go out and the herd walks on alone. The camera comes down to its front, where five animals light up gold. They turn off the trail; the camera climbs and the herd's clock runs ahead ("day after day"), so the turn is seen to pass down the whole mile: every animal turns where the leaders turned.
 
 **3.2**
 Words: So the riders steer the leaders, hold the edges, and let the herd walk itself.
-Screen: The riders return. The point riders nudge the lit leaders to one side; the whole mile-long line bends after them, like a river finding a new course.
+Screen: Close on the lit leaders: the two point riders return, and one rides in on the lead steer's shoulder until the leaders give way. The camera climbs; the other riders are back on the herd's edges as it reaches them; the whole mile-long line bends after its leaders, like a river finding a new course.
 
 **3.3**
 Words: And the herd walks slowly, on purpose: ten to fifteen miles a day, for two or three months, grazing as it goes.
-Screen: Cattle drift forward, heads down, eating as they walk. Days flicker past over the moving herd.
+Screen: Close over the herd: it eases to a dawdle and spreads, heads going down to graze as it walks. Days pass calmly over it: the shadows lengthen, the land goes red and dark, and morning comes back.
 
 ---
 

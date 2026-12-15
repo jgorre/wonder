@@ -110,7 +110,8 @@ export interface Beast {
   r: number;
   /**
    * What a shot makes of it at this moment (a shot may set these every frame): how much of it
-   * is there, 0..1, and how much light is on it, 0..1 (a rider's pool of light).
+   * is there, 0..1, and how much light is on it, 0..1 (a rider's pool of light; on a steer, a
+   * leader's gold, coming on).
    */
   show: number;
   light: number;

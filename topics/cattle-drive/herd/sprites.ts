@@ -53,8 +53,10 @@ export const PHASES = 48;
 const COLS = 12;
 const PAD = 2;
 
-/** What a walking figure can be: a steer, a horse with its rider, a horse alone. */
-export type Kind = 'steer' | 'rider' | 'horse';
+/** What a walking figure can be: a steer, a horse with its rider, a horse alone; and a steer with its head down in the grass (only ever as a shadow). */
+export type Kind = 'steer' | 'rider' | 'horse' | 'grazer';
+/** How a grazing steer carries itself. */
+const GRAZING = { horn: 1.04, head: 0.94 };
 /** The two builds of steer the sheets hold: horn length and how the head is carried. */
 export const SIDE_VARIANTS = [
   { horn: 0.92, head: 0.03 },
@@ -64,6 +66,7 @@ const SIDE = {
   steer: { x: -56, y: -110, w: 152, h: 118, variants: SIDE_VARIANTS.length },
   rider: { x: -60, y: -142, w: 138, h: 150, variants: 1 },
   horse: { x: -60, y: -112, w: 138, h: 120, variants: 1 },
+  grazer: { x: -56, y: -110, w: 152, h: 118, variants: 1 },
 };
 
 interface Sheet {
@@ -95,10 +98,10 @@ function paintSheet(kind: Kind, q: number): Sheet {
     for (let p = 0; p < PHASES; p++) {
       const ox = (p % COLS) * cw + PAD - box.x * q;
       const oy = (v * (PHASES / COLS) + Math.floor(p / COLS)) * ch + PAD - box.y * q;
-      const pose = kind === 'steer' ? { phase: p / PHASES, ...SIDE_VARIANTS[v] } : { phase: p / PHASES };
+      const pose = kind === 'steer' ? { phase: p / PHASES, ...SIDE_VARIANTS[v] } : kind === 'grazer' ? { phase: p / PHASES, ...GRAZING } : { phase: p / PHASES };
       g.setTransform(q, 0, 0, q, ox, oy);
       g.fillStyle = CATTLE.silhouette;
-      if (kind === 'steer') steerSide(g, pose);
+      if (kind === 'steer' || kind === 'grazer') steerSide(g, pose);
       else riderSide(g, pose, kind === 'rider');
       if (r) {
         // the horns always catch a little light

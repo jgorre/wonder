@@ -1,0 +1,103 @@
+/**
+ * 3.2: so that is all the riders do. Close on the herd's front: the point riders come back
+ * beside the lit leaders, and one of them rides in on the lead steer's shoulder. It gives way,
+ * and the leaders behind it. The camera climbs slowly; the swing, flank and drag riders are on
+ * the herd's edges again; and the whole mile bends after its leaders, round the place they
+ * were turned, like a river finding a new course.
+ */
+import type { Frame } from '../../../../src/engine/canvas';
+import { ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
+import type { Beast } from '../../herd/herd';
+import { FRONT0, finish, theDrive, type Hand } from '../ch2/drive';
+import { carried, headLight, paintLead, standing, stepped, type Mount, type Nudge } from './lead';
+import { GOLD, early } from './s31';
+import { LAPSE2, T32 } from './when';
+
+const at = T32.at;
+const WITH = 0.4;
+
+/** The herd's front, close: the leaders, and the two riders either side of the first of them. */
+const NEAR = { back: 330, side: 40, S: 0.27 };
+/** All of it: both bends in the picture. */
+const ALL = { back: 6300, side: -560, S: 0.076 };
+/** The climb from the one to the other: when it starts, and when it is over. */
+const CLIMB: [number, number] = [at(0, 0.38), T32.seconds - 0.35];
+const climbAt = (t: number) => seg(t, CLIMB[0], CLIMB[1], early);
+
+/** The rider comes in on the lead steer's shoulder: when, and how long the move takes. */
+const PRESS = { at: at(0, 0.06), takes: 2.1 };
+/** The lead steer gives way to it; each of the leaders behind, a little after the one in front. */
+const YIELD = { at: at(0, 0.22), takes: 1.9, each: 0.32 };
+
+/** When a hand `back` behind the leaders comes into the picture as the camera climbs (seconds into the shot). */
+function seenAt(back: number): number {
+  for (let t = 0; t < T32.seconds; t += 0.05) {
+    const u = climbAt(t);
+    const S = Math.exp(lerp(Math.log(NEAR.S), Math.log(ALL.S), u));
+    if (800 - (back - lerp(NEAR.back, ALL.back, u) + (1 - WITH) * LAPSE2.gone(t)) * S > 70) return t;
+  }
+  return T32.seconds;
+}
+const arrives = new Map<Hand, number>();
+/** When each hand is there again: the point riders at once; the rest as the picture reaches their places. */
+const arrival = (h: Hand) => {
+  let when = arrives.get(h);
+  if (when === undefined) arrives.set(h, (when = h.role === 'point' ? 0.3 : seenAt(FRONT0 - h.beast.s0) + 0.15));
+  return when;
+};
+
+/** How far through a move, and how fast (a share of it a second). */
+const moved = (t: number, from: number, takes: number): [number, number] => {
+  const u = Math.min(1, Math.max(0, (t - from) / takes));
+  return [ease.sine(u), u > 0 && u < 1 ? ((Math.PI / 2) * Math.sin(Math.PI * u)) / takes : 0];
+};
+
+const nudged = new Map<Beast, Nudge>();
+const nudge = (b: Beast, s: number, off: number, [u, v]: [number, number]) => {
+  const n = nudged.get(b) ?? { s: 0, off: 0, vs: 0, voff: 0 };
+  n.s = s * u;
+  n.off = off * u;
+  n.vs = s * v;
+  n.voff = off * v;
+  nudged.set(b, n);
+};
+
+export function paint32(c: Ctx, f: Frame, m: Mount) {
+  const { t } = f;
+  const here = standing(f, m);
+  const d = theDrive();
+  const more = LAPSE2.gone(t);
+  // The riders turn the leaders back towards the sun. The point rider on the outside of that
+  // turn (below them in the picture) rides up onto the lead steer's shoulder and in on it; the
+  // one on the inside drops back and gives it room; and the leaders give way.
+  const press = moved(t, PRESS.at, PRESS.takes);
+  for (const h of d.hands) {
+    if (h.role !== 'point') continue;
+    if (h.side < 0) nudge(h.beast, 170, 62, press);
+    else nudge(h.beast, -110, 50, press);
+  }
+  d.leaders.forEach((b, i) => nudge(b, 0, 20 + 5 * (i % 3), moved(t, YIELD.at + i * YIELD.each, YIELD.takes)));
+
+  const up = climbAt(t);
+  const cast = (h: Hand): [number, number] => {
+    const from = arrival(h);
+    const show = seg(t, from, from + 0.9, ease.out);
+    return [show, show * (1 + 0.5 * Math.sin(Math.PI * seg(t, from, from + 1.6)) ** 2)];
+  };
+  const L = paintLead(c, f, {
+    at: here,
+    going: { time: here.time, trip: carried(2) + more, stroll: stepped(2) + LAPSE2.stepped(t), pace: 30, wide: 1 },
+    cam: {
+      s: here.front + carried(2) - lerp(NEAR.back, ALL.back, up) + WITH * more,
+      side: lerp(NEAR.side, ALL.side, up),
+      S: Math.exp(lerp(Math.log(NEAR.S), Math.log(ALL.S), up)),
+      py: 340,
+    },
+    cast,
+    gold: () => GOLD,
+    nudged,
+    follow: 0.25,
+  });
+  headLight(c, L, 1);
+  finish(c, f, L);
+}

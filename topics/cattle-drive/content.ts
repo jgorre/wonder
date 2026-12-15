@@ -109,17 +109,17 @@ export const content: TopicContent = {
         {
           id: "3.1",
           words: "They don't have to control every animal. Cattle are herd animals. The same few tend to take the lead, day after day, and the rest follow wherever those leaders go.",
-          screen: "The same overhead herd, no riders. A handful of animals at the front light up. They turn; the line behind them turns too.",
+          screen: "2.6's picture: the riders' lights go out and the herd walks on alone. The camera comes down to its front, where five animals light up gold. They turn off the trail; the camera climbs and the herd's clock runs ahead (\"day after day\"), so the turn is seen to pass down the whole mile: every animal turns where the leaders turned.",
         },
         {
           id: "3.2",
           words: "So the riders steer the leaders, hold the edges, and let the herd walk itself.",
-          screen: "The riders return. The point riders nudge the lit leaders to one side; the whole mile-long line bends after them, like a river finding a new course.",
+          screen: "Close on the lit leaders: the two point riders return, and one rides in on the lead steer's shoulder until the leaders give way. The camera climbs; the other riders are back on the herd's edges as it reaches them; the whole mile-long line bends after its leaders, like a river finding a new course.",
         },
         {
           id: "3.3",
           words: "And the herd walks slowly, on purpose: ten to fifteen miles a day, for two or three months, grazing as it goes.",
-          screen: "Cattle drift forward, heads down, eating as they walk. Days flicker past over the moving herd.",
+          screen: "Close over the herd: it eases to a dawdle and spreads, heads going down to graze as it walks. Days pass calmly over it: the shadows lengthen, the land goes red and dark, and morning comes back.",
         },
       ],
     },

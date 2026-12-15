@@ -4,6 +4,7 @@ import { content } from './content';
 import manifest from './voice/manifest.json';
 import { ch1 } from './scenes/ch1';
 import { ch2 } from './scenes/ch2';
+import { ch3 } from './scenes/ch3';
 import { scenes as blank } from './scenes/skeleton';
 
 /** The narrator's clips (Kokoro scratch voice, made by `npm run voice`). */
@@ -11,12 +12,12 @@ const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?
 
 /**
  * cattle-drive, in production (flow step 6) in the "Long shadows" look (look.ts, concepts/).
- * Chapters 1 and 2 are built (scenes/ch1.ts, scenes/ch2.ts) on the topic's herd system (herd/).
- * Every later shot is still the blank skeleton: an empty dark canvas with its captions and
- * voice. The ending card (5.6) is the engine's.
+ * Chapters 1 to 3 are built (scenes/ch1.ts, scenes/ch2.ts, scenes/ch3.ts) on the topic's herd
+ * system (herd/). Every later shot is still the blank skeleton: an empty dark canvas with its
+ * captions and voice. The ending card (5.6) is the engine's.
  */
 export const topic: Topic = {
   content,
-  scenes: { ...blank, ...ch1, ...ch2 },
+  scenes: { ...blank, ...ch1, ...ch2, ...ch3 },
   voice: clipsOf(manifest, clips),
 };

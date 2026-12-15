@@ -27,7 +27,7 @@ import { TRAIL_SUN } from '../ch1/s17';
 export const MILE = 14000;
 const HALF = 250;
 /** Where the leaders are on the trail when the film's clock is at zero. */
-const FRONT0 = 24000;
+export const FRONT0 = 24000;
 
 export type Role = 'point' | 'swing' | 'flank' | 'drag' | 'boss' | 'cook' | 'wrangler';
 export interface Hand {
@@ -72,9 +72,10 @@ function build(): Drive {
     // it bunches and thins along its length, as a river widens and narrows
     swell: (u) => 0.84 + 0.26 * Math.sin(u * 17 + 0.6) + 0.1 * Math.sin(u * 41 + 2),
   });
-  const leaders = cattle.beasts.filter((b) => b.lead);
+  // the few at the very front: the one out ahead, and the four at the head of the rest
+  const leaders = [...cattle.beasts].sort((a, b) => b.s0 - a.s0).slice(0, 5);
   // (nobody has been shown who leads yet)
-  leaders.forEach((b) => (b.lead = false));
+  cattle.beasts.forEach((b) => (b.lead = false));
   const rand = prng(33);
   const hands: Omit<Hand, 'index'>[] = [];
   const beside = (role: Role, back: number, side: 1 | -1, out: number, coat: number) => {
@@ -183,8 +184,10 @@ const dustAt = (d: number) => (d < 0 ? 0 : d <= MILE ? 0.02 + 0.98 * (d / MILE) 
 const billows: Billow[] = [];
 /** The dust at this moment: billows that hang where the herd made them, each swelling and stirring a little. */
 function dust(time: number, amount: number, S: number): Billow[] {
-  const { trail } = theDrive();
-  const front = FRONT0 + PACE * time;
+  return dustOver(theDrive().trail, FRONT0 + PACE * time, time, amount, S);
+}
+/** The same dust, for a herd whose leaders are `front` along some course of its own (Chapter 3). */
+export function dustOver(trail: Trail, front: number, time: number, amount: number, S: number): Billow[] {
   // (from very high a billow is a few pixels across: half as many are drawn, each larger and thicker)
   const few = S < 0.14;
   let n = 0;
@@ -322,8 +325,14 @@ function rehearsal(): (() => void)[] {
     list.push(at(0, [0, 0]));
     for (let i = 0; i < all; i += 25) list.push(at(0, [i, i + 25]));
     for (let t = 30; t < 330; t += 30) list.push(at(t));
+    list.push(...later);
   });
   return list;
+}
+const later: (() => void)[] = [];
+/** More to rehearse once the drive itself has been: the later chapters' own views of this herd. Call it as the film loads. */
+export function rehearseAlso(...more: (() => void)[]) {
+  later.push(...more);
 }
 /** Finish the rehearsal now. */
 export function rehearseDrive() {
