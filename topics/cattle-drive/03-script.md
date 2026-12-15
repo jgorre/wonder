@@ -27,8 +27,8 @@ Words: Guess.
 Screen: A slider from $1 to $100. The viewer drags and locks in. Reveal: **$40 or more.** A marker shows where their guess landed. Moves on by itself after the reveal.
 
 **1.5**
-Words: In Chicago, it could sell for $40 or more. Twenty times as much.
-Say: [short pause] In Chicago, it could sell for forty dollars or more. Twenty times as much.
+Words: In Chicago, it could sell for $40 or more. Twenty times as much as it sells for in Texas.
+Say: [short pause] In Chicago, it could sell for forty dollars or more. Twenty times as much as it sells for in Texas.
 Screen: The $2 tag swells to $40.
 
 **1.6**
@@ -36,8 +36,8 @@ Words: But first, it has to reach that railroad in Kansas. Getting the herd ther
 Screen: A dotted path draws itself from Texas to the end of the track. The herd appears at its start.
 
 **1.7**
-Words: Twelve riders, 3,000 animals, and 800 miles with no fences. Let's see how a cattle drive actually worked.
-Say: Twelve riders, three thousand animals, and eight hundred miles with no fences. Let's see how a cattle drive actually worked.
+Words: So: twelve riders, 3,000 animals, and 800 miles of open country. Let's see how a cattle drive actually worked.
+Say: So: twelve riders, three thousand animals, and eight hundred miles of open country. Let's see how a cattle drive actually worked.
 Screen: Rise straight up above the herd until it becomes a shape on the land.
 
 ---

@@ -102,10 +102,10 @@
       },
       {
         "file": "1.5-2.mp3",
-        "said": "Twenty times as much.",
-        "seconds": 1.576,
-        "bytes": 9792,
-        "sha": "6bda9692ad99472c"
+        "said": "Twenty times as much as it sells for in Texas.",
+        "seconds": 2.917,
+        "bytes": 17856,
+        "sha": "fd7486c3554b353e"
       }
     ],
     "1.6": [
@@ -127,10 +127,10 @@
     "1.7": [
       {
         "file": "1.7-1.mp3",
-        "said": "Twelve riders, three thousand animals, and eight hundred miles with no fences.",
-        "seconds": 5.11,
-        "bytes": 30960,
-        "sha": "f5ee37453daa53d2"
+        "said": "So: twelve riders, three thousand animals, and eight hundred miles of open country.",
+        "seconds": 5.605,
+        "bytes": 33984,
+        "sha": "b517b9fbc776085d"
       },
       {
         "file": "1.7-2.mp3",

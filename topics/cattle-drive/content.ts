@@ -40,8 +40,8 @@ export const content: TopicContent = {
         },
         {
           id: "1.5",
-          words: "In Chicago, it could sell for $40 or more. Twenty times as much.",
-          say: "[short pause] In Chicago, it could sell for forty dollars or more. Twenty times as much.",
+          words: "In Chicago, it could sell for $40 or more. Twenty times as much as it sells for in Texas.",
+          say: "[short pause] In Chicago, it could sell for forty dollars or more. Twenty times as much as it sells for in Texas.",
           screen: "The $2 tag swells to $40.",
         },
         {
@@ -51,8 +51,8 @@ export const content: TopicContent = {
         },
         {
           id: "1.7",
-          words: "Twelve riders, 3,000 animals, and 800 miles with no fences. Let's see how a cattle drive actually worked.",
-          say: "Twelve riders, three thousand animals, and eight hundred miles with no fences. Let's see how a cattle drive actually worked.",
+          words: "So: twelve riders, 3,000 animals, and 800 miles of open country. Let's see how a cattle drive actually worked.",
+          say: "So: twelve riders, three thousand animals, and eight hundred miles of open country. Let's see how a cattle drive actually worked.",
           screen: "Rise straight up above the herd until it becomes a shape on the land.",
         },
       ],
