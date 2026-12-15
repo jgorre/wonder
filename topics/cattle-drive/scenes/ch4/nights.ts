@@ -14,7 +14,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { TAU, clamp, ease, lerp, prng, seg, type Ctx } from '../../../../src/engine/draw';
 import { finish } from '../../herd/render';
 import type { Placed } from '../../herd/herd';
-import { BED, LONG, RUN, bedded, inMill, milling, paintNight, speedOf, type Mill } from './night';
+import { BED, LONG, RUN, bedded, inMill, milling, paintNight, type Mill } from './night';
 import { T45, T46, T47, T48 } from './when';
 
 const smooth = (u: number) => {
@@ -45,7 +45,7 @@ export function paint45(c: Ctx, f: Frame) {
   const t = f.life;
   const u = seg(f.t, 0, T45.seconds, ease.sine);
   const placed = bedded(t, 0, -1, (i, p) => guard(i, p, t));
-  const L = paintNight(c, f, { cam: { x: 0, z: -30, S: log(0.3, 0.34, u) }, placed, going: () => 0, time: t });
+  const L = paintNight(c, f, { cam: { x: 0, z: -30, S: log(0.3, 0.34, u) }, placed, camp: true, time: t });
   finish(c, f, L);
 }
 
@@ -54,6 +54,10 @@ const FLASH1 = T46.at(0, 0) - 0.1;
 const RUNS = FLASH1 + 1.0;
 const FLASH2 = RUNS + 1.9;
 const pulse = (x: number) => (x < 0 ? 0 : x < 0.05 ? x / 0.05 : Math.exp(-(x - 0.05) / 0.27));
+/** Lightning a long way off: the whole sky brightens a little, and lets go slowly. One at a time, seconds apart. */
+const far = (x: number, a: number) => (x < 0 ? 0 : a * (x < 0.12 ? x / 0.12 : Math.exp(-(x - 0.12) / 0.5)));
+/** How much of the moon the storm leaves. */
+const STORM = 0.5;
 /** How far the camera has gone with the herd: it starts after it, gently, and then keeps its pace. */
 const follows = (x: number) => (x <= 0 ? 0 : RUN * 0.96 * (x - 1.9 * (1 - Math.exp(-x / 1.9))));
 /** Where 4.5 leaves the guard: 4.6 takes them up from there. */
@@ -94,13 +98,15 @@ export function paint46(c: Ctx, f: Frame) {
       d[3] = 0.1 * reached;
     }
   DUST.length = n;
-  const flash = Math.max(pulse(t - FLASH1), 0.9 * pulse(t - FLASH2));
+  const flash = Math.max(pulse(t - FLASH1), 0.9 * pulse(t - FLASH2), far(t - FLASH2 - 3.4, 0.16));
   const L = paintNight(c, f, {
     cam: { x: gone, z: -30, S: lerp(0.34, 0.31, smooth(since / 6)) },
     placed,
-    going: speedOf,
     flash,
+    // cloud comes over the moon as the shot opens: it is darkest just before the thunder
+    moon: 1 - (1 - STORM) * smooth(t / (FLASH1 - 0.15)),
     dust: DUST,
+    camp: true,
     time: t,
   });
   finish(c, f, L);
@@ -177,7 +183,15 @@ export function paint47(c: Ctx, f: Frame) {
   const clock = f.life;
   const { wound, pace } = millAt(clock);
   const { placed, mill } = milling(wound, pace, wound + RUN * TURNED, clock, riders(clock, wound, pace));
-  const L = paintNight(c, f, { cam: cam47(clock, wound), placed, going: speedOf, gold: 1, dust: dustOf(wound, mill.rim, 1), time: clock });
+  const L = paintNight(c, f, {
+    cam: cam47(clock, wound),
+    placed,
+    gold: 1,
+    moon: STORM,
+    flash: Math.max(far(clock - 2.6, 0.18), far(clock - 8.3, 0.13)),
+    dust: dustOf(wound, mill.rim, 1),
+    time: clock,
+  });
   finish(c, f, L);
 }
 
@@ -193,8 +207,10 @@ export function paint48(c: Ctx, f: Frame) {
   const L = paintNight(c, f, {
     cam: { x: lerp(from.x, 0, u), z: lerp(from.z, mill.rim * 0.9, u), S: lerp(log(from.S, 0.3, u), 0.38, near) },
     placed,
-    going: speedOf,
     gold: 1,
+    // the storm goes over: as the herd comes to a stand the moon comes out again
+    moon: STORM + (1 - STORM) * seg(clock, STOPS - 2.5, STOPS + 6.5, ease.sine),
+    flash: far(f.life - 2.2, 0.1),
     dust: dustOf(wound, mill.rim, settle),
     time: clock,
   });

@@ -38,77 +38,193 @@ interface Tile {
   q: number;
   pattern: CanvasPattern | null;
 }
-let tiles: { streaks: Tile; foam: Tile; glints: Tile } | null = null;
+let tiles: { body: Tile; waves: Tile; foam: Tile; glints: Tile } | null = null;
 
 /** Draw something at (x, y) on a tile of `size`, and again wherever it crosses the tile's edge. */
 const wrapped = (size: number, x: number, y: number, rx: number, ry: number, draw: (x: number, y: number) => void) => {
   for (const ox of [0, x < rx ? size : x > size - rx ? -size : null]) for (const oy of [0, y < ry ? size : y > size - ry ? -size : null]) if (ox !== null && oy !== null) draw(x + ox, y + oy);
 };
 
+/*
+ * On every tile the water runs down it (+y). Nothing on them is a straight stripe: seen still,
+ * straight stripes down a brown field are cloth (if they are soft) or rain (if they are fine).
+ * What says water is that its lines bend: the current is drawn as the water goes, in fine pale
+ * lines that swing round eddies, part and come together, and are never parallel for long.
+ * Ripples lie across them, each a sliver bowed downstream with its dark trough behind it.
+ */
 function make(): NonNullable<typeof tiles> {
-  // the body of the water: long soft streaks drawn out by the current, lighter and darker brown
-  const streaks: Tile = { cv: null!, size: 1280, q: 0.4, pattern: null };
+  // the body of the water: mud turning over. Broad soft patches, lighter and darker
+  const body: Tile = { cv: null!, size: 1280, q: 0.4, pattern: null };
   {
-    const [cv, g] = offscreen(streaks.size * streaks.q, streaks.size * streaks.q);
-    g.scale(streaks.q, streaks.q);
+    const [cv, g] = offscreen(body.size * body.q, body.size * body.q);
+    g.scale(body.q, body.q);
     const rand = prng(61);
-    for (let i = 0; i < 230; i++) {
-      const x = rand() * streaks.size;
-      const y = rand() * streaks.size;
-      const ry = 120 + rand() * 300;
-      const rx = 16 + rand() * 54;
-      const pale = rand() < 0.5;
-      const a = 0.07 + rand() * 0.13;
-      const lean = (rand() - 0.5) * 0.16;
-      wrapped(streaks.size, x, y, rx + 60, ry, (px, py) => {
+    for (let i = 0; i < 150; i++) {
+      const x = rand() * body.size;
+      const y = rand() * body.size;
+      const rx = 40 + rand() * 80;
+      const ry = rx * (1.1 + rand() * 0.9);
+      const pale = rand() < 0.45;
+      const a = 0.06 + rand() * 0.1;
+      const lean = (rand() - 0.5) * 0.5;
+      wrapped(body.size, x, y, rx + 60, ry + 20, (px, py) => {
         g.save();
         g.translate(px, py);
         g.rotate(lean);
         g.scale(rx / 100, ry / 100);
         const rg = g.createRadialGradient(0, 0, 0, 0, 0, 100);
-        const rgb = pale ? '236,178,112' : '58,24,22';
+        const rgb = pale ? '222,150,98' : '50,18,22';
         rg.addColorStop(0, `rgba(${rgb},${a})`);
-        rg.addColorStop(0.6, `rgba(${rgb},${a * 0.4})`);
+        rg.addColorStop(0.6, `rgba(${rgb},${a * 0.45})`);
         rg.addColorStop(1, `rgba(${rgb},0)`);
         g.fillStyle = rg;
         g.fillRect(-100, -100, 200, 200);
         g.restore();
       });
     }
-    streaks.cv = cv;
+    body.cv = cv;
   }
-  // what rides on it: lines of foam pulled long, and flecks
+  // its surface: the current drawn as it goes, in fine pale lines that follow the water round its eddies
+  const waves: Tile = { cv: null!, size: 1536, q: 0.6, pattern: null };
+  {
+    const size = waves.size;
+    const [cv, g] = offscreen(size * waves.q, size * waves.q);
+    g.scale(waves.q, waves.q);
+    const rand = prng(63);
+    // the water's way at each place: straight down the tile, and turned aside by eddies of several sizes (which repeat with the tile)
+    const K = TAU / size;
+    const modes: [number, number, number, number][] = [];
+    for (let i = 0; i < 16; i++) {
+      const kx = Math.round((rand() * 2 - 1) * 5);
+      const ky = Math.round((rand() * 2 - 1) * 3.4);
+      if (!kx) continue;
+      // (a stream function: what it adds to the flow is its slope, turned a quarter turn)
+      const size0 = Math.hypot(kx, ky);
+      modes.push([kx * K, ky * K, rand() * TAU, (0.5 + rand() * 0.7) / size0 ** 0.35 / K / size0 / 3.2]);
+    }
+    const flow = (x: number, y: number): [number, number] => {
+      let vx = 0;
+      let vy = 1;
+      for (const [kx, ky, at, a] of modes) {
+        const c = a * Math.cos(kx * x + ky * y + at);
+        vx += c * ky;
+        vy -= c * kx;
+      }
+      return [vx, vy];
+    };
+    /** A line drawn along the water from a place, thickest in its middle and pointed at each end. */
+    const pts: [number, number][] = [];
+    const thread = (x0: number, y0: number, steps: number, wide: number) => {
+      pts.length = 0;
+      let x = x0;
+      let y = y0;
+      for (let i = 0; i <= steps; i++) {
+        pts.push([x, y]);
+        const [vx, vy] = flow(x, y);
+        const v = Math.hypot(vx, vy) || 1;
+        // (two half steps: the line keeps to the water round a tight turn)
+        const [wx, wy] = flow(x + (vx / v) * 5, y + (vy / v) * 5);
+        const w = Math.hypot(wx, wy) || 1;
+        x += (wx / w) * 10;
+        y += (wy / w) * 10;
+      }
+      let x1 = Infinity;
+      let x2 = -Infinity;
+      let y1 = Infinity;
+      let y2 = -Infinity;
+      for (const [px, py] of pts) {
+        x1 = Math.min(x1, px);
+        x2 = Math.max(x2, px);
+        y1 = Math.min(y1, py);
+        y2 = Math.max(y2, py);
+      }
+      for (let ox = -Math.floor(x2 / size) * size; x1 + ox < size; ox += size)
+        for (let oy = -Math.floor(y2 / size) * size; y1 + oy < size; oy += size) {
+          g.beginPath();
+          for (let pass = 0; pass < 2; pass++)
+            for (let k = 0; k <= steps; k++) {
+              const i = pass ? steps - k : k;
+              const a = pts[Math.max(0, i - 1)];
+              const b = pts[Math.min(steps, i + 1)];
+              const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+              const w = (wide / 2) * Math.sin((Math.PI * i) / steps) ** 0.7 * (pass ? -1 : 1);
+              const px = pts[i][0] + ox - ((b[1] - a[1]) / l) * w;
+              const py = pts[i][1] + oy + ((b[0] - a[0]) / l) * w;
+              if (!pass && !k) g.moveTo(px, py);
+              else g.lineTo(px, py);
+            }
+          g.closePath();
+          g.fill();
+        }
+    };
+    for (let i = 0; i < 300; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const steps = 8 + Math.round(rand() ** 1.7 * 46);
+      const dark = rand() < 0.3;
+      const a = dark ? 0.1 + rand() * 0.14 : 0.12 + rand() ** 1.6 * 0.4;
+      g.fillStyle = dark ? `rgba(44,14,20,${a})` : `rgba(255,228,190,${a})`;
+      thread(x, y, steps, dark ? 3 + rand() * 6 : 1.3 + rand() ** 2 * 4.2);
+    }
+    // foam, gathered along the same lines
+    for (let i = 0; i < 46; i++) {
+      let x = rand() * size;
+      let y = rand() * size;
+      const n = 5 + Math.round(rand() * 16);
+      const a = 0.16 + rand() * 0.26;
+      g.fillStyle = `rgba(255,238,210,${a})`;
+      for (let k = 0; k < n; k++) {
+        const [vx, vy] = flow(x, y);
+        const v = Math.hypot(vx, vy) || 1;
+        x += (vx / v) * (5 + rand() * 9);
+        y += (vy / v) * (5 + rand() * 9);
+        const r = 1 + rand() ** 2 * 3.4;
+        const bx = x + (rand() - 0.5) * 9;
+        const by = y + (rand() - 0.5) * 9;
+        wrapped(size, ((bx % size) + size) % size, ((by % size) + size) % size, 6, 6, (px, py) => {
+          g.beginPath();
+          g.ellipse(px, py, r, r, 0, 0, TAU);
+          g.fill();
+        });
+      }
+    }
+    waves.cv = cv;
+  }
+  // what rides on it: ripples lying across the current, each a sliver of light bowed downstream, and flecks
   const foam: Tile = { cv: null!, size: 896, q: 0.75, pattern: null };
   {
     const [cv, g] = offscreen(foam.size * foam.q, foam.size * foam.q);
     g.scale(foam.q, foam.q);
     const rand = prng(67);
-    g.lineCap = 'round';
-    for (let i = 0; i < 46; i++) {
+    const crescent = (x: number, y: number, w: number, bow: number, thick: number, lean: number) => {
+      g.beginPath();
+      g.moveTo(x - w / 2, y - lean * w * 0.5);
+      g.quadraticCurveTo(x, y + bow * 2 + thick, x + w / 2, y + lean * w * 0.5);
+      g.quadraticCurveTo(x, y + bow * 2 - thick, x - w / 2, y - lean * w * 0.5);
+      g.fill();
+    };
+    for (let i = 0; i < 44; i++) {
       const x = rand() * foam.size;
       const y = rand() * foam.size;
-      const l = 60 + rand() ** 2 * 260;
-      const w = 1.6 + rand() * 3.4;
-      const a = 0.05 + rand() * 0.13;
-      const bend = (rand() - 0.5) * 26;
-      wrapped(foam.size, x, y, 40, l, (px, py) => {
-        g.strokeStyle = `rgba(255,232,196,${a})`;
-        g.lineWidth = w;
-        g.beginPath();
-        g.moveTo(px, py - l / 2);
-        g.quadraticCurveTo(px + bend, py, px + bend * 0.3, py + l / 2);
-        g.stroke();
+      const w = 18 + rand() ** 1.5 * 50;
+      const a = 0.12 + rand() * 0.2;
+      const lean = (rand() - 0.5) * 0.9;
+      wrapped(foam.size, x, y, w, 30, (px, py) => {
+        g.fillStyle = `rgba(44,14,20,${a * 0.55})`;
+        crescent(px, py - 5, w * 0.9, w * 0.09, 2.6, lean);
+        g.fillStyle = `rgba(255,228,190,${a})`;
+        crescent(px, py, w, w * 0.09, 1.7, lean);
       });
     }
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 130; i++) {
       const x = rand() * foam.size;
       const y = rand() * foam.size;
-      const r = 1.4 + rand() * 3;
-      const a = 0.1 + rand() * 0.22;
-      wrapped(foam.size, x, y, 8, 12, (px, py) => {
-        g.fillStyle = `rgba(255,236,204,${a})`;
+      const r = 1 + rand() ** 2 * 2.8;
+      const a = 0.14 + rand() * 0.3;
+      wrapped(foam.size, x, y, 8, 8, (px, py) => {
+        g.fillStyle = `rgba(255,240,214,${a})`;
         g.beginPath();
-        g.ellipse(px, py, r, r * (1.4 + rand()), 0, 0, TAU);
+        g.ellipse(px, py, r, r * 1.5, 0, 0, TAU);
         g.fill();
       });
     }
@@ -139,7 +255,7 @@ function make(): NonNullable<typeof tiles> {
     }
     glints.cv = cv;
   }
-  return { streaks, foam, glints };
+  return { body, waves, foam, glints };
 }
 
 /** Lay a tile over whatever is clipped, where the camera has the land: carried `gone` further down the river. */
@@ -178,6 +294,105 @@ function wake(): HTMLCanvasElement {
     }
   wakePic = cv;
   return cv;
+}
+
+/** A dead tree in the water, from above: its trunk along x, about (0, 0). */
+function tree(c: Ctx, len: number) {
+  c.strokeStyle = '#2c121c';
+  c.lineWidth = 15;
+  c.beginPath();
+  c.moveTo(-len / 2, 0);
+  c.lineTo(len / 2, 0);
+  c.stroke();
+  c.lineWidth = 7;
+  c.beginPath();
+  for (const [at, reach, lean] of [
+    [0.2, 44, 0.9],
+    [0.42, 60, -1.0],
+    [0.34, 36, 1.2],
+    [-0.5, 30, 2.2],
+    [-0.5, 26, -2.4],
+  ]) {
+    c.moveTo(at * len, 0);
+    c.lineTo(at * len + Math.cos(lean) * reach, Math.sin(lean) * reach);
+  }
+  c.stroke();
+}
+
+/**
+ * Trees the flood has left aground in the shallows. They stay where they are and the river
+ * goes by them, which is what shows how fast it is going: the water piles against each one,
+ * and tears away behind it in a long V of foam. Where: which bank, how far out from it, how
+ * far up the river (z); how long, and how it lies.
+ */
+const SNAGS: { east: boolean; out: number; z: number; len: number; turn: number }[] = [
+  { east: false, out: 250, z: 610, len: 170, turn: 0.5 },
+  { east: true, out: 215, z: 870, len: 200, turn: -0.4 },
+  { east: true, out: 300, z: -1130, len: 150, turn: 0.3 },
+  { east: false, out: 235, z: -1420, len: 180, turn: -0.55 },
+  { east: false, out: 280, z: 1750, len: 190, turn: 0.2 },
+  { east: true, out: 230, z: 2350, len: 160, turn: 0.6 },
+  { east: false, out: 255, z: -2600, len: 200, turn: 0.35 },
+  { east: true, out: 265, z: -3300, len: 170, turn: -0.3 },
+];
+const hash = (n: number) => {
+  const v = Math.sin(n * 127.1) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** What the river does round something that stands in it (or goes slower than it): drawn about the thing, in the river's own units, the water going by towards +y at `past` units a second. */
+function torn(c: Ctx, half: number, past: number, time: number, seed: number) {
+  const long = past * 1.5;
+  if (long < 40) return;
+  const strong = clamp(past / 220);
+  // the slick behind it, where the water is torn smooth
+  const slick = c.createLinearGradient(0, 0, 0, long * 0.8);
+  slick.addColorStop(0, `rgba(44,14,20,${0.3 * strong})`);
+  slick.addColorStop(1, 'rgba(44,14,20,0)');
+  c.fillStyle = slick;
+  c.beginPath();
+  c.moveTo(-half * 0.8, 0);
+  c.lineTo(half * 0.8, 0);
+  c.lineTo(half * 1.1, long * 0.8);
+  c.lineTo(-half * 1.1, long * 0.8);
+  c.closePath();
+  c.fill();
+  // the V of foam off its two ends, shaking a little
+  for (const side of [-1, 1]) {
+    const shake = 5 * Math.sin(time * 2.3 + seed + side);
+    const grad = c.createLinearGradient(0, 0, 0, long);
+    grad.addColorStop(0, `rgba(255,238,208,${0.62 * strong})`);
+    grad.addColorStop(0.45, `rgba(255,234,200,${0.26 * strong})`);
+    grad.addColorStop(1, 'rgba(255,234,200,0)');
+    c.strokeStyle = grad;
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(side * half, -4);
+    c.quadraticCurveTo(side * (half + long * 0.02) + shake, long * 0.5, side * (half + long * 0.13), long);
+    c.stroke();
+    c.lineWidth = 11;
+    c.globalAlpha = 0.4;
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+  // the water piled against its upstream side
+  c.strokeStyle = `rgba(255,240,214,${(0.5 + 0.12 * Math.sin(time * 5.1 + seed)) * strong})`;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(-half - 6, 2);
+  c.quadraticCurveTo(0, -22, half + 6, 2);
+  c.stroke();
+  // and the froth it throws off, going away down the river
+  for (let k = 0; k < 11; k++) {
+    const u = (time * (0.34 + 0.1 * hash(seed + k)) + hash(seed + k * 7.3)) % 1;
+    const y = u * long * 0.95;
+    const x = (hash(seed + k * 3.1) * 2 - 1) * (half * 0.85 + u * long * 0.08) + 5 * Math.sin(time * 3 + k);
+    const r = 2.6 + 3.6 * hash(seed + k * 5.7);
+    c.fillStyle = `rgba(255,238,208,${0.6 * strong * (1 - u) * Math.min(1, u * 9)})`;
+    c.beginPath();
+    c.ellipse(x, y, r, r * 1.5, 0, 0, TAU);
+    c.fill();
+  }
 }
 
 // ------------------------------------------------------------------ one frame of it
@@ -275,9 +490,9 @@ export function paintRiver(c: Ctx, L: Lens, o: RiverFrame) {
   c.closePath();
   c.clip();
   const body = c.createLinearGradient(0, 0, 0, 900);
-  body.addColorStop(0, '#b97f48');
-  body.addColorStop(0.42, '#96603a');
-  body.addColorStop(1, '#623626');
+  body.addColorStop(0, '#a9643f');
+  body.addColorStop(0.42, '#84462f');
+  body.addColorStop(1, '#562a26');
   c.fillStyle = body;
   c.fillRect(0, 0, 1600, 900);
   // deep in the middle: the channel is darker than the shallows
@@ -292,8 +507,9 @@ export function paintRiver(c: Ctx, L: Lens, o: RiverFrame) {
   c.fillRect(0, 0, 1600, 900);
   // the current: three things going by at their own speeds
   const sun = o.sun ?? 1;
-  lay(c, L, tiles.streaks, FLOW * 0.8 * o.time, 1);
-  lay(c, L, tiles.foam, FLOW * o.time, 0.62);
+  lay(c, L, tiles.body, FLOW * 0.7 * o.time, 1);
+  lay(c, L, tiles.waves, FLOW * 0.9 * o.time, 1);
+  lay(c, L, tiles.foam, FLOW * 1.06 * o.time, 0.8);
   c.globalCompositeOperation = 'lighter';
   lay(c, L, tiles.glints, FLOW * 0.92 * o.time, 0.5 * sun);
   lay(c, L, tiles.glints, FLOW * 1.12 * o.time + 300, 0.3 * sun);
@@ -313,41 +529,30 @@ export function paintRiver(c: Ctx, L: Lens, o: RiverFrame) {
     c.lineWidth = Math.max(1, 7 * S);
     c.stroke();
   }
-  // trees going down on the flood
-  for (const d of o.drift ? DRIFT : []) {
-    const z = top - ((((top - d.z0 + FLOW * o.time) % DRIFT_SPAN) + DRIFT_SPAN) % DRIFT_SPAN) + 400;
-    if (z < bottom - 300) continue;
-    const s = see(L, lerp(west(z), east(z), d.u), 0, z, P);
+  // trees aground in the shallows, and the river tearing past them
+  SNAGS.forEach((g, i) => {
+    if (g.z > top + 200 || g.z < bottom - 700) return;
+    const s = see(L, g.east ? east(g.z) - g.out : west(g.z) + g.out, 0, g.z, P);
     c.save();
     c.translate(s.x, s.y);
-    c.rotate(d.turn + d.spin * o.time);
     c.scale(S, S);
-    c.strokeStyle = '#2c121c';
-    c.lineWidth = 15;
-    c.beginPath();
-    c.moveTo(-d.len / 2, 0);
-    c.lineTo(d.len / 2, 0);
-    c.stroke();
-    c.lineWidth = 7;
-    c.beginPath();
-    for (const [at, reach, lean] of [
-      [0.2, 44, 0.9],
-      [0.42, 60, -1.0],
-      [0.34, 36, 1.2],
-      [-0.5, 30, 2.2],
-      [-0.5, 26, -2.4],
-    ]) {
-      c.moveTo(at * d.len, 0);
-      c.lineTo(at * d.len + Math.cos(lean) * reach, Math.sin(lean) * reach);
-    }
-    c.stroke();
-    // (the water piles a little against it)
-    c.strokeStyle = 'rgba(255,236,204,0.4)';
-    c.lineWidth = 4;
-    c.beginPath();
-    c.moveTo(-d.len / 2, -11);
-    c.lineTo(d.len / 2, -11);
-    c.stroke();
+    torn(c, (g.len / 2) * Math.abs(Math.cos(g.turn)) + 14, FLOW, o.time, i * 17.3);
+    c.rotate(g.turn);
+    tree(c, g.len);
+    c.restore();
+  });
+  // trees going down on the flood (a little slower than the water, which parts round them)
+  for (const d of o.drift ? DRIFT : []) {
+    const z = top - ((((top - d.z0 + FLOW * 0.8 * o.time) % DRIFT_SPAN) + DRIFT_SPAN) % DRIFT_SPAN) + 400;
+    if (z < bottom - 300) continue;
+    const s = see(L, lerp(west(z), east(z), d.u), 0, z, P);
+    const turn = d.turn + d.spin * o.time;
+    c.save();
+    c.translate(s.x, s.y);
+    c.scale(S, S);
+    torn(c, (d.len / 2) * Math.abs(Math.cos(turn)) + 10, FLOW * 0.2, o.time, d.z0);
+    c.rotate(turn);
+    tree(c, d.len);
     c.restore();
   }
   // rings where something went under

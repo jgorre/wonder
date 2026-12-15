@@ -57,10 +57,11 @@ const PAD = 2;
 export type Kind = 'steer' | 'rider' | 'horse' | 'grazer' | 'runner' | 'racer' | 'saddled';
 /** How a grazing steer carries itself. */
 const GRAZING = { horn: 1.04, head: 0.94 };
-/** The two builds of steer the sheets hold: horn length and how the head is carried. */
+/** The builds of steer the sheets hold: horn length and how the head is carried. The first two are longhorns; the third is the hornless beef animal of today (Chapter 5's last shot). */
 export const SIDE_VARIANTS = [
   { horn: 0.92, head: 0.03 },
   { horn: 1.2, head: 0.15 },
+  { horn: 0, head: 0.2 },
 ];
 const SIDE = {
   steer: { x: -56, y: -110, w: 152, h: 118, variants: SIDE_VARIANTS.length },
@@ -288,7 +289,7 @@ export function drawSteerFar(c: Ctx, hide: number, horn: number, toSun: number, 
   const b = turnOf(toSun);
   // (from this high, one horn is as long as another: each hide keeps one length)
   void horn;
-  const hb = hide % HORNS.length;
+  const hb = hide % 3;
   put(
     c,
     pic(
@@ -324,9 +325,9 @@ export function drawSteerFar(c: Ctx, hide: number, horn: number, toSun: number, 
 }
 
 /** Horn lengths the pictures are kept for. */
-const HORNS = [0.86, 1.02, 1.2];
+const HORNS = [0.86, 1.02, 1.2, 0];
 /** A steer's neck, head and horns from above, about the neck's own origin. */
-const hornOf = (horn: number) => Math.max(0, Math.min(2, Math.round((horn - 0.86) / 0.17)));
+const hornOf = (horn: number) => (horn < 0.4 ? 3 : Math.max(0, Math.min(2, Math.round((horn - 0.86) / 0.17))));
 export function drawHead(c: Ctx, hide: number, horn: number, lit: boolean, need: number) {
   const hb = hornOf(horn);
   const H = HIDES[hide % HIDES.length];
@@ -338,7 +339,7 @@ export function drawHead(c: Ctx, hide: number, horn: number, lit: boolean, need:
       g.fillStyle = lit ? 'rgba(255,214,150,0.5)' : 'rgba(255,214,150,0.16)';
       steerTopHead(g);
       g.fillStyle = CATTLE.bone;
-      steerTopHorns(g, HORNS[hb]);
+      if (HORNS[hb] > 0) steerTopHorns(g, HORNS[hb]);
     }),
   );
 }
@@ -441,7 +442,7 @@ export function drawWagonTop(c: Ctx, toSun: number, need: number, floor = NEAR) 
 
 const PUFFS = 4;
 const PUFF_PX = 144;
-let puffs: { key: string; cvs: HTMLCanvasElement[] } | null = null;
+const puffSets = new Map<string, HTMLCanvasElement[]>();
 /**
  * A billow of dust from above, lit by the low sun: bright on the side the light comes from,
  * dull on the other. Drawn about (x, y) with radius `r`; `v` picks one of a few shapes.
@@ -449,8 +450,9 @@ let puffs: { key: string; cvs: HTMLCanvasElement[] } | null = null;
  */
 export function drawPuff(c: Ctx, v: number, x: number, y: number, r: number, bearing: number) {
   const key = bearing.toFixed(3);
-  if (puffs?.key !== key) {
-    const cvs: HTMLCanvasElement[] = [];
+  let cvs = puffSets.get(key);
+  if (!cvs) {
+    cvs = [];
     const lx = Math.cos(bearing);
     const ly = -Math.sin(bearing);
     for (let n = 0; n < PUFFS; n++) {
@@ -476,7 +478,7 @@ export function drawPuff(c: Ctx, v: number, x: number, y: number, r: number, bea
       }
       cvs.push(cv);
     }
-    puffs = { key, cvs };
+    puffSets.set(key, cvs);
   }
-  c.drawImage(puffs.cvs[v % PUFFS], x - r, y - r, r * 2, r * 2);
+  c.drawImage(cvs[v % PUFFS], x - r, y - r, r * 2, r * 2);
 }

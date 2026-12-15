@@ -1,8 +1,8 @@
 /**
  * The crossing: a herd at a deep river, and what happens in the water (4.2 to 4.4).
  *
- * Most of the herd is held on the west bank. A line of cattle is driven in behind the leaders
- * and swims. Where every swimmer is follows from one picture, a ribbon wound on a spool:
+ * The whole herd goes into the water as one unbroken line behind its leaders: nothing is held
+ * back on the bank. Where every swimmer is follows from one picture, a ribbon wound on a spool:
  *
  *  - Each animal has a place on the ribbon: how far behind the leaders (`d`) and how far to one
  *    side (`o`). The ribbon is fed along a line from the bank to a point in midstream.
@@ -12,6 +12,9 @@
  *  - A rider breaks it at its upstream shoulder, the one place an animal on the outside of the
  *    coil is pointing at the far bank: from then on every animal that comes round to that place
  *    swims straight on. The coil comes apart from the outside in and lands.
+ *  - The rest of the line never winds on. It comes to the shoulder as the ring is broken, a
+ *    little upstream of it, and follows the rider straight across: so from the west bank to the
+ *    east one there is a single line of cattle, with the ring coming apart beside it.
  *
  * Nothing is steered from frame to frame: any moment is drawn from the clock alone.
  */
@@ -78,6 +81,9 @@ const SPIN = [SWIM / RIM, 0.72, 2.5];
 const FIRST = 1.25;
 const turned = (x: number) => (x <= 0 ? 0 : SPIN[1] * x - (SPIN[1] - SPIN[0]) * SPIN[2] * (1 - Math.exp(-x / SPIN[2])));
 const spinAt = (x: number) => SPIN[1] - (SPIN[1] - SPIN[0]) * Math.exp(-Math.max(0, x) / SPIN[2]);
+/** How long the whole line is, leaders to stragglers (the herd, all of it), and how far upstream of the ring the rest of it passes once the ring is broken. */
+const HERD = 6200;
+const CLEAR = PITCH;
 /** The middle of the ring once it is whole. */
 const CX = JX + HZ * RIM;
 const CZ = JZ - HX * RIM;
@@ -126,17 +132,12 @@ interface Swims {
   lane: number;
   /** When it goes under, if it does. */
   under?: number;
-}
-interface Stands {
-  b: Beast;
-  x: number;
-  z: number;
-  a: number;
+  /** It comes to the ring after it is broken, and never winds on: how far upstream of the ring's shoulder it passes. */
+  past?: number;
 }
 
 interface Crossing {
   line: Swims[];
-  crowd: Stands[];
   beasts: Beast[];
   /** The riders: the one who breaks the ring, the one who has gone ahead, the one who stays with the herd. And the horse that comes out alone. */
   riders: Beast[];
@@ -167,49 +168,45 @@ export function theCrossing(): Crossing {
     const o = (rand() * 2 - 1) * HALF;
     if (fits(d, o)) add(d, o, false);
   }
+  // the rest of the herd, behind them: it is still coming down to the water when the ring is broken
+  const ring = line.length;
+  for (let tries = 0; tries < 30000; tries++) {
+    const d = WOUND + 40 + rand() * (HERD - WOUND - 40);
+    const o = (rand() * 2 - 1) * HALF;
+    if (!fits(d, o)) continue;
+    add(d, o, false);
+    line[line.length - 1].past = CLEAR * smooth((d - WOUND) / 450);
+  }
   // those the ring takes: caught in its middle, not the leaders
   const lost = line
+    .slice(0, ring)
     .filter((s) => s.d > 300)
     .sort((a, b) => a.r - b.r)
     .slice(0, 3);
   lost.forEach((s, i) => (s.under = T43.at(2, 0.3) + i * 0.95));
-  // when each is turned out, and where it comes to stand
+  // when each is turned out of the ring (or goes by it), and where it comes to stand
   for (const s of line) {
+    if (s.past !== undefined) {
+      s.out = (s.d - WOUND) / SWIM;
+      s.pace = SWIM;
+      continue;
+    }
     let turn = s.round - ROUND;
     while (turn < FIRST) turn += TAU;
     s.out = solve(turned, turn, 0, 60);
     s.pace = spinAt(s.out) * s.r;
   }
   const landing = line.filter((s) => s.under === undefined).sort((a, b) => a.out - b.out);
-  const rows = Math.ceil(landing.length / 6);
+  const ACROSS = 9;
+  const rows = Math.ceil(landing.length / ACROSS);
   landing.forEach((s, k) => {
-    const row = Math.floor(k / 6);
+    const row = Math.floor(k / ACROSS);
     s.rest = LANDS + 250 + (rows - 1 - row) * 74 + (rand() - 0.5) * 18;
-    s.lane = ((k % 6) - 2.5 + (row % 2 ? 0.25 : -0.25)) * 76 + (rand() - 0.5) * 16 - 60;
+    s.lane = ((k % ACROSS) - 4 + (row % 2 ? 0.25 : -0.25)) * 76 + (rand() - 0.5) * 16 + 40;
   });
-
-  // the rest of the herd, held on the west bank: a crowd, with the way to the water left open through it
-  const crowd: Stands[] = [];
-  const cell = new Map<string, Stands[]>();
-  for (let tries = 0; crowd.length < 250 && tries < 30000; tries++) {
-    const x = -70 - rand() ** 1.25 * 2000;
-    const wide = 560 - 0.13 * -x;
-    const z = (rand() + rand() - 1) * wide;
-    if (x > -860 && Math.abs(z - x * HZ) < 235) continue;
-    // (and a strip of open bank at the water's edge, where the riders are)
-    if (x > -150 - 40 * Math.sin(z / 170)) continue;
-    if (x <= -860 && x > -1010 && Math.abs(z - x * HZ) < 235 && rand() < 0.6) continue;
-    const key = (dx: number, dz: number) => `${Math.floor(x / 130) + dx},${Math.floor(z / 130) + dz}`;
-    let ok = true;
-    for (let dx = -1; dx <= 1 && ok; dx++) for (let dz = -1; dz <= 1 && ok; dz++) for (const q of cell.get(key(dx, dz)) ?? []) if (((q.x - x) / 124) ** 2 + ((q.z - z) / 56) ** 2 < 1) ok = false;
-    if (!ok) continue;
-    const s: Stands = { b: steer(rand, 0, 0), x, z, a: (rand() - 0.5) * 0.5 + (x > -400 ? (rand() - 0.5) * 0.5 : 0) };
-    crowd.push(s);
-    cell.set(key(0, 0), [...(cell.get(key(0, 0)) ?? []), s]);
-  }
   const riders = [rider(rand, 0, 0, { coat: 1 }), rider(rand, 0, 0, { coat: 3 }), rider(rand, 0, 0, { coat: 0 })];
   const alone = horse(rand, 0, 0, { coat: 4, scale: 1 });
-  made = { line, crowd, beasts: [...line.map((s) => s.b), ...crowd.map((s) => s.b), ...riders, alone], riders, alone, lost };
+  made = { line, beasts: [...line.map((s) => s.b), ...riders, alone], riders, alone, lost };
   return made;
 }
 
@@ -313,18 +310,35 @@ function place(m: Moment) {
     s.b.show = s.under === undefined ? 1 : 1 - seg(t, s.under, s.under + 0.7, ease.in);
     let speed = SWIM;
     const along = gone(T - s.d / SWIM);
-    if (s.d >= wound) {
-      // on its way to the ring (or to the water): the line is wide on the bank and narrows as it wades in
+    const past = s.past ?? 0;
+    if (s.past !== undefined ? along < OUT : s.d >= wound) {
+      // on its way to the ring (or to the water): the herd is a broad column on the bank, and narrows to a line as it wades in
       const [short, there] = arrive(-along);
       const at = along + short;
-      const wide = (q: number) => lerp(2.6, 1, smooth((q + 280) / 440));
-      const side = s.o * wide(at);
-      p.x = at * HX - side * HZ;
-      p.z = at * HZ + side * HX;
-      p.a = H + Math.atan(s.o * (wide(at + 5) - wide(at - 5)) * 0.1);
+      const broad = 2.6 * (1 + 0.3 * smooth((s.d - 200) / 900));
+      const side = (q: number) => s.o * lerp(broad, 1, smooth((q + 280) / 440)) + past * smooth(q / OUT);
+      const sd = side(at);
+      p.x = at * HX - sd * HZ;
+      p.z = at * HZ + sd * HX;
+      p.a = H + Math.atan((side(at + 5) - side(at - 5)) * 0.1);
       p.phase = s.b.phase0 + at / (STRIDE * s.b.scale);
       p.still = t < 0 ? there : 0;
       speed = at > 0 ? SWIM : PUSH;
+    } else if (s.past !== undefined) {
+      // past the broken ring, upstream of it: straight on for the far bank behind the rider, up it, and to a place to stand
+      const q0 = along - OUT;
+      const q1 = LANDS + ashore(q0 - LANDS);
+      const q = least(q1, s.rest, 30);
+      const there = 1 / (1 + Math.exp((s.rest - q1) / 30));
+      const side = (qq: number) => lerp(s.o + past, s.lane, smooth((qq - (LANDS - 160)) / 460));
+      wayAt(q, side(q), Q);
+      wayAt(q + 6, side(q + 6), Q2);
+      p.x = Q.x;
+      p.z = Q.z;
+      p.a = Math.atan2(Q2.z - Q.z, Q2.x - Q.x);
+      p.phase = s.b.phase0 + (OUT + Math.max(0, q - LANDS)) / (STRIDE * s.b.scale);
+      p.still = there;
+      speed = q0 < LANDS ? SWIM : WALK * (1 - there);
     } else if (x <= s.out) {
       // in the ring: it turns with all the rest of it
       const a = H + Math.PI / 2 - (round - s.round);
@@ -367,17 +381,6 @@ function place(m: Moment) {
       w.speed = speed;
       w.swim = p.swim;
     }
-  }
-  for (const s of X.crowd) {
-    const p = (placed[n++] ??= { b: s.b, x: 0, z: 0, a: 0, phase: 0 });
-    const [short, there] = arrive(-s.x);
-    p.b = s.b;
-    p.x = s.x + short;
-    p.z = s.z * (1 - 0.22 * clamp(-short / 260));
-    p.a = s.a * there;
-    p.phase = s.b.phase0 + short / (STRIDE * s.b.scale);
-    p.still = there;
-    p.swim = 0;
   }
   X.riders.forEach((b, i) => {
     const p = (placed[n++] ??= { b, x: 0, z: 0, a: 0, phase: 0 });

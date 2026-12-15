@@ -132,8 +132,9 @@ export function paint42(c: Ctx, f: Frame) {
 
 /**
  * The rider who breaks the ring swims on the line's upstream side, is carried past when the
- * leaders turn, and comes back to the ring's shoulder. The one who went ahead waits in the
- * shallows under the far bank. The third stays with the herd.
+ * leaders turn, and comes back to the ring's shoulder. There he turns for the far bank, and the
+ * line that was coming to the ring follows him across instead. The one who went ahead waits in
+ * the shallows under the far bank. The third stays where the herd goes down into the water.
  */
 const IN_WATER: Keys[] = [
   [
@@ -141,10 +142,9 @@ const IN_WATER: Keys[] = [
     [2.5, 810, 74],
     [5.0, 1030, 36],
     [BREAK - 3.4, 1040, 44],
-    [BREAK - 0.2, 902, 50],
-    [BREAK + 1.4, 906, 48],
-    [BREAK + 9.5, 1570, 36],
-    [BREAK + 14, 1890, 130],
+    [BREAK - 1.2, 940, 40],
+    [BREAK + 5.4, 1700, -60],
+    [BREAK + 9.6, 1830, 330],
   ],
   [
     [0, 800, -130],

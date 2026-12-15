@@ -134,12 +134,12 @@ export const content: TopicContent = {
         {
           id: "4.2",
           words: "When a river runs deep, the herd has to swim it. In spring, the rivers run high and fast. And many cowboys are bad swimmers.",
-          screen: "From above: the herd comes up to the bank, bunches and stops. Riders come along the water's edge. Brown water going by fast, carrying whole trees.",
+          screen: "From above: the whole herd comes up to the bank as one broad column, bunches and stops. Riders come along the water's edge. Red-brown water going by fast, its current drawn in pale lines that swing round eddies, tearing past dead trees stuck in the shallows and carrying others down.",
         },
         {
           id: "4.3",
           words: "Riders drive the leaders into the water, and the rest follow. But if the leaders panic midstream, they swim in a circle. Cattle caught in the middle can be pushed under and drown. Riders have to break the circle, in the water.",
-          screen: "The line swims behind its leaders: in the water each animal is only a head, horns and a wake, and has lost its shadow. Midstream the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside and lands.",
+          screen: "The whole herd goes into the water as one unbroken line behind its leaders: in the water each animal is only a head, horns and a wake, and has lost its shadow. Midstream the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside, the rest of the line swims straight across past it, and the herd lands.",
         },
         {
           id: "4.4",
@@ -149,23 +149,23 @@ export const content: TopicContent = {
         {
           id: "4.5",
           words: "But the danger every cowboy feared most was the stampede. So at night, riders circle the sleeping herd in shifts, singing softly to keep it calm.",
-          screen: "Night: a dark land where an animal is one lit edge and a pair of horns. The herd lies asleep. Two riders, small warm lights, walk their horses round it in opposite directions.",
+          screen: "Night, under a moon: the same land, blue and dim, with mist lying on it. The herd lies asleep on its bed ground, every animal with a long moon shadow. At the edge, the camp: the wagon, a fire, the hands who are off guard asleep round it. Two riders with lanterns walk their horses round the herd in opposite directions, each in a small pool of warm light.",
         },
         {
           id: "4.6",
           words: "One crack of thunder, and 3,000 terrified, half-wild animals explode into a run in the dark, all at once.",
           say: "One crack of thunder, and three thousand terrified, half-wild animals [short pause] explode into a run in the dark, all at once.",
-          screen: "Lightning: for an instant the sleeping herd is seen in cold light, with long shadows. In the dark after it every animal is up and running the same way at once. A second flash shows the run.",
+          screen: "Cloud comes over the moon and the land darkens. Lightning: for an instant the sleeping herd is seen whole in cold light. In the dark after it every animal is up and running the same way at once, away from the camp and its fire. A second flash shows the run.",
         },
         {
           id: "4.7",
           words: "Once a stampede breaks out, you cannot stop it from behind. So riders gallop up beside the leaders and turn them. If a horse stumbles, its rider can be trampled.",
-          screen: "The herd runs as a column in the dark, its leaders gold. Two riders' lights come up its side to the leaders and turn them; the head of the column begins to curl.",
+          screen: "The herd runs as a column through the dark and its own dust, its leaders gold. Two riders' lanterns come up its side to the leaders and turn them; the head of the column begins to curl. Lightning flickers, far off.",
         },
         {
           id: "4.8",
           words: "The leaders curve, and the herd follows them into a circle. Tighter and tighter, until it spins itself to a stop. Cowboys called it milling.",
-          screen: "From above, the running column winds round its leaders into a coil. The coil turns more and more slowly, and stops. Dust settles. Stillness, and two lights.",
+          screen: "From above, the running column winds round its leaders into a coil. The coil turns more and more slowly, and stops. The dust settles and the moon comes out again. Stillness, and two lanterns.",
         },
       ],
     },
@@ -175,29 +175,29 @@ export const content: TopicContent = {
         {
           id: "5.1",
           words: "Two or three months after leaving Texas, the herd reaches Abilene, Kansas.",
-          screen: "The dotted path completes. The herd crests a rise; below, a small town, pens, and the end of the track.",
+          screen: "The film's first picture again: the herd walking past side-on against a low sun. But on the horizon, under the sun, stand the shapes of a town: false fronts, a windmill, a water tank, an engine's smoke, telegraph poles going off east. Its name is lettered over it.",
         },
         {
           id: "5.2",
           words: "The cattle wait on the grass outside town until a buyer comes. Then they're driven into pens, loaded onto trains, and sent east. Most go to Chicago, and some travel on as far as New York.",
-          screen: "Cattle file through pens and up a chute into a line of rail cars. The train pulls away east.",
+          screen: "From above, the grass outside town: the herd spread out grazing, the pens and a waiting train beyond, the town's false fronts lying across the ground as shadows. A rider on a grey horse comes out to the trail boss. Soft cut to the pens: cattle walk up the alley and up a chute into slatted cars; the engine's long shadow lies beside the track; the train pulls out east. Soft cut to the map: a light runs along the track to Chicago, and on to New York.",
         },
         {
           id: "5.3",
           words: "And the riders finally get paid. Many spend much of it in town before heading home to Texas.",
-          screen: "Riders walk into the lit town. Later, a few ride south at dawn.",
+          screen: "The town's street at night, from above: every store front throws lamplight across the street, horses stand tied at the rails, and the riders come up the street out of the dark. Soft cut to morning outside town: a few riders and two spare horses going back the way the herd came, the first thing in the film to travel from right to left.",
         },
         {
           id: "5.4",
           words: "For about 25 years, millions of cattle walked north this way. But then states banned Texas cattle, because they carried ticks that spread a deadly fever to other herds. Railroads reached deeper into Texas. And barbed-wire fences went up across the open country. The long trails closed. But for a while, this is how a dozen riders walked thousands of cattle across hundreds of miles.",
           say: "For about twenty-five years, millions of cattle walked north this way. But then states banned Texas cattle, because they carried ticks that spread a deadly fever to other herds. Railroads reached deeper into Texas. And barbed-wire fences went up across the open country. The long trails closed. [short pause] But for a while, this is how a dozen riders walked thousands of cattle across hundreds of miles.",
-          screen: "The trail lines on the map fade one by one as fences and track spread. Then, one last time, the overhead herd from Chapter 2: the long line moving, the leaders lit.",
+          screen: "The map: herds go north along the dotted trail as a stream of lights. Kansas is barred and its southern border comes alight; the lights stop there. Track grows down into Texas. A net of barbed wire spreads over the open country. The trail's dots go out, from the north end back to its start. Soft cut: one last time, the drive from high up, the long line moving, twelve lights round it, the leaders gold.",
         },
         {
           id: "5.5",
           words: "Today, most cattle travel by truck. But watch a herd cross a field, and you'll see what those riders knew. A few lead. The rest follow.",
           say: "Today, most cattle travel by truck. But watch a herd cross a field, and you'll see what those riders knew. [short pause] A few lead. The rest follow.",
-          screen: "Present day, soft morning light: a small herd crosses a green field in a loose line, a few animals in front. No riders. The leaders glow faintly, as in Chapter 3. Hold.",
+          screen: "Present day, morning, from above: a green field, a fence, a road along the top. A cattle truck goes by on the road. A small herd of hornless cattle crosses the field in a loose line along its own worn path, three in front, no riders. On the last words the three glow gold, as in Chapter 3. The camera goes with them. Hold.",
         },
         {
           id: "5.6",

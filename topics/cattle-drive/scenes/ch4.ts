@@ -14,6 +14,8 @@ for (const [paint, moments] of [
   [paint44, [0.5, 5, 8, 11]],
   [paint45, [0.5]],
   [paint46, REHEARSE46],
+  [paint47, [0.5, 6]],
+  [paint48, [0.5, 9]],
 ] as const)
   for (const t of moments) rehearseAlso(() => rehearseHerd([t], paint, paint === paint41));
 

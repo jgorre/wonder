@@ -102,6 +102,17 @@ export interface View {
   under?: (c: Ctx, L: Lens) => void;
   /** The land in another light than the low sun's (lightning): see `Light`. */
   light?: Light;
+  /**
+   * Things that stand on the land and are no animal (a town, a fence, a train). Each is painted
+   * by the shot, in stage units through the lens it is given, at its own moment of the frame:
+   *  - `beyond`: once the land is painted, before any shadow: what stands far behind the herd;
+   *  - `casts`: into the shadows, with the herd's own (so two shadows that cross are no darker):
+   *    whatever it paints, only its shape counts;
+   *  - `over`: once the herd is painted, before the light falls off round the frame: roofs.
+   */
+  beyond?: (c: Ctx, L: Lens) => void;
+  casts?: (c: Ctx, L: Lens) => void;
+  over?: (c: Ctx, L: Lens) => void;
 }
 
 /** Another light on the land than the sun's gold: the ground's three colours from the lit side to the far one, the colour of a shadow, and the colour the light adds from its own side. */
@@ -214,11 +225,14 @@ function sky(k: number, above: number): HTMLCanvasElement {
 /** World units one tile of ground covers, and the pixels it is painted at for each of them. */
 const TILE = 1536;
 const TILE_Q = 0.75;
-let grassPic: { cv: HTMLCanvasElement; key: string; pattern: CanvasPattern | null } | null = null;
+type Tile = { cv: HTMLCanvasElement; key: string; pattern: CanvasPattern | null };
+/** (one tile for each light the land has been seen in: the day's, the moon's) */
+const grassPics = new Map<string, Tile>();
 /** Grass from above, a tile that repeats: short blades, each lit on one side and throwing a speck of shade away from the sun. */
-function grass(bearing: number): NonNullable<typeof grassPic> {
+function grass(bearing: number): Tile {
   const key = bearing.toFixed(3);
-  if (grassPic?.key === key) return grassPic;
+  const had = grassPics.get(key);
+  if (had) return had;
   const n = Math.round(TILE * TILE_Q);
   const [cv, g] = offscreen(n, n);
   g.scale(TILE_Q, TILE_Q);
@@ -281,8 +295,9 @@ function grass(bearing: number): NonNullable<typeof grassPic> {
       });
     }
   }
-  grassPic = { cv, key, pattern: null };
-  return grassPic;
+  const made: Tile = { cv, key, pattern: null };
+  grassPics.set(key, made);
+  return made;
 }
 
 /** The grass tile at half its size, and half again: for views too high to use it whole without it glittering. */
@@ -306,14 +321,15 @@ function grassAt(bearing: number, need: number) {
 /** World units one tile of the far land covers, and the pixels it is painted at for each. */
 const PLAIN = 16384;
 const PLAIN_Q = 1 / 16;
-let plainPic: { cv: HTMLCanvasElement; key: string; pattern: CanvasPattern | null } | null = null;
+const plainPics = new Map<string, Tile>();
 /**
  * The plain from very high, a tile that repeats: no blade of grass can be seen from here, only
  * that the land is not one colour, and the scrub that dots it, each bush with its speck of shade.
  */
-function plain(bearing: number): NonNullable<typeof plainPic> {
+function plain(bearing: number): Tile {
   const key = bearing.toFixed(3);
-  if (plainPic?.key === key) return plainPic;
+  const had = plainPics.get(key);
+  if (had) return had;
   const n = PLAIN * PLAIN_Q;
   const [cv, g] = offscreen(n, n);
   g.scale(PLAIN_Q, PLAIN_Q);
@@ -372,8 +388,9 @@ function plain(bearing: number): NonNullable<typeof plainPic> {
       g.fill();
     });
   }
-  plainPic = { cv, key, pattern: null };
-  return plainPic;
+  const made: Tile = { cv, key, pattern: null };
+  plainPics.set(key, made);
+  return made;
 }
 
 /** World units one tile of meadow covers (not the grain's: the two never repeat together), and the pixels it is painted at for each. */
@@ -705,6 +722,13 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
   const W = { ...weights(L), ...view.weights };
   const { sun, time } = view;
   const [sunX, sunY] = backdrop(c, L, K, W, view);
+  if (view.beyond) {
+    c.setTransform(K, 0, 0, K, 0, 0);
+    view.beyond(c, L);
+    c.setTransform(K, 0, 0, K, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+  }
   const toSunX = Math.cos(sun.bearing);
   const toSunZ = Math.sin(sun.bearing);
   const { S, k: kap, se, ce } = L;
@@ -826,6 +850,12 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       }
     }
     g.globalAlpha = 1;
+    if (view.casts) {
+      g.setTransform(K, 0, 0, K, 0, 0);
+      view.casts(g, L);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+    }
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = view.light?.shadow ?? CATTLE.shadow;
@@ -954,11 +984,14 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
           c.globalAlpha = partA;
           c.rotate(swing * 0.02);
           if (reach) c.scale(1 + reach, 1);
+          // (lying down, its barrel spreads on the ground: broader from above, and a little shorter)
+          if (p.lie) c.scale(1 - 0.05 * p.lie, 1 + 0.16 * p.lie);
           drawBack(c, b.hide, turn, lit, need);
           if (part) {
             c.globalAlpha = partA * led;
             drawBack(c, b.hide, turn, true, need);
           }
+          if (p.lie) c.scale(1 / (1 - 0.05 * p.lie), 1 / (1 + 0.16 * p.lie));
           c.globalAlpha = headA;
           c.translate(34, 0);
           // (grazing, the head is down and reaching: shorter from above, and it swings slowly from side to side as it crops)
@@ -1059,6 +1092,14 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       glow(c, t.x, t.y, Math.max(40 * S * t.w, 15), '#FFE2B0', Math.min(1, (0.22 + 0.5 * point) * light));
       if (point > 0.003) glow(c, t.x, t.y, 6.5, CATTLE.hot, Math.min(1, point * light));
     }
+
+  if (view.over) {
+    base();
+    view.over(c, L);
+    base();
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+  }
 
   specks(c, time, sunX, sunY, W.low);
 

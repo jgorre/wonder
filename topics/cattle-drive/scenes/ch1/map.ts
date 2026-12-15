@@ -76,7 +76,7 @@ function inside(pts: P2[], x: number, y: number): boolean {
 }
 
 /** A smooth line through points, as evenly spaced points with how far along each is. */
-function route(points: LonLat[], gap = 2): { pts: P2[]; length: number } {
+export function route(points: LonLat[], gap = 2): { pts: P2[]; length: number } {
   const p = points.map(([lon, lat]) => at(lon, lat));
   const raw: P2[] = [];
   const get = (i: number) => p[clamp(i, 0, p.length - 1)];
@@ -104,7 +104,7 @@ function route(points: LonLat[], gap = 2): { pts: P2[]; length: number } {
   return { pts, length: (pts.length - 1) * gap };
 }
 const GAP = 2;
-const pointOn = (r: { pts: P2[] }, d: number): { x: number; y: number; a: number } => {
+export const pointOn = (r: { pts: P2[] }, d: number): { x: number; y: number; a: number } => {
   const i = clamp(d / GAP, 0, r.pts.length - 1.001);
   const j = Math.floor(i);
   const [ax, ay] = r.pts[j];
@@ -113,7 +113,7 @@ const pointOn = (r: { pts: P2[] }, d: number): { x: number; y: number; a: number
 };
 
 /** The railroad, from Chicago west to where it stopped in 1867: Abilene, Kansas. */
-const RAIL = route([
+export const RAIL = route([
   [-87.63, 41.88],
   [-90.37, 40.95],
   [-91.41, 39.94],
@@ -123,7 +123,7 @@ const RAIL = route([
   [-97.21, 38.92],
 ]);
 /** The trail north: from the brush country below San Antonio, through Fort Worth and across the Red River, to Abilene. */
-const TRAIL = route([
+export const TRAIL = route([
   [-98.3, 28.9],
   [-98.49, 29.42],
   [-97.74, 30.27],
