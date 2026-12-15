@@ -169,6 +169,8 @@ export interface Nudge {
   off: number;
   vs: number;
   voff: number;
+  /** How much more ground it has covered than it would have at the herd's walk (its legs keep step with this). Not given: as far as it is out of its place. */
+  walked?: number;
 }
 
 const STEER_STRIDE = strideOf(STEER_GAIT);
@@ -198,14 +200,15 @@ function placeOn(course: Trail, beasts: Beast[], g: Going, out: Placed[], nudged
       o += n.off;
       ds += n.vs;
       dout += n.voff;
-      more = Math.hypot(n.s, n.off);
+      more = n.walked ?? Math.hypot(n.s, n.off);
     }
     const p = along(course, s);
     const q = (out[i] ??= { b, x: 0, z: 0, a: 0, phase: 0 });
     q.b = b;
     q.x = p.x - Math.sin(p.a) * o;
     q.z = p.z + Math.cos(p.a) * o;
-    q.a = p.a + Math.atan2(dout, Math.max(1, ds));
+    // (it faces the way it is going, and it is always going forward: a horse that falls back is one that walks more slowly)
+    q.a = p.a + Math.atan2(dout, Math.max(12, ds));
     q.phase = b.phase0 + (walked + dr + more) / ((b.kind === 'steer' ? STEER_STRIDE : HORSE_STRIDE) * b.scale);
   }
 }
@@ -231,6 +234,8 @@ export interface LeadFrame {
   /** How dark the shadows are (the film's own, if not given): they go with the sun. */
   shade?: number;
   graze?: View['graze'];
+  /** Grass on the land, 0..1, worn where the herd has come over it: from `from` behind the leaders up to `to` behind them, `half` to each side of its way. */
+  grass?: { a: number; from: number; to: number; half: number };
 }
 
 const placed: Placed[] = [];
@@ -273,11 +278,26 @@ export function paintLead(c: Ctx, f: Frame, o: LeadFrame): Lens {
     cast: o.shadows,
     shadow: o.shade,
     graze: o.graze,
+    meadow: o.grass && { a: o.grass.a, worn: { line: wayOf(trail, front - o.grass.from, front - o.grass.to), half: o.grass.half, a: 1 } },
   });
   c.setTransform(f.k, 0, 0, f.k, 0, 0);
   // (the leaders' gold is this chapter's alone: Chapter 2's herd has none)
   for (const b of d.leaders) b.light = 0;
   return L;
+}
+
+const way: [number, number][] = [];
+/** The herd's way over the ground, from `s0` along its course to `s1`, as a line of points. */
+function wayOf(trail: Trail, s0: number, s1: number): [number, number][] {
+  let n = 0;
+  for (let i = 0; i <= 40; i++) {
+    const p = along(trail, lerp(s0, s1, i / 40));
+    const q = (way[n++] ??= [0, 0]);
+    q[0] = p.x;
+    q[1] = p.z;
+  }
+  way.length = n;
+  return way;
 }
 
 /** Where a hand who rides with the herd is on the stage (the rider's hat). */

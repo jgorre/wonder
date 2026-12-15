@@ -57,8 +57,19 @@ export const STEER_GAIT: Gait = { stance: 23, duty: 0.62, lift: 6.5 };
 /** How far the steer's body is carried above where it was first drawn: its legs are longer than its barrel is deep. */
 const RISE = 7;
 export const HORSE_GAIT: Gait = { stance: 27, duty: 0.62, lift: 8 };
+/**
+ * The run. A gallop is four beats and then nothing: the hind feet land one after the other,
+ * then the fore feet, and then all four are off the ground while the animal is thrown forward.
+ * A steer's is short and heavy beside a horse's.
+ */
+export const STEER_RUN: Gait = { stance: 40, duty: 0.25, lift: 15 };
+export const HORSE_RUN: Gait = { stance: 50, duty: 0.23, lift: 19 };
+/** When in the stride each foot comes down, running: near hind, far hind, near fore, far fore (the offsets `hoof` is asked with). */
+const RUN_BEATS = { nearHind: 0, farHind: 0.9, nearFore: 0.58, farFore: 0.48 };
 /** Ground covered in one whole stride, for a figure drawn at scale 1. */
 export const strideOf = (g: Gait) => g.stance / g.duty;
+
+const WALK_BEATS = { nearHind: 0, farHind: 0.5, nearFore: 0.25, farFore: 0.75 };
 
 /** A hoof at one moment of its own cycle: how far ahead of its rest spot, and how high. */
 function hoof(p: number, g: Gait, amp: number): P2 {
@@ -154,6 +165,8 @@ export interface SidePose {
   horn?: number;
   /** The tail's own swing, on top of the walk's: -1..1. */
   tail?: number;
+  /** Running: the gallop, not the walk. */
+  run?: boolean;
 }
 /** Which parts of a side-on figure to draw: so a lit figure can colour them differently. */
 export interface SideParts {
@@ -167,8 +180,15 @@ const ALL: SideParts = { far: true, body: true, horns: true, near: true };
 /** How the body rides on its legs at this moment: a drop and a small tilt. */
 function carriage(p: SidePose, foreAt: number, hindAt: number) {
   const amp = p.amp ?? 1;
-  const dF = dip(p.phase + 0.25, amp);
-  const dH = dip(p.phase, amp);
+  let dF = dip(p.phase + 0.25, amp);
+  let dH = dip(p.phase, amp);
+  if (p.run) {
+    // the gallop rocks: the quarters sink as the hind feet take the weight, then the forehand
+    // comes down onto the fore feet and the quarters are thrown up behind
+    const rock = Math.cos(TAU * (p.phase - 0.14));
+    dH = 5.5 + 4.5 * rock;
+    dF = 5.5 - 4.5 * rock;
+  }
   const drop = (dF + dH) / 2;
   const tilt = (dF - dH) / (foreAt - hindAt);
   const mid = (foreAt + hindAt) / 2;
@@ -180,7 +200,7 @@ function carriage(p: SidePose, foreAt: number, hindAt: number) {
 /** Where a side-on steer's head is: the poll (between the horns), and the way the face points. */
 function steerHead(p: SidePose) {
   const h = clamp(p.head ?? 0);
-  const nod = Math.sin(TAU * p.phase * 2 + 0.5) * 1.1 * (p.amp ?? 1);
+  const nod = p.run ? Math.sin(TAU * (p.phase - 0.3)) * 2.6 : Math.sin(TAU * p.phase * 2 + 0.5) * 1.1 * (p.amp ?? 1);
   const poll: P2 = [lerp(46, 50, h), lerp(-59, -33, h) + nod];
   const face = lerp(0.72, 0.2, h); // radians from straight down, towards the front
   return { poll, face, h };
@@ -193,13 +213,14 @@ function steerHead(p: SidePose) {
 export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
   const amp = p.amp ?? 1;
   const ph = p.phase;
-  const g = STEER_GAIT;
+  const g = p.run ? STEER_RUN : STEER_GAIT;
+  const beat = p.run ? RUN_BEATS : WALK_BEATS;
   const b = carriage(p, 20.5, -22.5);
   // far legs first (they sit a little behind), then the body, then the near legs
   if (parts.far) {
-    leg(c, b.at(18, -41.3), 18, hoof(ph + 0.75, g, amp), 20, 21.5, 1, 5);
+    leg(c, b.at(18, -41.3), 18, hoof(ph + beat.farFore, g, amp), 20, 21.5, 1, 5);
     limb(c, b.at(-18, -56), b.at(-20, -45), 9, 6);
-    leg(c, b.at(-20, -45), -22, hoof(ph + 0.5, g, amp), 22.5, 24, -1, 6);
+    leg(c, b.at(-20, -45), -22, hoof(ph + beat.farHind, g, amp), 22.5, 24, -1, 6);
   }
   if (parts.body || parts.horns) {
     c.save();
@@ -237,16 +258,31 @@ export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
       ink(c);
       // tail, with its switch
       const sway = Math.sin(TAU * ph + 1) * 3 * amp + (p.tail ?? 0) * 7;
-      c.beginPath();
-      c.moveTo(-33, -58);
-      c.quadraticCurveTo(-41, -53, -39 + sway, -24);
-      c.lineTo(-37.2 + sway, -24);
-      c.quadraticCurveTo(-38, -48, -32, -53);
-      c.closePath();
-      ink(c);
-      c.beginPath();
-      c.ellipse(-38 + sway * 1.1, -19, 2.4, 6, 0.08 - sway * 0.02, 0, TAU);
-      ink(c);
+      if (p.run) {
+        // a running steer carries its tail out behind it, and it whips
+        const whip = Math.sin(TAU * ph + 0.6) * 6;
+        c.beginPath();
+        c.moveTo(-33, -59);
+        c.quadraticCurveTo(-46, -66, -62, -56 + whip);
+        c.lineTo(-62, -54 + whip);
+        c.quadraticCurveTo(-45, -61, -32, -54);
+        c.closePath();
+        ink(c);
+        c.beginPath();
+        c.ellipse(-66, -54 + whip * 1.1, 6, 2.4, 0.2 + whip * 0.03, 0, TAU);
+        ink(c);
+      } else {
+        c.beginPath();
+        c.moveTo(-33, -58);
+        c.quadraticCurveTo(-41, -53, -39 + sway, -24);
+        c.lineTo(-37.2 + sway, -24);
+        c.quadraticCurveTo(-38, -48, -32, -53);
+        c.closePath();
+        ink(c);
+        c.beginPath();
+        c.ellipse(-38 + sway * 1.1, -19, 2.4, 6, 0.08 - sway * 0.02, 0, TAU);
+        ink(c);
+      }
     }
     if (parts.horns) {
       // the head is turned a little to us, so both horns sweep out and up
@@ -259,9 +295,9 @@ export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
     c.restore();
   }
   if (parts.near) {
-    leg(c, b.at(23, -41.3), 23, hoof(ph + 0.25, g, amp), 20, 21.5, 1, 5.5);
+    leg(c, b.at(23, -41.3), 23, hoof(ph + beat.nearFore, g, amp), 20, 21.5, 1, 5.5);
     limb(c, b.at(-23, -56), b.at(-25, -45), 10, 6.8);
-    leg(c, b.at(-25, -45), -27, hoof(ph, g, amp), 22.5, 24, -1, 6.8);
+    leg(c, b.at(-25, -45), -27, hoof(ph + beat.nearHind, g, amp), 22.5, 24, -1, 6.8);
   }
 }
 
@@ -300,18 +336,21 @@ export function steerSideRim(c: Ctx, p: SidePose, parts: { back?: boolean; horns
  * withers, the hat's crown near -128. People stay simple: a seat, a back, a hat. Without
  * `mounted` it is the horse alone: one of the spare horses, or one of a wagon's team.
  */
-export function riderSide(c: Ctx, p: SidePose, mounted = true) {
+export function riderSide(c: Ctx, p: SidePose, mounted = true, saddled = false) {
   const amp = p.amp ?? 1;
   const ph = p.phase;
-  const g = HORSE_GAIT;
+  const g = p.run ? HORSE_RUN : HORSE_GAIT;
+  const beat = p.run ? RUN_BEATS : WALK_BEATS;
   const b = carriage(p, 23.5, -25.5);
-  leg(c, b.at(21, -48.4), 21, hoof(ph + 0.75, g, amp), 24, 24.6, 1, 4.6);
-  leg(c, b.at(-23, -53), -25, hoof(ph + 0.5, g, amp), 26.5, 28, -1, 5.6);
+  leg(c, b.at(21, -48.4), 21, hoof(ph + beat.farFore, g, amp), 24, 24.6, 1, 4.6);
+  leg(c, b.at(-23, -53), -25, hoof(ph + beat.farHind, g, amp), 26.5, 28, -1, 5.6);
   c.save();
   c.translate(b.mid, b.drop);
   c.rotate(Math.atan(b.tilt));
   c.translate(-b.mid, 0);
-  const nod = Math.sin(TAU * ph * 2 + 0.5) * 1.4 * amp;
+  const nod = p.run ? Math.sin(TAU * (ph - 0.3)) * 3.4 : Math.sin(TAU * ph * 2 + 0.5) * 1.4 * amp;
+  /** How far the head is down (a tired horse, standing): the neck's own. */
+  const low = clamp(p.head ?? 0);
   // barrel
   c.beginPath();
   c.moveTo(-34, -68);
@@ -324,15 +363,16 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
   c.closePath();
   ink(c);
   // neck and head
-  const poll: P2 = [44, -99 + nod];
+  // (galloping, the neck reaches forward and down; standing tired, it hangs)
+  const poll: P2 = p.run ? [52, -91 + nod] : [lerp(44, 53, low), lerp(-99, -70, low) + nod];
   c.beginPath();
   c.moveTo(14, -79);
-  c.quadraticCurveTo(28, -92, poll[0] - 4, poll[1] - 3);
+  c.quadraticCurveTo(lerp(28, 34, low), lerp(-92, -80, low), poll[0] - 4, poll[1] - 3);
   c.lineTo(poll[0] + 6, poll[1] + 10);
-  c.quadraticCurveTo(44, -70, 36, -52);
+  c.quadraticCurveTo(lerp(44, 48, low), lerp(-70, -56, low), 36, -52);
   c.closePath();
   ink(c);
-  limb(c, [poll[0] + 1, poll[1] + 4], [poll[0] + 13, poll[1] + 24], 7, 4.4);
+  limb(c, [poll[0] + 1, poll[1] + 4], p.run ? [poll[0] + 19, poll[1] + 19] : [poll[0] + lerp(13, 9, low), poll[1] + lerp(24, 26, low)], 7, 4.4);
   c.beginPath(); // ears
   c.moveTo(poll[0] - 3, poll[1] - 1);
   c.lineTo(poll[0] - 1, poll[1] - 9);
@@ -343,13 +383,27 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
   const sway = Math.sin(TAU * ph + 1) * 4 * amp + (p.tail ?? 0) * 6;
   c.beginPath();
   c.moveTo(-31, -74);
-  c.bezierCurveTo(-46, -72, -46 + sway, -50, -42 + sway, -30);
-  c.bezierCurveTo(-40 + sway, -46, -37, -60, -30, -66);
+  if (p.run) {
+    // a galloping horse's tail streams
+    const fly = Math.sin(TAU * ph + 0.4) * 5;
+    c.bezierCurveTo(-48, -80, -62, -74 + fly, -76, -62 + fly);
+    c.bezierCurveTo(-60, -66 + fly, -44, -66, -30, -66);
+  } else {
+    c.bezierCurveTo(-46, -72, -46 + sway, -50, -42 + sway, -30);
+    c.bezierCurveTo(-40 + sway, -46, -37, -60, -30, -66);
+  }
   c.closePath();
   ink(c);
   // the rider: leg, back, head, hat. The seat moves with the horse's back.
-  const sy = nod * 0.4;
+  const sy = p.run ? 0 : nod * 0.4;
   if (mounted) {
+    c.save();
+    if (p.run) {
+      // up out of the saddle and forward over the horse's neck
+      c.translate(6, -78);
+      c.rotate(0.44);
+      c.translate(-2, 74);
+    }
     limb(c, [1, -76 + sy], [8, -52 + sy], 5, 3.4);
     limb(c, [8, -52 + sy], [14, -49 + sy], 3, 2.4);
     c.beginPath();
@@ -369,10 +423,67 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
     c.beginPath();
     c.roundRect(-1.6, -130 + sy, 12.2, 10.5, 4);
     ink(c);
+    c.restore();
+  } else if (saddled) {
+    // an empty saddle: the horn in front, the cantle behind, a stirrup hanging, and the reins down
+    c.beginPath();
+    c.moveTo(-13, -78);
+    c.quadraticCurveTo(-13, -88, -8, -89);
+    c.quadraticCurveTo(-2, -82, 6, -83);
+    c.quadraticCurveTo(9, -92, 12, -92);
+    c.lineTo(13, -78);
+    c.closePath();
+    ink(c);
+    limb(c, [1, -78], [2, -56], 1.3, 1.3);
+    c.beginPath();
+    c.roundRect(-2.5, -57, 9, 7, 2.5);
+    ink(c);
+    limb(c, [poll[0] + 10, poll[1] + 22], [poll[0] + 5 + sway * 0.5, poll[1] + 60], 0.7, 0.5);
   }
   c.restore();
-  leg(c, b.at(26, -48.4), 26, hoof(ph + 0.25, g, amp), 24, 24.6, 1, 5);
-  leg(c, b.at(-28, -53), -30, hoof(ph, g, amp), 26.5, 28, -1, 6.2);
+  leg(c, b.at(26, -48.4), 26, hoof(ph + beat.nearFore, g, amp), 24, 24.6, 1, 5);
+  leg(c, b.at(-28, -53), -30, hoof(ph + beat.nearHind, g, amp), 26.5, 28, -1, 6.2);
+}
+
+/**
+ * A steer lying down, from the side, facing +x, on y = 0: the barrel on the ground, the legs
+ * folded under it, the head up (`head` 0) or laid round on its flank, asleep (1). Fills.
+ */
+export function steerLying(c: Ctx, p: { head?: number; horn?: number }) {
+  const h = clamp(p.head ?? 0);
+  // barrel, settled on the ground
+  c.beginPath();
+  c.moveTo(-38, -6);
+  c.bezierCurveTo(-42, -24, -32, -39, -10, -38);
+  c.bezierCurveTo(4, -36, 14, -39, 24, -41);
+  c.bezierCurveTo(36, -42, 42, -30, 40, -14);
+  c.bezierCurveTo(39, -5, 34, 0, 26, 0);
+  c.lineTo(-30, 0);
+  c.bezierCurveTo(-35, 0, -37, -2, -38, -6);
+  c.closePath();
+  ink(c);
+  // the fore legs folded in front, a hind foot showing
+  limb(c, [30, -8], [46, -3], 5, 3.6);
+  limb(c, [46, -3], [34, -1.5], 3.4, 2.8);
+  limb(c, [-26, -6], [-6, -2.5], 6, 3.6);
+  // neck and head
+  const poll: P2 = [lerp(50, 44, h), lerp(-52, -20, h)];
+  c.beginPath();
+  c.moveTo(20, -40);
+  c.quadraticCurveTo(lerp(36, 40, h), lerp(-50, -34, h), poll[0], poll[1] - 5);
+  c.lineTo(poll[0] + 5, poll[1] + 9);
+  c.quadraticCurveTo(44, -16, 34, -8);
+  c.closePath();
+  ink(c);
+  const face = lerp(0.8, 1.5, h);
+  limb(c, [poll[0] + 1, poll[1] + 3], [poll[0] + Math.sin(face) * 19, poll[1] + Math.cos(face) * 19 + 3], 7.2, 5);
+  const hs = p.horn ?? 1;
+  horn(c, [poll[0] + 2, poll[1] - 1], [poll[0] + 19 * hs, poll[1] - 2 * hs], [poll[0] + 30 * hs, poll[1] - 22 * hs], 2.6);
+  horn(c, [poll[0] - 2, poll[1] - 1], [poll[0] - 16 * hs, poll[1] - 6 * hs], [poll[0] - 23 * hs, poll[1] - 26 * hs], 2.4);
+  // tail, on the ground
+  c.beginPath();
+  c.ellipse(-44, -2, 9, 1.8, 0.1, 0, TAU);
+  ink(c);
 }
 
 /**
@@ -662,6 +773,49 @@ export function sheet(c: Ctx, t = 0) {
   c.fillStyle = '#3a2418';
   horseTopBody(c);
   ink(c);
+  c.restore();
+}
+
+/** The gallop, a sixth of a stride between each drawing; a steer lying down; a horse with an empty saddle. */
+export function runSheet(c: Ctx) {
+  c.fillStyle = '#e9d3b4';
+  c.fillRect(0, 0, 1600, 900);
+  c.fillStyle = 'rgba(42,20,32,0.25)';
+  for (const y of [230, 520, 800]) c.fillRect(0, y, 1600, 1);
+  c.fillStyle = '#2a1420';
+  for (let i = 0; i < 6; i++) {
+    c.save();
+    c.translate(150 + i * 262, 230);
+    c.scale(2, 2);
+    steerSide(c, { phase: i / 6, run: true, head: 0.2 });
+    c.restore();
+    c.save();
+    c.translate(150 + i * 262, 520);
+    c.scale(1.7, 1.7);
+    riderSide(c, { phase: i / 6, run: true });
+    c.restore();
+  }
+  for (let i = 0; i < 3; i++) {
+    c.save();
+    c.translate(150 + i * 260, 800);
+    c.scale(1.9, 1.9);
+    steerLying(c, { head: i / 2 });
+    c.restore();
+  }
+  c.save();
+  c.translate(960, 800);
+  c.scale(1.7, 1.7);
+  riderSide(c, { phase: 0.2 }, false, true);
+  c.restore();
+  c.save();
+  c.translate(1240, 800);
+  c.scale(1.7, 1.7);
+  riderSide(c, { phase: 0, amp: 0, head: 0.8 }, false, true);
+  c.restore();
+  c.save();
+  c.translate(1480, 800);
+  c.scale(1.7, 1.7);
+  steerSide(c, { phase: 0.1, amp: 0 });
   c.restore();
 }
 

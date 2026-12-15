@@ -15,7 +15,7 @@
  */
 import { TAU, offscreen, prng, type Ctx } from '../../../src/engine/draw';
 import { CATTLE } from '../look';
-import { horseTopBody, riderSide, steerSide, steerSideRim, steerTopBody, steerTopHead, steerTopHorns, topTail, wagonSide, wagonTop } from './anatomy';
+import { horseTopBody, riderSide, steerLying, steerSide, steerSideRim, steerTopBody, steerTopHead, steerTopHorns, topTail, wagonSide, wagonTop } from './anatomy';
 
 /**
  * Pixels per world unit a picture may be kept at. The two smallest are for the herd seen from
@@ -54,7 +54,7 @@ const COLS = 12;
 const PAD = 2;
 
 /** What a walking figure can be: a steer, a horse with its rider, a horse alone; and a steer with its head down in the grass (only ever as a shadow). */
-export type Kind = 'steer' | 'rider' | 'horse' | 'grazer';
+export type Kind = 'steer' | 'rider' | 'horse' | 'grazer' | 'runner' | 'racer' | 'saddled';
 /** How a grazing steer carries itself. */
 const GRAZING = { horn: 1.04, head: 0.94 };
 /** The two builds of steer the sheets hold: horn length and how the head is carried. */
@@ -67,6 +67,10 @@ const SIDE = {
   rider: { x: -60, y: -142, w: 138, h: 150, variants: 1 },
   horse: { x: -60, y: -112, w: 138, h: 120, variants: 1 },
   grazer: { x: -56, y: -110, w: 152, h: 118, variants: 1 },
+  /** A steer at the gallop; a rider at the gallop; a saddled horse with nobody on it, walking (only ever as shadows). */
+  runner: { x: -78, y: -112, w: 176, h: 120, variants: 1 },
+  racer: { x: -84, y: -150, w: 170, h: 158, variants: 1 },
+  saddled: { x: -60, y: -112, w: 138, h: 120, variants: 1 },
 };
 
 interface Sheet {
@@ -98,11 +102,18 @@ function paintSheet(kind: Kind, q: number): Sheet {
     for (let p = 0; p < PHASES; p++) {
       const ox = (p % COLS) * cw + PAD - box.x * q;
       const oy = (v * (PHASES / COLS) + Math.floor(p / COLS)) * ch + PAD - box.y * q;
-      const pose = kind === 'steer' ? { phase: p / PHASES, ...SIDE_VARIANTS[v] } : kind === 'grazer' ? { phase: p / PHASES, ...GRAZING } : { phase: p / PHASES };
+      const pose =
+        kind === 'steer'
+          ? { phase: p / PHASES, ...SIDE_VARIANTS[v] }
+          : kind === 'grazer'
+            ? { phase: p / PHASES, ...GRAZING }
+            : kind === 'runner'
+              ? { phase: p / PHASES, horn: 1.05, head: 0.2, run: true }
+              : { phase: p / PHASES, run: kind === 'racer' };
       g.setTransform(q, 0, 0, q, ox, oy);
       g.fillStyle = CATTLE.silhouette;
-      if (kind === 'steer' || kind === 'grazer') steerSide(g, pose);
-      else riderSide(g, pose, kind === 'rider');
+      if (kind === 'steer' || kind === 'grazer' || kind === 'runner') steerSide(g, pose);
+      else riderSide(g, pose, kind === 'rider' || kind === 'racer', kind === 'saddled');
       if (r) {
         // the horns always catch a little light
         g.lineCap = 'round';
@@ -138,6 +149,35 @@ export function drawSide(c: Ctx, kind: Kind, variant: number, phase: number, nee
   const p = Math.floor((phase - Math.floor(phase)) * PHASES + 0.5) % PHASES;
   const row = (variant % box.variants) * (PHASES / COLS) + Math.floor(p / COLS);
   c.drawImage(cv, (p % COLS) * s.cw, row * s.ch, s.cw, s.ch, box.x - PAD / s.q, box.y - PAD / s.q, s.cw / s.q, s.ch / s.q);
+}
+
+/** A figure that is not walking: standing still, or lying down. Only ever a shadow. */
+export type Still = 'standing' | 'lying' | 'asleep' | 'mounted' | 'empty';
+const STILL: Record<Still, [number, number, number, number]> = {
+  standing: [-56, -110, 152, 112],
+  lying: [-58, -84, 150, 86],
+  asleep: [-58, -62, 150, 64],
+  mounted: [-60, -142, 138, 144],
+  empty: [-60, -112, 138, 114],
+};
+/**
+ * Draw a still figure's side view, in its own coordinates (on y = 0, facing +x): a steer
+ * standing (`variant` its build) or lying, head up or asleep; a rider sitting a standing horse;
+ * a saddled horse standing with nobody on it, its head down.
+ */
+export function drawStill(c: Ctx, what: Still, variant: number, need: number, floor = NEAR) {
+  const v = what === 'standing' ? variant % SIDE_VARIANTS.length : 0;
+  put(
+    c,
+    pic(`still-${what}-${v}`, tierFor(need, floor), STILL[what], (g) => {
+      g.fillStyle = CATTLE.silhouette;
+      if (what === 'standing') steerSide(g, { phase: 0.1, amp: 0, ...SIDE_VARIANTS[v] });
+      else if (what === 'lying') steerLying(g, { head: 0.1, horn: 1.05 });
+      else if (what === 'asleep') steerLying(g, { head: 1, horn: 1.05 });
+      else if (what === 'mounted') riderSide(g, { phase: 0.1, amp: 0 });
+      else riderSide(g, { phase: 0.1, amp: 0, head: 0.75 }, false, true);
+    }, floor),
+  );
 }
 
 /** Paint the sheets a shot will need before its first frame, so no frame waits for them. */

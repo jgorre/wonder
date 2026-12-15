@@ -125,6 +125,18 @@ export interface Placed {
   /** The way it faces and walks, radians on the ground. */
   a: number;
   phase: number;
+  /**
+   * What it is doing, if it is not walking: each 0..1, set by a shot every frame it applies.
+   * `swim`: in deep water, where only its head and horns show and it throws no shadow. `still`:
+   * standing. `run`: at the gallop. `lie`: lying down (`asleep`: with its head laid round).
+   */
+  swim?: number;
+  still?: number;
+  run?: number;
+  lie?: number;
+  asleep?: boolean;
+  /** A horse with an empty saddle on it. */
+  saddled?: boolean;
 }
 
 export interface Herd {

@@ -99,36 +99,36 @@ Screen: Close over the herd: it eases to a dawdle and spreads, heads going down 
 
 **4.1**
 Words: Two or three months is a long time. And a lot can go wrong on a cattle drive. The first danger: rivers.
-Screen: Clouds gather on the horizon. Ahead, a wide brown river.
+Screen: The drive from high up, cloud shadows sliding over the land. The camera drifts ahead of the herd and finds a wide brown river lying across its way.
 
 **4.2**
 Words: When a river runs deep, the herd has to swim it. In spring, the rivers run high and fast. And many cowboys are bad swimmers.
-Screen: The herd bunches at the bank. Brown water, fast.
+Screen: From above: the herd comes up to the bank, bunches and stops. Riders come along the water's edge. Brown water going by fast, carrying whole trees.
 
 **4.3**
 Words: Riders drive the leaders into the water, and the rest follow. But if the leaders panic midstream, they swim in a circle. Cattle caught in the middle can be pushed under and drown. Riders have to break the circle, in the water.
-Screen: The leaders swim; the line follows. Then the leaders turn back on themselves and the swimming herd knots into a ring. A rider plunges in and breaks it; the line straightens toward the far bank.
+Screen: The line swims behind its leaders: in the water each animal is only a head, horns and a wake, and has lost its shadow. Midstream the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside and lands.
 
 **4.4**
 Words: Sometimes, riders drowned too.
-Screen: The far bank, quiet. One riderless horse climbs out.
+Screen: The far bank, quiet. Two riders sit their horses at the water's edge. A saddled horse swims in, climbs out and stands by them, head down. Its long shadow shows the empty saddle.
 
 **4.5**
 Words: But the danger every cowboy feared most was the stampede. So at night, riders circle the sleeping herd in shifts, singing softly to keep it calm.
-Screen: Darkness. The herd lies still. Two riders circle it in opposite directions; a soft, wordless song.
+Screen: Night: a dark land where an animal is one lit edge and a pair of horns. The herd lies asleep. Two riders, small warm lights, walk their horses round it in opposite directions.
 
 **4.6**
 Words: One crack of thunder, and 3,000 terrified, half-wild animals explode into a run in the dark, all at once.
 Say: One crack of thunder, and three thousand terrified, half-wild animals [short pause] explode into a run in the dark, all at once.
-Screen: A lightning flash freezes the herd for an instant. Then everything runs.
+Screen: Lightning: for an instant the sleeping herd is seen in cold light, with long shadows. In the dark after it every animal is up and running the same way at once. A second flash shows the run.
 
 **4.7**
 Words: Once a stampede breaks out, you cannot stop it from behind. So riders gallop up beside the leaders and turn them. If a horse stumbles, its rider can be trampled.
-Screen: Two riders sprint along the side of the running herd toward its front.
+Screen: The herd runs as a column in the dark, its leaders gold. Two riders' lights come up its side to the leaders and turn them; the head of the column begins to curl.
 
 **4.8**
 Words: The leaders curve, and the herd follows them into a circle. Tighter and tighter, until it spins itself to a stop. Cowboys called it milling.
-Screen: Overhead, the running line bends after the leaders and winds into a circle. It slows, tightens, and stops. Dust settles. Silence.
+Screen: From above, the running column winds round its leaders into a coil. The coil turns more and more slowly, and stops. Dust settles. Stillness, and two lights.
 Production note: a touch moment here (the viewer turns the leaders) is parked. Fable may propose one in production if it can make it feel right.
 
 ---

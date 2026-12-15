@@ -6,17 +6,16 @@
  * It goes on for as long as the viewer cares to watch.
  */
 import type { Frame } from '../../../../src/engine/canvas';
-import { clamp, ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
+import { clamp, ease, lerp, mixHex, seg, type Ctx } from '../../../../src/engine/draw';
+import { glow } from '../../../../src/engine/house';
 import type { Beast } from '../../herd/herd';
 import { CATTLE } from '../../look';
 import { PACE } from '../ch1/s11';
 import { TRAIL_SUN } from '../ch1/s17';
-import { calm, finish } from '../ch2/drive';
-import { carried, paintLead, standing, stepped, type Mount } from './lead';
+import { calm, finish, theDrive } from '../ch2/drive';
+import { carried, paintLead, spotOf, standing, stepped, type Mount } from './lead';
 import { GOLD } from './s31';
 import { T33 } from './when';
-
-const at = T33.at;
 
 /** How slowly it goes once it has settled to grazing: a share of the pace it travels at. */
 const DAWDLE = 0.42;
@@ -35,14 +34,51 @@ const lost = (life: number) => {
 };
 const paceAt = (life: number) => PACE * lerp(1, DAWDLE, clamp(life / EASING));
 
-/** A day: how long one takes to go by, and when the first night falls ("…miles a day"). */
-const DAY = 4.6;
-const NIGHT1 = at(0, 0.56);
-/** Where in its day the light is: 0 the middle of the night, 1 the next. The first day is already well on when the shot opens. */
-const dayAt = (life: number) => {
-  const x = (life - NIGHT1) / DAY + 1;
-  return x < 0.4 ? 0.4 : x - Math.floor(x);
-};
+/**
+ * A day, as the light tells it. It goes by slowly: the shot's own length is one long afternoon,
+ * and whoever stays sees the night through and the morning come. (Jordan, 2026-12-15: the first
+ * cut turned a day over in under five seconds, and it read as an effect. Time is slow.)
+ *
+ * The seconds of one day, from the middle of the afternoon:
+ */
+const DAY = {
+  /** The shot opens this far into it. */
+  opens: 1.5,
+  /** The sun goes down: the shadows grow long and swing round with it. */
+  lengthen: [3, 16],
+  /** The land warms, reddens and goes to plum. */
+  dusk: [9, 20.5],
+  /** With the sun gone the shadows go out. */
+  shadowsOut: [14, 18.5],
+  /** First light: the plum lifts as slowly as it came. */
+  dawn: [24.5, 34],
+  /** The sun is up, on the other side of the sky: long shadows again, and they shorten all morning. */
+  shadowsIn: [27, 31],
+  shorten: [28.5, 41],
+  length: 44,
+} as const;
+/** How far the evening's shadows swing round, and where the morning's begin: radians from the film's own sun. */
+const EVENING = 0.34;
+const MORNING = -0.46;
+/** A shadow's length for each unit of height: by day (the film's own), and with the sun on the horizon. */
+const SHORT = 2.4;
+const LONG = 6.6;
+
+/** The light at a moment of the shot. */
+function lightAt(life: number) {
+  const x = (life + DAY.opens) % DAY.length;
+  const span = (r: readonly [number, number], e = ease.sine) => seg(x, r[0], r[1], e);
+  const morning = x >= DAY.dawn[0];
+  // how low the sun is, 0..1: it sinks all afternoon, and climbs all morning
+  const low = morning ? 1 - span(DAY.shorten) : span(DAY.lengthen, (u) => ease.sine(u) ** 1.25);
+  const dark = morning ? 1 - span(DAY.dawn) : span(DAY.dusk);
+  const shadows = morning ? span(DAY.shadowsIn) : 1 - span(DAY.shadowsOut);
+  return {
+    dark,
+    shadows,
+    cast: { bearing: TRAIL_SUN.bearing + (morning ? MORNING : EVENING) * low, stretch: lerp(SHORT, LONG, low) },
+  };
+}
 /** The film's own shadows: how dark they lie on lit ground (as the herd's renderer has it). */
 const SHADE = 0.62;
 
@@ -55,14 +91,9 @@ const headDown = (b: Beast, life: number) => seg(life, 0.5 + b.r * 3.4, 1.5 + b.
 export function paint33(c: Ctx, f: Frame, m: Mount) {
   const { t, life } = f;
   const here = standing(f, m);
-  const day = dayAt(life);
-  // through the afternoon the shadows lengthen and swing round as the sun goes down along the horizon
-  const low = day > 0.3 ? seg(day, 0.4, 0.97, ease.quadIn) : 0;
-  // the light goes at the day's end, and comes back with the morning: as slowly as it went
-  const dark = day > 0.5 ? seg(day, 0.66, 1, ease.sine) : 1 - seg(day, 0, 0.3, ease.sine);
-  // (and with the sun gone there are no shadows: they go out with it, and are back with it)
-  const sun = 1 - dark ** 2;
+  const light = lightAt(life);
   const su = clamp(life / SPREAD.takes);
+  const wide = lerp(SPREAD.from, SPREAD.to, calm(su));
   const L = paintLead(c, f, {
     at: here,
     going: {
@@ -70,7 +101,7 @@ export function paint33(c: Ctx, f: Frame, m: Mount) {
       trip: carried(3) + ON + lost(life),
       stroll: stepped(3) + lost(life),
       pace: paceAt(life),
-      wide: lerp(SPREAD.from, SPREAD.to, calm(su)),
+      wide,
       spreading: su < 1 ? ((SPREAD.to - SPREAD.from) * (Math.PI / 2) * Math.sin(Math.PI * su)) / SPREAD.takes : 0,
     },
     // over the herd, behind its leaders, with room below it for the shadows: closer, very slowly, the whole time
@@ -78,22 +109,34 @@ export function paint33(c: Ctx, f: Frame, m: Mount) {
     cast: () => [1, 1],
     gold: () => GOLD,
     graze: (b) => headDown(b, life),
-    shadows: { bearing: TRAIL_SUN.bearing + 0.34 * low, stretch: lerp(2.4, 6.2, low) },
-    shade: SHADE * sun,
-    dust: 0.5,
+    shadows: light.cast,
+    shade: SHADE * light.shadows,
+    dust: 0.3,
+    // good grass, and the herd's way worn through it
+    grass: { a: 1, from: 7600, to: 300, half: 300 * wide },
   });
-  // evening: the land goes red, then plum, then dark
+  // evening: the land goes red, then plum; and it never goes black (there is a moon, and the eye gets used to the dark)
+  const { dark } = light;
   if (dark > 0.003) {
     c.save();
     c.globalCompositeOperation = 'multiply';
-    c.globalAlpha = Math.min(1, dark * 1.2);
-    c.fillStyle = '#a8506e';
+    c.globalAlpha = Math.min(1, dark * 1.15);
+    c.fillStyle = mixHex('#c8686a', '#6a4a86', dark ** 1.6);
     c.fillRect(0, 0, 1600, 900);
     c.globalCompositeOperation = 'source-over';
-    c.globalAlpha = 0.6 * dark ** 1.8;
+    c.globalAlpha = 0.42 * dark ** 2;
     c.fillStyle = CATTLE.dark;
     c.fillRect(0, 0, 1600, 900);
     c.restore();
+    // and as it goes, the riders' lights come out
+    const d = theDrive();
+    for (const h of d.hands) {
+      if (h.role !== 'swing' && h.role !== 'flank') continue;
+      const [x, y] = spotOf(L, h);
+      if (x < -60 || x > 1660) continue;
+      glow(c, x, y, 54, CATTLE.gold, 0.5 * dark);
+      glow(c, x, y, 9, CATTLE.hot, 0.95 * dark);
+    }
   }
   finish(c, f, L);
 }

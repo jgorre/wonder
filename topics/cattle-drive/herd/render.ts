@@ -20,7 +20,7 @@ import { CATTLE } from '../look';
 import { outlined, shaded, steerSide, steerSideRim, type SidePose } from './anatomy';
 import { groundRow, horizon, see, type Lens, type Seen } from './camera';
 import { place, type Beast, type Herd, type Placed } from './herd';
-import { COATS, FINE, HIDES, NEAR, drawBack, drawHat, drawHead, drawHorse, drawPuff, drawSide, drawSteerFar, drawTail, drawWagonSide, drawWagonTop, isRehearsing, rehearse } from './sprites';
+import { COATS, FINE, HIDES, NEAR, drawBack, drawHat, drawHead, drawHorse, drawPuff, drawSide, drawSteerFar, drawStill, drawTail, drawWagonSide, drawWagonTop, isRehearsing, rehearse } from './sprites';
 
 const DEG = Math.PI / 180;
 const smooth = (x: number, a: number, b: number) => {
@@ -96,6 +96,32 @@ export interface View {
   cast?: { bearing: number; stretch: number };
   /** How far each steer's head is down in the grass, 0..1 (seen from above: in its shadow, and in how its head swings). */
   graze?: (b: Beast) => number;
+  /** Grass on the land, seen from above (see `Meadow`). */
+  meadow?: Meadow;
+  /** Something that lies on the land under the herd and its shadows (a river): painted once the ground is, in stage units. */
+  under?: (c: Ctx, L: Lens) => void;
+  /** The land in another light than the low sun's (lightning): see `Light`. */
+  light?: Light;
+}
+
+/** Another light on the land than the sun's gold: the ground's three colours from the lit side to the far one, the colour of a shadow, and the colour the light adds from its own side. */
+export interface Light {
+  wash: [string, string, string];
+  shadow: string;
+  /** As "r,g,b". */
+  warm: string;
+}
+
+/**
+ * Good grass, where a herd is put to graze: bunches of it standing in the low sun, each lit on
+ * the sun's side and throwing its own small shadow, as everything in this film does. `worn` is
+ * where a herd has been over it: a line on the ground (x, z) and how far to each side of it the
+ * grass is eaten down and trodden, so the herd leaves its way behind it on the land.
+ */
+export interface Meadow {
+  /** How much of it there is, 0..1. */
+  a: number;
+  worn?: { line: [number, number][]; half: number; a: number };
 }
 
 /** How much of a leader's light is on a steer, 0..1 and a little over: all of it on one marked as a leader, else whatever a shot has put on it. */
@@ -350,15 +376,162 @@ function plain(bearing: number): NonNullable<typeof plainPic> {
   return plainPic;
 }
 
+/** World units one tile of meadow covers (not the grain's: the two never repeat together), and the pixels it is painted at for each. */
+const MEADOW = 2176;
+const MEADOW_Q = 0.75;
+const meadows = new Map<string, { cv: HTMLCanvasElement; q: number; pattern: CanvasPattern | null }[]>();
+/**
+ * A meadow from above, a tile that repeats, at its full size and at half and a quarter of it:
+ * bunch grass in drifts, thick in some places and thin in others. Each bunch is a few blades
+ * fanned out from one root, olive in its own shade, straw-gold where the sun is on it, with a
+ * short plum shadow lying away from the sun.
+ */
+function meadowAt(bearing: number, need: number) {
+  const key = bearing.toFixed(3);
+  let list = meadows.get(key);
+  if (!list) {
+    const n = Math.round(MEADOW * MEADOW_Q);
+    const [cv, g] = offscreen(n, n);
+    g.scale(MEADOW_Q, MEADOW_Q);
+    const rand = prng(29);
+    // away from the sun, on the tile (its v runs the other way from the world's z)
+    const ax = -Math.cos(bearing);
+    const ay = Math.sin(bearing);
+    const wrapped = (x: number, y: number, reach: number, draw: (x: number, y: number) => void) => {
+      for (const ox of [0, x < reach ? MEADOW : x > MEADOW - reach ? -MEADOW : null])
+        for (const oy of [0, y < reach ? MEADOW : y > MEADOW - reach ? -MEADOW : null]) if (ox !== null && oy !== null) draw(x + ox, y + oy);
+    };
+    // the turf itself: where grass grows the ground is greener and a little darker than bare earth
+    g.fillStyle = 'rgba(134,122,40,0.24)';
+    g.fillRect(0, 0, MEADOW, MEADOW);
+    // how thick the grass is at a place: a few broad swells, so it lies in drifts
+    const swells: [number, number, number, number][] = [];
+    for (let i = 0; i < 7; i++) swells.push([rand() * TAU, rand() * TAU, 1 + Math.floor(rand() * 3), 1 + Math.floor(rand() * 3)]);
+    const thick = (x: number, y: number) => {
+      let v = 0;
+      for (const [p, q, kx, ky] of swells) v += Math.sin((x / MEADOW) * TAU * kx + p) * Math.cos((y / MEADOW) * TAU * ky + q);
+      return clamp(0.56 + v * 0.17);
+    };
+    for (let i = 0; i < 60; i++) {
+      const x = rand() * MEADOW;
+      const y = rand() * MEADOW;
+      const r = 130 + rand() * 300;
+      const lush = thick(x, y) > 0.5;
+      wrapped(x, y, r, (px, py) => {
+        const rg = g.createRadialGradient(px, py, 0, px, py, r);
+        const rgb = lush ? '96,112,34' : '236,190,104';
+        rg.addColorStop(0, `rgba(${rgb},${lush ? 0.2 : 0.16})`);
+        rg.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = rg;
+        g.fillRect(px - r, py - r, r * 2, r * 2);
+      });
+    }
+    g.lineCap = 'round';
+    // the shadows first, all of them, so that no bunch's shadow lies over another bunch
+    const bunches: { x: number; y: number; r: number; n: number; turn: number; tone: number }[] = [];
+    for (let i = 0; i < 13000; i++) {
+      const x = rand() * MEADOW;
+      const y = rand() * MEADOW;
+      const keep = rand();
+      const r = 6 + rand() ** 1.6 * 10;
+      const b = { x, y, r, n: 4 + Math.floor(rand() * 4), turn: rand() * TAU, tone: rand() };
+      if (keep < thick(x, y) ** 1.5) bunches.push(b);
+    }
+    for (const b of bunches)
+      wrapped(b.x, b.y, 40, (px, py) => {
+        g.fillStyle = `rgba(74,30,52,${0.15 + 0.1 * b.tone})`;
+        g.beginPath();
+        g.ellipse(px + ax * b.r * 1.25, py + ay * b.r * 1.25, b.r * 1.5, b.r * 0.62, Math.atan2(ay, ax), 0, TAU);
+        g.fill();
+      });
+    for (const b of bunches)
+      wrapped(b.x, b.y, 40, (px, py) => {
+        // the bunch in its own shade, then the blades the sun is on
+        g.fillStyle = `rgba(${Math.round(104 + 26 * b.tone)},${Math.round(98 + 20 * b.tone)},40,0.5)`;
+        g.beginPath();
+        g.ellipse(px, py, b.r * 0.72, b.r * 0.6, b.turn, 0, TAU);
+        g.fill();
+        for (let j = 0; j < b.n; j++) {
+          const a = b.turn + (j / b.n) * TAU + Math.sin(j * 12.9 + b.tone * 40) * 0.5;
+          const l = b.r * (0.75 + 0.45 * Math.abs(Math.sin(j * 7.3 + b.tone * 90)));
+          const dx = Math.cos(a);
+          const dy = Math.sin(a);
+          // how far this blade leans towards the sun, -1..1
+          const sunward = -(dx * ax + dy * ay);
+          const lit = 0.5 + 0.5 * sunward;
+          g.strokeStyle = `rgba(${Math.round(lerp(128, 246, lit))},${Math.round(lerp(112, 212, lit))},${Math.round(lerp(44, 118, lit))},${0.4 + 0.34 * lit})`;
+          g.lineWidth = 1.5 + 0.9 * lit;
+          g.beginPath();
+          g.moveTo(px, py);
+          g.lineTo(px + dx * l, py + dy * l);
+          g.stroke();
+        }
+      });
+    list = [{ cv, q: MEADOW_Q, pattern: null }];
+    for (let i = 0; i < 2; i++) {
+      const from = list[list.length - 1];
+      const [half, hg] = offscreen(from.cv.width / 2, from.cv.height / 2);
+      hg.drawImage(from.cv, 0, 0, half.width, half.height);
+      list.push({ cv: half, q: from.q / 2, pattern: null });
+    }
+    meadows.set(key, list);
+  }
+  return list.find((_, i) => i === list!.length - 1 || list![i + 1].q < need * 0.9)!;
+}
+
+/** Lay the meadow on the land, from straight above, and wear it down where a herd has been over it. */
+function meadow(c: Ctx, L: Lens, K: number, sun: Sun, m: Meadow) {
+  if (m.a <= 0.003) return;
+  const tile = meadowAt(sun.bearing, L.S * K);
+  tile.pattern ??= c.createPattern(tile.cv, 'repeat');
+  tile.pattern!.setTransform(new DOMMatrix([L.S / tile.q, 0, 0, L.S / tile.q, L.px - L.S * L.tx, L.py + L.S * L.tz]));
+  c.globalAlpha = m.a;
+  c.fillStyle = tile.pattern!;
+  c.fillRect(0, 0, 1600, 900);
+  const w = m.worn;
+  if (w && w.a > 0.003 && w.line.length > 1) {
+    // the bare ground comes back through it: widest and faintest first, so the way has soft edges
+    const dirx = Math.cos(sun.bearing);
+    const diry = -Math.sin(sun.bearing);
+    const wash = c.createLinearGradient(800 + dirx * 760, 400 + diry * 520, 800 - dirx * 760, 400 - diry * 520);
+    wash.addColorStop(0, WASH[0]);
+    wash.addColorStop(0.45, WASH[1]);
+    wash.addColorStop(1, WASH[2]);
+    c.strokeStyle = wash;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (let i = 0; i < w.line.length; i++) {
+      const s = see(L, w.line[i][0], 0, w.line[i][1], P1);
+      if (i) c.lineTo(s.x, s.y);
+      else c.moveTo(s.x, s.y);
+    }
+    for (const [wide, a] of [
+      [1.36, 0.16],
+      [1.12, 0.2],
+      [0.86, 0.24],
+      [0.56, 0.2],
+    ]) {
+      c.globalAlpha = m.a * w.a * a;
+      c.lineWidth = 2 * w.half * wide * L.S;
+      c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+/** The lit land's own colours: from the sun's side of the picture to the far one. */
+const WASH: Light['wash'] = ['#e8b25c', '#d08f44', '#9c5a30'];
+
 /** The ground from above, where the camera has it: laid in bands across the stage, each at its own distance. */
-function ground(c: Ctx, L: Lens, K: number, top: number, sun: Sun, a: number, far = false) {
+function ground(c: Ctx, L: Lens, K: number, top: number, sun: Sun, a: number, far = false, colours: Light['wash'] = WASH) {
   // grass in low sun: brightest towards the sun
   const dirx = Math.cos(sun.bearing);
   const diry = -Math.sin(sun.bearing);
   const wash = c.createLinearGradient(800 + dirx * 760, 400 + diry * 520, 800 - dirx * 760, 400 - diry * 520);
-  wash.addColorStop(0, '#e8b25c');
-  wash.addColorStop(0.45, '#d08f44');
-  wash.addColorStop(1, '#9c5a30');
+  wash.addColorStop(0, colours[0]);
+  wash.addColorStop(0.45, colours[1]);
+  wash.addColorStop(1, colours[2]);
   c.globalAlpha = 1;
   c.fillStyle = wash;
   c.fillRect(0, top, 1600, 900 - top);
@@ -424,7 +597,16 @@ function backdrop(c: Ctx, L: Lens, K: number, W: Weights, view: View): [number, 
     c.fillRect(0, 0, 1600, Math.max(0, hz - SKY_H * m + 1));
     c.drawImage(cv, sunX - (SKY_W / 2) * m, hz - SKY_H * m, SKY_W * m, SKY_H * m);
   }
-  if (W.lit > 0.003) ground(c, L, K, top, view.sun, 1, view.far);
+  if (W.lit > 0.003) ground(c, L, K, top, view.sun, 1, view.far, view.light?.wash);
+  // (grass is only ever seen from straight above)
+  if (view.meadow && L.ce < 0.02) meadow(c, L, K, view.sun, view.meadow);
+  if (view.under) {
+    c.setTransform(K, 0, 0, K, 0, 0);
+    view.under(c, L);
+    c.setTransform(K, 0, 0, K, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+  }
   if (W.lit < 0.997 && hz !== null) {
     // the land against the sun: lit dust at the horizon, falling to dark towards us
     c.globalAlpha = 1 - W.lit;
@@ -601,25 +783,52 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       const sa = Math.sin(p.a) * sc;
       // the side view, laid on the ground away from the sun: its height runs along the light
       const len = card(g, seen[o.i], ca, 0, sa, -castX * fall * sc, 0, -castZ * fall * sc, true);
-      g.globalAlpha = p.b.show;
-      if (p.b.kind === 'wagon') drawWagonSide(g, Math.min(1.3, len * K), floor);
-      else {
-        // (a steer with its head down throws the shadow of one grazing: the one shadow gives way to the other)
-        const gz = view.graze && p.b.kind === 'steer' ? view.graze(p.b) : 0;
-        if (gz < 0.997) {
-          g.globalAlpha = p.b.show * (1 - gz);
-          drawSide(g, p.b.kind, p.b.variant, p.phase, Math.min(1.3, len * K), false, floor);
+      // (an animal swimming throws no shadow: the water takes it)
+      const A = p.b.show * (1 - (p.swim ?? 0));
+      if (A <= 0.003) continue;
+      const need = Math.min(1.3, len * K);
+      g.globalAlpha = A;
+      if (p.b.kind === 'wagon') drawWagonSide(g, need, floor);
+      else if (p.b.kind === 'steer') {
+        // what it is doing is in its shadow: lying, standing, running, grazing, walking. One shadow gives way to another.
+        const lie = p.lie ?? 0;
+        const still = (1 - lie) * (p.still ?? 0);
+        const run = (1 - lie - still) * (p.run ?? 0);
+        const walk = 1 - lie - still - run;
+        const gz = walk > 0.003 && view.graze ? view.graze(p.b) : 0;
+        const each = (a: number, draw: () => void) => {
+          if (a <= 0.003) return;
+          g.globalAlpha = A * a;
+          draw();
+        };
+        each(lie, () => drawStill(g, p.asleep ? 'asleep' : 'lying', 0, need, floor));
+        each(still, () => drawStill(g, 'standing', p.b.variant, need, floor));
+        each(run, () => drawSide(g, 'runner', 0, p.phase, need, false, floor));
+        each(walk * (1 - gz), () => drawSide(g, 'steer', p.b.variant, p.phase, need, false, floor));
+        each(walk * gz, () => drawSide(g, 'grazer', 0, p.phase, need, false, floor));
+      } else {
+        const still = p.still ?? 0;
+        const run = (1 - still) * (p.run ?? 0);
+        const rider = p.b.kind === 'rider';
+        if (still > 0.003) {
+          g.globalAlpha = A * still;
+          drawStill(g, rider ? 'mounted' : 'empty', 0, need, floor);
         }
-        if (gz > 0.003) {
-          g.globalAlpha = p.b.show * gz;
-          drawSide(g, 'grazer', 0, p.phase, Math.min(1.3, len * K), false, floor);
+        if (run > 0.003 && rider) {
+          g.globalAlpha = A * run;
+          drawSide(g, 'racer', 0, p.phase, need, false, floor);
+        }
+        const walk = 1 - still - (rider ? run : 0);
+        if (walk > 0.003) {
+          g.globalAlpha = A * walk;
+          drawSide(g, rider ? 'rider' : p.saddled ? 'saddled' : 'horse', 0, p.phase, need, false, floor);
         }
       }
     }
     g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-in';
-    g.fillStyle = CATTLE.shadow;
+    g.fillStyle = view.light?.shadow ?? CATTLE.shadow;
     g.fillRect(0, 0, cv.width, cv.height);
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -712,7 +921,9 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
         const len = card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
         const need = len * K;
         // from very high it is one picture; nearer, its head and tail come to life (the one is laid over the other in between)
-        const whole = view.far ? 1 - smooth(need, WHOLE[0], WHOLE[1]) : 0;
+        const swim = p.swim ?? 0;
+        // (in the water it is always drawn in its parts: its back goes under, its head and horns do not)
+        const whole = view.far && swim <= 0.003 ? 1 - smooth(need, WHOLE[0], WHOLE[1]) : 0;
         // a leader's light: all of it, and the lit picture is the only one; some of it, and the lit one is laid over the plain
         const led = Math.min(1, ledBy(b));
         const lit = led >= 0.997;
@@ -725,29 +936,39 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
           }
         }
         if (whole < 1 || both) {
-          const partA = topA * (1 - whole);
-          c.globalAlpha = partA;
+          const headA = topA * (1 - whole);
+          // (swimming, the back is a shape under brown water, and the tail is not seen)
+          const partA = headA * (1 - 0.74 * swim);
           const H = HIDES[b.hide % HIDES.length];
           const gz = view.graze ? view.graze(b) : 0;
+          // (running, the back gathers and reaches with the stride)
+          const reach = (p.run ?? 0) * 0.05 * Math.sin(TAU * p.phase);
+          if (swim < 0.997) {
+            c.globalAlpha = partA * (1 - swim);
+            c.rotate(swing * 0.02);
+            c.translate(-43, 0);
+            c.rotate(Math.sin(TAU * p.phase + 2) * 0.3 + 0.25 * Math.sin(time * 1.1 + b.r * 30) ** 3);
+            drawTail(c, H.base, need);
+            card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
+          }
+          c.globalAlpha = partA;
           c.rotate(swing * 0.02);
-          c.translate(-43, 0);
-          c.rotate(Math.sin(TAU * p.phase + 2) * 0.3 + 0.25 * Math.sin(time * 1.1 + b.r * 30) ** 3);
-          drawTail(c, H.base, need);
-          card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
-          c.rotate(swing * 0.02);
+          if (reach) c.scale(1 + reach, 1);
           drawBack(c, b.hide, turn, lit, need);
           if (part) {
             c.globalAlpha = partA * led;
             drawBack(c, b.hide, turn, true, need);
-            c.globalAlpha = partA;
           }
+          c.globalAlpha = headA;
           c.translate(34, 0);
           // (grazing, the head is down and reaching: shorter from above, and it swings slowly from side to side as it crops)
           c.rotate((b.r - 0.5) * 0.3 - swing * 0.05 + 0.12 * Math.sin(time * 0.31 + b.r * 50) + gz * 0.42 * Math.sin(time * 0.74 + b.r * 70));
+          // (asleep, the head is laid round on the flank)
+          if (p.asleep && p.lie) c.rotate((b.r < 0.5 ? -1 : 1) * 1.15 * p.lie);
           if (gz > 0.003) c.scale(1 - 0.2 * gz, 1);
           drawHead(c, b.hide, b.horn, lit, need);
           if (part) {
-            c.globalAlpha = partA * led;
+            c.globalAlpha = headA * led;
             drawHead(c, b.hide, b.horn, true, need);
           }
         }
@@ -763,7 +984,10 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
         const t = see(L, p.x, 76 * sc, p.z, P1);
         const len = card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
         const need = len * K;
-        if (need > 0.16 || both) {
+        const swim = p.swim ?? 0;
+        // (a swimming horse is a head and a neck, and the shape of the rest under the water)
+        c.globalAlpha = topA * (1 - 0.6 * swim);
+        if ((need > 0.16 || both) && swim < 0.5) {
           c.rotate(swing * 0.016);
           c.translate(-45, 0);
           c.rotate(Math.sin(TAU * p.phase + 2) * 0.26 + (b.kind === 'horse' ? 0.3 * Math.sin(time * 0.9 + b.r * 30) ** 3 : 0));
@@ -772,6 +996,22 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
         }
         c.rotate(swing * 0.016);
         drawHorse(c, b.coat, turn, need, floor);
+        c.globalAlpha = topA;
+        if (p.saddled) {
+          // the saddle, from above, and nobody in it
+          c.fillStyle = '#2b1620';
+          c.beginPath();
+          c.roundRect(-13, -9.5, 20, 19, 6);
+          c.fill();
+          c.fillStyle = 'rgba(214,150,96,0.55)';
+          c.beginPath();
+          c.ellipse(-4, 0, 6.5, 4.2, 0, 0, TAU);
+          c.fill();
+          c.fillStyle = '#2b1620';
+          c.beginPath();
+          c.arc(5.5, 0, 2.2, 0, TAU);
+          c.fill();
+        }
         if (b.kind === 'rider') {
           // the rider sits higher than the horse's back
           const hat = see(L, p.x, 118, p.z, P1);
@@ -829,8 +1069,9 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
     c.globalCompositeOperation = 'lighter';
     c.globalAlpha = W.lit;
     const warm = c.createLinearGradient(800 + dirx * 800, 450 + diry * 450, 800 + dirx * 100, 450 + diry * 100);
-    warm.addColorStop(0, 'rgba(255,190,100,0.2)');
-    warm.addColorStop(1, 'rgba(255,190,100,0)');
+    const tint = view.light?.warm ?? '255,190,100';
+    warm.addColorStop(0, `rgba(${tint},0.2)`);
+    warm.addColorStop(1, `rgba(${tint},0)`);
     c.fillStyle = warm;
     c.fillRect(0, 0, 1600, 900);
     c.globalCompositeOperation = 'source-over';

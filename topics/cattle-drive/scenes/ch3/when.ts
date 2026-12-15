@@ -86,4 +86,5 @@ export const LEAD2 = PACE * TURN2 + LAPSE2.gone(TURN2);
 
 const CUES3 = cuesFor('3.3', 0.9, []);
 const at3 = wordsOf('3.3', CUES3);
-export const T33 = { cues: CUES3, seconds: saidBy('3.3', CUES3) + 2.2, at: at3 };
+/** It runs on a little after its words: the afternoon is still going. */
+export const T33 = { cues: CUES3, seconds: saidBy('3.3', CUES3) + 3.0, at: at3 };

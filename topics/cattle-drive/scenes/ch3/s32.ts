@@ -24,9 +24,7 @@ const ALL = { back: 6300, side: -560, S: 0.076 };
 const CLIMB: [number, number] = [at(0, 0.38), T32.seconds - 0.35];
 const climbAt = (t: number) => seg(t, CLIMB[0], CLIMB[1], early);
 
-/** The rider comes in on the lead steer's shoulder: when, and how long the move takes. */
-const PRESS = { at: at(0, 0.06), takes: 2.1 };
-/** The lead steer gives way to it; each of the leaders behind, a little after the one in front. */
+/** The lead steer gives way to the rider; each of the leaders behind, a little after the one in front. */
 const YIELD = { at: at(0, 0.22), takes: 1.9, each: 0.32 };
 
 /** When a hand `back` behind the leaders comes into the picture as the camera climbs (seconds into the shot). */
@@ -59,22 +57,117 @@ const nudge = (b: Beast, s: number, off: number, [u, v]: [number, number]) => {
   n.off = off * u;
   n.vs = s * v;
   n.voff = off * v;
+  n.walked = undefined;
   nudged.set(b, n);
 };
+
+/**
+ * What a point rider does, as one ride: it comes up to the leaders, does its work there, and
+ * settles beside them. Each part is a move along and across the herd's way, eased at both ends;
+ * the parts overlap, so the ride is one curve. A horse only ever goes forward, and it faces the
+ * way it is going: a move is never faster across than a horse can turn into.
+ */
+interface Move {
+  from: number;
+  takes: number;
+  s: number;
+  off: number;
+}
+interface Ride {
+  /** Where it is, out of its place in the herd, before the first move. */
+  start: [number, number];
+  moves: Move[];
+  /** The ground it has covered beyond the herd's walk, a sixtieth of a second at a time: what its legs keep step with. */
+  walked: number[];
+}
+const STEP = 1 / 60;
+const PACE = 30;
+function rideAt(r: Ride, t: number, out: Nudge) {
+  out.s = r.start[0];
+  out.off = r.start[1];
+  out.vs = 0;
+  out.voff = 0;
+  for (const m of r.moves) {
+    const [u, v] = moved(t, m.from, m.takes);
+    out.s += m.s * u;
+    out.off += m.off * u;
+    out.vs += m.s * v;
+    out.voff += m.off * v;
+  }
+  return out;
+}
+function ride(start: [number, number], moves: Move[]): Ride {
+  const r: Ride = { start, moves, walked: [0] };
+  const n: Nudge = { s: 0, off: 0, vs: 0, voff: 0 };
+  const end = Math.max(...moves.map((m) => m.from + m.takes));
+  for (let t = 0; t < end; t += STEP) {
+    rideAt(r, t + STEP / 2, n);
+    r.walked.push(r.walked[r.walked.length - 1] + (Math.hypot(PACE + n.vs, n.voff) - PACE) * STEP);
+  }
+  return r;
+}
+const walkedBy = (r: Ride, t: number) => {
+  const x = Math.min(r.walked.length - 1, Math.max(0, t / STEP));
+  const i = Math.min(r.walked.length - 2, Math.floor(x));
+  return r.walked[i] + (r.walked[i + 1] - r.walked[i]) * (x - i);
+};
+
+let rides: Map<Beast, Ride> | null = null;
+/**
+ * The two rides. The riders turn the leaders back towards the sun, so the one on the outside of
+ * that turn (below them in the picture) does the steering: it rides up and in until it is on
+ * the lead steer's shoulder, holds there while the leaders give way, and eases out to ride
+ * beside them. The one on the inside comes up level and, as the leaders swing towards it,
+ * gives them room.
+ */
+function theRides(): Map<Beast, Ride> {
+  if (rides) return rides;
+  rides = new Map();
+  const d = theDrive();
+  const lead = d.leaders[0];
+  for (const h of d.hands) {
+    if (h.role !== 'point') continue;
+    const b = h.beast;
+    if (h.side < 0) {
+      // onto the lead steer's shoulder: a horse's width clear of its horns
+      const to: [number, number] = [lead.s0 - 14 - b.s0, lead.off - 108 - b.off];
+      rides.set(
+        b,
+        ride(
+          [to[0] - 96, to[1] - 78],
+          [
+            { from: 0.15, takes: 2.7, s: 96, off: 78 },
+            { from: YIELD.at + 1.3, takes: 3.6, s: 0, off: -30 },
+          ],
+        ),
+      );
+    } else {
+      // (ahead of the lead steer and wide of it, so that its long shadow falls clear of the leaders)
+      const to: [number, number] = [lead.s0 + 30 - b.s0, lead.off + 200 - b.off];
+      rides.set(
+        b,
+        ride(
+          [to[0] - 54, to[1]],
+          [
+            { from: 0.15, takes: 2.5, s: 54, off: 0 },
+            { from: YIELD.at, takes: 3.6, s: 0, off: 34 },
+          ],
+        ),
+      );
+    }
+  }
+  return rides;
+}
 
 export function paint32(c: Ctx, f: Frame, m: Mount) {
   const { t } = f;
   const here = standing(f, m);
   const d = theDrive();
   const more = LAPSE2.gone(t);
-  // The riders turn the leaders back towards the sun. The point rider on the outside of that
-  // turn (below them in the picture) rides up onto the lead steer's shoulder and in on it; the
-  // one on the inside drops back and gives it room; and the leaders give way.
-  const press = moved(t, PRESS.at, PRESS.takes);
-  for (const h of d.hands) {
-    if (h.role !== 'point') continue;
-    if (h.side < 0) nudge(h.beast, 170, 62, press);
-    else nudge(h.beast, -110, 50, press);
+  for (const [b, r] of theRides()) {
+    const n = nudged.get(b) ?? { s: 0, off: 0, vs: 0, voff: 0 };
+    rideAt(r, t, n).walked = walkedBy(r, t);
+    nudged.set(b, n);
   }
   d.leaders.forEach((b, i) => nudge(b, 0, 20 + 5 * (i % 3), moved(t, YIELD.at + i * YIELD.each, YIELD.takes)));
 
