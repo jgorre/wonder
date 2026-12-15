@@ -1,6 +1,6 @@
 # Status: cattle-drive
 
-Current step: 6 (production), concept phase. Main holds a blank production skeleton (scenes/skeleton.ts): every shot is an empty dark canvas with its captions and Kokoro voice; touch moments (1.4, 2.5) are stubs. 2026-12-15: three concepts proposed as stills (concepts/README.md: long shadows, rim light, the living map; Fable recommends long shadows). Waiting on Jordan to pick or mix; only then is Chapter 1 built. Earlier visual work is archived and is not to be opened or described to production.
+Current step: 6 (production). Jordan picked the "Long shadows" concept (concepts/README.md). 2026-12-15: Chapter 1 (shots 1.1–1.7) is built at final quality on the topic's herd system (herd/: gait, camera, sprites, renderer; reused through Chapter 5). Stills and two 60 fps motion captures are in stills/ch1/. Chapters 2–5 are still the blank skeleton (scenes/skeleton.ts): empty dark canvases with captions and Kokoro voice; the 2.5 hover is a stub. Waiting on Jordan's review of Chapter 1. Borrowings agreed for later: the living map's lettering and hairline labels for map shots and the 2.5 hover; rim light's darkness for night (4.5–4.8). Earlier visual work is archived and is not to be opened or described to production.
 
 History (story only):
 - Step 0 question: approved 2026-12-14 (00-question.md).

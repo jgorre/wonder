@@ -1,0 +1,575 @@
+/**
+ * The cattle drive's figures: a Texas longhorn and a mounted rider, from the side and from
+ * straight above. Shapes only: how they are lit and coloured belongs to whoever draws them.
+ *
+ * Nothing here is a drawn frame. A figure is posed by where it is in its stride (`phase`,
+ * 0..1), and its legs are solved from where its hooves are: a hoof on the ground stays exactly
+ * where it was put down while the body travels over it, so a figure that moves `strideOf(gait)`
+ * for every whole turn of `phase` never slides.
+ *
+ *   npx tsx scripts/draw.ts topics/cattle-drive/herd/anatomy.ts sheet
+ */
+import { TAU, clamp, lerp, type Ctx } from '../../../src/engine/draw';
+
+type P2 = [number, number];
+
+// ------------------------------------------------------------------ the walk
+
+export interface Gait {
+  /** How far a hoof travels under the body while it is on the ground. */
+  stance: number;
+  /** The share of the stride a hoof spends on the ground. */
+  duty: number;
+  /** How high a hoof is carried. */
+  lift: number;
+}
+export const STEER_GAIT: Gait = { stance: 23, duty: 0.62, lift: 6.5 };
+/** How far the steer's body is carried above where it was first drawn: its legs are longer than its barrel is deep. */
+const RISE = 7;
+export const HORSE_GAIT: Gait = { stance: 27, duty: 0.62, lift: 8 };
+/** Ground covered in one whole stride, for a figure drawn at scale 1. */
+export const strideOf = (g: Gait) => g.stance / g.duty;
+
+/** A hoof at one moment of its own cycle: how far ahead of its rest spot, and how high. */
+function hoof(p: number, g: Gait, amp: number): P2 {
+  p -= Math.floor(p);
+  // on the ground: carried back under the body at the body's own speed
+  if (p < g.duty) return [(0.5 - p / g.duty) * g.stance * amp, 0];
+  // in the air: it leaves and lands at the ground's speed, so there is no snap at either end
+  const u = (p - g.duty) / (1 - g.duty);
+  const m = (-g.stance * (1 - g.duty)) / g.duty;
+  const u2 = u * u;
+  const u3 = u2 * u;
+  const x = (2 * u3 - 3 * u2 + 1) * (-g.stance / 2) + (u3 - 2 * u2 + u) * m + (-2 * u3 + 3 * u2) * (g.stance / 2) + (u3 - u2) * m;
+  const s = Math.sin(Math.PI * u);
+  return [x * amp, g.lift * s * s * amp];
+}
+
+/** The body sinks a little each time a pair of legs is spread widest: twice a stride. */
+const dip = (p: number, amp: number) => 1.6 * amp * (0.5 + 0.5 * Math.cos(TAU * 2 * (p - 0.06)));
+
+/** A tapered limb segment from a to b. */
+function limb(c: Ctx, a: P2, b: P2, wa: number, wb: number) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  const nx = -dy / l;
+  const ny = dx / l;
+  c.beginPath();
+  c.moveTo(a[0] + nx * wa, a[1] + ny * wa);
+  c.lineTo(b[0] + nx * wb, b[1] + ny * wb);
+  c.arc(b[0], b[1], wb, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+  c.lineTo(a[0] - nx * wa, a[1] - ny * wa);
+  c.arc(a[0], a[1], wa, Math.atan2(-ny, -nx), Math.atan2(ny, nx), true);
+  c.closePath();
+  c.fill();
+}
+
+/**
+ * One leg, from its joint in the body to its hoof: the middle joint is found from the two
+ * bone lengths. `bend` is which way that joint points: 1 forward (a knee), -1 back (a hock).
+ */
+/** Where a leg's foot is: its hoof's place, pulled in if the leg cannot reach it. */
+function footOf(top: P2, rest: number, h: P2, upper: number, lower: number, w: number): P2 {
+  const fx = rest + h[0];
+  const fy = -h[1] - w * 0.55;
+  const dx = fx - top[0];
+  const dy = fy - top[1];
+  const d = Math.hypot(dx, dy);
+  const reach = upper + lower - 0.02;
+  return d > reach ? [top[0] + (dx * reach) / d, top[1] + (dy * reach) / d] : [fx, fy];
+}
+function leg(c: Ctx, top: P2, rest: number, h: P2, upper: number, lower: number, bend: 1 | -1, w: number) {
+  const [fx, fy] = footOf(top, rest, h, upper, lower, w);
+  const dx = fx - top[0];
+  const dy = fy - top[1];
+  const d = Math.hypot(dx, dy);
+  const inner = Math.acos(clamp((upper * upper + d * d - lower * lower) / (2 * upper * d), -1, 1));
+  const ang = Math.atan2(dy, dx) - bend * inner;
+  const k: P2 = [top[0] + Math.cos(ang) * upper, top[1] + Math.sin(ang) * upper];
+  limb(c, top, k, w, w * 0.64);
+  limb(c, k, [fx, fy], w * 0.62, w * 0.47);
+  // the hoof, flat on the ground while the leg is down, toe dropped while it is carried
+  const tip = clamp(h[1] / 4) * 0.5 * bend;
+  c.beginPath();
+  c.ellipse(fx + w * 0.22, fy + w * 0.08, w * 0.74, w * 0.5, tip, 0, TAU);
+  c.fill();
+}
+
+/** A horn as a tapered sweep through three points. */
+function horn(c: Ctx, a: P2, m: P2, tip: P2, w: number) {
+  const dx = m[0] - a[0];
+  const dy = m[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / l) * w;
+  const ny = (dx / l) * w;
+  c.beginPath();
+  c.moveTo(a[0] + nx, a[1] + ny);
+  c.quadraticCurveTo(m[0] + nx * 0.7, m[1] + ny * 0.7, tip[0], tip[1]);
+  c.quadraticCurveTo(m[0] - nx * 0.7, m[1] - ny * 0.7, a[0] - nx, a[1] - ny);
+  c.closePath();
+  c.fill();
+}
+
+// ------------------------------------------------------------------ side-on
+
+export interface SidePose {
+  /** Where in the stride, 0..1 (any number: only its fraction counts). */
+  phase: number;
+  /** 0 standing still .. 1 walking. */
+  amp?: number;
+  /** 0 head carried, 1 grazing. */
+  head?: number;
+  /** Horn length, 1 = a good longhorn. */
+  horn?: number;
+  /** The tail's own swing, on top of the walk's: -1..1. */
+  tail?: number;
+}
+/** Which parts of a side-on figure to draw: so a lit figure can colour them differently. */
+export interface SideParts {
+  far?: boolean;
+  body?: boolean;
+  horns?: boolean;
+  near?: boolean;
+}
+const ALL: SideParts = { far: true, body: true, horns: true, near: true };
+
+/** How the body rides on its legs at this moment: a drop and a small tilt. */
+function carriage(p: SidePose, foreAt: number, hindAt: number) {
+  const amp = p.amp ?? 1;
+  const dF = dip(p.phase + 0.25, amp);
+  const dH = dip(p.phase, amp);
+  const drop = (dF + dH) / 2;
+  const tilt = (dF - dH) / (foreAt - hindAt);
+  const mid = (foreAt + hindAt) / 2;
+  /** A point of the body, where the legs find it. */
+  const at = (x: number, y: number): P2 => [x, y + drop + (x - mid) * tilt];
+  return { drop, tilt, mid, at };
+}
+
+/** Where a side-on steer's head is: the poll (between the horns), and the way the face points. */
+function steerHead(p: SidePose) {
+  const h = clamp(p.head ?? 0);
+  const nod = Math.sin(TAU * p.phase * 2 + 0.5) * 1.1 * (p.amp ?? 1);
+  const poll: P2 = [lerp(46, 50, h), lerp(-59, -33, h) + nod];
+  const face = lerp(0.72, 0.2, h); // radians from straight down, towards the front
+  return { poll, face, h };
+}
+
+/**
+ * A Texas longhorn from the side, facing +x, hooves on y = 0, about 100 long and 73 at the
+ * withers. Fills with the current fillStyle (a silhouette, a shadow, a flat hide).
+ */
+export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
+  const amp = p.amp ?? 1;
+  const ph = p.phase;
+  const g = STEER_GAIT;
+  const b = carriage(p, 20.5, -22.5);
+  // far legs first (they sit a little behind), then the body, then the near legs
+  if (parts.far) {
+    leg(c, b.at(18, -41.3), 18, hoof(ph + 0.75, g, amp), 20, 21.5, 1, 5);
+    limb(c, b.at(-18, -56), b.at(-20, -45), 9, 6);
+    leg(c, b.at(-20, -45), -22, hoof(ph + 0.5, g, amp), 22.5, 24, -1, 6);
+  }
+  if (parts.body || parts.horns) {
+    c.save();
+    c.translate(b.mid, b.drop - RISE);
+    c.rotate(Math.atan(b.tilt));
+    c.translate(-b.mid, 0);
+    const { poll, face, h } = steerHead(p);
+    if (parts.body) {
+      // barrel
+      c.beginPath();
+      c.moveTo(-35, -52);
+      c.bezierCurveTo(-33, -62, -22, -64, -9, -61);
+      c.bezierCurveTo(2, -58.5, 10, -61, 19, -65);
+      c.bezierCurveTo(28, -67.5, 36, -63, 37, -54);
+      c.bezierCurveTo(38, -42, 35, -30, 28, -25);
+      c.bezierCurveTo(16, -20, -4, -20, -19, -25);
+      c.bezierCurveTo(-31, -29, -38, -40, -35, -52);
+      c.closePath();
+      c.fill();
+      // neck: withers and brisket to the poll and the throat
+      const throat: P2 = [poll[0] + Math.sin(face) * 6, poll[1] + 14];
+      c.beginPath();
+      c.moveTo(16, -64.5);
+      c.quadraticCurveTo(lerp(34, 40, h), lerp(-68, -60, h), poll[0], poll[1] - 4);
+      c.lineTo(throat[0], throat[1]);
+      c.quadraticCurveTo(lerp(42, 44, h), lerp(-30, -22, h), 29, -24); // the dewlap
+      c.closePath();
+      c.fill();
+      // head: a long wedge from the poll to the muzzle
+      const mz: P2 = [poll[0] + Math.sin(face) * 19, poll[1] + Math.cos(face) * 19];
+      limb(c, [poll[0] + 1, poll[1] + 4], mz, 7.4, 5);
+      // ear
+      c.beginPath();
+      c.ellipse(poll[0] - 6, poll[1] + 4, 5.5, 2.2, -0.3, 0, TAU);
+      c.fill();
+      // tail, with its switch
+      const sway = Math.sin(TAU * ph + 1) * 3 * amp + (p.tail ?? 0) * 7;
+      c.beginPath();
+      c.moveTo(-33, -58);
+      c.quadraticCurveTo(-41, -53, -39 + sway, -24);
+      c.lineTo(-37.2 + sway, -24);
+      c.quadraticCurveTo(-38, -48, -32, -53);
+      c.closePath();
+      c.fill();
+      c.beginPath();
+      c.ellipse(-38 + sway * 1.1, -19, 2.4, 6, 0.08 - sway * 0.02, 0, TAU);
+      c.fill();
+    }
+    if (parts.horns) {
+      // the head is turned a little to us, so both horns sweep out and up
+      const hs = p.horn ?? 1;
+      const hx = poll[0];
+      const hy = poll[1] - 1;
+      horn(c, [hx + 2, hy], [hx + 19 * hs, hy - 1 * hs], [hx + 30 * hs, hy - 21 * hs], 2.6);
+      horn(c, [hx - 2, hy], [hx - 16 * hs, hy - 5 * hs], [hx - 23 * hs, hy - 25 * hs], 2.4);
+    }
+    c.restore();
+  }
+  if (parts.near) {
+    leg(c, b.at(23, -41.3), 23, hoof(ph + 0.25, g, amp), 20, 21.5, 1, 5.5);
+    limb(c, b.at(-23, -56), b.at(-25, -45), 10, 6.8);
+    leg(c, b.at(-25, -45), -27, hoof(ph, g, amp), 22.5, 24, -1, 6.8);
+  }
+}
+
+/**
+ * What a close, lit steer has that a silhouette does not: dark hooves and tail switch, an eye,
+ * a pale muzzle. Drawn over `steerSide` in `dark` and `pale`.
+ */
+export function steerSideDetail(c: Ctx, p: SidePose, dark: string, pale: string) {
+  const amp = p.amp ?? 1;
+  const ph = p.phase;
+  const g = STEER_GAIT;
+  const b = carriage(p, 20.5, -22.5);
+  c.fillStyle = dark;
+  const hooves: [P2, number, number, number, number, number, 1 | -1][] = [
+    [b.at(18, -41.3), 18, ph + 0.75, 20, 21.5, 5, 1],
+    [b.at(-20, -45), -22, ph + 0.5, 22.5, 24, 6, -1],
+    [b.at(23, -41.3), 23, ph + 0.25, 20, 21.5, 5.5, 1],
+    [b.at(-25, -45), -27, ph, 22.5, 24, 6.8, -1],
+  ];
+  for (const [top, rest, at, upper, lower, w, bend] of hooves) {
+    const h = hoof(at, g, amp);
+    const [fx, fy] = footOf(top, rest, h, upper, lower, w);
+    c.beginPath();
+    c.ellipse(fx + w * 0.22, fy + w * 0.12, w * 0.76, w * 0.46, clamp(h[1] / 4) * 0.5 * bend, 0, TAU);
+    c.fill();
+  }
+  c.save();
+  c.translate(b.mid, b.drop - RISE);
+  c.rotate(Math.atan(b.tilt));
+  c.translate(-b.mid, 0);
+  const { poll, face } = steerHead(p);
+  const along: P2 = [Math.sin(face), Math.cos(face)];
+  const out: P2 = [Math.cos(face), -Math.sin(face)];
+  // the tail's switch
+  const sway = Math.sin(TAU * ph + 1) * 3 * amp + (p.tail ?? 0) * 7;
+  c.save();
+  c.globalAlpha *= 0.55;
+  c.beginPath();
+  c.ellipse(-38 + sway * 1.1, -19, 2.2, 5.6, 0.08 - sway * 0.02, 0, TAU);
+  c.fill();
+  c.restore();
+  // the muzzle, pale, and its nostril
+  const mz: P2 = [poll[0] + along[0] * 19, poll[1] + along[1] * 19];
+  c.fillStyle = pale;
+  c.beginPath();
+  c.ellipse(mz[0] - along[0] * 0.6, mz[1] - along[1] * 0.6, 4.7, 4.2, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = dark;
+  c.beginPath();
+  c.arc(mz[0] + along[0] * 1.6 + out[0] * 1.9, mz[1] + along[1] * 1.6 + out[1] * 1.9, 0.9, 0, TAU);
+  c.fill();
+  // the eye
+  c.beginPath();
+  c.arc(poll[0] + 1 + along[0] * 6.2 + out[0] * 2.1, poll[1] + 4 + along[1] * 6.2 + out[1] * 2.1, 1.25, 0, TAU);
+  c.fill();
+  c.restore();
+}
+
+/** The edges a low sun behind the animal would catch: the back, the neck, the horns. Strokes with the current strokeStyle. */
+export function steerSideRim(c: Ctx, p: SidePose, parts: { back?: boolean; horns?: boolean } = { back: true, horns: true }) {
+  const b = carriage(p, 20.5, -22.5);
+  const { poll, h } = steerHead(p);
+  c.save();
+  c.translate(b.mid, b.drop - RISE);
+  c.rotate(Math.atan(b.tilt));
+  c.translate(-b.mid, 0);
+  if (parts.back !== false) {
+    c.beginPath();
+    c.moveTo(-34.5, -54);
+    c.bezierCurveTo(-32.5, -62.5, -22, -64.5, -9, -61.5);
+    c.bezierCurveTo(2, -59, 10, -61.5, 17, -65);
+    c.quadraticCurveTo(lerp(34, 40, h), lerp(-68.5, -60.5, h), poll[0] - 1, poll[1] - 4.5);
+    c.stroke();
+  }
+  if (parts.horns !== false) {
+    const hs = p.horn ?? 1;
+    const hx = poll[0];
+    const hy = poll[1] - 1;
+    c.beginPath();
+    c.moveTo(hx + 2, hy - 1.5);
+    c.quadraticCurveTo(hx + 19 * hs, hy - 2.5 * hs, hx + 30 * hs, hy - 21 * hs);
+    c.moveTo(hx - 2, hy - 1.5);
+    c.quadraticCurveTo(hx - 16 * hs, hy - 6.5 * hs, hx - 23 * hs, hy - 25 * hs);
+    c.stroke();
+  }
+  c.restore();
+}
+
+/**
+ * A horse and its rider from the side, facing +x, hooves on y = 0: about 112 long, 80 at the
+ * withers, the hat's crown near -128. People stay simple: a seat, a back, a hat.
+ */
+export function riderSide(c: Ctx, p: SidePose) {
+  const amp = p.amp ?? 1;
+  const ph = p.phase;
+  const g = HORSE_GAIT;
+  const b = carriage(p, 23.5, -25.5);
+  leg(c, b.at(21, -48.4), 21, hoof(ph + 0.75, g, amp), 24, 24.6, 1, 4.6);
+  leg(c, b.at(-23, -53), -25, hoof(ph + 0.5, g, amp), 26.5, 28, -1, 5.6);
+  c.save();
+  c.translate(b.mid, b.drop);
+  c.rotate(Math.atan(b.tilt));
+  c.translate(-b.mid, 0);
+  const nod = Math.sin(TAU * ph * 2 + 0.5) * 1.4 * amp;
+  // barrel
+  c.beginPath();
+  c.moveTo(-34, -68);
+  c.bezierCurveTo(-30, -80, -15, -79, -2, -75);
+  c.bezierCurveTo(8, -73, 16, -76, 24, -80);
+  c.bezierCurveTo(34, -80, 39, -70, 38, -60);
+  c.bezierCurveTo(36, -48, 27, -42, 14, -41);
+  c.bezierCurveTo(2, -40, -14, -41, -25, -46);
+  c.bezierCurveTo(-35, -51, -38, -58, -34, -68);
+  c.closePath();
+  c.fill();
+  // neck and head
+  const poll: P2 = [44, -99 + nod];
+  c.beginPath();
+  c.moveTo(14, -79);
+  c.quadraticCurveTo(28, -92, poll[0] - 4, poll[1] - 3);
+  c.lineTo(poll[0] + 6, poll[1] + 10);
+  c.quadraticCurveTo(44, -70, 36, -52);
+  c.closePath();
+  c.fill();
+  limb(c, [poll[0] + 1, poll[1] + 4], [poll[0] + 13, poll[1] + 24], 7, 4.4);
+  c.beginPath(); // ears
+  c.moveTo(poll[0] - 3, poll[1] - 1);
+  c.lineTo(poll[0] - 1, poll[1] - 9);
+  c.lineTo(poll[0] + 3, poll[1] - 1);
+  c.closePath();
+  c.fill();
+  // tail
+  const sway = Math.sin(TAU * ph + 1) * 4 * amp + (p.tail ?? 0) * 6;
+  c.beginPath();
+  c.moveTo(-31, -74);
+  c.bezierCurveTo(-46, -72, -46 + sway, -50, -42 + sway, -30);
+  c.bezierCurveTo(-40 + sway, -46, -37, -60, -30, -66);
+  c.closePath();
+  c.fill();
+  // the rider: leg, back, head, hat. The seat moves with the horse's back.
+  const sy = nod * 0.4;
+  limb(c, [1, -76 + sy], [8, -52 + sy], 5, 3.4);
+  limb(c, [8, -52 + sy], [14, -49 + sy], 3, 2.4);
+  c.beginPath();
+  c.moveTo(-8, -77 + sy);
+  c.quadraticCurveTo(-10, -102 + sy, -2, -110 + sy);
+  c.lineTo(9, -109 + sy);
+  c.quadraticCurveTo(12, -94 + sy, 8, -77 + sy);
+  c.closePath();
+  c.fill();
+  limb(c, [5, -103 + sy], [18, -87 + sy], 3.2, 2.4);
+  c.beginPath();
+  c.arc(4.5, -115 + sy, 5.8, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.ellipse(4.5, -120 + sy, 15, 2.4, -0.04, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.roundRect(-1.6, -130 + sy, 12.2, 10.5, 4);
+  c.fill();
+  c.restore();
+  leg(c, b.at(26, -48.4), 26, hoof(ph + 0.25, g, amp), 24, 24.6, 1, 5);
+  leg(c, b.at(-28, -53), -30, hoof(ph, g, amp), 26.5, 28, -1, 6.2);
+}
+
+// ------------------------------------------------------------------ from straight above
+
+/** The outline of a steer's back from above (heading +x, about 100 long nose to tail-head). Path only. */
+export function steerTopBody(c: Ctx) {
+  c.beginPath();
+  c.moveTo(-44, 0);
+  c.bezierCurveTo(-45, -12, -38, -18, -24, -18.5);
+  c.bezierCurveTo(-10, -21, 4, -20.5, 16, -17);
+  c.bezierCurveTo(24, -14.5, 30, -10, 36, -8);
+  c.lineTo(36, 8);
+  c.bezierCurveTo(30, 10, 24, 14.5, 16, 17);
+  c.bezierCurveTo(4, 20.5, -10, 21, -24, 18.5);
+  c.bezierCurveTo(-38, 18, -45, 12, -44, 0);
+  c.closePath();
+}
+
+/** Where the neck turns and where the tail hangs, on the back seen from above. */
+export const STEER_NECK: P2 = [34, 0];
+export const STEER_TAIL: P2 = [-43, 0];
+
+/** Neck, head and ears from above, drawn about the neck's own origin (0,0), pointing +x. Fills. */
+export function steerTopHead(c: Ctx) {
+  c.beginPath();
+  c.moveTo(-2, -8.4);
+  c.bezierCurveTo(6, -8.8, 10, -8.2, 14, -7.6);
+  c.bezierCurveTo(20, -7, 26, -5.6, 29, -3.6);
+  c.quadraticCurveTo(31, 0, 29, 3.6);
+  c.bezierCurveTo(26, 5.6, 20, 7, 14, 7.6);
+  c.bezierCurveTo(10, 8.2, 6, 8.8, -2, 8.4);
+  c.closePath();
+  c.fill();
+  for (const s of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(8, s * 10.5, 2.4, 4.8, s * 0.5, 0, TAU);
+    c.fill();
+  }
+}
+
+/** The horns from above, about the neck's origin: straight out, then forward at the tips. Fills. */
+export function steerTopHorns(c: Ctx, hs = 1) {
+  for (const s of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(9.5, s * 5);
+    c.quadraticCurveTo(10, s * 28 * hs, 23, s * 46 * hs);
+    c.quadraticCurveTo(16.5, s * 28 * hs, 16, s * 5);
+    c.closePath();
+    c.fill();
+  }
+}
+
+/** A tail from above, about its own root (0,0), trailing -x. Fills. */
+export function topTail(c: Ctx, length = 17, width = 1.4) {
+  c.beginPath();
+  c.moveTo(0, -width);
+  c.quadraticCurveTo(-length * 0.5, -width * 0.6, -length, 0);
+  c.quadraticCurveTo(-length * 0.5, width * 1.4, 0, width);
+  c.closePath();
+  c.fill();
+}
+
+/** A horse from above (heading +x, about 110 long), path only: body, neck and head as one outline. */
+export function horseTopBody(c: Ctx) {
+  c.beginPath();
+  c.moveTo(-46, 0);
+  c.bezierCurveTo(-47, -9, -40, -13, -28, -13);
+  c.bezierCurveTo(-14, -13.5, 2, -13, 14, -11.5);
+  c.bezierCurveTo(24, -10, 28, -6, 36, -5.2);
+  c.bezierCurveTo(44, -4.8, 50, -5.6, 56, -4.4);
+  c.bezierCurveTo(62, -3.4, 66, -2.4, 66, 0);
+  c.bezierCurveTo(66, 2.4, 62, 3.4, 56, 4.4);
+  c.bezierCurveTo(50, 5.6, 44, 4.8, 36, 5.2);
+  c.bezierCurveTo(28, 6, 24, 10, 14, 11.5);
+  c.bezierCurveTo(2, 13, -14, 13.5, -28, 13);
+  c.bezierCurveTo(-40, 13, -47, 9, -46, 0);
+  c.closePath();
+}
+export const HORSE_TAIL: P2 = [-45, 0];
+
+// ------------------------------------------------------------------ the model sheet
+
+/** Every figure, large, through one stride: to judge the anatomy and the walk. */
+export function sheet(c: Ctx, t = 0) {
+  c.fillStyle = '#e9d3b4';
+  c.fillRect(0, 0, 1600, 900);
+  const ground = (y: number) => {
+    c.fillStyle = 'rgba(42,20,32,0.25)';
+    c.fillRect(0, y, 1600, 1);
+  };
+  // one steer walking across the sheet, a sixth of a stride between each drawing: the hooves
+  // that are down stay on their marks
+  ground(230);
+  const L = strideOf(STEER_GAIT) * 2.3;
+  for (let i = 0; i < 6; i++) {
+    const ph = t + i / 6;
+    c.save();
+    c.translate(140 + i * 262 + (ph % 1) * 0, 230);
+    c.scale(2.3, 2.3);
+    c.fillStyle = '#2a1420';
+    steerSide(c, { phase: ph, head: i === 5 ? 1 : 0 });
+    c.restore();
+  }
+  // the same steer drawn over itself at twelve moments, moved on by what it walked: planted
+  // hooves must land on top of each other
+  ground(470);
+  c.fillStyle = 'rgba(42,20,32,0.16)';
+  for (let i = 0; i < 12; i++) {
+    const ph = i / 24;
+    c.save();
+    c.translate(260 + ph * L, 470);
+    c.scale(2.3, 2.3);
+    steerSide(c, { phase: ph });
+    c.restore();
+  }
+  c.fillStyle = '#2a1420';
+  for (let i = 0; i < 3; i++) {
+    c.save();
+    c.translate(820 + i * 290, 500);
+    c.scale(1.9, 1.9);
+    riderSide(c, { phase: t + i / 3 });
+    c.restore();
+  }
+  ground(500);
+  // standing
+  ground(720);
+  for (let i = 0; i < 3; i++) {
+    c.save();
+    c.translate(150 + i * 250, 720);
+    c.scale(1.9, 1.9);
+    c.fillStyle = '#2a1420';
+    steerSide(c, { phase: 0.1, amp: 0, head: i * 0.5 });
+    c.restore();
+  }
+  c.save();
+  c.translate(930, 720);
+  c.scale(1.7, 1.7);
+  riderSide(c, { phase: 0, amp: 0 });
+  c.restore();
+  for (let i = 0; i < 2; i++) {
+    c.save();
+    c.translate(1200 + i * 220, 650);
+    c.scale(1.8, 1.8);
+    c.fillStyle = '#7a3d22';
+    steerTopBody(c);
+    c.fill();
+    c.translate(STEER_NECK[0], 0);
+    c.rotate((i - 0.5) * 0.3);
+    steerTopHead(c);
+    c.fillStyle = '#f3e6cf';
+    steerTopHorns(c, 1);
+    c.restore();
+  }
+  c.save();
+  c.translate(1300, 800);
+  c.scale(1.8, 1.8);
+  c.fillStyle = '#3a2418';
+  horseTopBody(c);
+  c.fill();
+  c.restore();
+}
+
+/** Four moments of the walk, very large. */
+export function closeup(c: Ctx, t = 0) {
+  c.fillStyle = '#e9d3b4';
+  c.fillRect(0, 0, 1600, 900);
+  for (let i = 0; i < 8; i++) {
+    c.save();
+    c.translate(210 + (i % 4) * 395, 400 + Math.floor(i / 4) * 440);
+    c.scale(3.4, 3.4);
+    c.fillStyle = 'rgba(42,20,32,0.25)';
+    c.fillRect(-60, 0, 120, 0.4);
+    c.fillStyle = '#2a1420';
+    if (t > 0.5) riderSide(c, { phase: i / 8 });
+    else steerSide(c, { phase: i / 8 });
+    c.restore();
+  }
+}

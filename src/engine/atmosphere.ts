@@ -429,7 +429,7 @@ const mips: HTMLCanvasElement[] = [];
  * It reads the canvas it is painting on, costs a handful of small draws, and its reach is a
  * share of the frame, so it looks the same at any resolution.
  */
-function bloom(c: Ctx, strength: number) {
+export function bloom(c: Ctx, strength: number) {
   if (strength <= 0.003) return;
   const src = c.canvas;
   const LEVELS = 6;
