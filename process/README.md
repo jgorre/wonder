@@ -46,6 +46,7 @@ Learned from cattle-drive Chapter 1: Fable, given the polished animatic as a "st
 3. **Production starts with a concept phase.** Fable proposes three genuinely different visual concepts for the topic, as stills (the hero frame plus the topic's signature shot), and stops. Jordan picks or mixes. Only then is Chapter 1 built.
 4. **Fable never opens the archive** (branch, tags, git history) or other topics' placeholder scenes. The pilot's gold-standard Chapter 1 is the only visual reference besides docs/art-direction.md and the style spikes.
 5. **Motion bar.** No flipping between a few drawn frames; no gliding or snapping turns. Animals walk with a real gait, riders and objects turn on smooth eased paths, steady 60 fps. Fable checks his own motion by capturing a couple of seconds of frames and looking at them.
+6. **Calm camera.** The camera is a patient narrator, not an action cam: slow eased moves, no whip-pans or sudden reframes between shots; when the subject changes, prefer a gentle drift or a cut over a fast travel (Jordan, cattle-drive Chapter 2).
 
 ## Touch-moment kit (what can be built)
 guess-then-reveal (log slider, lock in, reveal), hover-to-inspect, scrubber (drag through a process), zoom (drag through scale), plus at most one bespoke moment per topic when truly earned. No game mechanics, ever. Touch moments never carry essential content.
