@@ -18,7 +18,7 @@ export const T13 = { cues: CUES, seconds: saidBy('1.3', CUES) + 1.2 };
 export const MAP_AFTER_13: MapState = { ...MAP_AFTER_12, kansas: 1, rail: 1, chicago: 1, dim: 1.2 };
 
 /** How large the one steer stands on the map. */
-const SIZE = 0.7;
+const SIZE = 0.56;
 
 export function paint13(c: Ctx, f: Frame) {
   const { t } = f;
@@ -35,11 +35,11 @@ export function paint13(c: Ctx, f: Frame) {
       // one steer, standing in Texas
       if (one > 0) {
         const [x, y] = PICKED;
-        glow(g, x, y - 20, 90, CATTLE.gold, 0.3 * one);
+        glow(g, x, y - 16, 72, CATTLE.gold, 0.3 * one);
         g.save();
         g.globalAlpha = one;
         g.translate(x, y);
-        standingSteer(g, SIZE * lerp(0.82, 1, one), f.film, { worth: 0.5, shadow: 0.7 });
+        standingSteer(g, SIZE * lerp(0.82, 1, one), f.film, { light: 0.34, shadow: 0.7 });
         g.restore();
       }
       // its price: a small tag on a hairline
@@ -50,17 +50,18 @@ export function paint13(c: Ctx, f: Frame) {
         g.strokeStyle = CATTLE.gold;
         g.lineWidth = 1.2;
         g.beginPath();
-        g.moveTo(x - 50, y - 24);
-        g.lineTo(x - 50 - 62 * price, y - 24);
+        g.moveTo(x - 40, y - 19);
+        g.lineTo(x - 40 - 72 * price, y - 19);
         g.stroke();
         g.restore();
-        figure(g, '$2', x - 124, y - 10, 42, CATTLE.hot, price, 'right');
+        figure(g, '$2', x - 122, y - 7, 36, CATTLE.hot, price, 'right');
       }
       // "…up north?": the same question, hung on Chicago
       if (ask > 0) {
         const [x, y] = CHICAGO;
-        glow(g, x, y, 70, CATTLE.gold, 0.5 * ask * (0.8 + 0.2 * Math.sin(f.film * 2.2)));
-        figure(g, '?', x - 2, y - 26, 42, CATTLE.hot, ask, 'center');
+        glow(g, x, y, 56, CATTLE.gold, 0.5 * ask * (0.8 + 0.2 * Math.sin(f.film * 2.2)));
+        // (in the lake's dark, beside its light: the city's name is on its other side)
+        figure(g, '?', x + 27, y + 14, 36, CATTLE.hot, ask, 'center');
       }
     },
   );

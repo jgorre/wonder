@@ -17,10 +17,10 @@ import { TAU, clamp, lerp, offscreen, prng, type Ctx } from '../../../src/engine
 import { AIR, atmosphere, bloom } from '../../../src/engine/atmosphere';
 import { glow, haze } from '../../../src/engine/house';
 import { CATTLE } from '../look';
-import { steerSide, steerSideDetail, steerSideRim, type SidePose } from './anatomy';
+import { steerSide, steerSideRim, type SidePose } from './anatomy';
 import { groundRow, horizon, see, type Lens, type Seen } from './camera';
 import { place, type Herd, type Placed } from './herd';
-import { COATS, HIDES, drawBack, drawHat, drawHead, drawHorse, drawSide, drawTail, rehearse } from './sprites';
+import { COATS, FINE, HIDES, NEAR, drawBack, drawHat, drawHead, drawHorse, drawPuff, drawSide, drawSteerFar, drawTail, drawWagonSide, drawWagonTop, isRehearsing, rehearse } from './sprites';
 
 const DEG = Math.PI / 180;
 const smooth = (x: number, a: number, b: number) => {
@@ -80,6 +80,23 @@ export interface View {
   focus?: [number, number];
   /** How dark the shadows are on lit ground. */
   shadow?: number;
+  /**
+   * The herd is seen from very high, a mile of it across the picture: smaller pictures are
+   * used, an animal only a few pixels long is drawn as one picture, the land has a broader
+   * grain, and a rider's light is a point that can be counted.
+   */
+  far?: boolean;
+  /** Dust hanging over the herd, seen from above. */
+  cloud?: Billow[];
+}
+
+/** One billow of a dust cloud seen from above: where, how large, how thick (0..1), which shape. */
+export interface Billow {
+  x: number;
+  z: number;
+  r: number;
+  a: number;
+  v: number;
 }
 
 // ------------------------------------------------------------------ the sky and the land
@@ -231,8 +248,99 @@ function grass(bearing: number): NonNullable<typeof grassPic> {
   return grassPic;
 }
 
+/** The grass tile at half its size, and half again: for views too high to use it whole without it glittering. */
+const mips = new Map<string, { cv: HTMLCanvasElement; q: number; pattern: CanvasPattern | null }[]>();
+function grassAt(bearing: number, need: number) {
+  const full = grass(bearing);
+  let list = mips.get(full.key);
+  if (!list) {
+    list = [{ cv: full.cv, q: TILE_Q, pattern: null }];
+    for (let i = 0; i < 3; i++) {
+      const from = list[list.length - 1];
+      const [cv, g] = offscreen(from.cv.width / 2, from.cv.height / 2);
+      g.drawImage(from.cv, 0, 0, cv.width, cv.height);
+      list.push({ cv, q: from.q / 2, pattern: null });
+    }
+    mips.set(full.key, list);
+  }
+  return list.find((_, i) => i === list!.length - 1 || list![i + 1].q < need * 0.9)!;
+}
+
+/** World units one tile of the far land covers, and the pixels it is painted at for each. */
+const PLAIN = 16384;
+const PLAIN_Q = 1 / 16;
+let plainPic: { cv: HTMLCanvasElement; key: string; pattern: CanvasPattern | null } | null = null;
+/**
+ * The plain from very high, a tile that repeats: no blade of grass can be seen from here, only
+ * that the land is not one colour, and the scrub that dots it, each bush with its speck of shade.
+ */
+function plain(bearing: number): NonNullable<typeof plainPic> {
+  const key = bearing.toFixed(3);
+  if (plainPic?.key === key) return plainPic;
+  const n = PLAIN * PLAIN_Q;
+  const [cv, g] = offscreen(n, n);
+  g.scale(PLAIN_Q, PLAIN_Q);
+  const rand = prng(77);
+  const ax = -Math.cos(bearing);
+  const ay = Math.sin(bearing);
+  const wrapped = (x: number, y: number, reach: number, draw: (x: number, y: number) => void) => {
+    for (const ox of [0, x < reach ? PLAIN : x > PLAIN - reach ? -PLAIN : null])
+      for (const oy of [0, y < reach ? PLAIN : y > PLAIN - reach ? -PLAIN : null]) if (ox !== null && oy !== null) draw(x + ox, y + oy);
+  };
+  const blot = (count: number, r0: number, r1: number, a: number) => {
+    for (let i = 0; i < count; i++) {
+      const x = rand() * PLAIN;
+      const y = rand() * PLAIN;
+      const r = r0 + rand() * (r1 - r0);
+      const pale = rand() < 0.5;
+      const sq = 0.45 + rand() * 0.45;
+      const turn = rand() * Math.PI;
+      const rgb = pale ? '255,212,130' : '112,42,32';
+      const al = a * (pale ? 0.85 : 1) * (0.6 + 0.4 * rand());
+      wrapped(x, y, r, (px, py) => {
+        g.save();
+        g.translate(px, py);
+        g.rotate(turn);
+        g.scale(1, sq);
+        const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
+        rg.addColorStop(0, `rgba(${rgb},${al})`);
+        rg.addColorStop(0.5, `rgba(${rgb},${al * 0.34})`);
+        rg.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = rg;
+        g.fillRect(-r, -r, r * 2, r * 2);
+        g.restore();
+      });
+    }
+  };
+  blot(46, 1300, 3600, 0.11);
+  blot(520, 160, 620, 0.075);
+  // scrub: specks of it, each a dark bush with the sun on one side and a little shade on the other
+  for (let i = 0; i < 1100; i++) {
+    const x = rand() * PLAIN;
+    const y = rand() * PLAIN;
+    const r = 7 + rand() ** 2 * 15;
+    const a = 0.1 + rand() * 0.16;
+    wrapped(x, y, 80, (px, py) => {
+      g.fillStyle = `rgba(88,34,44,${a * 0.7})`;
+      g.beginPath();
+      g.ellipse(px + ax * r * 1.3, py + ay * r * 1.3, r * 1.5, r * 0.8, Math.atan2(ay, ax), 0, TAU);
+      g.fill();
+      g.fillStyle = `rgba(104,58,34,${a})`;
+      g.beginPath();
+      g.arc(px, py, r, 0, TAU);
+      g.fill();
+      g.fillStyle = `rgba(255,226,160,${a * 0.6})`;
+      g.beginPath();
+      g.arc(px - ax * r * 0.4, py - ay * r * 0.4, r * 0.5, 0, TAU);
+      g.fill();
+    });
+  }
+  plainPic = { cv, key, pattern: null };
+  return plainPic;
+}
+
 /** The ground from above, where the camera has it: laid in bands across the stage, each at its own distance. */
-function ground(c: Ctx, L: Lens, K: number, top: number, sun: Sun, a: number) {
+function ground(c: Ctx, L: Lens, K: number, top: number, sun: Sun, a: number, far = false) {
   // grass in low sun: brightest towards the sun
   const dirx = Math.cos(sun.bearing);
   const diry = -Math.sin(sun.bearing);
@@ -243,9 +351,30 @@ function ground(c: Ctx, L: Lens, K: number, top: number, sun: Sun, a: number) {
   c.globalAlpha = 1;
   c.fillStyle = wash;
   c.fillRect(0, top, 1600, 900 - top);
-  const tile = grass(sun.bearing);
-  tile.pattern ??= c.createPattern(tile.cv, 'repeat');
-  const pattern = tile.pattern!;
+  let tileQ = TILE_Q;
+  let pattern: CanvasPattern;
+  if (far) {
+    // from high up: the broad land first (it is the whole picture's ground, so it is laid flat), then the grass as far as it can still be seen
+    const land = plain(sun.bearing);
+    land.pattern ??= c.createPattern(land.cv, 'repeat');
+    land.pattern!.setTransform(new DOMMatrix([L.S / PLAIN_Q, 0, 0, L.S / PLAIN_Q, L.px - L.S * L.tx, L.py + L.S * L.tz]));
+    c.fillStyle = land.pattern!;
+    c.globalAlpha = a * (1 - smooth(L.S, 0.2, 0.4));
+    c.fillRect(0, top, 1600, 900 - top);
+    a *= smooth(L.S, 0.085, 0.2);
+    if (a <= 0.003) {
+      c.globalAlpha = 1;
+      return;
+    }
+    const mip = grassAt(sun.bearing, L.S * K);
+    mip.pattern ??= c.createPattern(mip.cv, 'repeat');
+    pattern = mip.pattern!;
+    tileQ = mip.q;
+  } else {
+    const tile = grass(sun.bearing);
+    tile.pattern ??= c.createPattern(tile.cv, 'repeat');
+    pattern = tile.pattern!;
+  }
   c.fillStyle = pattern;
   c.globalAlpha = a;
   const snap = (y: number) => Math.round(y * K) / K;
@@ -265,7 +394,7 @@ function ground(c: Ctx, L: Lens, K: number, top: number, sun: Sun, a: number) {
     const mid = (r0.s + r1.s) / 2;
     // world (x, z) to stage, within this band: x across at the band's scale, z down it
     const m = (y1 - y0) / Math.max(1e-6, r0.z - r1.z);
-    pattern.setTransform(new DOMMatrix([mid / TILE_Q, 0, 0, m / TILE_Q, L.px - mid * L.tx, y0 + r0.z * m]));
+    pattern.setTransform(new DOMMatrix([mid / tileQ, 0, 0, m / tileQ, L.px - mid * L.tx, y0 + r0.z * m]));
     c.fillRect(0, y0, 1600, y1 - y0);
     y0 = y1;
   }
@@ -284,7 +413,7 @@ function backdrop(c: Ctx, L: Lens, K: number, W: Weights, view: View): [number, 
     c.fillRect(0, 0, 1600, Math.max(0, hz - SKY_H * m + 1));
     c.drawImage(cv, sunX - (SKY_W / 2) * m, hz - SKY_H * m, SKY_W * m, SKY_H * m);
   }
-  if (W.lit > 0.003) ground(c, L, K, top, view.sun, 1);
+  if (W.lit > 0.003) ground(c, L, K, top, view.sun, 1, view.far);
   if (W.lit < 0.997 && hz !== null) {
     // the land against the sun: lit dust at the horizon, falling to dark towards us
     c.globalAlpha = 1 - W.lit;
@@ -369,6 +498,9 @@ function specks(c: Ctx, time: number, sx: number, sy: number, a: number) {
 
 // ------------------------------------------------------------------ the herd
 
+/** How large an animal must be (pixels for each of its own units) before its head and tail are drawn apart from its back: below the first it is one picture, above the second it is three. */
+const WHOLE: [number, number] = [0.2, 0.28];
+
 let scratch: HTMLCanvasElement | null = null;
 const seen: Seen[] = [];
 const order: { y: number; i: number; puff: boolean }[] = [];
@@ -388,8 +520,9 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
   let count = 0;
   for (let i = 0; i < placed.length; i++) {
     const p = placed[i];
+    if (p.b.show <= 0.003) continue;
     const s = (seen[i] = see(L, p.x, 0, p.z, seen[i]));
-    const reach = 260 * S * s.w * p.b.scale;
+    const reach = (p.b.kind === 'wagon' ? 340 : 260) * S * s.w * p.b.scale;
     const on = s.x > -reach && s.x < 1600 + reach && s.y > -reach && s.y < 900 + reach * 1.6;
     if (!on) continue;
     const o = (order[count] ??= { y: 0, i: 0, puff: false });
@@ -431,6 +564,7 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
     return Math.hypot(ux, uy);
   };
 
+  const floor = view.far ? FINE : NEAR;
   // every shadow, as one layer: where two overlap, the ground is no darker
   const shadowA = lerp(0.5, view.shadow ?? 0.62, W.lit);
   {
@@ -454,8 +588,11 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       const sa = Math.sin(p.a) * sc;
       // the side view, laid on the ground away from the sun: its height runs along the light
       const len = card(g, seen[o.i], ca, 0, sa, -toSunX * fall * sc, 0, -toSunZ * fall * sc, true);
-      drawSide(g, p.b.kind, p.b.variant, p.phase, Math.min(1.3, len * K));
+      g.globalAlpha = p.b.show;
+      if (p.b.kind === 'wagon') drawWagonSide(g, Math.min(1.3, len * K), floor);
+      else drawSide(g, p.b.kind, p.b.variant, p.phase, Math.min(1.3, len * K), false, floor);
     }
+    g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = CATTLE.shadow;
@@ -473,13 +610,18 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       const o = order[n];
       if (o.puff) continue;
       const p = placed[o.i];
-      if (p.b.kind === 'steer' && !p.b.lead) continue;
+      const light = p.b.kind === 'steer' ? (p.b.lead ? 1 : 0) : p.b.light * p.b.show;
+      if (light <= 0.003) continue;
       const s = seen[o.i];
-      glow(c, s.x, s.y, (p.b.lead ? 116 : 92) * S * s.w, p.b.lead ? '#FFCE78' : '#FFECC8', (p.b.lead ? 0.42 : 0.3) * W.top);
+      // (from very high a pool of light would be a speck: it keeps a size that can be seen)
+      const r = Math.max((p.b.lead ? 116 : 92) * S * s.w, view.far && !p.b.lead ? 24 : 0);
+      glow(c, s.x, s.y, r, p.b.lead ? '#FFCE78' : '#FFECC8', Math.min(1, (p.b.lead ? 0.42 : 0.3) * W.top * light));
     }
 
   // far to near
   const base = () => c.setTransform(K, 0, 0, K, 0, 0);
+  /** (a rehearsal paints an animal both ways it can be drawn from above) */
+  const both = isRehearsing() && !!view.far;
   for (let n = 0; n < count; n++) {
     const o = order[n];
     if (o.puff) {
@@ -500,11 +642,12 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
     if (W.side > 0.003) {
       // against the sun, the dust between us and a far animal veils it: it is paler, and its edges catch less
       const far = W.low * (1 - clamp((S * s.w - 0.13) / 0.62)) ** 1.4;
-      const sideA = W.side * (1 - 0.62 * far);
+      const sideA = W.side * (1 - 0.62 * far) * b.show;
       c.globalAlpha = sideA;
       const len = card(c, s, ua * sc, 0, uc * sc, 0, sc, 0, true);
       const lit = W.rim * clamp(1 - Math.abs(s.x - sunX) / 620) * (1 - 0.7 * far);
-      if (b.kind === 'rider') drawSide(c, 'rider', 0, p.phase, Math.min(1.3, len * K));
+      if (b.kind === 'wagon') drawWagonSide(c, Math.min(1.3, len * K));
+      else if (b.kind !== 'steer') drawSide(c, b.kind, 0, p.phase, Math.min(1.3, len * K));
       else if (b.near) {
         // near the camera: drawn fresh, with its own carriage and a tail of its own
         const pose = {
@@ -534,7 +677,8 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       }
     }
     if (W.top > 0.003) {
-      c.globalAlpha = W.top;
+      const topA = W.top * b.show;
+      c.globalAlpha = topA;
       // the way to the sun, in the animal's own frame
       const turn = Math.atan2(toSunX * uc - toSunZ * ua, toSunX * ua + toSunZ * uc);
       const swing = Math.sin(TAU * p.phase);
@@ -542,32 +686,50 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
         const t = see(L, p.x, 58 * sc, p.z, P1);
         const len = card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
         const need = len * K;
-        const H = HIDES[b.hide % HIDES.length];
-        c.rotate(swing * 0.02);
-        c.translate(-43, 0);
-        c.rotate(Math.sin(TAU * p.phase + 2) * 0.3 + 0.25 * Math.sin(time * 1.1 + b.r * 30) ** 3);
-        drawTail(c, H.base, need);
-        card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
-        c.rotate(swing * 0.02);
-        drawBack(c, b.hide, turn, b.lead, need);
-        c.translate(34, 0);
-        c.rotate((b.r - 0.5) * 0.3 - swing * 0.05 + 0.12 * Math.sin(time * 0.31 + b.r * 50));
-        drawHead(c, b.hide, b.horn, b.lead, need);
-      } else {
-        const t = see(L, p.x, 76, p.z, P1);
+        // from very high it is one picture; nearer, its head and tail come to life (the one is laid over the other in between)
+        const whole = view.far ? 1 - smooth(need, WHOLE[0], WHOLE[1]) : 0;
+        if (whole > 0 || both) drawSteerFar(c, b.hide, b.horn, turn, b.lead, need);
+        if (whole < 1 || both) {
+          c.globalAlpha = topA * (1 - whole);
+          const H = HIDES[b.hide % HIDES.length];
+          c.rotate(swing * 0.02);
+          c.translate(-43, 0);
+          c.rotate(Math.sin(TAU * p.phase + 2) * 0.3 + 0.25 * Math.sin(time * 1.1 + b.r * 30) ** 3);
+          drawTail(c, H.base, need);
+          card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
+          c.rotate(swing * 0.02);
+          drawBack(c, b.hide, turn, b.lead, need);
+          c.translate(34, 0);
+          c.rotate((b.r - 0.5) * 0.3 - swing * 0.05 + 0.12 * Math.sin(time * 0.31 + b.r * 50));
+          drawHead(c, b.hide, b.horn, b.lead, need);
+        }
+      } else if (b.kind === 'wagon') {
+        const t = see(L, p.x, 96, p.z, P1);
         const len = card(c, t, ua, 0, uc, uc, 0, -ua, false);
-        const need = len * K;
-        c.rotate(swing * 0.016);
-        c.translate(-45, 0);
-        c.rotate(Math.sin(TAU * p.phase + 2) * 0.26);
-        drawTail(c, COATS[b.coat % COATS.length], need, 23);
-        card(c, t, ua, 0, uc, uc, 0, -ua, false);
-        c.rotate(swing * 0.016);
-        drawHorse(c, b.coat, turn, need);
-        // the rider sits higher than the horse's back
-        const hat = see(L, p.x, 118, p.z, P1);
+        drawWagonTop(c, turn, len * K, floor);
+        // the cook, on the seat
+        const hat = see(L, p.x + ua * 61, 116, p.z + uc * 61, P1);
         card(c, hat, ua, 0, uc, uc, 0, -ua, false);
-        drawHat(c, need);
+        drawHat(c, len * K, floor);
+      } else {
+        const t = see(L, p.x, 76 * sc, p.z, P1);
+        const len = card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
+        const need = len * K;
+        if (need > 0.16 || both) {
+          c.rotate(swing * 0.016);
+          c.translate(-45, 0);
+          c.rotate(Math.sin(TAU * p.phase + 2) * 0.26 + (b.kind === 'horse' ? 0.3 * Math.sin(time * 0.9 + b.r * 30) ** 3 : 0));
+          drawTail(c, COATS[b.coat % COATS.length], need, 23, floor);
+          card(c, t, ua * sc, 0, uc * sc, uc * sc, 0, -ua * sc, false);
+        }
+        c.rotate(swing * 0.016);
+        drawHorse(c, b.coat, turn, need, floor);
+        if (b.kind === 'rider') {
+          // the rider sits higher than the horse's back
+          const hat = see(L, p.x, 118, p.z, P1);
+          card(c, hat, ua, 0, uc, uc, 0, -ua, false);
+          drawHat(c, need, floor);
+        }
       }
     }
   }
@@ -581,6 +743,31 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
       if (order[n].puff || !p.b.lead) continue;
       const t = see(L, p.x + Math.cos(p.a) * 32, 58, p.z + Math.sin(p.a) * 32, P1);
       glow(c, t.x, t.y, 52 * S * t.w, '#FFE6AA', 0.28 * W.top);
+    }
+
+  // the dust that hangs over the herd, from above: it hides what is under it
+  if (view.cloud && W.top > 0.003) {
+    for (const q of view.cloud) {
+      const s = see(L, q.x, 30, q.z, P1);
+      const r = q.r * S * s.w;
+      if (s.x < -r || s.x > 1600 + r || s.y < -r || s.y > 900 + r) continue;
+      c.globalAlpha = q.a * W.top;
+      drawPuff(c, q.v, s.x, s.y, r, sun.bearing);
+    }
+    c.globalAlpha = 1;
+  }
+  // a rider's own light: it carries through the dust, and from very high it is a point that can be counted
+  if (view.far && W.top > 0.003)
+    for (let n = 0; n < count; n++) {
+      const p = placed[order[n].i];
+      if (order[n].puff || p.b.kind === 'steer') continue;
+      const light = p.b.light * p.b.show * W.top;
+      if (light <= 0.003) continue;
+      const at = p.b.kind === 'wagon' ? 61 : 0;
+      const t = see(L, p.x + Math.cos(p.a) * at, 118, p.z + Math.sin(p.a) * at, P1);
+      const point = 1 - smooth(S * t.w, 0.12, 0.26);
+      glow(c, t.x, t.y, Math.max(40 * S * t.w, 15), '#FFE2B0', Math.min(1, (0.22 + 0.5 * point) * light));
+      if (point > 0.003) glow(c, t.x, t.y, 6.5, CATTLE.hot, Math.min(1, point * light));
     }
 
   specks(c, time, sunX, sunY, W.low);
@@ -623,16 +810,19 @@ export function paintHerd(c: Ctx, f: Frame, L: Lens, placed: Placed[], view: Vie
  * painted, at every size, before its first frame. Without this the first time a view appears
  * (the backs, as the camera rises) one frame stops to paint a hundred small pictures.
  */
-export function rehearseHerd(moments: number[], paint: (c: Ctx, f: Frame) => void) {
+export function rehearseHerd(moments: number[], paint: (c: Ctx, f: Frame) => void, fine = false) {
   const cv = document.createElement('canvas');
   cv.width = 96;
   cv.height = 54;
   const c = cv.getContext('2d')!;
   const keep = scratch;
   scratch = null;
-  rehearse(() => {
-    for (const t of moments) paint(c, { t, duration: t, life: t, film: t, k: 1.6, scale: 1, reduced: false, live: false });
-  });
+  rehearse(
+    () => {
+      for (const t of moments) paint(c, { t, duration: t, life: t, film: t, k: 1.6, scale: 1, reduced: false, live: false });
+    },
+    fine ? FINE : NEAR,
+  );
   scratch = keep;
 }
 
@@ -644,32 +834,30 @@ export function finish(c: Ctx, f: Frame, L: Lens) {
   film.grain(c, { k: f.k });
 }
 
-/** A lit steer standing side-on, for the shots that hold one up to look at (hooves on y = 0, facing +x). `worth` is how much light is on it, 0..1. */
-export function steerLit(c: Ctx, hide: string, worth: number, pose: SidePose) {
-  const far = { far: true };
-  const body = { body: true, near: true };
-  const horns = { horns: true };
-  c.fillStyle = mixTo(hide, '#1a0918', 0.62);
-  steerSide(c, pose, far);
-  // the low sun on its back, its belly and legs in its own shade
-  const g = c.createLinearGradient(0, -72, 0, -2);
-  g.addColorStop(0, mixTo(hide, '#FFD9A0', 0.3 + 0.25 * worth));
-  g.addColorStop(0.3, hide);
-  g.addColorStop(1, mixTo(hide, '#1a0918', 0.5));
-  c.fillStyle = g;
-  steerSide(c, pose, body);
-  steerSideDetail(c, pose, '#2A1020', mixTo(hide, '#FFE6C4', 0.55));
-  c.fillStyle = CATTLE.bone;
-  steerSide(c, pose, horns);
+/**
+ * A steer standing side-on against the light, for the shots that hold one up to look at
+ * (hooves on y = 0, facing +x): the same dark body the herd has against the sun, and the
+ * edges the light catches. `light` 0..1 is how much light is behind it: almost none, and it is
+ * a plain dark shape with a thread of light on its horns; a great deal, and its back and
+ * horns burn. The light itself (the glow behind it, on the ground) is the shot's to paint.
+ */
+export function steerAgainstLight(c: Ctx, light: number, pose: SidePose) {
+  c.fillStyle = CATTLE.silhouette;
+  steerSide(c, pose);
   c.lineCap = 'round';
-  c.lineWidth = 1.2;
-  c.strokeStyle = `rgba(255,226,170,${0.3 + 0.6 * worth})`;
+  c.lineJoin = 'round';
+  // the wide, soft edge first, then the bright thread inside it
+  c.lineWidth = 1.1 + 1.5 * light;
+  c.strokeStyle = `rgba(255,170,90,${0.5 * light})`;
+  steerSideRim(c, pose);
+  c.lineWidth = 0.9 + 0.5 * light;
+  c.strokeStyle = `rgba(255,214,150,${0.2 + 0.75 * light})`;
+  steerSideRim(c, pose, { back: false });
+  c.strokeStyle = `rgba(255,214,150,${0.1 + 0.85 * light})`;
   steerSideRim(c, pose, { horns: false });
-}
-
-function mixTo(a: string, b: string, t: number): string {
-  const x = parseInt(a.slice(1), 16);
-  const y = parseInt(b.slice(1), 16);
-  const ch = (sh: number) => Math.round(((x >> sh) & 255) + (((y >> sh) & 255) - ((x >> sh) & 255)) * t);
-  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  if (light > 0.35) {
+    c.lineWidth = 0.55;
+    c.strokeStyle = `rgba(255,246,222,${0.95 * ((light - 0.35) / 0.65)})`;
+    steerSideRim(c, pose);
+  }
 }

@@ -84,7 +84,8 @@ export function along(tr: Trail, s: number): { x: number; z: number; a: number }
 // ------------------------------------------------------------------ the animals
 
 export interface Beast {
-  kind: 'steer' | 'rider';
+  /** A steer; a horse with its rider; a horse alone (a spare, or one of a team); the chuck wagon. */
+  kind: 'steer' | 'rider' | 'horse' | 'wagon';
   /** Its place in the herd: along the trail at the start, and to the side (+ is to the left of the way the trail runs). */
   s0: number;
   off: number;
@@ -107,6 +108,12 @@ export interface Beast {
   near: boolean;
   /** Its own number, 0..1, for anything else that should differ from animal to animal. */
   r: number;
+  /**
+   * What a shot makes of it at this moment (a shot may set these every frame): how much of it
+   * is there, 0..1, and how much light is on it, 0..1 (a rider's pool of light).
+   */
+  show: number;
+  light: number;
 }
 
 /** An animal at one moment. */
@@ -145,6 +152,8 @@ export function steer(rand: () => number, s0: number, off: number, o: Partial<Be
     lead: false,
     near: false,
     r: rand(),
+    show: 1,
+    light: 0,
     ...o,
   };
 }
@@ -163,10 +172,27 @@ export function rider(rand: () => number, s0: number, off: number, o: Partial<Be
     hide: 0,
     horn: 1,
     head: 0,
-    coat: Math.floor(rand() * COATS.length),
+    // (a rider's mount is one of the first five coats)
+    coat: Math.floor(rand() * 5),
     lead: false,
     near: false,
     r: rand(),
+    show: 1,
+    light: 1,
+    ...o,
+  };
+}
+
+/** A horse with nobody on it: one of the spare horses, or one of a wagon's team. */
+export function horse(rand: () => number, s0: number, off: number, o: Partial<Beast> = {}): Beast {
+  return {
+    ...rider(rand, s0, off),
+    kind: 'horse',
+    scale: 0.92 + rand() * 0.14,
+    drift: [14 + rand() * 30, 0.08 + rand() * 0.14, rand() * TAU],
+    sway: [8 + rand() * 16, 0.07 + rand() * 0.12, rand() * TAU],
+    coat: Math.floor(rand() * COATS.length),
+    light: 0,
     ...o,
   };
 }
@@ -198,6 +224,19 @@ export function placeAll(h: Herd, t: number, out: Placed[] = []): Placed[] {
   return out;
 }
 
+/** Several herds at time t, one after another in the same array (the cattle, the spare horses, the wagon). */
+export function placeEach(herds: Herd[], t: number, out: Placed[] = []): Placed[] {
+  let n = 0;
+  for (const h of herds) for (let i = 0; i < h.beasts.length; i++, n++) out[n] = place(h, h.beasts[i], t, out[n]);
+  out.length = n;
+  return out;
+}
+
+/** The same trail, moved bodily to one side (`dz` further from the low camera: up the picture, from above). */
+export function trailBeside(tr: Trail, dz: number): Trail {
+  return { ...tr, pts: tr.pts.map((p) => ({ ...p, z: p.z + dz })) };
+}
+
 // ------------------------------------------------------------------ ways to stand a herd
 
 /**
@@ -205,13 +244,26 @@ export function placeAll(h: Herd, t: number, out: Placed[] = []): Placed[] {
  * the body widening behind them and thinning to stragglers at the tail. `front` is how far
  * along the trail the leaders stand at the start; the herd reaches back `length` from there.
  */
-export function strungOut(o: { trail: Trail; speed: number; front: number; length: number; half: number; count: number; gapAlong: number; gapAcross: number; leaders: number; seed: number }): Herd {
+export function strungOut(o: {
+  trail: Trail;
+  speed: number;
+  front: number;
+  length: number;
+  half: number;
+  count: number;
+  gapAlong: number;
+  gapAcross: number;
+  leaders: number;
+  seed: number;
+  /** How the width swells and narrows along it, on top of its own shape: a multiplier at u (0 tail .. 1 front). */
+  swell?: (u: number) => number;
+}): Herd {
   const rand = prng(o.seed);
   const beasts: Beast[] = [];
   const cell = Math.max(o.gapAlong, o.gapAcross);
   const grid = new Map<string, P2[]>();
   /** The herd's half-width at u (0 tail .. 1 front): a point at the front, full by a fifth of the way back, thin at the tail. */
-  const width = (u: number) => o.half * Math.min(1, 0.1 + ((1 - u) / 0.2) ** 0.7) * (0.45 + 0.55 * Math.min(1, u / 0.25));
+  const width = (u: number) => o.half * Math.min(1, 0.1 + ((1 - u) / 0.2) ** 0.7) * (0.45 + 0.55 * Math.min(1, u / 0.25)) * (o.swell?.(u) ?? 1);
   const put = (u: number, v: number, lead: boolean): boolean => {
     const s = o.front - (1 - u) * o.length;
     const off = v * width(u);
@@ -250,4 +302,22 @@ export function edgeAt(h: Herd, s: number, reach = 140): { left: number; right: 
     right = Math.min(right, b.off);
   }
   return { left, right };
+}
+
+/** Loose horses travelling in a bunch: `count` of them about `s0` along the trail, spread `along` and `across`. */
+export function bunch(o: { trail: Trail; speed: number; at: number; along: number; across: number; count: number; gapAlong: number; gapAcross: number; seed: number }): Herd {
+  const rand = prng(o.seed);
+  const beasts: Beast[] = [];
+  const spots: P2[] = [];
+  for (let tries = 0; beasts.length < o.count && tries < o.count * 80; tries++) {
+    // gathered to the middle, ragged at its edges
+    const a = rand() * TAU;
+    const d = rand() ** 0.62;
+    const ds = Math.cos(a) * d * o.along;
+    const off = Math.sin(a) * d * o.across;
+    if (spots.some(([qs, qo]) => ((qs - ds) / o.gapAlong) ** 2 + ((qo - off) / o.gapAcross) ** 2 < 1)) continue;
+    spots.push([ds, off]);
+    beasts.push(horse(rand, o.at + ds, off));
+  }
+  return { trail: o.trail, beasts, speed: o.speed };
 }

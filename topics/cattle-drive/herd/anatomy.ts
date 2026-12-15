@@ -235,61 +235,6 @@ export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
   }
 }
 
-/**
- * What a close, lit steer has that a silhouette does not: dark hooves and tail switch, an eye,
- * a pale muzzle. Drawn over `steerSide` in `dark` and `pale`.
- */
-export function steerSideDetail(c: Ctx, p: SidePose, dark: string, pale: string) {
-  const amp = p.amp ?? 1;
-  const ph = p.phase;
-  const g = STEER_GAIT;
-  const b = carriage(p, 20.5, -22.5);
-  c.fillStyle = dark;
-  const hooves: [P2, number, number, number, number, number, 1 | -1][] = [
-    [b.at(18, -41.3), 18, ph + 0.75, 20, 21.5, 5, 1],
-    [b.at(-20, -45), -22, ph + 0.5, 22.5, 24, 6, -1],
-    [b.at(23, -41.3), 23, ph + 0.25, 20, 21.5, 5.5, 1],
-    [b.at(-25, -45), -27, ph, 22.5, 24, 6.8, -1],
-  ];
-  for (const [top, rest, at, upper, lower, w, bend] of hooves) {
-    const h = hoof(at, g, amp);
-    const [fx, fy] = footOf(top, rest, h, upper, lower, w);
-    c.beginPath();
-    c.ellipse(fx + w * 0.22, fy + w * 0.12, w * 0.76, w * 0.46, clamp(h[1] / 4) * 0.5 * bend, 0, TAU);
-    c.fill();
-  }
-  c.save();
-  c.translate(b.mid, b.drop - RISE);
-  c.rotate(Math.atan(b.tilt));
-  c.translate(-b.mid, 0);
-  const { poll, face } = steerHead(p);
-  const along: P2 = [Math.sin(face), Math.cos(face)];
-  const out: P2 = [Math.cos(face), -Math.sin(face)];
-  // the tail's switch
-  const sway = Math.sin(TAU * ph + 1) * 3 * amp + (p.tail ?? 0) * 7;
-  c.save();
-  c.globalAlpha *= 0.55;
-  c.beginPath();
-  c.ellipse(-38 + sway * 1.1, -19, 2.2, 5.6, 0.08 - sway * 0.02, 0, TAU);
-  c.fill();
-  c.restore();
-  // the muzzle, pale, and its nostril
-  const mz: P2 = [poll[0] + along[0] * 19, poll[1] + along[1] * 19];
-  c.fillStyle = pale;
-  c.beginPath();
-  c.ellipse(mz[0] - along[0] * 0.6, mz[1] - along[1] * 0.6, 4.7, 4.2, 0, 0, TAU);
-  c.fill();
-  c.fillStyle = dark;
-  c.beginPath();
-  c.arc(mz[0] + along[0] * 1.6 + out[0] * 1.9, mz[1] + along[1] * 1.6 + out[1] * 1.9, 0.9, 0, TAU);
-  c.fill();
-  // the eye
-  c.beginPath();
-  c.arc(poll[0] + 1 + along[0] * 6.2 + out[0] * 2.1, poll[1] + 4 + along[1] * 6.2 + out[1] * 2.1, 1.25, 0, TAU);
-  c.fill();
-  c.restore();
-}
-
 /** The edges a low sun behind the animal would catch: the back, the neck, the horns. Strokes with the current strokeStyle. */
 export function steerSideRim(c: Ctx, p: SidePose, parts: { back?: boolean; horns?: boolean } = { back: true, horns: true }) {
   const b = carriage(p, 20.5, -22.5);
@@ -322,9 +267,10 @@ export function steerSideRim(c: Ctx, p: SidePose, parts: { back?: boolean; horns
 
 /**
  * A horse and its rider from the side, facing +x, hooves on y = 0: about 112 long, 80 at the
- * withers, the hat's crown near -128. People stay simple: a seat, a back, a hat.
+ * withers, the hat's crown near -128. People stay simple: a seat, a back, a hat. Without
+ * `mounted` it is the horse alone: one of the spare horses, or one of a wagon's team.
  */
-export function riderSide(c: Ctx, p: SidePose) {
+export function riderSide(c: Ctx, p: SidePose, mounted = true) {
   const amp = p.amp ?? 1;
   const ph = p.phase;
   const g = HORSE_GAIT;
@@ -373,28 +319,107 @@ export function riderSide(c: Ctx, p: SidePose) {
   c.fill();
   // the rider: leg, back, head, hat. The seat moves with the horse's back.
   const sy = nod * 0.4;
-  limb(c, [1, -76 + sy], [8, -52 + sy], 5, 3.4);
-  limb(c, [8, -52 + sy], [14, -49 + sy], 3, 2.4);
-  c.beginPath();
-  c.moveTo(-8, -77 + sy);
-  c.quadraticCurveTo(-10, -102 + sy, -2, -110 + sy);
-  c.lineTo(9, -109 + sy);
-  c.quadraticCurveTo(12, -94 + sy, 8, -77 + sy);
-  c.closePath();
-  c.fill();
-  limb(c, [5, -103 + sy], [18, -87 + sy], 3.2, 2.4);
-  c.beginPath();
-  c.arc(4.5, -115 + sy, 5.8, 0, TAU);
-  c.fill();
-  c.beginPath();
-  c.ellipse(4.5, -120 + sy, 15, 2.4, -0.04, 0, TAU);
-  c.fill();
-  c.beginPath();
-  c.roundRect(-1.6, -130 + sy, 12.2, 10.5, 4);
-  c.fill();
+  if (mounted) {
+    limb(c, [1, -76 + sy], [8, -52 + sy], 5, 3.4);
+    limb(c, [8, -52 + sy], [14, -49 + sy], 3, 2.4);
+    c.beginPath();
+    c.moveTo(-8, -77 + sy);
+    c.quadraticCurveTo(-10, -102 + sy, -2, -110 + sy);
+    c.lineTo(9, -109 + sy);
+    c.quadraticCurveTo(12, -94 + sy, 8, -77 + sy);
+    c.closePath();
+    c.fill();
+    limb(c, [5, -103 + sy], [18, -87 + sy], 3.2, 2.4);
+    c.beginPath();
+    c.arc(4.5, -115 + sy, 5.8, 0, TAU);
+    c.fill();
+    c.beginPath();
+    c.ellipse(4.5, -120 + sy, 15, 2.4, -0.04, 0, TAU);
+    c.fill();
+    c.beginPath();
+    c.roundRect(-1.6, -130 + sy, 12.2, 10.5, 4);
+    c.fill();
+  }
   c.restore();
   leg(c, b.at(26, -48.4), 26, hoof(ph + 0.25, g, amp), 24, 24.6, 1, 5);
   leg(c, b.at(-28, -53), -30, hoof(ph, g, amp), 26.5, 28, -1, 6.2);
+}
+
+/**
+ * The chuck wagon from the side, facing +x, wheels on y = 0: a box on four wheels under a
+ * canvas cover, the cook's cupboard (the chuck box) standing at its tail, the cook on the seat,
+ * the pole running forward to the team. About 170 long without the pole, 126 to the top of the
+ * cover. Fills (and strokes the wheels) with the current fillStyle: it is only ever a shadow.
+ */
+export function wagonSide(c: Ctx) {
+  c.strokeStyle = c.fillStyle;
+  c.lineCap = 'round';
+  // wheels: the hind pair larger, as a wagon's are
+  for (const [x, r] of [
+    [-46, 27],
+    [42, 22],
+  ]) {
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(x, -r, r - 2, 0, TAU);
+    c.stroke();
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI + 0.2;
+      c.moveTo(x - Math.cos(a) * (r - 3), -r - Math.sin(a) * (r - 3));
+      c.lineTo(x + Math.cos(a) * (r - 3), -r + Math.sin(a) * (r - 3));
+    }
+    c.stroke();
+    c.beginPath();
+    c.arc(x, -r, 4.5, 0, TAU);
+    c.fill();
+  }
+  // the bed, and the chuck box at its tail
+  c.beginPath();
+  c.roundRect(-74, -66, 142, 26, 2);
+  c.fill();
+  c.beginPath();
+  c.moveTo(-88, -40);
+  c.lineTo(-88, -92);
+  c.lineTo(-72, -98);
+  c.lineTo(-72, -40);
+  c.closePath();
+  c.fill();
+  // the cover, over its bows
+  c.beginPath();
+  c.moveTo(-72, -64);
+  c.bezierCurveTo(-74, -106, -62, -126, -40, -126);
+  c.lineTo(22, -126);
+  c.bezierCurveTo(44, -126, 54, -108, 54, -64);
+  c.closePath();
+  c.fill();
+  // the seat and the cook on it
+  c.beginPath();
+  c.roundRect(52, -78, 18, 14, 2);
+  c.fill();
+  c.beginPath();
+  c.moveTo(56, -76);
+  c.quadraticCurveTo(54, -100, 61, -106);
+  c.lineTo(70, -105);
+  c.quadraticCurveTo(73, -92, 70, -76);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.arc(65.5, -111, 5.6, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.ellipse(65.5, -116, 14, 2.3, -0.04, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.roundRect(59.8, -125.5, 11.6, 10, 4);
+  c.fill();
+  // the pole
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(60, -38);
+  c.lineTo(214, -44);
+  c.stroke();
 }
 
 // ------------------------------------------------------------------ from straight above
@@ -435,8 +460,8 @@ export function steerTopHead(c: Ctx) {
   }
 }
 
-/** The horns from above, about the neck's origin: straight out, then forward at the tips. Fills. */
-export function steerTopHorns(c: Ctx, hs = 1) {
+/** The horns from above, about the neck's origin: straight out, then forward at the tips. Fills (and strokes too, if asked: see `drawSteerFar`). */
+export function steerTopHorns(c: Ctx, hs = 1, stroke = false) {
   for (const s of [-1, 1]) {
     c.beginPath();
     c.moveTo(9.5, s * 5);
@@ -444,6 +469,7 @@ export function steerTopHorns(c: Ctx, hs = 1) {
     c.quadraticCurveTo(16.5, s * 28 * hs, 16, s * 5);
     c.closePath();
     c.fill();
+    if (stroke) c.stroke();
   }
 }
 
@@ -474,6 +500,58 @@ export function horseTopBody(c: Ctx) {
   c.closePath();
 }
 export const HORSE_TAIL: P2 = [-45, 0];
+
+/**
+ * The chuck wagon from above, heading +x: the canvas cover, the chuck box at its tail, the seat
+ * at its front, the wheels showing at its sides, the pole running forward. Colours are given:
+ * the canvas (`cover`), the wood (`wood`), what the sun's far side leaves dark (`shade`).
+ */
+export function wagonTop(c: Ctx, cover: string, wood: string, shade: string) {
+  c.lineCap = 'round';
+  // the pole and the bar the team pulls on
+  c.strokeStyle = wood;
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(66, 0);
+  c.lineTo(214, 0);
+  c.moveTo(92, -20);
+  c.lineTo(92, 20);
+  c.stroke();
+  // wheels
+  c.fillStyle = shade;
+  for (const [x, l] of [
+    [-46, 34],
+    [42, 28],
+  ])
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.roundRect(x - l / 2, s * 33 - 3, l, 6, 3);
+      c.fill();
+    }
+  // the bed, the chuck box, the seat
+  c.fillStyle = wood;
+  c.beginPath();
+  c.roundRect(-88, -29, 158, 58, 3);
+  c.fill();
+  c.fillStyle = shade;
+  c.beginPath();
+  c.roundRect(-88, -29, 17, 58, 2);
+  c.fill();
+  // the cover: canvas over five bows
+  c.fillStyle = cover;
+  c.beginPath();
+  c.roundRect(-72, -31, 126, 62, 9);
+  c.fill();
+  c.strokeStyle = 'rgba(120,70,50,0.28)';
+  c.lineWidth = 1.6;
+  c.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const x = -62 + i * 26.5;
+    c.moveTo(x, -29);
+    c.lineTo(x, 29);
+  }
+  c.stroke();
+}
 
 // ------------------------------------------------------------------ the model sheet
 

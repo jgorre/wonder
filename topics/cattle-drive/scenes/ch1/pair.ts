@@ -32,6 +32,8 @@ const SIZE = 2.5;
 /** The ground line's height on the stage, and the picture's size, at each stage. */
 const GROUND = [238, 442];
 const SCALE = [0.56, 1];
+/** How much light the Texas steer has behind it: it is worth $2. */
+const DIM = 0.07;
 
 /** A coin: a small disc of the sun's gold. */
 function coin(c: Ctx, x: number, y: number, r: number, a: number) {
@@ -61,15 +63,23 @@ export function paintPair(c: Ctx, f: Frame, p: Pair) {
     c.translate(800, lerp(GROUND[0], GROUND[1], u));
     c.scale(q, q);
     c.globalAlpha = p.show;
-    // the ground they stand on: one level strip of low light, brighter under the one worth more
-    haze(c, 0, 6, 900, 26, CATTLE.ember, 0.34 * p.show);
-    haze(c, -APART, 4, 300, 20, CATTLE.gold, 0.3 * p.show);
-    haze(c, APART, 4, 320, 22, CATTLE.gold, (0.3 + 0.5 * p.worth) * p.show);
-    glow(c, APART, -90, 330, CATTLE.gold, 0.34 * p.worth * p.show);
+    // the light is what each is worth. In Texas there is hardly any: a dark shape on a dim
+    // strip of ground. Up north the sun is behind it: the ground burns, its back and horns catch.
+    const w = p.worth;
+    haze(c, 0, 6, 900, 22, CATTLE.ember, 0.2 * p.show);
+    haze(c, -APART, -50, 300, 130, CATTLE.ember, 0.13 * p.show);
+    haze(c, -APART, 5, 280, 16, CATTLE.ember, 0.3 * p.show);
+    const [sx, sy] = [APART - 14, -62];
+    glow(c, sx, sy, 520, CATTLE.ember, 0.3 * w * p.show);
+    glow(c, sx, sy, 300, CATTLE.gold, 0.5 * w * p.show);
+    glow(c, sx, sy, 150, CATTLE.hot, 0.62 * w * p.show);
+    haze(c, APART, 5, 420, 20, CATTLE.gold, (0.14 + 0.72 * w) * p.show);
+    haze(c, APART, 4, 230, 9, CATTLE.hot, 0.6 * w * p.show);
     for (const side of [-1, 1]) {
+      const light = side < 0 ? DIM : lerp(DIM, 1, w);
       c.save();
       c.translate(side * APART - 12, 0);
-      standingSteer(c, SIZE, f.film, { worth: side < 0 ? 0.25 : 0.25 + 0.75 * p.worth, shadow: 0.78, seed: side < 0 ? 0 : 1 });
+      standingSteer(c, SIZE, f.film, { light, shadow: lerp(0.5, 0.86, light), seed: side < 0 ? 0 : 1 });
       c.restore();
     }
     // what each is: the place, then the price, set above it as a map's figures are

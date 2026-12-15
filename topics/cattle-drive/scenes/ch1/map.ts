@@ -26,13 +26,18 @@ function albers(lon: number, lat: number): P2 {
   const th = n * (lon + 96) * RAD;
   return [rho(lat * RAD) * Math.sin(th), rho(37.5 * RAD) - rho(lat * RAD) * Math.cos(th)];
 }
-/** Stage units per kilometre, and the place that sits at the middle of the picture. */
-const PX_KM = 0.272;
+/**
+ * Stage units per kilometre. The whole of the lower 48 is in the picture, with air all round
+ * it: 874 wide and 542 tall, its middle at the middle of the picture above the words.
+ */
+const PX_KM = 0.19;
 const SCALE = PX_KM * 6371;
-const MID = albers(-93.2, 35.4);
+/** The middle of the lower 48 in the projection (kilometres east and north of 96°W, 37.5°N), and where it sits on the stage. */
+const MID: P2 = [-49.5 / 6371, 131.5 / 6371];
+export const MAP_AT: P2 = [800, 331];
 export const at = (lon: number, lat: number): P2 => {
   const [x, y] = albers(lon, lat);
-  return [800 + (x - MID[0]) * SCALE, 326 - (y - MID[1]) * SCALE];
+  return [MAP_AT[0] + (x - MID[0]) * SCALE, MAP_AT[1] - (y - MID[1]) * SCALE];
 };
 const ring = (pts: LonLat[]) => pts.map(([lon, lat]) => at(lon, lat));
 const us = ring(US);
@@ -118,8 +123,9 @@ export const CHICAGO = at(-87.63, 41.88);
 export const RAILHEAD = at(-97.21, 38.92);
 export const TRAIL_START = TRAIL.pts[0];
 /** Where the land's names are lettered. */
-const TEXAS_NAME = at(-101.5, 31.95);
-const KANSAS_NAME = at(-100.1, 37.6);
+const TEXAS_NAME = at(-101.6, 31.85);
+/** (Kansas is named above its northern border: inside it are the end of the track and the trail) */
+const KANSAS_NAME = at(-98.3, 40.42);
 
 /** The cities of the north, and how large each was: lights. */
 const CITIES: [number, number, number][] = [
@@ -163,7 +169,7 @@ function scatter(): Cow[] {
   const xs = texas.map((p) => p[0]);
   const ys = texas.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const cell = 12;
+  const cell = 9;
   const grid = new Map<string, P2[]>();
   // the cattle were thickest in the south and the middle of the state, thin in the far west
   const heart = at(-98.2, 29.6);
@@ -172,22 +178,23 @@ function scatter(): Cow[] {
     const y = lerp(y0, y1, rand());
     if (!inside(texas, x, y)) continue;
     const far = Math.hypot(x - heart[0], (y - heart[1]) * 0.8);
-    if (rand() > clamp(1.25 - far / 250, 0.1, 1)) continue;
+    if (rand() > clamp(1.25 - far / 175, 0.1, 1)) continue;
     // (keep off the name)
-    if (((x - TEXAS_NAME[0]) / 104) ** 4 + ((y - (TEXAS_NAME[1] - 11)) / 24) ** 4 < 1) continue;
+    if (((x - TEXAS_NAME[0]) / 76) ** 4 + ((y - (TEXAS_NAME[1] - 8)) / 18) ** 4 < 1) continue;
     const [gx, gy] = [Math.floor(x / cell), Math.floor(y / cell)];
     let free = true;
     for (let dx = -1; dx <= 1 && free; dx++)
-      for (let dy = -1; dy <= 1 && free; dy++) for (const [qx, qy] of grid.get(`${gx + dx},${gy + dy}`) ?? []) if (Math.hypot(qx - x, (qy - y) * 1.5) < 11.5) free = false;
+      for (let dy = -1; dy <= 1 && free; dy++) for (const [qx, qy] of grid.get(`${gx + dx},${gy + dy}`) ?? []) if (Math.hypot(qx - x, (qy - y) * 1.5) < 8.4) free = false;
     if (!free) continue;
     grid.set(`${gx},${gy}`, [...(grid.get(`${gx},${gy}`) ?? []), [x, y]]);
-    out.push({ x, y, a: (rand() - 0.5) * 2.4 - 0.5, hide: Math.floor(rand() * 19), when: clamp(far / 420 + (rand() - 0.5) * 0.16), r: rand() });
+    out.push({ x, y, a: (rand() - 0.5) * 2.4 - 0.5, hide: Math.floor(rand() * 19), when: clamp(far / 294 + (rand() - 0.5) * 0.16), r: rand() });
   }
   return out;
 }
 
-/** How large a steer is on the map, against the figures' own size. */
-const COW = 0.125;
+/** How large a steer is on the map, against the figures' own size; and one of the herd that sets out. */
+const HERD = 0.135;
+const COW = 0.094;
 
 function herds(c: Ctx, f: Frame, fill: number, alpha: number, life: number) {
   cattle ??= scatter();
@@ -266,8 +273,8 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
     c.save();
     trace(c, texas);
     c.clip();
-    haze(c, hx, hy, 330, 300, CATTLE.ember, 0.3 * s.cattle * a);
-    haze(c, hx, hy + 30, 200, 190, CATTLE.gold, 0.2 * s.cattle * a);
+    haze(c, hx, hy, 232, 210, CATTLE.ember, 0.3 * s.cattle * a);
+    haze(c, hx, hy + 20, 140, 132, CATTLE.gold, 0.2 * s.cattle * a);
     c.restore();
   }
   c.strokeStyle = 'rgba(255,214,170,0.62)';
@@ -285,8 +292,8 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
   c.restore();
 
   herds(c, f, s.cattle, a * (1 - 0.6 * (s.dim ?? 0)), life);
-  lettered(c, 'Texas', TEXAS_NAME[0], TEXAS_NAME[1], 31, CATTLE.ink, 0.92 * a, 0.44);
-  lettered(c, 'Kansas', KANSAS_NAME[0], KANSAS_NAME[1], 15, CATTLE.ink, 0.86 * a * s.kansas, 0.4);
+  lettered(c, 'Texas', TEXAS_NAME[0], TEXAS_NAME[1], 22, CATTLE.ink, 0.92 * a, 0.42);
+  lettered(c, 'Kansas', KANSAS_NAME[0], KANSAS_NAME[1], 13.5, CATTLE.ink, 0.86 * a * s.kansas, 0.4);
 
   // the cities of the north: lights, each breathing a little on its own
   if (s.cities > 0)
@@ -295,9 +302,9 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
       const on = seg(s.cities, i * 0.035, i * 0.035 + 0.45, ease.out) * a;
       if (on <= 0) return;
       const breathe = 0.82 + 0.18 * Math.sin(life * (0.9 + (i % 5) * 0.17) + i * 1.9);
-      glow(c, x, y, 62 * size + 18, CATTLE.ember, 0.3 * on * breathe);
-      glow(c, x, y, 26 * size + 9, CATTLE.gold, 0.8 * on * breathe);
-      glow(c, x, y, 9 * size + 4, CATTLE.hot, on);
+      glow(c, x, y, 44 * size + 13, CATTLE.ember, 0.3 * on * breathe);
+      glow(c, x, y, 18 * size + 7, CATTLE.gold, 0.8 * on * breathe);
+      glow(c, x, y, 6.5 * size + 3, CATTLE.hot, on);
     });
 
   // the railroad: a thin line of track with its ties, drawn from Chicago west
@@ -315,10 +322,10 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
     c.strokeStyle = 'rgba(255,236,206,0.55)';
     c.lineWidth = hair;
     c.beginPath();
-    for (let d = 5; d <= upto; d += 7) {
+    for (let d = 4; d <= upto; d += 5.5) {
       const p = pointOn(RAIL, d);
-      c.moveTo(p.x - Math.sin(p.a) * 3.2, p.y + Math.cos(p.a) * 3.2);
-      c.lineTo(p.x + Math.sin(p.a) * 3.2, p.y - Math.cos(p.a) * 3.2);
+      c.moveTo(p.x - Math.sin(p.a) * 2.6, p.y + Math.cos(p.a) * 2.6);
+      c.lineTo(p.x + Math.sin(p.a) * 2.6, p.y - Math.cos(p.a) * 2.6);
     }
     c.stroke();
     // where it stops: the end of the track
@@ -327,26 +334,27 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
       c.strokeStyle = `rgba(255,240,207,${done})`;
       c.lineWidth = hair * 2.2;
       c.beginPath();
-      c.moveTo(head.x - Math.sin(head.a) * 7, head.y + Math.cos(head.a) * 7);
-      c.lineTo(head.x + Math.sin(head.a) * 7, head.y - Math.cos(head.a) * 7);
+      c.moveTo(head.x - Math.sin(head.a) * 6, head.y + Math.cos(head.a) * 6);
+      c.lineTo(head.x + Math.sin(head.a) * 6, head.y - Math.cos(head.a) * 6);
       c.stroke();
     }
     c.restore();
     // the light that lays it
     const laying = 1 - seg(s.rail, 0.93, 1);
-    glow(c, head.x, head.y, 38, CATTLE.gold, 0.8 * a * Math.max(laying, 0.42 * done));
-    glow(c, head.x, head.y, 12, CATTLE.hot, a * laying);
+    glow(c, head.x, head.y, 30, CATTLE.gold, 0.8 * a * Math.max(laying, 0.42 * done));
+    glow(c, head.x, head.y, 10, CATTLE.hot, a * laying);
   }
-  hairLabel(c, 'Chicago', CHICAGO[0] + 20, CHICAGO[1] - 14, 14, CATTLE.ink, 0.9 * a * s.chicago, 'left');
+  // (named to its west, above the track: the lights of the other cities are to its north and east)
+  hairLabel(c, 'Chicago', CHICAGO[0] - 15, CHICAGO[1] - 9, 13, CATTLE.ink, 0.9 * a * s.chicago, 'right');
 
   // the trail: a dotted path from the cattle to the end of the track
   if (s.trail > 0) {
     const upto = s.trail * TRAIL.length;
     c.save();
     // (each dot sits in a little dark of its own, so the path reads across the cattle)
-    for (const [r, color, k] of [[4.4, CATTLE.bg0, 0.6], [2.1, CATTLE.gold, 1]] as const) {
+    for (const [r, color, k] of [[3.9, CATTLE.bg0, 0.6], [1.9, CATTLE.gold, 1]] as const) {
       c.fillStyle = color;
-      for (let d = 0; d <= upto; d += 9) {
+      for (let d = 0; d <= upto; d += 8) {
         const p = pointOn(TRAIL, d);
         c.globalAlpha = a * k * clamp((upto - d) / 14);
         c.beginPath();
@@ -357,30 +365,30 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
     c.restore();
     const head = pointOn(TRAIL, upto);
     const drawing = 1 - seg(s.trail, 0.95, 1);
-    glow(c, head.x, head.y, 34, CATTLE.gold, 0.75 * a * drawing);
-    glow(c, head.x, head.y, 11, CATTLE.hot, a * drawing);
+    glow(c, head.x, head.y, 28, CATTLE.gold, 0.75 * a * drawing);
+    glow(c, head.x, head.y, 9, CATTLE.hot, a * drawing);
   }
 
   // the herd, at the trail's start: a few lit animals, setting out
   if (s.herd > 0) {
-    const need = 0.24 * f.k * 1.5;
+    const need = HERD * f.k * 1.5;
     // it sets out and goes on, ever more slowly at this height: a herd covers very little of a map in a minute
-    const gone = 64 * (1 - Math.exp(-Math.max(0, life) / 16));
+    const gone = 46 * (1 - Math.exp(-Math.max(0, life) / 16));
     const rand = prng(88);
-    const lead = pointOn(TRAIL, 50 + gone);
-    glow(c, lead.x, lead.y + 6, 52, CATTLE.bg0, 0.75 * s.herd * a);
-    glow(c, lead.x, lead.y + 8, 60, CATTLE.gold, 0.32 * s.herd * a);
+    const lead = pointOn(TRAIL, 36 + gone);
+    glow(c, lead.x, lead.y + 5, 40, CATTLE.bg0, 0.75 * s.herd * a);
+    glow(c, lead.x, lead.y + 6, 46, CATTLE.gold, 0.32 * s.herd * a);
     c.save();
     for (let i = 0; i < 15; i++) {
-      const back = i === 0 ? 0 : 9 + rand() * 62;
-      const side = i === 0 ? 0 : (rand() - 0.5) * (12 + back * 0.34);
-      const p = pointOn(TRAIL, 74 + gone - back);
+      const back = i === 0 ? 0 : 7 + rand() * 46;
+      const side = i === 0 ? 0 : (rand() - 0.5) * (9 + back * 0.34);
+      const p = pointOn(TRAIL, 54 + gone - back);
       const k = ease.out(seg(s.herd, 0.02 * i, 0.4 + 0.02 * i));
       c.save();
       c.globalAlpha = a * k;
       c.translate(p.x - Math.sin(p.a) * side, p.y + Math.cos(p.a) * side);
       c.rotate(p.a);
-      c.scale(0.17 * k, 0.17 * k);
+      c.scale(HERD * k, HERD * k);
       const hide = Math.floor(rand() * 19);
       drawBack(c, hide, SUN_A - p.a, i < 3, need);
       c.translate(34, 0);

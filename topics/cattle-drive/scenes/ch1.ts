@@ -9,6 +9,7 @@ import { paint15, T15 } from './ch1/s15';
 import { paint16, T16 } from './ch1/s16';
 import { paint17, rehearse17, T17 } from './ch1/s17';
 import { say } from './ch1/timing';
+import { warmDrive } from './ch2/drive';
 
 /** Chapter 1: The gap. */
 export const ch1: Record<string, Scene> = {
@@ -42,8 +43,10 @@ export const ch1: Record<string, Scene> = {
     const { min, max, answer, answerText } = shot.touch;
     const where = (n: number) => (Math.log10(n) - Math.log10(min)) / (Math.log10(max) - Math.log10(min));
     const state: GuessState = { pos: 0.5, answer: where(answer), reveal: 0 };
-    // (while the viewer is choosing a number, get the herd of 1.7 ready: a tenth of a second's work, not seen here)
+    // (while the viewer is choosing a number, get the herd of 1.7 ready: a tenth of a second's work, not seen here;
+    // and begin on Chapter 2's, a few milliseconds at a time)
     rehearse17();
+    warmDrive();
     ctx.paint((c, f) => paint14(c, f, state), { seconds: T14.seconds, ambient: true });
     say(ctx, T14.cues);
     const handle = guessReveal(ctx, {

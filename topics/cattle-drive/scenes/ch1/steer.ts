@@ -1,14 +1,12 @@
 /**
- * The one steer of Chapter 1: the animal whose price the chapter is about. Lit side-on by the
- * low sun, standing, alive (it breathes, its tail swings, now and then it lowers its head).
+ * The one steer of Chapter 1: the animal whose price the chapter is about. Side-on against the
+ * light, as the herd is: a dark body, the edges the light catches, a long shadow. Standing,
+ * alive (its tail swings, now and then it lowers its head).
  */
 import { ease, seg, type Ctx } from '../../../../src/engine/draw';
 import { steerSide } from '../../herd/anatomy';
-import { steerLit } from '../../herd/render';
+import { steerAgainstLight } from '../../herd/render';
 import { CATTLE } from '../../look';
-
-/** Its hide: the red-brown of a Texas longhorn. */
-export const HIDE = '#B4622F';
 
 /** How it stands at this moment of the film's clock. `seed` sets two of them apart. */
 export function standing(life: number, seed = 0) {
@@ -26,10 +24,11 @@ export function standing(life: number, seed = 0) {
 
 /**
  * The steer standing at the origin (its feet on y = 0, facing right), `size` times the herd's
- * own scale. `worth` 0..1 is how much the light makes of it. Its shadow lies long on the
- * ground to the right when `shadow` is given (how dark, 0..1).
+ * own scale. `light` 0..1 is how much light is behind it: the light is what it is worth. Its
+ * shadow lies long on the ground, towards us and to the right, when `shadow` is given (how
+ * dark, 0..1).
  */
-export function standingSteer(c: Ctx, size: number, life: number, o: { worth?: number; shadow?: number; seed?: number } = {}) {
+export function standingSteer(c: Ctx, size: number, life: number, o: { light?: number; shadow?: number; seed?: number } = {}) {
   const pose = standing(life, o.seed ?? 0);
   c.save();
   c.scale(size, size);
@@ -42,6 +41,6 @@ export function standingSteer(c: Ctx, size: number, life: number, o: { worth?: n
     steerSide(c, pose);
     c.restore();
   }
-  steerLit(c, HIDE, o.worth ?? 0.4, pose);
+  steerAgainstLight(c, o.light ?? 0.4, pose);
   c.restore();
 }
