@@ -54,6 +54,7 @@ Screen: Small glowing riders appear in their places, named as they light: point,
 
 **2.3**
 Words: At the very back ride the drag riders, pushing the slow and the tired. This is the worst job. They eat everyone's dust, all day long.
+Say: At the very back ride the drag riders, pushing the slow and the tired. [short pause] This is the worst job. They eat everyone's dust, all day long.
 Screen: The tail of the herd disappears into a dust cloud; two riders inside it.
 
 **2.4**
@@ -73,6 +74,7 @@ Screen: The overhead herd, paused. Each rider can be hovered:
 
 **2.6**
 Words: A mile of cattle, and only a dozen riders. How can so few control so many?
+Say: A mile of cattle, and only a dozen riders. [curious] How can so few control so many?
 Screen: Pull back: twelve tiny lit riders around a mile of cattle.
 
 ---

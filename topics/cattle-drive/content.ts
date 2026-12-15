@@ -73,6 +73,7 @@ export const content: TopicContent = {
         {
           id: "2.3",
           words: "At the very back ride the drag riders, pushing the slow and the tired. This is the worst job. They eat everyone's dust, all day long.",
+          say: "At the very back ride the drag riders, pushing the slow and the tired. [short pause] This is the worst job. They eat everyone's dust, all day long.",
           screen: "The tail of the herd disappears into a dust cloud; two riders inside it.",
         },
         {
@@ -97,6 +98,7 @@ export const content: TopicContent = {
         {
           id: "2.6",
           words: "A mile of cattle, and only a dozen riders. How can so few control so many?",
+          say: "A mile of cattle, and only a dozen riders. [curious] How can so few control so many?",
           screen: "Pull back: twelve tiny lit riders around a mile of cattle.",
         },
       ],
