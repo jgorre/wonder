@@ -1,14 +1,14 @@
 /**
  * 5.4: the end of an era. The map of Chapter 1, with herds going north along the trail as a
- * stream of lights. Then what closed it, one cause for each sentence:
+ * stream of lights. Then what closed it, in the order the words give it:
  *
- *  - Kansas shuts: its border comes alight, the state is barred, and the lights going north
- *    stop at the line.
- *  - Track grows down into Texas, to where the cattle are.
- *  - Fences go up across the open country, and cut the trail.
+ *  - Track grows down into Texas, to where the cattle are; then fences go up across the open
+ *    country, and cut the trail short.
+ *  - Kansas shuts: its border comes alight and the state is barred.
  *
- * The dotted path goes out from the north end back to its start. Then, one last time, the
- * drive itself from high up: the long line, its twelve lights, the leaders lit.
+ * On "brought to a close" the dotted path goes out from the north end back to its start. Then,
+ * one last time, the drive itself from high up: the long line, its twelve lights, the leaders
+ * lit, the camera easing back until it holds.
  */
 import type { Frame } from '../../../../src/engine/canvas';
 import { TAU, clamp, ease, lerp, prng, seg, type Ctx } from '../../../../src/engine/draw';
@@ -29,13 +29,17 @@ type P2 = [number, number];
 
 // ------------------------------------------------------------------ when
 
-/** Kansas shuts on "banned"; the track grows through its sentence; the fences through theirs; the last of the trail goes on "closed". */
-const BAN = at(1, 0.16);
-const RAILS: [number, number] = [at(2, 0), at(2, 1) + 0.5];
-const WIRE: [number, number] = [at(3, 0.1), at(3, 1) + 0.8];
-const SHUT: [number, number] = [at(4, 0.1), at(4, 1) + 0.9];
-/** The map gives way to the herd as the last sentence begins. */
-const TO_HERD: [number, number] = [T54.cues[5] - 0.9, T54.cues[5] - 0.1];
+/**
+ * The track grows through the first half of its sentence ("railroads reached deeper and deeper
+ * into Texas"), the fences through the second ("barbed-wire fences cropped up"); Kansas shuts
+ * on "banned them"; the trail goes out on "brought to a close".
+ */
+const RAILS: [number, number] = [at(1, 0.05), at(1, 0.55)];
+const WIRE: [number, number] = [at(1, 0.52), at(1, 1) + 0.9];
+const BAN = at(2, 0.82);
+const SHUT: [number, number] = [at(3, 0.18), at(3, 0.55)];
+/** The map gives way to the herd on "this brief and legendary period". */
+const TO_HERD: [number, number] = [at(3, 0.55), at(3, 0.55) + 0.9];
 
 // ------------------------------------------------------------------ the map's new marks
 
@@ -175,8 +179,10 @@ function paintMapOf(c: Ctx, f: Frame) {
   const rails = seg(t, RAILS[0], RAILS[1], ease.io);
   const wired = seg(t, WIRE[0], WIRE[1]);
   const shut = seg(t, SHUT[0], SHUT[1], ease.io);
-  /** How far up the trail a herd can still go: all the way; then to the Kansas line; then less and less. */
-  const open = lerp(lerp(TRAIL.length, BORDER - 4, seg(t, BAN, BAN + 1.6, ease.io)), 0, Math.max(shut, 0.55 * seg(t, WIRE[0] + 0.6, WIRE[1], ease.io)));
+  /** How far up the trail a herd can still go: all the way; then less, as the wire cuts it; no further than the Kansas line; then nowhere. */
+  const fenced = lerp(TRAIL.length, 0.45 * TRAIL.length, seg(t, WIRE[0] + 0.6, WIRE[1], ease.io));
+  const barred = lerp(TRAIL.length, BORDER - 4, seg(t, BAN, BAN + 1.6, ease.io));
+  const open = lerp(Math.min(fenced, barred), 0, shut);
   mapShot(
     c,
     f,

@@ -5,8 +5,7 @@ import { rehearseAlso, rehearseDrive } from './ch2/drive';
 import { REHEARSE51, paint51 } from './ch5/arrive';
 import { REHEARSE54, paint54 } from './ch5/closed';
 import { REHEARSE53, paint53 } from './ch5/paid';
-import { REHEARSE55, paint55 } from './ch5/today';
-import { T51, T52, T53, T54, T55 } from './ch5/when';
+import { T51, T52, T53, T54 } from './ch5/when';
 import { REHEARSE52, paint52 } from './ch5/yard';
 
 /** Every picture the chapter will ask for is painted once, on a scrap of canvas, long before it plays (see `rehearseDrive`). */
@@ -15,7 +14,6 @@ for (const [paint, moments] of [
   [paint52, REHEARSE52],
   [paint53, REHEARSE53],
   [paint54, REHEARSE54],
-  [paint55, REHEARSE55],
 ] as const)
   for (const t of moments) rehearseAlso(() => rehearseHerd([t], paint));
 
@@ -44,11 +42,5 @@ export const ch5: Record<string, Scene> = {
     rehearseDrive();
     ctx.paint(paint54, { seconds: T54.seconds, ambient: true });
     say(ctx, T54.cues);
-  },
-  '5.5': (ctx) => {
-    ctx.look('house');
-    rehearseDrive();
-    ctx.paint(paint55, { seconds: T55.seconds, ambient: true });
-    say(ctx, T55.cues);
   },
 };

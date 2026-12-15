@@ -36,6 +36,16 @@ export interface ManualTake {
   heardAs?: Record<string, string>;
 }
 
+/** cattle-drive's takes, chapter by chapter, where one needs a note. */
+const EXTRA: Record<number, Partial<ManualTake>> = {
+  // 1.4's one word ("Guess.") is not in the take
+  1: { missing: ['1.4'] },
+  // "minds the" with a soft d (as in Danny's take); to confirm by ear at the quick listen
+  2: { heardAs: { '2.4-3': 'And a wrangler mines the horse herd.' } },
+  // "drowned too": the d runs into the t; to confirm by ear at the quick listen
+  4: { heardAs: { '4.4-1': 'Sometimes riders drown too.' } },
+};
+
 /** The takes recorded by hand, by topic and chapter (from 1). Used when SOURCE is 'manual'. */
 export const MANUAL: Record<string, Record<number, ManualTake>> = {
   'ai-chip': {
@@ -50,21 +60,15 @@ export const MANUAL: Record<string, Record<number, ManualTake>> = {
       missing: ['1.5'],
     },
   },
-  // Recorded from the script before 2.3 and 2.6 had their tags; tags are not spoken, so the words are the same.
-  // 1.4's one word ("Guess.") is not in the chapter 1 take, as with the pilot's.
-  'cattle-drive': {
-    1: { file: 'manual/ch1-danny.wav', service: 'ElevenLabs', voice: 'Danny', model: 'not recorded', settings: 'not recorded', made: '2026-12-15', missing: ['1.4'] },
-    2: {
-      file: 'manual/ch2-danny.wav',
-      service: 'ElevenLabs',
-      voice: 'Danny',
-      model: 'not recorded',
-      settings: 'not recorded',
-      made: '2026-12-15',
-      // "minds the" with a soft d; to confirm by ear at the quick listen
-      heardAs: { '2.4-3': 'And a wrangler mines the horse herd.' },
-    },
-  },
+  // The topic's one narrator: Spuds Oxley, whole-chapter takes made on the ElevenLabs website on
+  // 2026-12-15, with no performance tags and stability at 100. (Danny's takes of Chapters 1-2,
+  // and Kokoro for 3-5, are in git history.)
+  'cattle-drive': Object.fromEntries(
+    [1, 2, 3, 4, 5].map((n) => [
+      n,
+      { file: `manual/ch${n}-spuds.wav`, service: 'ElevenLabs website', voice: 'Spuds Oxley', model: 'not recorded', settings: 'stability 100, no performance tags', made: '2026-12-15', ...EXTRA[n] },
+    ]),
+  ),
 };
 
 /**

@@ -57,7 +57,7 @@ const PAD = 2;
 export type Kind = 'steer' | 'rider' | 'horse' | 'grazer' | 'runner' | 'racer' | 'saddled';
 /** How a grazing steer carries itself. */
 const GRAZING = { horn: 1.04, head: 0.94 };
-/** The builds of steer the sheets hold: horn length and how the head is carried. The first two are longhorns; the third is the hornless beef animal of today (Chapter 5's last shot). */
+/** The builds of steer the sheets hold: horn length and how the head is carried. The first two are longhorns; the third is the hornless beef animal of today (made for a shot since cut; unused). */
 export const SIDE_VARIANTS = [
   { horn: 0.92, head: 0.03 },
   { horn: 1.2, head: 0.15 },

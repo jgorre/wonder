@@ -43,7 +43,7 @@ function blank(shot: ShotContent): Scene {
   };
 }
 
-/** A scene for every shot but the ending card (5.6), which is the engine's. */
+/** A scene for every shot but the ending card (5.5), which is the engine's. */
 export const scenes: Record<string, Scene> = Object.fromEntries(
   content.chapters
     .flatMap((ch) => ch.shots)

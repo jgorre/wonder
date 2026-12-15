@@ -14,7 +14,5 @@ export const T51 = shot('5.1', 1.6, [], 3.6);
 export const T52 = shot('5.2', 1.0, [0.7, 0.9], 3.4);
 /** The street at night; then the way home at dawn. */
 export const T53 = shot('5.3', 1.2, [0.7], 4.2);
-/** The map, and what closed the trails, one cause at a time; then the drive once more. */
-export const T54 = shot('5.4', 0.9, [0.7, 0.7, 0.6, 1.0, 2.0], 4.6);
-/** Today. It ends on its picture, held. */
-export const T55 = shot('5.5', 1.6, [0.9, 1.5, 0.8], 7);
+/** The map, and what closed the trails, one cause at a time; then the drive once more, held: the film's last picture. */
+export const T54 = shot('5.4', 0.9, [0.7, 0.9, 1.0], 7.0);

@@ -189,18 +189,12 @@ export const content: TopicContent = {
         },
         {
           id: "5.4",
-          words: "For about 25 years, millions of cattle walked north this way. But then states banned Texas cattle, because they carried ticks that spread a deadly fever to other herds. Railroads reached deeper into Texas. And barbed-wire fences went up across the open country. The long trails closed. But for a while, this is how a dozen riders walked thousands of cattle across hundreds of miles.",
-          say: "For about twenty-five years, millions of cattle walked north this way. But then states banned Texas cattle, because they carried ticks that spread a deadly fever to other herds. Railroads reached deeper into Texas. And barbed-wire fences went up across the open country. The long trails closed. [short pause] But for a while, this is how a dozen riders walked thousands of cattle across hundreds of miles.",
-          screen: "The map: herds go north along the dotted trail as a stream of lights. Kansas is barred and its southern border comes alight; the lights stop there. Track grows down into Texas. A net of barbed wire spreads over the open country. The trail's dots go out, from the north end back to its start. Soft cut: one last time, the drive from high up, the long line moving, twelve lights round it, the leaders gold.",
+          words: "For about 25 years, millions of cattle walked north this way. With time, however, railroads reached deeper and deeper into Texas, and barbed-wire fences cropped up across the open country. And Texas cattle carried ticks that spread a deadly fever to other herds, so eventually other states banned them. These factors, among others, brought to a close this brief and legendary period of American history.",
+          say: "For about twenty-five years, millions of cattle walked north this way. With time, however, railroads reached deeper and deeper into Texas, and barbed-wire fences cropped up across the open country. And Texas cattle carried ticks that spread a deadly fever to other herds, so eventually other states banned them. These factors, among others, brought to a close this brief and legendary period of American history.",
+          screen: "The map: herds go north along the dotted trail as a stream of lights. Track grows down into Texas, and a net of barbed wire spreads over the open country; the lights stop short. Kansas is barred and its southern border comes alight. The trail's dots go out, from the north end back to its start. Soft cut: one last time, the drive from high up, the long line moving, twelve lights round it, the leaders gold; the camera eases back and holds.",
         },
         {
           id: "5.5",
-          words: "Today, most cattle travel by truck. But watch a herd cross a field, and you'll see what those riders knew. A few lead. The rest follow.",
-          say: "Today, most cattle travel by truck. But watch a herd cross a field, and you'll see what those riders knew. [short pause] A few lead. The rest follow.",
-          screen: "Present day, morning, from above: a green field, a fence, a road along the top. A cattle truck goes by on the road. A small herd of hornless cattle crosses the field in a loose line along its own worn path, three in front, no riders. On the last words the three glow gold, as in Chapter 3. The camera goes with them. Hold.",
-        },
-        {
-          id: "5.6",
           heading: "Go deeper",
           words: "",
           screen: "",
