@@ -11,250 +11,365 @@
       {
         "file": "1.1-1.mp3",
         "said": "Texas, eighteen sixty-seven.",
-        "seconds": 1.964,
-        "bytes": 12096,
-        "sha": "a82611c2ec015050"
+        "seconds": 2.16,
+        "bytes": 13248,
+        "sha": "abcfca1903fd7c4e",
+        "take": {
+          "start": 0,
+          "end": 2.16
+        }
       },
       {
         "file": "1.1-2.mp3",
         "said": "A dozen riders are about to walk three thousand half-wild cattle north.",
-        "seconds": 4.416,
-        "bytes": 26928,
-        "sha": "9323305542dc4915"
+        "seconds": 4.905,
+        "bytes": 29808,
+        "sha": "355d97edb1b99975",
+        "take": {
+          "start": 2.19,
+          "end": 7.095
+        }
       },
       {
         "file": "1.1-3.mp3",
         "said": "Eight hundred miles.",
-        "seconds": 1.351,
-        "bytes": 8496,
-        "sha": "25ea3de0aafca666"
+        "seconds": 1.615,
+        "bytes": 10080,
+        "sha": "17d8c56cd313ad32",
+        "take": {
+          "start": 7.15,
+          "end": 8.765
+        }
       },
       {
         "file": "1.1-4.mp3",
         "said": "Why would anyone do that?",
-        "seconds": 1.591,
-        "bytes": 9936,
-        "sha": "97a0b158ca01cec8"
+        "seconds": 1.7,
+        "bytes": 10512,
+        "sha": "8f1101069cf9f372",
+        "take": {
+          "start": 8.77,
+          "end": 10.47
+        }
       }
     ],
     "1.2": [
       {
         "file": "1.2-1.mp3",
         "said": "The Civil War has just ended.",
-        "seconds": 2.109,
-        "bytes": 12960,
-        "sha": "fff967e2677df4ae"
+        "seconds": 2.055,
+        "bytes": 12672,
+        "sha": "791f3a2bd48df14b",
+        "take": {
+          "start": 10.59,
+          "end": 12.645
+        }
       },
       {
         "file": "1.2-2.mp3",
         "said": "Texas has millions of cattle.",
-        "seconds": 1.95,
-        "bytes": 12096,
-        "sha": "beef2bcf9bd4f942"
+        "seconds": 1.94,
+        "bytes": 11952,
+        "sha": "6f096f74b52d8c9c",
+        "take": {
+          "start": 12.73,
+          "end": 14.67
+        }
       },
       {
         "file": "1.2-3.mp3",
         "said": "And up north, the cities are hungry for beef.",
-        "seconds": 2.871,
-        "bytes": 17568,
-        "sha": "c8aa8945a04317d2"
+        "seconds": 2.9,
+        "bytes": 17712,
+        "sha": "20c52ed111d8bbfa",
+        "take": {
+          "start": 14.71,
+          "end": 17.61
+        }
       }
     ],
     "1.3": [
       {
         "file": "1.3-1.mp3",
         "said": "The railroad that could carry cattle to those cities stops hundreds of miles away, in Kansas.",
-        "seconds": 6.169,
-        "bytes": 37440,
-        "sha": "b6256222f20100f2"
+        "seconds": 5.33,
+        "bytes": 32400,
+        "sha": "d61947569b00f4f5",
+        "take": {
+          "start": 17.63,
+          "end": 22.96
+        }
       },
       {
         "file": "1.3-2.mp3",
         "said": "One steer is worth only about two dollars in Texas.",
-        "seconds": 3.461,
-        "bytes": 21168,
-        "sha": "49311c591361feae"
+        "seconds": 3.39,
+        "bytes": 20736,
+        "sha": "891f31c467638214",
+        "take": {
+          "start": 22.99,
+          "end": 26.38
+        }
       },
       {
         "file": "1.3-3.mp3",
         "said": "How much do you think one is worth up north?",
-        "seconds": 2.613,
-        "bytes": 15984,
-        "sha": "1a5b3b52e84d7dcc"
-      }
-    ],
-    "1.4": [
-      {
-        "file": "1.4-1.mp3",
-        "said": "Guess.",
-        "seconds": 0.738,
-        "bytes": 4752,
-        "sha": "cfba6d01b8eac152"
+        "seconds": 1.99,
+        "bytes": 12240,
+        "sha": "6e6b6c0508db74a3",
+        "take": {
+          "start": 26.57,
+          "end": 28.56
+        }
       }
     ],
     "1.5": [
       {
         "file": "1.5-1.mp3",
         "said": "In Chicago, it could sell for forty dollars or more.",
-        "seconds": 3.329,
-        "bytes": 20304,
-        "sha": "7c3fcaddd06708d3"
+        "seconds": 3.225,
+        "bytes": 19728,
+        "sha": "9b4732d732c1c1ed",
+        "take": {
+          "start": 28.665,
+          "end": 31.89
+        }
       },
       {
         "file": "1.5-2.mp3",
         "said": "Twenty times as much as it sells for in Texas.",
-        "seconds": 2.917,
+        "seconds": 2.925,
         "bytes": 17856,
-        "sha": "fd7486c3554b353e"
+        "sha": "15cd2b45976c204a",
+        "take": {
+          "start": 31.95,
+          "end": 34.875
+        }
       }
     ],
     "1.6": [
       {
         "file": "1.6-1.mp3",
         "said": "But first, it has to reach that railroad in Kansas.",
-        "seconds": 3.319,
-        "bytes": 20304,
-        "sha": "01d9f34f967ec526"
+        "seconds": 3.27,
+        "bytes": 20016,
+        "sha": "576c224b917baccd",
+        "take": {
+          "start": 34.92,
+          "end": 38.19
+        }
       },
       {
         "file": "1.6-2.mp3",
         "said": "Getting the herd there on foot: that's what we call a cattle drive.",
-        "seconds": 3.958,
-        "bytes": 24048,
-        "sha": "933ef9f6d6d9ef38"
+        "seconds": 3.91,
+        "bytes": 23760,
+        "sha": "077283c9f50f5abc",
+        "take": {
+          "start": 38.25,
+          "end": 42.16
+        }
       }
     ],
     "1.7": [
       {
         "file": "1.7-1.mp3",
         "said": "So: twelve riders, three thousand animals, and eight hundred miles of open country.",
-        "seconds": 5.605,
-        "bytes": 33984,
-        "sha": "b517b9fbc776085d"
+        "seconds": 5.69,
+        "bytes": 34560,
+        "sha": "f14e247e0b581b68",
+        "take": {
+          "start": 42.23,
+          "end": 47.92
+        }
       },
       {
         "file": "1.7-2.mp3",
         "said": "Let's see how a cattle drive actually worked.",
-        "seconds": 2.523,
+        "seconds": 2.541,
         "bytes": 15552,
-        "sha": "df288ab31987fef8"
+        "sha": "fd38adc2de8d1769",
+        "take": {
+          "start": 47.98,
+          "end": 50.521
+        }
       }
     ],
     "2.1": [
       {
         "file": "2.1-1.mp3",
         "said": "From above, the herd looks like a slow-moving river.",
-        "seconds": 3.111,
-        "bytes": 19008,
-        "sha": "6850a34e55202692"
+        "seconds": 3.15,
+        "bytes": 19296,
+        "sha": "f773ca6ffd1ce6d1",
+        "take": {
+          "start": 0.01,
+          "end": 3.16
+        }
       },
       {
         "file": "2.1-2.mp3",
         "said": "It stretches out a mile or more.",
-        "seconds": 1.908,
-        "bytes": 11808,
-        "sha": "54d5636cca413f82"
+        "seconds": 2,
+        "bytes": 12384,
+        "sha": "d5968a44bea268ba",
+        "take": {
+          "start": 3.25,
+          "end": 5.25
+        }
       }
     ],
     "2.2": [
       {
         "file": "2.2-1.mp3",
         "said": "The best riders lead at the front: the point riders.",
-        "seconds": 3.377,
-        "bytes": 20592,
-        "sha": "3e43bb987e3c63d0"
+        "seconds": 3.14,
+        "bytes": 19152,
+        "sha": "6abc6bd46dd90c96",
+        "take": {
+          "start": 5.535,
+          "end": 8.675
+        }
       },
       {
         "file": "2.2-2.mp3",
         "said": "Behind them, riders in pairs, one on each side, keep cattle from wandering off.",
-        "seconds": 5.313,
-        "bytes": 32256,
-        "sha": "2196bedf88060b0e"
+        "seconds": 5.015,
+        "bytes": 30384,
+        "sha": "a7328d29ca84b6f0",
+        "take": {
+          "start": 8.76,
+          "end": 13.775
+        }
       },
       {
         "file": "2.2-3.mp3",
         "said": "They're the swing and flank riders.",
-        "seconds": 1.993,
-        "bytes": 12384,
-        "sha": "f3d6c4986acd733c"
+        "seconds": 2.05,
+        "bytes": 12672,
+        "sha": "7c8d2bfe73d75855",
+        "take": {
+          "start": 13.85,
+          "end": 15.9
+        }
       }
     ],
     "2.3": [
       {
         "file": "2.3-1.mp3",
         "said": "At the very back ride the drag riders, pushing the slow and the tired.",
-        "seconds": 4.402,
-        "bytes": 26784,
-        "sha": "9df4a2d1f1171b28"
+        "seconds": 4.38,
+        "bytes": 26640,
+        "sha": "eb4f20a78526fdbe",
+        "take": {
+          "start": 16.04,
+          "end": 20.42
+        }
       },
       {
         "file": "2.3-2.mp3",
         "said": "This is the worst job.",
-        "seconds": 1.597,
-        "bytes": 9936,
-        "sha": "b210b711c06e8750"
+        "seconds": 1.48,
+        "bytes": 9216,
+        "sha": "8f4321cfcbcd4d2e",
+        "take": {
+          "start": 20.62,
+          "end": 22.1
+        }
       },
       {
         "file": "2.3-3.mp3",
         "said": "They eat everyone's dust, all day long.",
-        "seconds": 2.472,
-        "bytes": 15120,
-        "sha": "b4cdd2c3f8a295d8"
+        "seconds": 2.75,
+        "bytes": 16848,
+        "sha": "9ee679dd3a582378",
+        "take": {
+          "start": 22.14,
+          "end": 24.89
+        }
       }
     ],
     "2.4": [
       {
         "file": "2.4-1.mp3",
         "said": "Ahead of it all, the trail boss scouts for water and grass.",
-        "seconds": 3.38,
-        "bytes": 20592,
-        "sha": "2f6d009500a5ff7e"
+        "seconds": 3.51,
+        "bytes": 21456,
+        "sha": "8372bb425c5edf34",
+        "take": {
+          "start": 25.13,
+          "end": 28.64
+        }
       },
       {
         "file": "2.4-2.mp3",
         "said": "The cook drives the chuck wagon, a kitchen on wheels.",
-        "seconds": 3.412,
-        "bytes": 20880,
-        "sha": "d9e2a348bfb724e9"
+        "seconds": 3.09,
+        "bytes": 18864,
+        "sha": "fcfbb3a47f664968",
+        "take": {
+          "start": 28.71,
+          "end": 31.8
+        }
       },
       {
         "file": "2.4-3.mp3",
         "said": "And a wrangler minds the horse herd.",
-        "seconds": 2.187,
-        "bytes": 13536,
-        "sha": "be3f1f5cb63b5184"
+        "seconds": 2.05,
+        "bytes": 12672,
+        "sha": "28a014a73d1419a3",
+        "take": {
+          "start": 31.84,
+          "end": 33.89
+        }
       },
       {
         "file": "2.4-4.mp3",
         "said": "Each rider has eight to ten horses, and swaps them through the day.",
-        "seconds": 4.073,
-        "bytes": 24768,
-        "sha": "9093f2860739119f"
+        "seconds": 3.61,
+        "bytes": 22032,
+        "sha": "d53d4763bd5981e3",
+        "take": {
+          "start": 33.96,
+          "end": 37.57
+        }
       }
     ],
     "2.5": [
       {
         "file": "2.5-1.mp3",
         "said": "Hover over a rider to see their job.",
-        "seconds": 2.391,
-        "bytes": 14688,
-        "sha": "db68c3bf512179f6"
+        "seconds": 2.26,
+        "bytes": 13968,
+        "sha": "064dad7ad207727f",
+        "take": {
+          "start": 37.77,
+          "end": 40.03
+        }
       }
     ],
     "2.6": [
       {
         "file": "2.6-1.mp3",
         "said": "A mile of cattle, and only a dozen riders.",
-        "seconds": 3.059,
-        "bytes": 18720,
-        "sha": "adc5ec9928606a52"
+        "seconds": 2.84,
+        "bytes": 17424,
+        "sha": "a6ede81f8c14ad33",
+        "take": {
+          "start": 40.18,
+          "end": 43.02
+        }
       },
       {
         "file": "2.6-2.mp3",
         "said": "How can so few control so many?",
-        "seconds": 2.278,
-        "bytes": 13968,
-        "sha": "993e6ef8a5e833db"
+        "seconds": 2.33,
+        "bytes": 14400,
+        "sha": "5f66675a91c39ec5",
+        "take": {
+          "start": 43.13,
+          "end": 45.46
+        }
       }
     ],
     "3.1": [
@@ -577,6 +692,31 @@
       }
     ]
   },
-  "name": "am_michael",
-  "takes": {}
+  "name": "Danny (not recorded, manual take); am_michael otherwise",
+  "takes": {
+    "1": {
+      "file": "manual/ch1-danny.wav",
+      "sha": "64c0d8942c75fc1a",
+      "seconds": 50.521,
+      "service": "ElevenLabs",
+      "voice": "Danny",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-15",
+      "missing": [
+        "1.4"
+      ]
+    },
+    "2": {
+      "file": "manual/ch2-danny.wav",
+      "sha": "cb76b6b294af9262",
+      "seconds": 45.479,
+      "service": "ElevenLabs",
+      "voice": "Danny",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-15",
+      "missing": []
+    }
+  }
 }

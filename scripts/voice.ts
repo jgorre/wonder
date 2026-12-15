@@ -360,7 +360,7 @@ async function manualChapter(slug: string, dir: string, chapter: number, shots: 
   if (dry) return null;
 
   const { pcm, rate } = readWav(path);
-  const cuts = await cutTake(pcm, rate, lines.map((l) => l.text));
+  const cuts = await cutTake(pcm, rate, lines.map((l) => l.text), console.log, lines.map((l) => t.heardAs?.[l.file.replace(/\.mp3$/, '')]));
   let bad = 0;
   const cutClips: VoiceClip[] = lines.map((l, i) => {
     const c = cuts[i];

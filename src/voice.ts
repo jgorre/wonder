@@ -29,6 +29,11 @@ export interface ManualTake {
   made: string;
   /** Shots of the chapter the take does not say. They get no clip and play with their words only. */
   missing?: string[];
+  /**
+   * Sentences both recognisers hear as something else although the take says them right, by
+   * clip ('2.4-3'): what they write instead. Each is a listened-for exception, not a loosened check.
+   */
+  heardAs?: Record<string, string>;
 }
 
 /** The takes recorded by hand, by topic and chapter (from 1). Used when SOURCE is 'manual'. */
@@ -43,6 +48,21 @@ export const MANUAL: Record<string, Record<number, ManualTake>> = {
       made: '2026-12-13',
       // 1.5's one word ("Guess.") was not in the text the take was made from
       missing: ['1.5'],
+    },
+  },
+  // Recorded from the script before 2.3 and 2.6 had their tags; tags are not spoken, so the words are the same.
+  // 1.4's one word ("Guess.") is not in the chapter 1 take, as with the pilot's.
+  'cattle-drive': {
+    1: { file: 'manual/ch1-danny.wav', service: 'ElevenLabs', voice: 'Danny', model: 'not recorded', settings: 'not recorded', made: '2026-12-15', missing: ['1.4'] },
+    2: {
+      file: 'manual/ch2-danny.wav',
+      service: 'ElevenLabs',
+      voice: 'Danny',
+      model: 'not recorded',
+      settings: 'not recorded',
+      made: '2026-12-15',
+      // "minds the" with a soft d; to confirm by ear at the quick listen
+      heardAs: { '2.4-3': 'And a wrangler mines the horse herd.' },
     },
   },
 };

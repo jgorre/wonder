@@ -4,10 +4,20 @@
  * one before, so the picture's moves land on the words.
  */
 import type { SceneContext } from '../../../../src/engine/types';
+import { spoken, stripTags } from '../../../../src/engine/util';
+import { content } from '../../content';
 import manifest from '../../voice/manifest.json';
 
-/** How long the narrator takes over each sentence of a shot, in seconds. */
-export const spokenFor = (id: string): number[] => (manifest.shots as Record<string, { seconds: number }[]>)[id].map((c) => c.seconds);
+/**
+ * How long the narrator takes over each sentence of a shot, in seconds. A shot the take does
+ * not say (1.4's one word) plays with its words only: each sentence gets a reading time instead.
+ */
+export const spokenFor = (id: string): number[] => {
+  const clips = (manifest.shots as Record<string, { seconds: number }[] | undefined>)[id];
+  if (clips) return clips.map((c) => c.seconds);
+  const shot = content.chapters.flatMap((c) => c.shots).find((s) => s.id === id)!;
+  return spoken(shot).map((line) => Math.max(0.8, 0.35 * stripTags(line).split(/\s+/).length));
+};
 
 /**
  * When each sentence arrives: the first at `start`, each next one once the one before has been

@@ -8,7 +8,7 @@ Current step: 6 (production). Jordan picked the "Long shadows" concept (concepts
 - Timing is set by the words: moves and arrivals in 1.3, 1.6 and Chapter 2 are placed with `wordsOf` (scenes/ch1/timing.ts), a share of the way through a sentence, read from the voice manifest. When Danny's narration replaces Kokoro's, the manifest's clip lengths change and the pictures follow; nothing is in fixed seconds except short arrivals (a light coming on, a name being drawn).
 - Stills: stills/ch1/ and stills/ch2/. Recordings (.mp4, .webm) are on disk only: they are never committed, so the repo holds sheets of their frames; remake them with `npm run motion -- cattle-drive 1.1 4 2`, `… 1.7 7.8 2`, `… 2.1 1.6 2`, `… 2.4 7.6 1.6` (the soft cut inside 2.4), `… 2.6 0.8 2`, and `npx tsx scripts/record.ts cattle-drive 2.3 2.4 --frames 0.25` (the 2.3 → 2.4 join as it plays).
 - Chapters 3–5 are still the blank skeleton (scenes/skeleton.ts): empty dark canvases with captions and Kokoro voice. Chapter 2's leading steers are kept as their own list (theDrive().leaders) for Chapter 3.
-- Jordan reviewed Chapters 1–2 live on 2026-12-15 ("getting somewhere… very pleased"); this polish answers that review. Chapter 3 is not started. Next: Danny's narration for Chapters 1–2. Open points put to Jordan: three drag riders are drawn (the 2.3 Screen line says two) so that the hands number twelve; 640 drawn cattle stand for 3,000.
+- Jordan reviewed Chapters 1–2 live on 2026-12-15 ("getting somewhere… very pleased"); this polish answers that review. Chapter 3 is not started. Open points put to Jordan: three drag riders are drawn (the 2.3 Screen line says two) so that the hands number twelve; 640 drawn cattle stand for 3,000.
 - Borrowing still agreed for later: rim light's darkness for night (4.5–4.8). Earlier visual work is archived and is not to be opened or described to production.
 
 History (story only):
@@ -16,4 +16,4 @@ History (story only):
 - Step 1 research: 00-02-groundwork.md, 02b-research-gaps.md, 02c-research-rivers-arrival.md.
 - Step 1b spine: story-edited, approved by Jordan 2026-12-14.
 - Steps 2–5: script v1 → story gate 1 (checks/story-gate-1.md) → v2 → Jordan's second watch → v3 (checked; checks/v3-light-check.md). The script's words are locked.
-- Narration: Kokoro scratch voice until production is approved; Danny (ElevenLabs) after.
+- Narration: Danny (ElevenLabs, manual whole-chapter takes cut by `npm run voice`) for Chapters 1–2 since 2026-12-15; Kokoro for Chapters 3–5. The takes (voice/manual/ch1-danny.wav, ch2-danny.wav) are on Jordan's machine only. 1.4's "Guess." is not in the take, so 1.4 shows its word silently. For the quick listen: 2.4-3, where both recognisers hear "minds" as "mines" (accepted as a soft d in `heardAs`, src/voice.ts). The takes' model and settings were not recorded.

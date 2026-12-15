@@ -136,7 +136,9 @@ const TIMER = { id: 'Xenova/whisper-small.en', dtype: 'q8' };
 const LISTENERS: { id: string; dtype?: string }[] = [TIMER, { id: 'Xenova/whisper-base.en' }];
 
 const NUMBER_WORDS = new Set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion trillion and'.split(' '));
-const tokens = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+/** A recogniser's way of writing numbers undone: "3,000" is 3000, "$40" is "40 dollars". */
+const tokens = (s: string) =>
+  s.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/\$(\d+)/g, '$1 dollars').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 const numeric = (w: string) => /^\d+$/.test(w);
 
 /** How unlike a word we expect is from one the recogniser wrote: 0 the same, 1 different. */
@@ -156,21 +158,38 @@ function editDistance(a: string, b: string): number {
   return row[b.length];
 }
 
-/** "three hundred and thirty six billion" -> "336 billion", so a clip heard as digits still matches its words. */
+/**
+ * "three hundred and thirty six billion" -> "336 billion", "three thousand" -> "3000" and the
+ * year "eighteen sixty seven" -> "1867", so a clip heard as digits still matches its words.
+ */
 function numerals(words: string[]): string[] {
   const UNITS: Record<string, number> = {};
   'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').forEach((w, i) => (UNITS[w] = i));
   'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w, i) => (UNITS[w] = 20 + 10 * i));
   const out: string[] = [];
-  let n: number | null = null;
+  let n: number | null = null; // the number so far
+  let part = 0; // its last group below a thousand
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
-    if (w in UNITS) n = (n ?? 0) + UNITS[w];
-    else if (w === 'hundred' && n !== null) n *= 100;
-    else if (w === 'and' && n !== null && words[i + 1] in UNITS) continue;
+    if (w in UNITS) {
+      const v = UNITS[w];
+      // a year said in two halves: "eighteen" then "sixty" (or "nineteen" "twelve")
+      if (n !== null && part === n && part >= 10 && part <= 99 && v >= 10) part = n = n * 100 + v;
+      else {
+        n = (n ?? 0) + v;
+        part += v;
+      }
+    } else if (w === 'hundred' && n !== null) {
+      n += part * 99;
+      part *= 100;
+    } else if (w === 'thousand' && n !== null) {
+      n = n * 1000;
+      part = 0;
+    } else if (w === 'and' && n !== null && words[i + 1] in UNITS) continue;
     else {
       if (n !== null) out.push(String(n));
       n = null;
+      part = 0;
       out.push(w);
     }
   }
@@ -245,7 +264,7 @@ export interface Cut {
 }
 
 /** Cut a take into one clip a sentence, and check every clip. */
-export async function cutTake(pcm: Float32Array, rate: number, sentences: string[], log: (s: string) => void = console.log): Promise<Cut[]> {
+export async function cutTake(pcm: Float32Array, rate: number, sentences: string[], log: (s: string) => void = console.log, heardAs: (string | undefined)[] = []): Promise<Cut[]> {
   const total = pcm.length / rate;
   log(`  timing the words (${TIMER.id}, on this machine)…`);
   const words = await wordTimes(pcm, rate, sentences);
@@ -282,8 +301,18 @@ export async function cutTake(pcm: Float32Array, rate: number, sentences: string
   for (const [k, text] of sentences.entries()) {
     const before = k ? pauses[k - 1] : { from: 0, to: soundFrom[0] };
     const after = k < pauses.length ? pauses[k] : { from: soundTo[k], to: total };
-    const start = Math.max(soundFrom[k] - LEAD, k ? (before.from + before.to) / 2 : 0);
-    const end = Math.min(soundTo[k] + TAIL, k < pauses.length ? (after.from + after.to) / 2 : total);
+    const earliest = k ? (before.from + before.to) / 2 : 0;
+    const latest = k < pauses.length ? (after.from + after.to) / 2 : total;
+    // A take's quiet is not silence: it can blip just above speech level for 10 ms (a breath, the
+    // room). If the edge lands on one, it moves to the nearest truly quiet point in the same pause.
+    const quietAt = (a: number) => peakLevel(pcm, rate, a, a + 0.02) < SPEECH_DB;
+    const settle = (want: number, lo: number, hi: number, at: (t: number) => boolean) => {
+      for (let d = 0; d <= 0.15; d += 0.005)
+        for (const t of [want - d, want + d]) if (t >= lo && t <= hi && at(t)) return t;
+      return want;
+    };
+    const start = settle(Math.max(soundFrom[k] - LEAD, earliest), earliest, Math.max(earliest, soundFrom[k] - 0.02), quietAt);
+    const end = settle(Math.min(soundTo[k] + TAIL, latest), Math.min(latest, soundTo[k] + 0.04), latest, (t) => quietAt(t - 0.02));
     const clip = pcm.slice(Math.round(start * rate), Math.round(end * rate));
     const problems: string[] = [];
     // starts and ends in the quiet: the raw sound in the clip's first and last 20 ms is below speech level
@@ -305,9 +334,15 @@ export async function cutTake(pcm: Float32Array, rate: number, sentences: string
     for (const l of LISTENERS) out.push(((await (await recogniser(l.id, l.dtype))(forListening(x, rate))) as { text: string }).text.trim());
     return out;
   };
-  for (const c of cuts) {
+  for (const [k, c] of cuts.entries()) {
     c.heard = await hear(c.pcm);
     if (c.heard.some((h) => sameWords(h, c.text))) continue;
+    // a sentence listed in the take's `heardAs`: both must hear exactly that instead
+    const instead = heardAs[k];
+    if (instead && c.heard.every((h) => sameWords(h, instead))) {
+      c.notes.push(`heard as "${instead}", accepted in MANUAL (src/voice.ts)`);
+      continue;
+    }
     // A recogniser sometimes makes a word of a breath or a mouth noise in the quiet lead or tail
     // ("It's not in your phone"). That passes only if the sentence's own sound, without the
     // quiet around it, is heard exactly by both, and the extra words sit only at the edges.
