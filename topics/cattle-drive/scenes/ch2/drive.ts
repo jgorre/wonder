@@ -14,7 +14,7 @@
  * alone, so the picture is the same herd from one shot to the next.
  */
 import type { Frame } from '../../../../src/engine/canvas';
-import { clamp, lerp, offscreen, prng, type Ctx } from '../../../../src/engine/draw';
+import { clamp, ease, lerp, offscreen, prng, type Ctx } from '../../../../src/engine/draw';
 import { SANS } from '../../../../src/engine/house';
 import { lens, see, type Cam, type Lens } from '../../herd/camera';
 import { along, bunch, edgeAt, horse, placeEach, rider, strungOut, trailBeside, trailThrough, type Beast, type Herd, type Placed, type Trail } from '../../herd/herd';
@@ -149,12 +149,22 @@ export interface Seat {
 }
 const PY = 338;
 
-/** Between two seats. The size changes evenly to the eye (by ratio); `lift` raises the camera in the middle of a long move, so the ground never rushes past. */
-export function between(a: Seat, b: Seat, u: number, lift = 0): Seat {
+/**
+ * How the camera moves (process/README.md, motion rule 6: the calm camera). It is a patient
+ * narrator: every move is slow and eased at both ends (`calm`: never faster than half as fast
+ * again as its average), and set by the words, so it takes as long as they do. It never
+ * travels far and fast. Where the next thing to look at is a long way off (the tail of the
+ * herd, the trail boss, the spare horses) the picture changes by a soft cut instead: between
+ * shots the player's own dissolve, inside a shot `paintDriveCut`.
+ */
+export const calm = ease.sine;
+
+/** Between two seats. The size changes evenly to the eye (by ratio). */
+export function between(a: Seat, b: Seat, u: number): Seat {
   return {
     back: lerp(a.back, b.back, u),
     side: lerp(a.side, b.side, u),
-    S: Math.exp(lerp(Math.log(a.S), Math.log(b.S), u) - lift * Math.sin(Math.PI * u) ** 2),
+    S: Math.exp(lerp(Math.log(a.S), Math.log(b.S), u)),
     py: lerp(a.py ?? PY, b.py ?? PY, u),
   };
 }
@@ -239,6 +249,42 @@ export function paintDrive(c: Ctx, f: Frame, o: DriveFrame): Lens {
   return L;
 }
 export { finish };
+
+let other: [HTMLCanvasElement, Ctx] | null = null;
+/**
+ * A soft cut inside a shot: the drive from one seat dissolving into the same drive, at the same
+ * moment, from another (`mix` 0..1). Both are painted whole while it lasts, so the herd goes on
+ * walking in each. `over` is whatever the shot sets on the picture (names, rings): it is called
+ * for each seat's picture, with `there` 0 for the old one and 1 for the new. Returns the lens
+ * of the picture that is (mostly) showing; call `finish` after.
+ */
+export function paintDriveCut(c: Ctx, f: Frame, o: DriveFrame, to: Seat, mix: number, over: (c: Ctx, L: Lens, there: 0 | 1) => void): Lens {
+  if (mix <= 0.003 || mix >= 0.997) {
+    const there = mix > 0.5 ? 1 : 0;
+    const L = paintDrive(c, f, there ? { ...o, seat: to } : o);
+    over(c, L, there);
+    return L;
+  }
+  const La = paintDrive(c, f, o);
+  over(c, La, 0);
+  other ??= offscreen(c.canvas.width, c.canvas.height);
+  const [cv, g] = other;
+  if (cv.width !== c.canvas.width || cv.height !== c.canvas.height) {
+    cv.width = c.canvas.width;
+    cv.height = c.canvas.height;
+  }
+  g.setTransform(f.k, 0, 0, f.k, 0, 0);
+  g.globalAlpha = 1;
+  const Lb = paintDrive(g, f, { ...o, seat: to });
+  over(g, Lb, 1);
+  g.globalAlpha = 1;
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = mix;
+  c.drawImage(cv, 0, 0);
+  c.restore();
+  return mix > 0.5 ? Lb : La;
+}
 
 /** Where a hand is on the stage (the rider's hat; the cook's seat on the wagon). */
 export function spot(L: Lens, h: Hand): [number, number] {

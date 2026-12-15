@@ -23,6 +23,17 @@ export function cuesFor(id: string, start: number, gaps: number[]): number[] {
 /** The moment the last sentence has been said. */
 export const saidBy = (id: string, cues: number[]) => cues[cues.length - 1] + spokenFor(id)[cues.length - 1];
 
+/**
+ * A moment set by the words, not by the clock: `u` of the way through sentence `i` of a shot
+ * (0 as it begins, 1 as it has been said; a little past 1 is the pause after it). What moves
+ * to a sentence is timed with this, so it still lands when the narration is recorded again
+ * and every sentence takes a different time to say.
+ */
+export function wordsOf(id: string, cues: number[]): (i: number, u?: number) => number {
+  const said = spokenFor(id);
+  return (i, u = 0) => cues[i] + said[i] * u;
+}
+
 /** Tell the player when the words come. */
 export function say(ctx: SceneContext, cues: number[]) {
   cues.forEach((at, i) => ctx.cue(i, at));

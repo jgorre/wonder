@@ -17,7 +17,7 @@ import { TAU, clamp, lerp, offscreen, prng, type Ctx } from '../../../src/engine
 import { AIR, atmosphere, bloom } from '../../../src/engine/atmosphere';
 import { glow, haze } from '../../../src/engine/house';
 import { CATTLE } from '../look';
-import { steerSide, steerSideRim, type SidePose } from './anatomy';
+import { outlined, shaded, steerSide, steerSideRim, type SidePose } from './anatomy';
 import { groundRow, horizon, see, type Lens, type Seen } from './camera';
 import { place, type Herd, type Placed } from './herd';
 import { COATS, FINE, HIDES, NEAR, drawBack, drawHat, drawHead, drawHorse, drawPuff, drawSide, drawSteerFar, drawTail, drawWagonSide, drawWagonTop, isRehearsing, rehearse } from './sprites';
@@ -839,13 +839,60 @@ export function finish(c: Ctx, f: Frame, L: Lens) {
  * (hooves on y = 0, facing +x): the same dark body the herd has against the sun, and the
  * edges the light catches. `light` 0..1 is how much light is behind it: almost none, and it is
  * a plain dark shape with a thread of light on its horns; a great deal, and its back and
- * horns burn. The light itself (the glow behind it, on the ground) is the shot's to paint.
+ * horns burn, and the light reaches the body itself: a line of it all round, the ground's glow up its legs and belly. The light itself (the glow behind it, on the ground) is the shot's to paint.
  */
 export function steerAgainstLight(c: Ctx, light: number, pose: SidePose) {
-  c.fillStyle = CATTLE.silhouette;
-  steerSide(c, pose);
+  // what the light does to the body itself, once there is a good deal of it: it comes up off
+  // the burning ground onto the legs and the belly, wraps the whole outline, and warms the hide
+  const lit = clamp((light - 0.4) / 0.6);
   c.lineCap = 'round';
   c.lineJoin = 'round';
+  if (lit > 0.003) {
+    // the line of light all round it (under the fill, so only its outer half is left):
+    // brightest low down, where the ground burns, and along the top, where the sun is behind
+    const edge = (a: number) => {
+      const g = c.createLinearGradient(0, 4, 0, -100);
+      g.addColorStop(0, `rgba(255,236,196,${a * lit})`);
+      g.addColorStop(0.3, `rgba(255,176,104,${0.62 * a * lit})`);
+      g.addColorStop(0.55, `rgba(255,160,92,${0.4 * a * lit})`);
+      g.addColorStop(0.8, `rgba(255,208,140,${0.8 * a * lit})`);
+      g.addColorStop(1, `rgba(255,226,170,${0.9 * a * lit})`);
+      return g;
+    };
+    c.lineWidth = 4.4;
+    c.strokeStyle = edge(0.3);
+    outlined(c, () => steerSide(c, pose));
+    c.lineWidth = 1.5;
+    c.strokeStyle = edge(0.95);
+    outlined(c, () => steerSide(c, pose));
+  }
+  // the hide. Unlit it is the dark shape the herd is against the sun. Lit, the ground's light
+  // comes up its legs and under its belly, and the sun's comes over its back.
+  // (one opaque fill: where a leg crosses the body, neither shows through the other)
+  if (lit > 0.003) {
+    const hide = (k: number) => {
+      const g = c.createLinearGradient(0, 2, 0, -98);
+      const stop = (at: number, r: number, gr: number, b: number, a: number) =>
+        g.addColorStop(at, `rgb(${Math.round(lerp(26, r, a * k * lit))},${Math.round(lerp(9, gr, a * k * lit))},${Math.round(lerp(24, b, a * k * lit))})`);
+      stop(0, 244, 166, 100, 0.95);
+      stop(0.1, 234, 138, 80, 0.92);
+      stop(0.24, 198, 100, 60, 0.85);
+      stop(0.42, 126, 56, 42, 0.78);
+      stop(0.56, 104, 44, 40, 0.76);
+      stop(0.68, 138, 64, 44, 0.78);
+      stop(0.8, 206, 114, 66, 0.84);
+      stop(1, 240, 158, 92, 0.88);
+      return g;
+    };
+    // (the legs on its far side are a shade darker: they are further from us, and in its own shade)
+    c.fillStyle = hide(0.7);
+    shaded(c, () => steerSide(c, pose, { far: true }));
+    c.fillStyle = hide(1);
+    shaded(c, () => steerSide(c, pose, { body: true, horns: true, near: true }));
+  } else {
+    c.fillStyle = CATTLE.silhouette;
+    steerSide(c, pose);
+  }
   // the wide, soft edge first, then the bright thread inside it
   c.lineWidth = 1.1 + 1.5 * light;
   c.strokeStyle = `rgba(255,170,90,${0.5 * light})`;

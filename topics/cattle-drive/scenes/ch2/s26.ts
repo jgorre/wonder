@@ -5,7 +5,7 @@
 import type { Frame } from '../../../../src/engine/canvas';
 import { ease, seg, type Ctx } from '../../../../src/engine/draw';
 import { cuesFor, saidBy } from '../ch1/timing';
-import { MILE, between, driveTime, finish, hold, mileBar, paintDrive, ring, spot, theDrive, type Seat } from './drive';
+import { MILE, between, calm, driveTime, finish, hold, mileBar, paintDrive, ring, spot, theDrive, type Seat } from './drive';
 import { ALL } from './s25';
 
 const CUES = cuesFor('2.6', 0.9, [0.5]);
@@ -30,7 +30,7 @@ export function paint26(c: Ctx, f: Frame, held0: number) {
   const swell = Math.sin(Math.PI * seg(t, CUES[1] + 0.1, CUES[1] + 2.0)) ** 2;
   const L = paintDrive(c, f, {
     time,
-    seat: between(ALL, WIDE, seg(t, 0.2, CUES[1] + 0.4, ease.io)),
+    seat: between(ALL, WIDE, seg(t, 0, T26.seconds - 0.5, calm)),
     wagon: 1,
     spares: 1,
     cast: () => [1, 1 + 0.6 * swell],

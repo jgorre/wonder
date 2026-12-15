@@ -39,6 +39,22 @@ export const at = (lon: number, lat: number): P2 => {
   const [x, y] = albers(lon, lat);
   return [MAP_AT[0] + (x - MID[0]) * SCALE, MAP_AT[1] - (y - MID[1]) * SCALE];
 };
+
+/**
+ * The closer look: Texas, Kansas and Chicago fill the picture. The map is `zoom` times larger,
+ * and the point `about` of it (the middle of those three) sits at `onto` on the stage.
+ */
+export const CLOSE = { zoom: 1.48, about: [795, 420] as P2, onto: [800, 338] as P2 };
+/** How much larger the map is, `u` of the way from the whole country (0) to the closer look (1). */
+export const closerBy = (u: number) => CLOSE.zoom ** u;
+/** Move the canvas that far towards the closer look. Pass the same size to the map as `zoom`. */
+export function lookCloser(c: Ctx, u: number) {
+  const z = closerBy(u);
+  c.translate(lerp(CLOSE.about[0], CLOSE.onto[0], u), lerp(CLOSE.about[1], CLOSE.onto[1], u));
+  c.scale(z, z);
+  c.translate(-CLOSE.about[0], -CLOSE.about[1]);
+}
+
 const ring = (pts: LonLat[]) => pts.map(([lon, lat]) => at(lon, lat));
 const us = ring(US);
 const texas = ring(TEXAS);
@@ -196,9 +212,9 @@ function scatter(): Cow[] {
 const HERD = 0.135;
 const COW = 0.094;
 
-function herds(c: Ctx, f: Frame, fill: number, alpha: number, life: number) {
+function herds(c: Ctx, f: Frame, fill: number, alpha: number, life: number, zoom: number) {
   cattle ??= scatter();
-  const need = COW * f.k * 1.04;
+  const need = COW * f.k * 1.04 * zoom;
   const shown = (cow: Cow) => ease.out(clamp((fill * 1.3 - cow.when) / 0.3));
   // every shadow as one layer
   layer(c, 0.55 * alpha, (g) => {
@@ -249,7 +265,12 @@ export interface MapState {
   herd: number;
   /** The cattle of Texas step back (0..1) while one of them is looked at. */
   dim?: number;
+  /** How much larger than the whole-country view the shot's camera has made the map (default 1): its lines and lettering are set a little finer for it, and its animals drawn sharp. */
+  zoom?: number;
 }
+
+/** How much smaller lettering is set on a map `zoom` times larger: closer in, names grow a little, not as the land does. */
+export const letteringAt = (zoom: number) => zoom ** -0.55;
 
 /** Where the one steer of 1.3 stands. */
 export const PICKED = at(-98.7, 29.0);
@@ -258,7 +279,9 @@ export const PICKED = at(-98.7, 29.0);
 export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
   const a = s.show;
   if (a <= 0.003) return;
-  const hair = Math.max(1, 1.2 / f.scale);
+  const zoom = s.zoom ?? 1;
+  const small = letteringAt(zoom);
+  const hair = Math.max(1, 1.2 / f.scale) * zoom ** -0.7;
   // the land's edge and the borders: hairlines, lost towards the frame's edges
   c.save();
   c.globalAlpha = a;
@@ -291,9 +314,9 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
   }
   c.restore();
 
-  herds(c, f, s.cattle, a * (1 - 0.6 * (s.dim ?? 0)), life);
-  lettered(c, 'Texas', TEXAS_NAME[0], TEXAS_NAME[1], 22, CATTLE.ink, 0.92 * a, 0.42);
-  lettered(c, 'Kansas', KANSAS_NAME[0], KANSAS_NAME[1], 13.5, CATTLE.ink, 0.86 * a * s.kansas, 0.4);
+  herds(c, f, s.cattle, a * (1 - 0.6 * (s.dim ?? 0)), life, zoom);
+  lettered(c, 'Texas', TEXAS_NAME[0], TEXAS_NAME[1], 22 * small, CATTLE.ink, 0.92 * a, 0.42);
+  lettered(c, 'Kansas', KANSAS_NAME[0], KANSAS_NAME[1], 13.5 * small, CATTLE.ink, 0.86 * a * s.kansas, 0.4);
 
   // the cities of the north: lights, each breathing a little on its own
   if (s.cities > 0)
@@ -345,7 +368,7 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
     glow(c, head.x, head.y, 10, CATTLE.hot, a * laying);
   }
   // (named to its west, above the track: the lights of the other cities are to its north and east)
-  hairLabel(c, 'Chicago', CHICAGO[0] - 15, CHICAGO[1] - 9, 13, CATTLE.ink, 0.9 * a * s.chicago, 'right');
+  hairLabel(c, 'Chicago', CHICAGO[0] - 15, CHICAGO[1] - 9, 13 * small, CATTLE.ink, 0.9 * a * s.chicago, 'right');
 
   // the trail: a dotted path from the cattle to the end of the track
   if (s.trail > 0) {
@@ -371,7 +394,7 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
 
   // the herd, at the trail's start: a few lit animals, setting out
   if (s.herd > 0) {
-    const need = HERD * f.k * 1.5;
+    const need = HERD * f.k * 1.5 * zoom;
     // it sets out and goes on, ever more slowly at this height: a herd covers very little of a map in a minute
     const gone = 46 * (1 - Math.exp(-Math.max(0, life) / 16));
     const rand = prng(88);

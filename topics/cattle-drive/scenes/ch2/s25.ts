@@ -7,12 +7,13 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { TAU, ease, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow } from '../../../../src/engine/house';
 import { CATTLE } from '../../look';
-import { between, driveTime, finish, hold, nameTag, paintDrive, ring, spot, theDrive, type Corner, type Role, type Seat } from './drive';
+import { spokenFor } from '../ch1/timing';
+import { between, calm, driveTime, finish, hold, nameTag, paintDrive, ring, spot, theDrive, type Corner, type Role, type Seat } from './drive';
 import { NAMES } from './s22';
 import { HORSES_NEAR } from './s24';
 
-/** "Hover over a rider to see their job." */
-export const T25 = { cues: [1.0], seconds: 4.4 };
+/** "Hover over a rider to see their job." The shot lasts as long as the camera takes to draw back, slowly, from the horses to everyone. */
+export const T25 = { cues: [1.0], seconds: Math.max(6, 1.0 + spokenFor('2.5')[0] + 1.6) };
 
 /** Everyone in the picture: the drag riders at one end, the trail boss at the other. */
 export const ALL: Seat = { back: 5760, side: 520, S: 0.084, py: 360 };
@@ -55,14 +56,14 @@ export function paint25(c: Ctx, f: Frame, s: Inspecting, held0: number, place: (
   const roles = s.on ? ABOUT[s.on] : null;
   const L = paintDrive(c, f, {
     time,
-    seat: between(HORSES_NEAR, ALL, seg(t, 0.1, 2.3, ease.io), 0.12),
+    seat: between(HORSES_NEAR, ALL, seg(t, 0, T25.seconds - 0.4, calm)),
     wagon: 1,
     spares: 1,
     cast: (h) => [1, !roles ? 1 : roles.includes(h.role) ? 1.35 : 0.5],
   });
-  const rings = seg(t, 2.0, 3.0, ease.out);
+  const rings = seg(t, T25.seconds - 1.7, T25.seconds - 0.6, ease.out);
   // (from the shot before: the wrangler's name goes as the camera leaves)
-  const leaving = 1 - seg(t, 0.1, 0.7);
+  const leaving = 1 - seg(t, 0.1, 1.0);
   theDrive().hands.forEach((h, i) => {
     const [x, y] = spot(L, h);
     place(i, x, y);

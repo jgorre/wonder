@@ -13,6 +13,36 @@ import { TAU, clamp, lerp, type Ctx } from '../../../src/engine/draw';
 
 type P2 = [number, number];
 
+/**
+ * What a figure's shapes are drawn with: filled, as a rule. `inked` draws each of them some
+ * other way while `draw` runs.
+ *  - `outlined` strokes each instead, with the current stroke: laid down before the fill, that
+ *    is a line of light round the whole figure, since everything inside it is covered again.
+ *  - `shaded` fills each with the canvas as it was when called, not as the part has moved it:
+ *    so one gradient runs unbroken over the whole figure, legs and body alike.
+ */
+let ink = (c: Ctx) => c.fill();
+export function inked(how: (c: Ctx) => void, draw: () => void) {
+  const keep = ink;
+  ink = how;
+  try {
+    draw();
+  } finally {
+    ink = keep;
+  }
+}
+const whole = (c: Ctx, put: (c: Ctx) => void) => {
+  const base = c.getTransform();
+  return (g: Ctx) => {
+    const now = g.getTransform();
+    g.setTransform(base);
+    put(g);
+    g.setTransform(now);
+  };
+};
+export const outlined = (c: Ctx, draw: () => void) => inked(whole(c, (g) => g.stroke()), draw);
+export const shaded = (c: Ctx, draw: () => void) => inked(whole(c, (g) => g.fill()), draw);
+
 // ------------------------------------------------------------------ the walk
 
 export interface Gait {
@@ -62,7 +92,7 @@ function limb(c: Ctx, a: P2, b: P2, wa: number, wb: number) {
   c.lineTo(a[0] - nx * wa, a[1] - ny * wa);
   c.arc(a[0], a[1], wa, Math.atan2(-ny, -nx), Math.atan2(ny, nx), true);
   c.closePath();
-  c.fill();
+  ink(c);
 }
 
 /**
@@ -93,7 +123,7 @@ function leg(c: Ctx, top: P2, rest: number, h: P2, upper: number, lower: number,
   const tip = clamp(h[1] / 4) * 0.5 * bend;
   c.beginPath();
   c.ellipse(fx + w * 0.22, fy + w * 0.08, w * 0.74, w * 0.5, tip, 0, TAU);
-  c.fill();
+  ink(c);
 }
 
 /** A horn as a tapered sweep through three points. */
@@ -108,7 +138,7 @@ function horn(c: Ctx, a: P2, m: P2, tip: P2, w: number) {
   c.quadraticCurveTo(m[0] + nx * 0.7, m[1] + ny * 0.7, tip[0], tip[1]);
   c.quadraticCurveTo(m[0] - nx * 0.7, m[1] - ny * 0.7, a[0] - nx, a[1] - ny);
   c.closePath();
-  c.fill();
+  ink(c);
 }
 
 // ------------------------------------------------------------------ side-on
@@ -188,7 +218,7 @@ export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
       c.bezierCurveTo(16, -20, -4, -20, -19, -25);
       c.bezierCurveTo(-31, -29, -38, -40, -35, -52);
       c.closePath();
-      c.fill();
+      ink(c);
       // neck: withers and brisket to the poll and the throat
       const throat: P2 = [poll[0] + Math.sin(face) * 6, poll[1] + 14];
       c.beginPath();
@@ -197,14 +227,14 @@ export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
       c.lineTo(throat[0], throat[1]);
       c.quadraticCurveTo(lerp(42, 44, h), lerp(-30, -22, h), 29, -24); // the dewlap
       c.closePath();
-      c.fill();
+      ink(c);
       // head: a long wedge from the poll to the muzzle
       const mz: P2 = [poll[0] + Math.sin(face) * 19, poll[1] + Math.cos(face) * 19];
       limb(c, [poll[0] + 1, poll[1] + 4], mz, 7.4, 5);
       // ear
       c.beginPath();
       c.ellipse(poll[0] - 6, poll[1] + 4, 5.5, 2.2, -0.3, 0, TAU);
-      c.fill();
+      ink(c);
       // tail, with its switch
       const sway = Math.sin(TAU * ph + 1) * 3 * amp + (p.tail ?? 0) * 7;
       c.beginPath();
@@ -213,10 +243,10 @@ export function steerSide(c: Ctx, p: SidePose, parts: SideParts = ALL) {
       c.lineTo(-37.2 + sway, -24);
       c.quadraticCurveTo(-38, -48, -32, -53);
       c.closePath();
-      c.fill();
+      ink(c);
       c.beginPath();
       c.ellipse(-38 + sway * 1.1, -19, 2.4, 6, 0.08 - sway * 0.02, 0, TAU);
-      c.fill();
+      ink(c);
     }
     if (parts.horns) {
       // the head is turned a little to us, so both horns sweep out and up
@@ -292,7 +322,7 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
   c.bezierCurveTo(2, -40, -14, -41, -25, -46);
   c.bezierCurveTo(-35, -51, -38, -58, -34, -68);
   c.closePath();
-  c.fill();
+  ink(c);
   // neck and head
   const poll: P2 = [44, -99 + nod];
   c.beginPath();
@@ -301,14 +331,14 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
   c.lineTo(poll[0] + 6, poll[1] + 10);
   c.quadraticCurveTo(44, -70, 36, -52);
   c.closePath();
-  c.fill();
+  ink(c);
   limb(c, [poll[0] + 1, poll[1] + 4], [poll[0] + 13, poll[1] + 24], 7, 4.4);
   c.beginPath(); // ears
   c.moveTo(poll[0] - 3, poll[1] - 1);
   c.lineTo(poll[0] - 1, poll[1] - 9);
   c.lineTo(poll[0] + 3, poll[1] - 1);
   c.closePath();
-  c.fill();
+  ink(c);
   // tail
   const sway = Math.sin(TAU * ph + 1) * 4 * amp + (p.tail ?? 0) * 6;
   c.beginPath();
@@ -316,7 +346,7 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
   c.bezierCurveTo(-46, -72, -46 + sway, -50, -42 + sway, -30);
   c.bezierCurveTo(-40 + sway, -46, -37, -60, -30, -66);
   c.closePath();
-  c.fill();
+  ink(c);
   // the rider: leg, back, head, hat. The seat moves with the horse's back.
   const sy = nod * 0.4;
   if (mounted) {
@@ -328,17 +358,17 @@ export function riderSide(c: Ctx, p: SidePose, mounted = true) {
     c.lineTo(9, -109 + sy);
     c.quadraticCurveTo(12, -94 + sy, 8, -77 + sy);
     c.closePath();
-    c.fill();
+    ink(c);
     limb(c, [5, -103 + sy], [18, -87 + sy], 3.2, 2.4);
     c.beginPath();
     c.arc(4.5, -115 + sy, 5.8, 0, TAU);
-    c.fill();
+    ink(c);
     c.beginPath();
     c.ellipse(4.5, -120 + sy, 15, 2.4, -0.04, 0, TAU);
-    c.fill();
+    ink(c);
     c.beginPath();
     c.roundRect(-1.6, -130 + sy, 12.2, 10.5, 4);
-    c.fill();
+    ink(c);
   }
   c.restore();
   leg(c, b.at(26, -48.4), 26, hoof(ph + 0.25, g, amp), 24, 24.6, 1, 5);
@@ -373,19 +403,19 @@ export function wagonSide(c: Ctx) {
     c.stroke();
     c.beginPath();
     c.arc(x, -r, 4.5, 0, TAU);
-    c.fill();
+    ink(c);
   }
   // the bed, and the chuck box at its tail
   c.beginPath();
   c.roundRect(-74, -66, 142, 26, 2);
-  c.fill();
+  ink(c);
   c.beginPath();
   c.moveTo(-88, -40);
   c.lineTo(-88, -92);
   c.lineTo(-72, -98);
   c.lineTo(-72, -40);
   c.closePath();
-  c.fill();
+  ink(c);
   // the cover, over its bows
   c.beginPath();
   c.moveTo(-72, -64);
@@ -393,27 +423,27 @@ export function wagonSide(c: Ctx) {
   c.lineTo(22, -126);
   c.bezierCurveTo(44, -126, 54, -108, 54, -64);
   c.closePath();
-  c.fill();
+  ink(c);
   // the seat and the cook on it
   c.beginPath();
   c.roundRect(52, -78, 18, 14, 2);
-  c.fill();
+  ink(c);
   c.beginPath();
   c.moveTo(56, -76);
   c.quadraticCurveTo(54, -100, 61, -106);
   c.lineTo(70, -105);
   c.quadraticCurveTo(73, -92, 70, -76);
   c.closePath();
-  c.fill();
+  ink(c);
   c.beginPath();
   c.arc(65.5, -111, 5.6, 0, TAU);
-  c.fill();
+  ink(c);
   c.beginPath();
   c.ellipse(65.5, -116, 14, 2.3, -0.04, 0, TAU);
-  c.fill();
+  ink(c);
   c.beginPath();
   c.roundRect(59.8, -125.5, 11.6, 10, 4);
-  c.fill();
+  ink(c);
   // the pole
   c.lineWidth = 3;
   c.beginPath();
@@ -452,11 +482,11 @@ export function steerTopHead(c: Ctx) {
   c.bezierCurveTo(26, 5.6, 20, 7, 14, 7.6);
   c.bezierCurveTo(10, 8.2, 6, 8.8, -2, 8.4);
   c.closePath();
-  c.fill();
+  ink(c);
   for (const s of [-1, 1]) {
     c.beginPath();
     c.ellipse(8, s * 10.5, 2.4, 4.8, s * 0.5, 0, TAU);
-    c.fill();
+    ink(c);
   }
 }
 
@@ -468,7 +498,7 @@ export function steerTopHorns(c: Ctx, hs = 1, stroke = false) {
     c.quadraticCurveTo(10, s * 28 * hs, 23, s * 46 * hs);
     c.quadraticCurveTo(16.5, s * 28 * hs, 16, s * 5);
     c.closePath();
-    c.fill();
+    ink(c);
     if (stroke) c.stroke();
   }
 }
@@ -480,7 +510,7 @@ export function topTail(c: Ctx, length = 17, width = 1.4) {
   c.quadraticCurveTo(-length * 0.5, -width * 0.6, -length, 0);
   c.quadraticCurveTo(-length * 0.5, width * 1.4, 0, width);
   c.closePath();
-  c.fill();
+  ink(c);
 }
 
 /** A horse from above (heading +x, about 110 long), path only: body, neck and head as one outline. */
@@ -526,22 +556,22 @@ export function wagonTop(c: Ctx, cover: string, wood: string, shade: string) {
     for (const s of [-1, 1]) {
       c.beginPath();
       c.roundRect(x - l / 2, s * 33 - 3, l, 6, 3);
-      c.fill();
+      ink(c);
     }
   // the bed, the chuck box, the seat
   c.fillStyle = wood;
   c.beginPath();
   c.roundRect(-88, -29, 158, 58, 3);
-  c.fill();
+  ink(c);
   c.fillStyle = shade;
   c.beginPath();
   c.roundRect(-88, -29, 17, 58, 2);
-  c.fill();
+  ink(c);
   // the cover: canvas over five bows
   c.fillStyle = cover;
   c.beginPath();
   c.roundRect(-72, -31, 126, 62, 9);
-  c.fill();
+  ink(c);
   c.strokeStyle = 'rgba(120,70,50,0.28)';
   c.lineWidth = 1.6;
   c.beginPath();
@@ -618,7 +648,7 @@ export function sheet(c: Ctx, t = 0) {
     c.scale(1.8, 1.8);
     c.fillStyle = '#7a3d22';
     steerTopBody(c);
-    c.fill();
+    ink(c);
     c.translate(STEER_NECK[0], 0);
     c.rotate((i - 0.5) * 0.3);
     steerTopHead(c);
@@ -631,7 +661,7 @@ export function sheet(c: Ctx, t = 0) {
   c.scale(1.8, 1.8);
   c.fillStyle = '#3a2418';
   horseTopBody(c);
-  c.fill();
+  ink(c);
   c.restore();
 }
 
