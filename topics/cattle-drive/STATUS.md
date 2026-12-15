@@ -1,6 +1,9 @@
 # Status: cattle-drive
 
-Current step: production. Chapter 1 produced 2026-12-14 (Claude Code, Fable) from script v3; waiting on Jordan's look. Chapters 2 to 5 are still the animatic's placeholders.
+Current step: 6 (production), before the concept phase. 2026-12-15: main holds a blank production skeleton (scenes/skeleton.ts): every shot is an empty dark canvas with its captions and Kokoro voice; the touch moments (1.4, 2.5) are stubs showing their label. Next: Fable proposes three visual concepts as stills (process/README.md, "Animatics and production are kept apart"). The earlier animatic and the first Chapter 1 production are archived and are not to be opened by production.
+
+Earlier:
+Production, first attempt: Chapter 1 produced 2026-12-14 (Claude Code, Fable) from script v3; waiting on Jordan's look. Chapters 2 to 5 are still the animatic's placeholders.
 - Production, Chapter 1 (shots 1.1–1.7): stills in stills/ch1/. Play it at #/cattle-drive/1.1.
   - The herd (herd.ts, ground.ts, figures.ts) is one model on a flat ground, seen through a camera: from low down the animals stand up as side views (1.1); straight above, it is the overhead herd every later chapter uses. 1.7 is the one move between the two.
   - The map (map.ts, geo.ts) uses real outlines (Natural Earth, public domain; made by scripts/us-outline.ts) in an Albers projection.

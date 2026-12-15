@@ -15,3 +15,5 @@ Commit and push your work when a task is done.
 
 
 The topic process (who does what, where) is in process/README.md; the quality standard is process/soul.md. topics/ai-chip is the private pilot (tag gold-standard-ch1): don't change it unless asked. The real first topic is topics/chip.
+
+Production never opens archive branches, archive tags, git history of a topic, or other topics' placeholder scenes. See process/README.md, 'Animatics and production are kept apart'.

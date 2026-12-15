@@ -3,8 +3,8 @@
  * and saves the picture. For model sheets and stills that are not a shot (the screenshot
  * loop, before there is a shot to photograph).
  *
- *   npx tsx scripts/draw.ts topics/cattle-drive/sheet.ts figures            -> shots/draw/figures.png
- *   npx tsx scripts/draw.ts topics/cattle-drive/sheet.ts herd out.png 2.5   at 2.5 seconds
+ *   npx tsx scripts/draw.ts topics/<slug>/sheet.ts figures            -> shots/draw/figures.png
+ *   npx tsx scripts/draw.ts topics/<slug>/sheet.ts herd out.png 2.5   at 2.5 seconds
  *
  * The function is `(c: CanvasRenderingContext2D, t: number) => void`, in stage coordinates.
  * It runs inside the app's page, so the fonts and styles are the real ones.
