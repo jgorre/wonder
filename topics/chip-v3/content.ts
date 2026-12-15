@@ -20,8 +20,11 @@ export const content: TopicContent = {
           id: "1.1",
           words: "You just asked an AI a question. A second later, it answered. But where did the thinking actually happen?",
           say: "You just asked an AI a question. A second later, it answered. [curious] But where did the thinking actually happen?",
-          screen: "A single chat bubble on a dark canvas. The question is \"Why is the sky blue?\" The answer types itself out. Then the whole bubble shrinks to a glowing dot.",
-          quotes: { question: "Why is the sky blue?" },
+          screen: "A single chat bubble on a dark canvas. The question is \"Why is the sky blue?\" The answer types itself out: \"Sunlight contains every colour. Air scatters blue light far more than red, so blue reaches your eyes from every direction.\" Then the whole bubble shrinks to a glowing dot.",
+          quotes: {
+            question: "Why is the sky blue?",
+            answer: "Sunlight contains every colour. Air scatters blue light far more than red, so blue reaches your eyes from every direction.",
+          },
         },
         {
           id: "1.2",

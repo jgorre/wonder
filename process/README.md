@@ -39,6 +39,14 @@ Why: the Fable-written draft 3 of topics/chip was more correct but lost the ener
 3. **Checks flag what's wrong, never what's incomplete.** "Could also mention" is not a finding. Accuracy comes from careful omission, not from adding nuance.
 4. **The one test above every check:** does this line help the viewer follow the story from start to answer, or feel the awe of it? If not, it is a cut candidate, however true it is.
 
+## Animatics and production are kept apart (decided 2026-12-15)
+Learned from cattle-drive Chapter 1: Fable, given the polished animatic as a "starting point", made a prettier animatic instead of imagining. So:
+1. **Animatics are storyboard-grade.** Flat shapes, labels, simple motion: enough to judge the story, deliberately plain so nobody polishes them into production. Cheaper and faster too.
+2. **Before production, the animatic's scene code is archived** (a branch and a tag; nothing is deleted) and main gets a blank skeleton: each shot is an empty canvas with its captions and voice; touch moments stubbed.
+3. **Production starts with a concept phase.** Fable proposes three genuinely different visual concepts for the topic, as stills (the hero frame plus the topic's signature shot), and stops. Jordan picks or mixes. Only then is Chapter 1 built.
+4. **Fable never opens the archive** (branch, tags, git history) or other topics' placeholder scenes. The pilot's gold-standard Chapter 1 is the only visual reference besides docs/art-direction.md and the style spikes.
+5. **Motion bar.** No flipping between a few drawn frames; no gliding or snapping turns. Animals walk with a real gait, riders and objects turn on smooth eased paths, steady 60 fps. Fable checks his own motion by capturing a couple of seconds of frames and looking at them.
+
 ## Touch-moment kit (what can be built)
 guess-then-reveal (log slider, lock in, reveal), hover-to-inspect, scrubber (drag through a process), zoom (drag through scale), plus at most one bespoke moment per topic when truly earned. No game mechanics, ever. Touch moments never carry essential content.
 

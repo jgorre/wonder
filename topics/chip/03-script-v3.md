@@ -1,6 +1,6 @@
 # Script v3: chip
 
-Status: checked (2026-12-13). All five reviews run (checks/script-v3-*.md); fixes applied per checks/script-v3-decisions.md. Ready for the narrated animatic. Written by Claude (chat) on the pilot's script (topics/ai-chip/03-script.md v1.4), following 01-spine-v3.md (approved) and 04-ledger.md. Not yet checked. 03-script.md in this folder is Fable's draft 3, set aside; this file replaces it once complete.
+Status: checked (2026-12-13). All five reviews run (checks/script-v3-*.md); fixes applied per checks/script-v3-decisions.md. Ready for the narrated animatic. Written by Claude (chat) on the pilot's script (topics/ai-chip/03-script.md v1.4), following 01-spine-v3.md (approved) and 04-ledger.md. 03-script.md in this folder is Fable's draft 3, set aside; this file replaces it once complete.
 
 Format: as the pilot. Each numbered step is one shot. **Words** is the subtitle text; each sentence is one beat. **Say** (optional) is how the narrator says it, same meaning and same sentence count. **Screen** is what moves. 🖐 marks a touch moment.
 
@@ -11,7 +11,7 @@ Format: as the pilot. Each numbered step is one shot. **Words** is the subtitle 
 **1.1**
 Words: You just asked an AI a question. A second later, it answered. But where did the thinking actually happen?
 Say: You just asked an AI a question. A second later, it answered. [curious] But where did the thinking actually happen?
-Screen: A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out. Then the whole bubble shrinks to a glowing dot.
+Screen: A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out: "Sunlight contains every colour. Air scatters blue light far more than red, so blue reaches your eyes from every direction." Then the whole bubble shrinks to a glowing dot.
 
 **1.2**
 Words: Not in your phone. Your question flew to a data centre: a building full of computers.
