@@ -17,8 +17,10 @@
  *   - each shot waits at its end;
  *   - the "your turn" cue (the large arrow at the right-hand side) shows, breathes and can be
  *     clicked only while the shot is waiting: never while it plays or the narrator speaks;
- *   - the cue lights as soon as the shot is really waiting: once the narrator has finished, only
- *     what is left of the picture's own motion may come before it (never a silent reader's time);
+ *   - the cue lights about half a second after the last narrated word (ARROW_AFTER_WORDS in the
+ *     player), whether or not the picture is still moving; what still moves plays on under the
+ *     arrow at its own pace, never stopped or jumped (a touch moment, and a shot with no
+ *     narration, still wait as before);
  *   - a guess, once locked in, plays its reveal and the film moves on by itself, without the cue
  *     ever asking for a press.
  * Then: → in mid-shot finishes the shot, stops the narrator and shows the words; S turns the
@@ -99,8 +101,8 @@ function checkCue(id: string, looks: Look[], reduced = false) {
   let wrongTurn = 0;
   looks.forEach((now, i) => {
     if (i > 0 && now.turn !== looks[i - 1].turn) since = now.at;
-    // what the turn should be, from the facts
-    const waiting = now.ready && !now.speaking && (!now.voiced || now.said >= now.sentences);
+    // what the turn should be, from the facts (a narrated shot waits once its words are said, its picture still moving or not)
+    const waiting = now.voiced && !now.touch ? now.said >= now.sentences && !now.speaking : now.ready && !now.speaking && (!now.voiced || now.said >= now.sentences);
     // (a finished moment that carries the story on is never waiting: the film goes on by itself)
     // (the last shot has nothing to continue to: finished, it simply rests, with no cue)
     const want = !waiting || now.continuing ? 'playing' : now.index === now.count - 1 ? '' : now.touch ? (now.turn === 'ready' ? 'ready' : 'open') : 'ready';
@@ -224,21 +226,30 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
         check(looks.some((l) => l.voiced && l.said === k + 1 && l.showing.includes(k)), `${id}: sentence ${k + 1}'s words never showed while it was narrated`);
       });
       const end = looks[looks.length - 1];
-      check(end.ready && !end.speaking, `${id}: did not reach its end (${end.time.toFixed(1)} of ${end.duration.toFixed(1)} s)`);
+      check((end.ready || (!end.touch && end.turn === 'ready')) && end.said >= end.sentences, `${id}: did not reach its end (${end.time.toFixed(1)} of ${end.duration.toFixed(1)} s)`);
 
-      // the cue lights when the shot is really waiting: once the narrator is done, only the
-      // picture's own motion still to come may delay it (the reading time a silent viewer needs does not)
+      // the cue lights about half a second after the last word (a little less after the clip's
+      // end, which carries the quiet after the word), whether or not the picture is still moving
       const finished = looks.find((l) => l.said >= l.sentences && !l.speaking);
-      if (check(!!finished, `${id}: the narrator never finished`)) {
-        const motion = Math.max(0, finished!.settle - finished!.time) * 1000;
-        const late = end.at - finished!.at - motion;
+      if (check(!!finished, `${id}: the narrator never finished`) && !end.touch) {
+        const late = end.at - finished!.at;
         if (late > lateness) [lateness, lateAt] = [late, id];
-        check(late < 400, `${id}: the cue lit ${((end.at - finished!.at) / 1000).toFixed(2)} s after the narrator finished, with only ${(motion / 1000).toFixed(2)} s of motion left to play`);
+        check(late < 400, `${id}: the cue lit ${(late / 1000).toFixed(2)} s after the narrator finished`);
       }
 
       // it waits: nothing more is said, nothing moves on
       const waiting = await watch(page, (_now, all) => all.length > 30);
       check(waiting.every((l) => l.id === id && l.spoken === before + clips.length), `${id}: did not wait at its end`);
+      // what was still moving when the cue lit plays on under it in real time: never stopped, never jumped
+      [end, ...waiting].forEach((l, i, all) => {
+        const prev = all[i - 1];
+        if (!prev || prev.time >= prev.settle - 0.05) return;
+        // (once its motion has ended the clock goes straight to the end: what is left is reading time, with nothing moving)
+        const ran = Math.min(l.time, prev.settle) - prev.time;
+        const real = (l.at - prev.at) / 1000;
+        const reached = l.time >= prev.settle - 0.05;
+        check((reached || ran > real * 0.5) && ran < real + 0.15, `${id}: under the arrow, the picture's clock went ${ran.toFixed(2)} s in ${real.toFixed(2)} s (at ${prev.time.toFixed(2)} s, its motion ends at ${prev.settle.toFixed(2)} s)`);
+      });
 
       if (end.touch && end.touch !== 'guess-reveal') {
         // another kind of touch moment: open until it is used, or ready if the shot itself played
@@ -275,7 +286,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     }
     console.log(`  the timeline waited for the narrator ${held} time(s)${slowed.length ? ` (slowed ${slowed.length} time(s), to ${Math.min(...slowed).toFixed(2)}× at the slowest)` : ''}; no sentence was cut off or talked over`);
     console.log(stops.length ? `  the picture stood still for the narrator: ${stops.join('; ')}` : '  the picture never stood still for the narrator');
-    console.log(`  the cue lit at most ${(Math.max(0, lateness) / 1000).toFixed(2)} s after the narrator and the picture had finished${lateAt ? ` (${lateAt})` : ''}`);
+    console.log(`  the cue lit at most ${(Math.max(0, lateness) / 1000).toFixed(2)} s after the narrator had finished${lateAt ? ` (${lateAt})` : ''}`);
     console.log(`  played start to finish in ${((Date.now() - began) / 60000).toFixed(1)} min (touch moments used or skipped at once)`);
     check(errors.length === 0, `page errors: ${[...new Set(errors)].join(' | ')}`);
     await page.close();

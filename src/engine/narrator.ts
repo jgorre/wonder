@@ -23,6 +23,23 @@ interface Loaded {
   failed: boolean;
   /** When it was first asked for, to notice a clip that never arrives. */
   asked: number;
+  /** The quiet at the end of the decoded clip, after its last word (seconds). */
+  tail: number;
+}
+
+/**
+ * The quiet at the end of a clip: from the end of its last word to the end of the file. The
+ * last word ends with the last 10 ms that rise above 3% of the clip's loudest sample (about -30 dB).
+ */
+function tailOf(buffer: AudioBuffer): number {
+  const d = buffer.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const win = Math.max(1, Math.round(buffer.sampleRate * 0.01));
+  for (let i = d.length - win; i >= 0; i -= win) {
+    for (let j = i; j < i + win; j++) if (Math.abs(d[j]) > 0.03 * peak) return buffer.duration - (i + win) / buffer.sampleRate;
+  }
+  return 0;
 }
 
 /** What was said and when, for the recording script's soundtrack (performance.now() milliseconds). */
@@ -42,6 +59,8 @@ export class Narrator {
   private playing: { node: AudioBufferSourceNode; gain: GainNode; entry: Spoken; began: number } | null = null;
   /** When the last sentence ended (seconds, performance clock). */
   private ended = -Infinity;
+  /** When the last word of the sentence being said, or of the last one said, ends or ended (seconds, performance clock). */
+  private wordsEnd = -Infinity;
   private onVisibility = () => {
     // A hidden tab stops drawing, so the picture stops: the voice must stop with it.
     if (!this.ac) return;
@@ -80,6 +99,7 @@ export class Narrator {
         decoding: false,
         failed: false,
         asked: now(),
+        tail: 0,
       };
       this.clips.set(url, c);
       void c.bytes.then((b) => {
@@ -98,7 +118,8 @@ export class Narrator {
       .then(
         (buffer) => {
           c.buffer = buffer;
-          if (!buffer) c.failed = true;
+          if (buffer) c.tail = tailOf(buffer);
+          else c.failed = true;
         },
         () => {
           c.failed = true;
@@ -140,15 +161,26 @@ export class Narrator {
     return this.playing ? 0 : now() - this.ended;
   }
 
+  /**
+   * Seconds since the last word of the last sentence was said: negative while it is still to
+   * come, and a long time if nothing has been said yet. The quiet a clip ends on does not count
+   * as speech, so this can pass zero a moment before the clip itself ends.
+   */
+  get sinceWords() {
+    return now() - this.wordsEnd;
+  }
+
   /** Forget the last sentence: the next one need not leave a breath after it (a new shot). */
   fresh() {
     this.ended = -Infinity;
+    this.wordsEnd = -Infinity;
   }
 
   /** Say a clip now. Returns false if it could not start (not ready, or something is being said). */
   say(clip: Clip): boolean {
     const ac = this.ac;
-    const buffer = this.clips.get(clip.url)?.buffer;
+    const loaded = this.clips.get(clip.url);
+    const buffer = loaded?.buffer;
     if (!ac || !buffer || this.playing) return false;
     if (ac.state === 'suspended' && !document.hidden) void ac.resume();
     const node = ac.createBufferSource();
@@ -164,6 +196,7 @@ export class Narrator {
       }
     };
     this.playing = playing;
+    this.wordsEnd = playing.began + buffer.duration - (loaded?.tail ?? 0);
     this.log.push(entry);
     node.start();
     return true;
@@ -175,6 +208,7 @@ export class Narrator {
     if (!p || !this.ac) return;
     this.playing = null;
     this.ended = now();
+    this.wordsEnd = Math.min(this.wordsEnd, this.ended);
     p.entry.cut = now() - p.began;
     p.node.onended = null;
     const t = this.ac.currentTime;

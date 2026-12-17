@@ -34,9 +34,11 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *  - A large arrow of light at the right-hand side of the screen says whose turn it is: it is
  *    not there while a shot plays, and comes up, calmly, once the shot is waiting for the
  *    viewer. All of that side of the screen then goes on when clicked. A narrated shot is
- *    waiting as soon as the narrator has finished and its picture has stopped moving: the
- *    reading time a silent viewer would need after the last sentence is not played out to an
- *    empty screen.
+ *    waiting ARROW_AFTER_WORDS after its last word, whether or not its picture is still
+ *    moving: what is still in motion plays on to its natural end under the arrow, and keeps
+ *    moving through the dissolve if the viewer goes on first. The reading time a silent viewer
+ *    would need after the last sentence is not played out. A touch moment still waits for the
+ *    viewer, and a shot with no narration for its own reading time.
  *  - A touch moment that carries the story on (`advance`, e.g. a guess once locked in) plays
  *    its reveal and then moves to the next shot by itself; it never asks for a second press.
  *  - A click on the scene does the same, except during a touch moment: there it does nothing
@@ -187,6 +189,16 @@ const ONWARD =
 const BREATH = 0.28;
 
 /**
+ * The "your turn" cue after a narrated shot: seconds from the end of the last narrated word to
+ * the arrow starting to come up, whether or not the picture is still moving (it plays on to its
+ * end under the arrow). One setting for every topic: tune it here.
+ */
+export const ARROW_AFTER_WORDS = 0.5;
+
+/** How long the stylesheet lets the arrow wait before it fades in (`--onward-delay`, set from here). Part of ARROW_AFTER_WORDS. */
+const ARROW_FADE_DELAY = 0.3;
+
+/**
  * The slowest a narrated shot's clock will run to wait for the narrator. Slower than this
  * reads as stuck rather than calm: the clock runs at this pace and waits the rest at the mark.
  */
@@ -292,6 +304,7 @@ export class Player {
     topic.content.chapters.forEach((c, chapter) => c.shots.forEach((shot) => this.flat.push({ shot, chapter })));
     this.chapterNames = chapterNames(topic.content.chapters);
     this.root = h('div', 'player', host);
+    this.root.style.setProperty('--onward-delay', `${ARROW_FADE_DELAY}s`);
     // so a topic's stylesheet can dress the player (words, colours) for that topic alone
     this.root.dataset.topic = topic.content.slug;
     this.root.dataset.captions = captionMode();
@@ -411,6 +424,8 @@ export class Player {
       if (m.cut || this.frozen) {
         this.unmount(old);
       } else {
+        // What is still moving in the old picture (motion that ran on under the arrow) keeps
+        // moving while it dissolves away: its clock is carried on by onTick, never jumped or stopped.
         this.leaving.push(old);
         old.tl.pause();
         gsap.to([old.wordsEl, old.hintEl].filter((e) => !!e), { autoAlpha: 0, duration: 0.15, overwrite: true });
@@ -565,7 +580,7 @@ export class Player {
           return;
         }
       }
-    } else if (!this.frozen && m.tl.time() < m.wordsDone - 0.01) {
+    } else if (!this.frozen && this.turn !== 'ready' && m.tl.time() < m.wordsDone - 0.01) {
       // Finish the shot. The narrator stops, and the words they had not reached are shown
       // instead (as the captioned shot shows them), so nothing is lost by skipping.
       m.stepper?.kill();
@@ -1311,6 +1326,22 @@ export class Player {
     m.hintEl?.remove();
   }
 
+  /**
+   * A shot dissolving away keeps moving: its clock runs on in real time to where its motion ends
+   * (not into its reading time: no label or hint arrives on a picture that is going), and its
+   * ambient clock with it.
+   */
+  private carryLeaving(m: Mounted, dt: number) {
+    if (this.frozen || prefersReducedMotion() || m.stepper) return;
+    const until = Math.min(m.settle, m.tl.duration());
+    if (m.tl.time() < until) m.tl.totalTime(Math.min(until, m.tl.time() + dt), false);
+    if (m.ambient) {
+      m.life += dt;
+      m.film += dt;
+    }
+    this.paintShot(m);
+  }
+
   private dropLeaving() {
     for (const m of this.leaving) this.unmount(m);
     this.leaving = [];
@@ -1373,14 +1404,19 @@ export class Player {
   }
 
   /**
-   * Whose turn it is, shown by the arrow (see the stylesheet: `data-turn`). A shot is
-   * still playing while its timeline runs or its narrator speaks; after that it is waiting.
+   * Whose turn it is, shown by the arrow (see the stylesheet: `data-turn`). A narrated shot is
+   * waiting ARROW_AFTER_WORDS after its last word (its picture may still be moving: it plays on
+   * under the arrow). Any other shot, and a touch moment, is still playing while its timeline
+   * runs or its narrator speaks; after that it is waiting.
    */
   private updateTurn(m: Mounted) {
     let turn: Turn;
     const { shot } = this.flat[m.index];
+    const byWords = m.voiced && !shot.touch;
     if (this.frozen || this.gated) turn = '';
-    else if (m.tl.progress() < 1 || m.lead || (m.voiced && (m.said < m.gates.length || this.narrator.speaking))) turn = 'playing';
+    else if (m.lead) turn = 'playing';
+    else if (byWords && (m.said < m.gates.length || this.narrator.sinceWords < Math.max(0, ARROW_AFTER_WORDS - ARROW_FADE_DELAY))) turn = 'playing';
+    else if (!byWords && (m.tl.progress() < 1 || (m.voiced && (m.said < m.gates.length || this.narrator.speaking)))) turn = 'playing';
     // (a moment that carries the story on is never waiting for the viewer: the film goes on by itself)
     else if (this.carries(m)) turn = 'playing';
     else if (m.index >= this.flat.length - 1) turn = '';
@@ -1418,6 +1454,7 @@ export class Player {
     }
     if (m.voiced && !this.frozen && !this.gated) this.drive(m, deltaMs / 1000);
     this.paintShot(m);
+    for (const old of this.leaving) this.carryLeaving(old, deltaMs / 1000);
     // the hint has done its work once the viewer has finished the moment
     if (m.hintEl && !m.hintGone && m.touch?.settled?.()) {
       m.hintGone = true;

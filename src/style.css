@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; }
    of that side can be clicked. At any other time ('playing'; 'open', a touch moment in use; '', a
    frozen frame) there is no arrow. */
 .onward { --glow: 255, 194, 71; --halo: 255, 170, 60; --scrim: 14, 17, 22; --margin: max(0px, calc((100vw - 1600 * var(--u)) / 2)); --sill: max(0px, calc((100vh - 900 * var(--u)) / 2)); all: unset; position: absolute; z-index: 5; right: 0; top: 0; bottom: calc(var(--sill) + 60 * var(--u)); width: calc(var(--margin) + 230 * var(--u)); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; -webkit-tap-highlight-color: transparent; }
-.player[data-turn='ready'] .onward { opacity: 1; visibility: visible; transition: opacity 1.2s ease 0.3s, visibility 0s; }
+.player[data-turn='ready'] .onward { opacity: 1; visibility: visible; transition: opacity 1.2s ease var(--onward-delay, 0.3s), visibility 0s; }
 /* (on a shot whose picture can be pointed at, it keeps to the arrow itself) */
 .player.has-touch .onward { width: calc(var(--margin) + 196 * var(--u)); }
 /* a little dark gathered at the edge, so that the light reads on a bright picture */

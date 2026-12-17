@@ -97,7 +97,7 @@ Each topic's working files (question, spine, research, script, checks, STATUS.md
 ### Narration (decided 2026-12-13)
 - **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
 - **Subtitles are on by default** (toggle with C). "Read instead" gives the captioned version without sound.
-- **A clear "your turn" cue:** when a shot is truly done (narration and motion), a large, calm arrow of light comes up at the right-hand side of the screen and breathes slowly; that whole side is clickable. While a shot plays there is no arrow.
+- **A clear "your turn" cue:** about 0.5 s after the last narrated word ends, a large, calm arrow of light comes up at the right-hand side of the screen and breathes slowly; that whole side is clickable. It does not wait for motion: anything still moving plays on to its natural end under the arrow, and never stops, jumps or restarts when the arrow comes up or when the viewer moves on. Exceptions: a touch moment's arrow still waits for the viewer, and a shot with no narration waits out its reading time. While the narrator speaks there is no arrow. (The 0.5 s is one setting for every topic: `ARROW_AFTER_WORDS` in src/engine/player.ts.)
 - **One narrator per kind of topic, chosen by audition** (process/README.md, "Narration"): Danny for tech and science, Spuds Oxley for history. Kokoro is only the scratch voice for drafts. ElevenLabs Starter (commercial licence) is required before anything is public.
 - Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
 
@@ -130,6 +130,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-17: the "your turn" arrow comes up about 0.5 s after the last narrated word, no longer waiting for motion; motion plays on under it (Narration).
 - 2026-12-17: retro after the first finished topic (cattle-drive). Process table updated to the flow as actually run (parallel checks, storyboard animatic, concept phase, chapter-by-chapter production with live watches, narrator audition, on-screen facts check). New: working rules for prompts; one narrator per kind of topic; tags optional per narrator.
 - 2026-12-15: animatics become storyboard-grade and are archived before production; production starts from a blank skeleton with a concept phase (three directions as stills); motion bar added (process/README.md).
 - 2026-12-13: chip script reset. The pilot's full script (right pacing, depth and energy) becomes the base; Fable's draft 3 is set aside (too long and dense). Claude in the chat now writes spines and scripts; agents only check, in "repair, don't inflate" mode (process/README.md).
