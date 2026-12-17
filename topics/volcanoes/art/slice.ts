@@ -155,12 +155,14 @@ export interface Slice {
 /** Where things are, in km. */
 export const COAST = { mountain: 70, store: 11.5, tall: 26, wide: [-150, 200] as [number, number], k: 4.57, at: [25, 61.3] as [number, number] };
 
-const FAR: Camera = { eye: [0.2, 1.3, 17], look: [0.2, 1.05, 0], fov: 0.3 };
-/** The mountain as it stands behind the slice: the lit ground, its edges let go into the air. */
-function standing(): HTMLCanvasElement {
-  return cached('vol-slice-mountain', () => {
+export const FAR: Camera = { eye: [0.2, 1.3, 17], look: [0.2, 1.05, 0], fov: 0.3 };
+/** As far off, from the north-east: the side that went faces us, a little to the right. */
+const FAR_NE: Camera = { eye: [0.2 + 17 * Math.sin(0.82), 1.3, 17 * Math.cos(0.82)], look: [0.2, 1.05, 0], fov: 0.3 };
+/** The mountain as it stands far off: the lit ground, its edges let go into the air. `after`: with its north side gone. */
+export function standing(after = false): HTMLCanvasElement {
+  return cached('vol-slice-mountain' + (after ? '-after' : ''), () => {
     const [cv, g] = offscreen(1600, 900);
-    mountainStill(g, 'far', { cam: FAR, light: MORNING, snowline: 0.62 }, 1);
+    mountainStill(g, after ? 'far-after' : 'far', after ? { cam: FAR_NE, light: MORNING, snowline: 0.62, bulge: 1, slide: 12, dirt: 0.5 } : { cam: FAR, light: MORNING, snowline: 0.62 }, after ? 1.6 : 1);
     g.globalCompositeOperation = 'destination-out';
     for (const [x0, x1] of [[0, 330], [1600, 1270]]) {
       const m = g.createLinearGradient(x0, 0, x1, 0);
@@ -181,7 +183,7 @@ export const onSlice = (o: { at: [number, number]; k: number }, x: number, y: nu
  * `sx, sy` is the stage point of the mountain's foot, `z` the scale (1: the mountain is about
  * 120 units tall), and the hills run from `from` to the right-hand edge.
  */
-export function skyline(c: Ctx, sx: number, sy: number, z: number, from: number) {
+export function skyline(c: Ctx, sx: number, sy: number, z: number, from: number, after = false) {
   c.save();
   for (const [h, col, seed] of [[26, '#3d5c8c', 1.3], [15, '#2c466f', 4.1]] as const) {
     c.beginPath();
@@ -197,7 +199,7 @@ export function skyline(c: Ctx, sx: number, sy: number, z: number, from: number)
   }
   // the mountain (the picture's foothills stand at y = 612)
   const s = (COAST.tall * COAST.k * z) / 500;
-  c.drawImage(standing(), sx - 800 * s, sy - 612 * s, 1600 * s, 900 * s);
+  c.drawImage(standing(after), sx - 800 * s, sy - 612 * s, 1600 * s, 900 * s);
   c.restore();
 }
 

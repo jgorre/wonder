@@ -107,7 +107,7 @@ function cap(c: Ctx, s: Shape, open: number, lit: number) {
 }
 
 /** A bubble: a rim of light, brighter where the light catches it. */
-function bubble(c: Ctx, x: number, y: number, r: number, a: number, rim: string, fill: string) {
+export function bubble(c: Ctx, x: number, y: number, r: number, a: number, rim: string, fill: string) {
   if (a <= 0.01 || r < 0.4) return;
   c.globalAlpha = a;
   c.beginPath();
@@ -257,7 +257,7 @@ export function soda(c: Ctx, s: Shape, o: Soda) {
 /** How far below the surface the gas begins to come out, in stage units of the pipe. */
 export const SATURATED = 262;
 
-const mottle = () =>
+export const mottle = () =>
   cached('vol-mottle', () => {
     const n = 256;
     const [cv, g] = offscreen(n, n);

@@ -27,6 +27,8 @@ export interface Column {
   wind?: number;
   /** How far the flat top spreads out (an umbrella), in units. */
   umbrella?: number;
+  /** How long a puff lasts, in climbs (2.6 unless said): longer, and the top goes on spreading. */
+  linger?: number;
   seed?: number;
   alpha?: number;
 }
@@ -38,7 +40,8 @@ const pool: P[] = [];
 export function column(c: Ctx, o: Column, each?: (p: P) => void) {
   const { vent: [vx, vy], since, rate } = o;
   if (since <= 0) return;
-  const life = o.climb * 2.6;
+  const linger = o.linger ?? 2.6;
+  const life = o.climb * linger;
   const last = Math.floor(Math.min(since, o.lasted ?? Infinity) * rate);
   const first = Math.max(0, Math.ceil((since - life) * rate));
   pool.length = 0;
@@ -55,12 +58,12 @@ export function column(c: Ctx, o: Column, each?: (p: P) => void) {
     const tall = o.height * (0.86 + 0.14 * r()) * rise;
     const half = o.width + o.spread * tall;
     const top = clamp((rise - 0.72) / 0.28);
-    const out = (o.umbrella ?? 0) * top * top * clamp(u * 0.5) * (0.35 + 0.65 * r());
+    const out = (o.umbrella ?? 0) * top * top * clamp(u / (linger - 0.6)) * (0.35 + 0.65 * r());
     const swirl = Math.sin(u * 2.4 + r() * 6.28) * half * 0.16;
-    const x = vx + side * half * (0.72 + 0.28 * z) + Math.sign(side) * out + (o.wind ?? 0) * rise * rise + swirl;
+    const x = vx + side * half * (0.72 + 0.28 * z) + side * 1.5 * out + (o.wind ?? 0) * rise * rise + swirl;
     const y = vy - tall + Math.abs(side) * out * 0.05 + (1 - z) * half * 0.1;
     const size = lerp(o.small, o.large, Math.pow(rise, 0.9)) * (0.72 + 0.56 * r());
-    const a = clamp(age / 0.25) * (1 - clamp((u - 1.9) / 0.7));
+    const a = clamp(age / 0.25) * (1 - clamp((u - linger + 0.7) / 0.7));
     pool.push({ x, y, r: size, a, kind: Math.floor(r() * 9), z: z - Math.abs(side) * 0.5, u: rise });
   }
   pool.sort((p, q) => p.z - q.z);
