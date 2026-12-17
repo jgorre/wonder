@@ -20,3 +20,33 @@
 ### Gate 3: the look
 **I would have asked:** which of the three (concepts/README.md)?
 **I decided:** "Cold mountain, hot rock". The film turns on a mountain falling down, and only this look has a mountain that can; and it gives light one meaning, heat. Woodblock was the best still and I would have liked Jordan's eye on that choice most of all.
+
+## Production
+
+Made chapter by chapter from a blank skeleton, in the chosen look, with the screenshot loop (render, look, critique, fix) on every shot. Each chapter was then played through once in the real player with the narration on, and committed.
+
+| Chapter | Shots | Plays in | What is in it |
+|---|---|---|---|
+| 1. The mountain that fell | 1.1–1.5 | 48 s | The mountain (a shaded 3D still), the bulge, the slide in blocks, the ash, the replay in three pictures |
+| 2. Solid rock | 2.1–2.5 | 58 s | Down through the ground, the green crystals, the word "pressure", the sinking sea floor and its water, the melt rising |
+| 3. The bottle | 3.1–3.9 | 66 s | The bottle, the cap, the pipe; a scrubber that lifts the magma (3.4); the bucket guess (3.7), 670 buckets, Hawaii |
+| 4. The cap comes off | 4.1–4.9 | 84 s | The two pools, the cut mountain, the glass splinters, the column from far off, the flat forest, the recap, the Earth at night, the watcher, Go deeper |
+
+**Length:** about 4 minutes 15 seconds if the viewer presses on as soon as each arrow appears (212 seconds of that is narration), plus however long they take over the two touch moments and Go deeper.
+
+**Touch moments (both from the engine kit):** the scrubber in 3.4 and the guess-and-reveal in 3.7. Both can be skipped with the arrow.
+
+**Voice:** Kokoro (`am_michael`) for all 72 sentences. The arrow follows the engine's rule (half a second after the last word).
+
+**Decisions made in production that Jordan would normally have seen:**
+- *The globe's lights (4.7) are twenty real volcanoes*, each one with an eruption going on in 2025–26 on the Smithsonian's list, rather than twenty dots placed to look right. The list is in `checks/onscreen-facts.md`. It will date: the film says "probably erupting right now", and the picture is of the kind of night it is, not a live map.
+- *The watcher's mountain (4.8) is a made-up mountain*, not a likeness of Pinatubo, because I had no way to draw Pinatubo's 1991 outline truly. The label "Pinatubo" is on the globe, where the place is certain, and not on the mountain.
+- *The column in 4.4 is shorter than it truly was* against the mountain (about 7 to 1; the truth is nearer 15 to 1). At the true scale the mountain is a few pixels high and the shot stops being about a mountain. Nothing on screen gives a number.
+- *The far view in 4.4 is from the north-east*, so the scar faces us. The blast goes to our right (north) and the ash drifts a little to our left (the wind blew east-north-east), which I changed after writing the on-screen facts down and seeing that my first version had the wind blowing the wrong way.
+- *57 people died (4.5) is shown over the flattened forest, with no figures, no names and no number on screen.* The sentence carries it.
+
+**Changes outside `topics/volcanoes/`:**
+- `src/engine/util.ts`: `splitSentences` no longer splits after "St." (one lookbehind; other topics' text splits as before).
+- `src/voice.ts`: `volcanoes: [1, 2, 3, 4]` added to `NARRATED`, so the film is narrated.
+
+**Not done, on purpose:** the storyboard animatic (skipped by the brief), the check suites, and any performance report.
