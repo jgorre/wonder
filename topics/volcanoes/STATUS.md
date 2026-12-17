@@ -32,7 +32,7 @@ Made chapter by chapter from a blank skeleton, in the chosen look, with the scre
 | 3. The bottle | 3.1–3.9 | 66 s | The bottle, the cap, the pipe; a scrubber that lifts the magma (3.4); the bucket guess (3.7), 670 buckets, Hawaii |
 | 4. The cap comes off | 4.1–4.9 | 84 s | The two pools, the cut mountain, the glass splinters, the column from far off, the flat forest, the recap, the Earth at night, the watcher, Go deeper |
 
-**Length:** about 4 minutes 15 seconds if the viewer presses on as soon as each arrow appears (212 seconds of that is narration), plus however long they take over the two touch moments and Go deeper.
+**Length:** about 4 minutes 12 seconds if the viewer presses on as soon as each arrow appears (212 seconds of that is narration), plus however long they take over the two touch moments and Go deeper.
 
 **Touch moments (both from the engine kit):** the scrubber in 3.4 and the guess-and-reveal in 3.7. Both can be skipped with the arrow.
 
@@ -50,3 +50,13 @@ Made chapter by chapter from a blank skeleton, in the chosen look, with the scre
 - `src/voice.ts`: `volcanoes: [1, 2, 3, 4]` added to `NARRATED`, so the film is narrated.
 
 **Not done, on purpose:** the storyboard animatic (skipped by the brief), the check suites, and any performance report.
+
+## Final fact-check (2026-12-18)
+
+A fresh agent checked every spoken sentence and every row of `checks/onscreen-facts.md` against sources it opened itself (`checks/final-fact-check.md`). The narration stands as written. Three findings:
+
+- **Wrong, fixed:** one of the twenty lights was Ebeko, whose eruption ended on 31 December 2024. Swapped for Sabancaya (Peru), which is on all six of the Smithsonian lists the checker read.
+- **Misleading, fixed (facts sheet only):** I had written that the watcher's instrument was used on a tripod at Pinatubo. At Pinatubo it was flown. The picture is of a made-up mountain and names no instrument, so it stands; the note is corrected.
+- **Could not be verified, for Jordan:** the live Smithsonian "Current Eruptions" link in Go deeper refused automated requests on the day (HTTP 403). Its archived copy of 16 December 2026 is right. Open it once in a browser before the film goes anywhere.
+
+The checker also marked what it did not open (it did not watch the video or read the book, and a few picture details rest on USGS descriptions rather than a page that uses the same words). Those are listed at the end of its report.

@@ -30,7 +30,7 @@ Everything the finished film shows that the narration does not say, as built. Th
 | 4.5 | a forest lying flat, grey with ash, every trunk pointing away from the mountain; the mountain small and broken in the distance with a little steam; ash still falling | the blast laid the trees down pointing away from it |
 | 4.6 | the slice again: melt rising from above the sinking plate to the mountain, bubbles forming near the top, and a column out of the summit | the film's argument in one picture |
 | 4.7 | the Earth at night, the Pacific facing us, with a light at each of twenty volcanoes (list below) | these are volcanoes with eruptions going on in 2025–26, and most such volcanoes are round the Pacific. The picture is of the kind of night it is, not a live map |
-| 4.8 | the globe turns to bring south-east Asia round; a new, brighter light comes on at Pinatubo. Then a mountain at dusk (a made-up mountain, not a likeness of Pinatubo), a thin wisp of steam at its top, and one person beside a tube-shaped instrument on a tripod, looking up at it | scientists watch volcanoes with instruments. The instrument is the kind used at Pinatubo to measure gas (a correlation spectrometer on a tripod) |
+| 4.8 | the globe turns to bring south-east Asia round; a new, brighter light comes on at Pinatubo. Then a mountain at dusk (a made-up mountain, not a likeness of Pinatubo), a thin wisp of steam at its top, and one person beside a tube-shaped instrument on a tripod, looking up at it | scientists watch volcanoes with instruments. The instrument is the kind used at volcanoes to measure gas (a correlation spectrometer on a tripod); at Pinatubo in 1991 it was flown, and nothing on screen says otherwise |
 
 ## The twenty lights (4.7)
 
@@ -44,8 +44,8 @@ Latitude and longitude as drawn.
 | Fuego | Guatemala | 14.47 | −90.88 |
 | Masaya | Nicaragua | 11.98 | −86.16 |
 | Sangay | Ecuador | −2.00 | −78.34 |
+| Sabancaya | Peru | −15.79 | −71.86 |
 | Sheveluch | Russia | 56.65 | 161.36 |
-| Ebeko | Russia | 50.69 | 156.01 |
 | Aira (Sakurajima) | Japan | 31.59 | 130.66 |
 | Suwanosejima | Japan | 29.64 | 129.71 |
 | Kanlaon | Philippines | 10.41 | 123.13 |
@@ -60,3 +60,5 @@ Latitude and longitude as drawn.
 | Erebus | Antarctica | −77.53 | 167.17 |
 
 The land on the globe is Natural Earth's 1:110m land (public domain).
+
+*After the final fact-check (2026-12-18): Ebeko's light was swapped for Sabancaya's (Ebeko's eruption ended on 31 December 2024), and the note on the instrument was corrected.*
