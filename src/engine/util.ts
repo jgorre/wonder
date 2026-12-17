@@ -45,7 +45,7 @@ export function hashString(s: string): number {
 export function splitSentences(words: string): string[] {
   return words
     .trim()
-    .split(/(?<=[.?!])\s+/)
+    .split(/(?<=[.?!])(?<!\bSt\.)\s+/) // ("St. Helens" is one name, not two sentences)
     .filter((s) => s.length > 0);
 }
 

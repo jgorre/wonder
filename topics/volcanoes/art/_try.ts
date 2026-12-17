@@ -1,0 +1,12 @@
+import type { Ctx } from '../../../src/engine/draw';
+import { DAY, MORNING, finish, scrim, sky } from '../look';
+import { mountain } from './mountain';
+const cam = { eye: [0.3, 1.25, 13] as [number, number, number], look: [0.3, 0.85, 0] as [number, number, number], fov: 0.30 };
+const f = (c: Ctx, o: object) => { sky(c, DAY); mountain(c, { cam, light: MORNING, res: 1.5, snowline: 0.6, ...o }); scrim(c); finish(c); };
+export const a = (c: Ctx) => f(c, {});
+export const b = (c: Ctx) => f(c, { bulge: 1, cut: 0.9, magma: { full: 1 } });
+export const d = (c: Ctx) => f(c, { bulge: 1, cut: 0, magma: { full: 1 } });
+export const e = (c: Ctx) => f(c, { cut: 0, slide: 1.2, spread: 0.2, magma: { full: 1 } });
+const ne = { eye: [9.5, 1.9, 9.0] as [number, number, number], look: [0.7, 0.75, 0] as [number, number, number], fov: 0.40 };
+export const g = (c: Ctx) => f(c, { cam: ne, bulge: 1, dirt: 0.5 });
+export const h = (c: Ctx) => f(c, { cam: ne, slide: 6, spread: 0.9, dirt: 0.5 });

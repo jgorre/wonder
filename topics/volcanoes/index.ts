@@ -1,0 +1,15 @@
+import type { Topic } from '../../src/engine/types';
+import { clipsOf } from '../../src/engine/voice-files';
+import { content } from './content';
+import manifest from './voice/manifest.json';
+import { scenes as blank } from './scenes/skeleton';
+
+/** The narrator's clips (Kokoro, made by `npm run voice`). */
+const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
+
+/** volcanoes, in the look "Cold mountain, hot rock" (concepts/). The blank skeleton stands behind the built chapters as a fallback. */
+export const topic: Topic = {
+  content,
+  scenes: { ...blank },
+  voice: clipsOf(manifest, clips),
+};
