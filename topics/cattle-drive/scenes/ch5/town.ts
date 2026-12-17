@@ -127,6 +127,10 @@ const FENCES: [number, number, number, number][] = [];
 /** Rails where horses are tied, in the street. */
 const HITCH: [number, number, number, number][] = [];
 for (const b of BUILDINGS) if (b.front && b.lamp > 0.7) HITCH.push([b.x + b.w * 0.2, b.front.at === 's' ? b.z - 104 : b.z + b.d + 104, b.x + b.w * 0.2 + 190, b.front.at === 's' ? b.z - 104 : b.z + b.d + 104]);
+/** The hitching rails along the street, as [x0, z, x1]: where the horses in 5.3 are tied. */
+export function townHitches(): [number, number, number][] {
+  return HITCH.map(([x0, z, x1]) => [x0, z, x1]);
+}
 
 /** The telegraph, along the north side of the track; the water tank; the windmill. */
 const POLES: [number, number][] = [];

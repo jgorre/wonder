@@ -19,7 +19,7 @@ import { TRAIL_SUN } from '../ch1/s17';
 import { calm } from '../ch2/drive';
 import { MOON, PALE, nightLight } from '../ch4/night';
 import { softCut } from './cut';
-import { STREET, onGround, townGround, townLamps, townRoofs, townRoofsOnGround, townShadows, townWindows, type Cast, type TownFrame } from './town';
+import { STREET, onGround, townGround, townHitches, townLamps, townRoofs, townRoofsOnGround, townShadows, townWindows, type Cast, type TownFrame } from './town';
 import { T53 } from './when';
 
 const at = T53.at;
@@ -43,6 +43,9 @@ interface Paid {
   tied: { b: Beast; x: number; z: number; a: number }[];
   home: Rides[];
 }
+/** A tied horse stands this far from its rail's line, on the boardwalk side; tied horses stand this far apart, nose to tail. */
+const TIE_OFF = 21;
+const TIE_GAP = 138;
 let IN: Trail;
 let WEST: Trail;
 let made: Paid | null = null;
@@ -69,16 +72,31 @@ function thePaid(): Paid {
   );
   const riders = (n: number, gap: number, wide: number): Rides[] =>
     Array.from({ length: n }, (_, i) => ({ b: rider(rand, 0, 0, { coat: [1, 0, 3, 2, 4, 0, 1][i % 7] }), back: i * gap + (rand() - 0.5) * gap * 0.5, side: (i % 2 ? -1 : 1) * (wide * 0.4 + rand() * wide * 0.6) }));
+  // Horses stand tied along the hitching rail in front of their store, nose to tail, on the
+  // boardwalk side of it: the rail is between them and the street, and the riders come up the
+  // middle. (The random numbers are drawn exactly as they always were, so nothing else moves.)
   const tied: Paid['tied'] = [];
+  const hitches = townHitches();
   for (const [x, z, w, lamp] of townWindows()) {
     if (lamp < 0.7 || w < 60) continue;
     const south = z > STREET.z;
-    for (let i = 0; i < 2 + Math.floor(rand() * 2); i++) tied.push({ b: horse(rand, 0, 0, { scale: 1, coat: Math.floor(rand() * 8) }), x: x - 140 + i * 62 + rand() * 10, z: z + (south ? -84 : 84), a: (south ? 1 : -1) * (Math.PI / 2) + (rand() - 0.5) * 0.3 });
+    const rail = hitches.filter(([x0, rz]) => rz > STREET.z === south && x0 <= x).reduce((a, b) => (b[0] > a[0] ? b : a));
+    const group: Paid['tied'] = [];
+    for (let i = 0; i < 2 + Math.floor(rand() * 2); i++) {
+      const b = horse(rand, 0, 0, { scale: 1, coat: Math.floor(rand() * 8) });
+      const jx = rand() * 10;
+      const r = rand();
+      group.push({ b, x: jx, z: rail[1] + (south ? 1 : -1) * TIE_OFF, a: (r < 0.5 ? 0 : Math.PI) + (r - (r < 0.5 ? 0.25 : 0.75)) * 0.12 });
+    }
+    const mid = (rail[0] + rail[2]) / 2;
+    group.forEach((h, i) => (h.x += mid + (i - (group.length - 1) / 2) * TIE_GAP));
+    tied.push(...group);
   }
   const home = riders(5, 150, 60);
   // (two spare horses go with them, led)
   for (let i = 0; i < 2; i++) home.push({ b: horse(rand, 0, 0, { scale: 1, coat: 5 + i * 2 }), back: 260 + i * 240, side: -150 - rand() * 30 });
-  made = { in: riders(7, 190, 70), tied, home };
+  // (they come up the middle of the street: well inside the hitching rails)
+  made = { in: riders(7, 190, 45), tied, home };
   return made;
 }
 
