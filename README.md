@@ -12,7 +12,7 @@ npm run dev                       # then open the address it prints
 
 A narrated topic opens on a start screen: **Start** (with sound) or **Read instead** (no sound).
 
-Keys: **→** or **space** or a click moves on: while a shot is still playing, the first press finishes it (and stops the narrator) and the next goes to the next shot. **←** goes back. **S** turns the sound on or off, **C** hides or shows the words while they are narrated (they start shown). **↑ ↓ Enter** work a touch moment. **r** replays the shot, **d** shows the script's Screen line and the clock, **Esc** goes to the topic list. Any shot has its own address, for example `#/ai-chip/4.5`.
+Keys: **→** or **space** or a click moves on: while a shot is still playing, the first press finishes it (and stops the narrator) and the next goes to the next shot. **←** goes back. **S** turns the sound on or off, **C** hides or shows the words while they are narrated (they start shown). **↑ ↓ Enter** work a touch moment. **r** replays the shot, **d** shows the script's Screen line and the clock, **Esc** goes back to the homepage, and so does **→** once the last shot has finished. Any shot has its own address, for example `#/ai-chip/4.5`.
 
 ## Look at it without clicking
 
@@ -78,7 +78,7 @@ A narrated shot plays its original timeline, and the narrator says each sentence
 
 ## Whose turn it is
 
-The forward button says whether the film is playing or waiting. While a shot plays (or the narrator is still speaking) it is dimmed. The moment the shot is waiting for the viewer it lights, breathes slowly, and says **Continue**. A touch moment that has not been used yet shows the plain button (its hint line says what to do and how to skip); once the moment has played out (`ready()` on its handle: the answer has arrived, the build is complete) it lights the same way. The player works this out once a frame and writes it on itself as `data-turn` (`playing`, `open`, `ready`); the stylesheets do the rest. `check:narration` fails if "Continue" ever shows while a shot is playing, or does not show while one is waiting.
+The forward button says whether the film is playing or waiting. While a shot plays (or the narrator is still speaking) it is dimmed. The moment the shot is waiting for the viewer it lights, breathes slowly, and says **Continue**. A touch moment that has not been used yet shows the plain button (its hint line says what to do and how to skip); once the moment has played out (`ready()` on its handle: the answer has arrived, the build is complete) it lights the same way. The player works this out once a frame and writes it on itself as `data-turn` (`playing`, `open`, `ready`, and `over` at the end of a topic that has a card on the homepage, where the way out comes up instead); the stylesheets do the rest. `check:narration` fails if "Continue" ever shows while a shot is playing, or does not show while one is waiting.
 
 ## Topics
 

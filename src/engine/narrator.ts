@@ -53,6 +53,21 @@ export interface Spoken {
 
 const now = () => performance.now() / 1000;
 
+/**
+ * The browser's sound output: one for the page, shared by every film in turn, because making one can hold
+ * everything still for a tenth of a second or more. `speaker` is the narrator who has it now.
+ */
+let output: AudioContext | null = null;
+let speaker: Narrator | null = null;
+/** Make it ahead of time, at a moment when nothing is moving. It stays silent until a click (see unlock). */
+export function warmSound() {
+  try {
+    output ??= new AudioContext({ latencyHint: 'interactive' });
+  } catch {
+    // (no sound here: unlock says so when it is asked)
+  }
+}
+
 export class Narrator {
   private ac: AudioContext | null = null;
   private clips = new Map<string, Loaded>();
@@ -76,7 +91,8 @@ export class Narrator {
   /** Call from inside a click or key press. Returns false if this browser cannot play sound at all. */
   unlock(): boolean {
     try {
-      this.ac ??= new AudioContext({ latencyHint: 'interactive' });
+      this.ac ??= output ??= new AudioContext({ latencyHint: 'interactive' });
+      speaker = this;
       if (this.ac.state === 'suspended' && !document.hidden) void this.ac.resume();
     } catch {
       return false;
@@ -224,7 +240,11 @@ export class Narrator {
   destroy() {
     this.stop(0);
     document.removeEventListener('visibilitychange', this.onVisibility);
-    void this.ac?.close();
+    // (unless the next film has it already)
+    if (speaker === this) {
+      void this.ac?.suspend();
+      speaker = null;
+    }
     this.ac = null;
     this.clips.clear();
   }

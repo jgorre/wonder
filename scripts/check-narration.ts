@@ -105,7 +105,7 @@ function checkCue(id: string, looks: Look[], reduced = false) {
     const waiting = now.voiced && !now.touch ? now.said >= now.sentences && !now.speaking : now.ready && !now.speaking && (!now.voiced || now.said >= now.sentences);
     // (a finished moment that carries the story on is never waiting: the film goes on by itself)
     // (the last shot has nothing to continue to: finished, it simply rests, with no cue)
-    const want = !waiting || now.continuing ? 'playing' : now.index === now.count - 1 ? '' : now.touch ? (now.turn === 'ready' ? 'ready' : 'open') : 'ready';
+    const want = !waiting || now.continuing ? 'playing' : now.index === now.count - 1 ? (now.turn === 'over' ? 'over' : '') : now.touch ? (now.turn === 'ready' ? 'ready' : 'open') : 'ready';
     // (the turn is worked out once a frame, so a look taken on the very frame it changes may be one behind)
     wrongTurn = now.turn === want ? 0 : wrongTurn + 1;
     if (wrongTurn === 3) check(false, `${id}: the turn says "${now.turn}" at ${now.time.toFixed(2)} s when it should say "${want}"`);

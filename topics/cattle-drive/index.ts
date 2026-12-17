@@ -1,6 +1,7 @@
 import type { Topic } from '../../src/engine/types';
 import { clipsOf } from '../../src/engine/voice-files';
 import { content } from './content';
+import { tile } from './tile';
 import manifest from './voice/manifest.json';
 import { ch1 } from './scenes/ch1';
 import { ch2 } from './scenes/ch2';
@@ -22,4 +23,5 @@ export const topic: Topic = {
   content,
   scenes: { ...blank, ...ch1, ...ch2, ...ch3, ...ch4, ...ch5 },
   voice: clipsOf(manifest, clips),
+  tile,
 };

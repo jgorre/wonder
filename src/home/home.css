@@ -1,0 +1,37 @@
+/* The Question Wall, and the door a film comes through. Sizes are stage units: the stage is scaled to the window. */
+.wall { --rest: 1; position: fixed; inset: 0; overflow: hidden; background: #07090c; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+.wall[hidden], .door[hidden] { display: none; }
+.wall.tall { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.wall-light { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #0b0910; }
+.wall-room { position: relative; overflow: hidden; }
+.wall-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.wall-head { position: absolute; margin: 0; font: 540 28px/1 'iWonder Display', 'Newsreader Variable', Georgia, serif; letter-spacing: -0.01em; color: #f7f0e6; opacity: var(--rest); }
+.wall-note { position: absolute; margin: 0; white-space: nowrap; font: 450 14px/1 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif; color: rgba(240, 234, 226, 0.74); opacity: var(--rest); }
+.tall .wall-note { font-size: 19px; }
+.wall-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The place holds still and takes the pointer; the card inside it is what lifts. */
+.place { all: unset; position: absolute; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.place.up { z-index: 1; }
+.card { position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity; opacity: 0; }
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.place:focus-visible .card { outline: 2px solid var(--lit); outline-offset: 5px; }
+.question { position: absolute; top: 50%; transform: translateY(-46.5%); padding: 0 6px 0.12em 0; white-space: pre; color: transparent; -webkit-background-clip: text; background-clip: text; }
+
+/* A placeholder that has been asked: its light draws back and it says so, calmly, then asks its question again. */
+.card .question { transition: opacity 0.6s ease 0.25s; }
+.card .question-soon { opacity: 0; transition-delay: 0s; }
+.place.soon .question { opacity: 0; transition-delay: 0s; }
+.place.soon .question-soon { opacity: 1; transition-delay: 0.3s; }
+
+/* The door: the film's own place, and on the way in and out the card it grows from. */
+.door { position: fixed; inset: 0; overflow: hidden; }
+.door.moving { will-change: clip-path; }
+.door.leaving { pointer-events: none; }
+.door-film { position: absolute; inset: 0; transform-origin: 0 0; }
+.door-scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.door-question { left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+/* The film's words and controls come up once it has arrived, and go first when it leaves. */
+.door .hud { transition: opacity 0.9s ease; }
+.door.leaving .hud { transition-duration: 0.3s; }
+.door.quiet .hud, .door.quiet .onward, .door.quiet .way-out { opacity: 0 !important; }

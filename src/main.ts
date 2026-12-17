@@ -3,12 +3,12 @@ import { Player, type ShowMode } from './engine/player';
 import { setReducedMotion } from './engine/motion';
 import { setCaptionMode } from './engine/captions';
 import { CanvasSurface } from './engine/canvas';
-import { renderHome } from './home';
+import { Home } from './home';
 import { findTopic, topics } from './topics';
 
 /**
  * Routes (hash-based, so the build works from any static host):
- *   #/                      topic list
+ *   #/                      the homepage: the Question Wall (src/home)
  *   #/<slug>                a topic, from its first shot
  *   #/<slug>/<shot>         a shot, e.g. #/ai-chip/4.5
  *   #/spike                 the style spike: Lumen and Diorama side by side
@@ -19,7 +19,8 @@ import { findTopic, topics } from './topics';
  *   ?hud=0                  hide words and chrome      ?debug=1  show the script's Screen line
  *   ?rm=1                   behave as if the system asked for reduced motion
  *   #/voices                the narrator's candidate voices, side by side
- * A narrated topic first asks "Start" (with sound) or "Read instead". To skip the question:
+ * Opened from its card on the wall, a topic begins at once, with sound (or as the viewer last had it). Opened
+ * by its address, a narrated topic first asks "Start" (with sound) or "Read instead". To skip the question:
  *   ?sound=off              read instead (there is no sound=on: a browser plays nothing before a click)
  * How the words are shown (captions.ts): the original pacing by default.
  *   ?captions=new           one sentence per beat, for comparison (no voice; ?captions=old to go back)
@@ -28,7 +29,27 @@ import { findTopic, topics } from './topics';
 const app = document.getElementById('app')!;
 let player: Player | null = null;
 let playerSlug = '';
-let disposeHome: (() => void) | null = null;
+
+/** This visit came through the wall, so the entry before this one in the browser's history is the wall. */
+let throughWall = false;
+/** The sound as the viewer last left it, for the next film they open. */
+let soundWas = true;
+
+/** A card was clicked. (Straight from the click, not by way of `hashchange`: only a click may start sound.) */
+const home = new Home(app, (slug) => {
+  history.pushState(null, '', `#/${slug}`);
+  throughWall = true;
+  route();
+});
+
+/** Back to the wall, as the browser's own back button would. */
+function toWall() {
+  if (throughWall) history.back();
+  else {
+    history.replaceState(null, '', '#/');
+    route();
+  }
+}
 
 function parseHash() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
@@ -47,9 +68,8 @@ function route() {
     player?.destroy();
     player = null;
     playerSlug = '';
-    disposeHome?.();
-    disposeHome = null;
-    document.title = 'Style spike · explainers';
+    home.hide();
+    document.title = 'Style spike · iWonder';
     if (!disposeSpike) {
       disposeSpike = () => {};
       void import('./spike/index').then((m) => {
@@ -65,9 +85,8 @@ function route() {
     player?.destroy();
     player = null;
     playerSlug = '';
-    disposeHome?.();
-    disposeHome = null;
-    document.title = 'Voices · explainers';
+    home.hide();
+    document.title = 'Voices · iWonder';
     if (!disposeVoices) {
       disposeVoices = () => {};
       void import('./voices').then((m) => {
@@ -90,35 +109,52 @@ function route() {
   const sound = soundParam === 'off' || soundParam === '0' ? false : null;
 
   if (!topic) {
-    player?.destroy();
+    document.title = 'iWonder';
+    throughWall = false;
+    const leaving = player;
+    if (!leaving) {
+      void home.show();
+      return;
+    }
     player = null;
+    soundWas = leaving.soundOn ?? soundWas;
+    leaving.rest();
+    void home.close(playerSlug, () => leaving.destroy());
     playerSlug = '';
-    disposeHome ??= renderHome(app, topics);
-    document.title = 'explainers';
     return;
   }
 
-  disposeHome?.();
-  disposeHome = null;
+  const t = params.get('t');
   if (!player || playerSlug !== topic.content.slug) {
+    // From the wall the film grows out of its card; it waits there until the card has grown.
+    const grows = home.up && home.has(topic.content.slug) && t === null;
     player?.destroy();
+    if (!grows) home.direct();
     playerSlug = topic.content.slug;
-    player = new Player(app, topic, {
+    const film = (player = new Player(home.film, topic, {
       sound,
-      onExit: () => {
-        location.hash = '#/';
-      },
+      onExit: toWall,
       onShot: (id) => {
         const target = `#/${playerSlug}/${id}`;
         // replaceState: stepping through shots should not fill the browser history.
         if (location.hash.split('?')[0] !== target) history.replaceState(null, '', target);
       },
-    });
-    document.title = `${topic.content.title} · explainers`;
+    }));
+    document.title = `${topic.content.title} · iWonder`;
+    if (grows) {
+      const at = shot ? Math.max(0, film.indexOf(shot)) : 0;
+      // (the browser's forward button: the wall is behind this entry too)
+      throughWall = true;
+      // sound needs a click somewhere on this page: without one yet, the film asks as it does when opened by its address
+      if (navigator.userActivation?.hasBeenActive ?? true) film.ready(sound ?? soundWas, at);
+      home.open(playerSlug, at === 0, (from) => film.begin(at, from));
+      return;
+    }
   }
+  // (still waiting for its card to grow)
+  if (!player.begun && home.growing) return;
 
   const index = shot ? Math.max(0, player.indexOf(shot)) : 0;
-  const t = params.get('t');
   const mode: ShowMode = t === null ? 'play' : t === 'end' ? Number.MAX_VALUE : Number(t);
   if (params.get('hud') === '0') player.setHud(false);
   if (params.get('debug') === '1') player.setDebug(true);
@@ -141,7 +177,7 @@ const api = {
         c.shots.map((s) => ({ id: s.id, chapter, touch: s.touch?.kind ?? null, hasScene: !!s.sources || s.id in t.scenes })),
       ),
     })),
-  state: () => player?.state() ?? null,
+  state: () => (player?.begun ? player.state() : null),
   /** Open a shot frozen at `at` seconds ('end' for its finished state). */
   freeze: (id: string, at: number | 'end' = 'end') => {
     if (!player) return null;

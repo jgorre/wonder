@@ -65,6 +65,11 @@ Learned while building the first animatic. These apply to every topic.
 - **Refined 2026-12-17, after the first concept round:** the wall is **cards with air**: separate cards with real gaps between them on a calm background, never touching, never a seamless strip. **The question is written on the card itself**, legible at any size. Each card is still a **living scene** (gentle loop, fully alive on hover), and **one featured card** is larger. The background is open: calm, but deep and amazing.
 - **The card question** is the question as it would pop into someone's head: short (about 3–7 words), plain everyday words, no numbers, no "actually", no clever framing ("How did a cattle drive work?", "How are AI chips made?"). It is not the film's opening hook; the film can open far more specifically.
 - **Decided 2026-12-17 (round 5, docs/site-concepts-5/):** Eclipse cards in layout A. The featured card sits top-left at about two thirds of the width, with two small cards stacked to its right and a row of three below. Every card has the same anatomy: a dark face with the question large on the left, and the scene glowing out of the dark on the right. Small cards are the featured card scaled down, all wide and the same size. The last words of each question take the scene's colour. Each card's light escapes softly round its edge, and that is the only light on the dark wall: no coloured pools, never neon. The order of the cards affects how the wall looks.
+- **On trial from 2026-12-17: the way out** (Claude Code's proposal, for Jordan to judge in the film; not decided). The closing page with its sources stays up for as long as the viewer likes, and nothing ever sends them back on its own. Once the page has finished arriving, a small calm cue comes up at the bottom centre in the film's own light: a tiny drawing of the wall with one card lit, and the words **"More questions"**. It, →, space or Enter fold the film back into the card it came from, with the other questions coming up around it. Esc, the title and the browser's back button do the same from anywhere in a film.
+  - *Why stay put:* the ending hands the viewer real books and films. A countdown or an automatic "next" would hurry them past the best thing on the page.
+  - *Why fold back:* the film leaves the way it came. The viewer ends up looking at the question they arrived with, and can now answer it.
+  - *Why "More questions":* it says what is there, and the aim is inspiration: one answer should leave you wanting the next question. No ratings, no sharing, no "you finished!".
+  - *Why not the big arrow:* on this page it would lie across the sources' links, and it means "the film goes on", which is no longer true.
 - Rejected: a navigable "living world" map, a powers-of-ten zoom, and a cold-open montage (impractical on repeat visits).
 
 **Quality.** Be vicious about quality. We have an engineer who can iterate endlessly, so "good enough" is never a reason to stop.
@@ -110,7 +115,7 @@ A topic is **locally finished** when all of these hold. Sound, deployment, the E
 2. Every chapter is produced, to the motion bar and the calm-camera rule.
 3. Its final narrator is recorded.
 4. It has its Question Wall tile (a gently looping living scene and its question in type) and the expand transition from tile into its first shot.
-5. It has its way out at the end (to be decided).
+5. It has its way out at the end (on trial: see "The homepage" in Part 1).
 6. A local release check passed: a full narrated playthrough, and Safari.
 
 ### Model budget (operational)
@@ -142,6 +147,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-17: the real homepage is built (src/home): the wall, cards that grow into their films, and a way out at the end of a topic, which is on trial (Part 1, "The homepage").
 - 2026-12-17: Question Wall refined: cards with air, the question on the card, plain card questions (Part 1, "The homepage").
 - 2026-12-17: defined a "locally finished" topic (Part 2). Working name: iWonder.
 - 2026-12-17: the "your turn" arrow comes up about 0.5 s after the last narrated word, no longer waiting for motion; motion plays on under it (Narration).

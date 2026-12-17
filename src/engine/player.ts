@@ -43,6 +43,9 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *    its reveal and then moves to the next shot by itself; it never asks for a second press.
  *  - A click on the scene does the same, except during a touch moment: there it does nothing
  *    until the viewer has finished the moment, so a stray click cannot jump ahead.
+ *  - The last shot of a topic that hangs on the Question Wall has a way out instead of the arrow:
+ *    "More questions", in the same light, once the shot has finished. It, → and space lead back
+ *    to the wall; a click on the scene does not (the sources are there to be clicked).
  *  - Left arrow goes back to the previous shot in its finished state.
  *  - Up/down and Enter belong to the current touch moment, if there is one.
  *  - Every shot is rebuilt from scratch and is a pure function of time, so any shot can be
@@ -140,6 +143,8 @@ interface Mounted {
   life: number;
   /** The film's clock: like `life`, but carried on from the shot before (see Frame.film). */
   film: number;
+  /** The picture shows no moment before this one (a film entered from its card: see Player.begin). */
+  from: number;
   /** The look this shot asked the player to wear ('' for the animatic's plain one). */
   look: string;
   /** What the last painted frame showed, to skip frames in which nothing moved. */
@@ -171,9 +176,10 @@ function motionEnd(tl: gsap.core.Timeline): number {
 /**
  * Whose turn it is (the arrow shows for 'ready' alone). 'playing': the shot is still playing (or the narrator still speaking).
  * 'ready': it has finished and is waiting for the viewer to move on. 'open': a touch moment
- * that is waiting to be used (or skipped). '': not saying (a frozen frame, the last shot).
+ * that is waiting to be used (or skipped). 'over': the film has ended, and the way out is up.
+ * '': not saying (a frozen frame; the last shot of a topic with no way out).
  */
-export type Turn = '' | 'playing' | 'open' | 'ready';
+export type Turn = '' | 'playing' | 'open' | 'ready' | 'over';
 
 /**
  * The arrow: a ray of light that gathers out of nothing and ends in a wide, open head. Drawn
@@ -184,6 +190,12 @@ const ONWARD =
   '<span class="onward-shade"></span><span class="onward-arrow"><span class="onward-glow"></span>' +
   `<svg class="onward-light" viewBox="0 0 208 240" aria-hidden="true">${ARROW}</svg>` +
   `<svg class="onward-line" viewBox="0 0 208 240" aria-hidden="true"><defs><linearGradient id="onward-ray" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.75" stop-color="#fff"/></linearGradient></defs>${ARROW}</svg></span>`;
+
+/** The way out: the Question Wall, very small, with one card lit, and what is there. */
+const WAY_OUT =
+  '<span class="way-out-glow"></span><svg viewBox="0 0 64 37" aria-hidden="true"><rect class="lit" x="1" y="1" width="40" height="22.500" rx="2.500"/>' +
+  [[44, 1], [44, 13], [1, 26], [22.500, 26], [44, 26]].map(([x, y]) => `<rect x="${x}" y="${y}" width="19" height="10" rx="2"/>`).join('') +
+  '</svg><span class="way-out-words">More questions</span>';
 
 /** The breath the narrator leaves between two sentences when one has run into the next one's time. */
 const BREATH = 0.28;
@@ -270,6 +282,8 @@ export class Player {
   private nextBtn!: HTMLButtonElement;
   /** The "your turn" cue: the arrow at the right-hand side of the screen. */
   private onward!: HTMLButtonElement;
+  /** The way out at the end of the film, if this topic has a wall to go back to. */
+  private wayOut: HTMLButtonElement | null = null;
   private prevBtn!: HTMLButtonElement;
   private debugEl!: HTMLElement;
   private chapterCard!: HTMLElement;
@@ -286,6 +300,7 @@ export class Player {
   private captionsOn = true;
   private turn: Turn = '';
   private shownChapter = -1;
+  private arriving: { t: number; life: number } | null = null;
   /** "Chapter 3" or "Interlude", by chapter. */
   private chapterNames: string[];
   private debug = false;
@@ -358,6 +373,49 @@ export class Player {
     };
   }
 
+  /** False until the first shot is up (a film waiting for its card to grow). */
+  get begun() {
+    return !!this.current;
+  }
+  /** The viewer's choice of sound so far: null if they have not been asked. */
+  get soundOn() {
+    return this.sound;
+  }
+
+  /**
+   * Get ready to begin without the start screen: the click that opened the film is the one that
+   * lets a browser play sound. Must be called from that click.
+   */
+  ready(sound: boolean, index = 0) {
+    this.sound = sound && this.narrator.unlock();
+    this.syncSound();
+    if (this.sound) this.preloadAround(index);
+  }
+
+  /**
+   * Begin. `from`: the viewer is already looking at this shot's picture (its card, grown to fill
+   * the screen), so the picture goes on from what they see: its idle clock at `life`, and no
+   * moment before `t` (the fade up from the dark is left out). The words and the narrator start
+   * as they always do.
+   */
+  begin(index: number, from: { t: number; life: number } | null = null) {
+    this.arriving = from;
+    this.show(index, 'play');
+    this.arriving = null;
+  }
+
+  /** The viewer is leaving: the narrator stops, the keys are let go, and the picture holds still. */
+  rest() {
+    for (const d of this.disposers) d();
+    this.narrator.stop(0.35);
+    for (const m of [...this.leaving, ...(this.current ? [this.current] : [])]) {
+      m.lead?.kill();
+      m.stepper?.pause();
+      m.tl.pause();
+      for (const loop of m.loops) loop.pause();
+    }
+  }
+
   /** What the narrator has said so far, and when (for the checks). */
   spoken(): Spoken[] {
     return this.narrator.log;
@@ -408,6 +466,10 @@ export class Player {
     this.narrator.stop();
     this.narrator.fresh();
     const m = this.mount(index);
+    if (this.arriving) {
+      m.life = m.film = this.arriving.life;
+      m.from = this.arriving.t;
+    }
     this.current = m;
     this.frozen = typeof mode === 'number';
     this.root.classList.toggle('frozen', this.frozen);
@@ -541,7 +603,7 @@ export class Player {
     if (!force && !resized && !surface.dirty && !moved) return;
     m.painted = { t, life: m.life };
     // Only a shot that is playing live may trade sharpness for speed: photographs are always full size.
-    surface.paint({ t, duration: m.tl.duration(), life: m.life, film: m.film, scale: this.scale, reduced: prefersReducedMotion(), live: !this.frozen && !prefersReducedMotion() }, !this.frozen && !force);
+    surface.paint({ t: Math.max(t, m.from), duration: m.tl.duration(), life: m.life, film: m.film, scale: this.scale, reduced: prefersReducedMotion(), live: !this.frozen && !prefersReducedMotion() }, !this.frozen && !force);
   }
 
   /** Carry on from a frozen moment, in real time. */
@@ -589,6 +651,7 @@ export class Player {
       return;
     }
     if (m.index < this.flat.length - 1) this.show(m.index + 1, 'play');
+    else if (this.turn === 'over') this.opts.onExit();
   }
 
   /** Stop narrating this shot: the narrator falls silent and the shot is the captioned one from here on. */
@@ -908,6 +971,12 @@ export class Player {
       this.next();
     });
 
+    if (this.topic.tile) {
+      this.wayOut = h('button', 'way-out', this.root);
+      this.wayOut.innerHTML = WAY_OUT;
+      this.wayOut.addEventListener('click', () => this.opts.onExit());
+    }
+
     this.debugEl = h('div', 'debug', hud);
     this.chapterCard = h('div', 'chapter-card', hud);
     this.toast = h('div', 'toast', hud);
@@ -956,6 +1025,10 @@ export class Player {
         e.preventDefault();
         return;
       }
+      // (a film still waiting for its card to grow: only the way back works)
+      if (!this.current && e.key !== 'Escape') return;
+      // (a key held down on the way to the end must not run on out of the film)
+      if (e.repeat && this.turn === 'over') return;
       const touch = this.current?.touch;
       switch (e.key) {
         case 'ArrowRight':
@@ -1021,6 +1094,8 @@ export class Player {
         if (m.hintEl && !this.frozen) gsap.fromTo(m.hintEl, { '--stir': 1 }, { '--stir': 0, duration: 0.9, ease: 'power2.out', overwrite: 'auto' });
         return;
       }
+      // At the end a click beside a source is only that: the film is left by the way out, or a key.
+      if (this.turn === 'over') return;
       this.next();
     };
     const onResize = () => this.fit();
@@ -1145,6 +1220,7 @@ export class Player {
       ambient: false,
       life: 0,
       film: 0,
+      from: 0,
       look: '',
       painted: { t: -1, life: -1 },
     };
@@ -1372,7 +1448,7 @@ export class Player {
     });
     this.chapEls.forEach((cEl, i) => cEl.classList.toggle('current', i === chapter));
     this.prevBtn.disabled = m.index === 0;
-    this.nextBtn.disabled = m.index === this.flat.length - 1;
+    this.nextBtn.disabled = m.index === this.flat.length - 1 && !this.wayOut;
     this.root.classList.toggle('has-touch', !!shot.touch);
     this.root.dataset.look = m.look;
     this.debugEl.dataset.screen = shot.screen;
@@ -1419,7 +1495,7 @@ export class Player {
     else if (!byWords && (m.tl.progress() < 1 || (m.voiced && (m.said < m.gates.length || this.narrator.speaking)))) turn = 'playing';
     // (a moment that carries the story on is never waiting for the viewer: the film goes on by itself)
     else if (this.carries(m)) turn = 'playing';
-    else if (m.index >= this.flat.length - 1) turn = '';
+    else if (m.index >= this.flat.length - 1) turn = this.wayOut ? 'over' : '';
     else if (shot.touch) turn = (m.touch?.ready?.() ?? m.touch?.settled?.() ?? false) ? 'ready' : 'open';
     else turn = 'ready';
     if (turn === this.turn) return;

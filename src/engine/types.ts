@@ -11,6 +11,7 @@
  * touch-moment kit, the screenshot hooks) lives in the engine and is shared by all topics.
  */
 import type { Painter } from './canvas';
+import type { Tile } from '../home/tile';
 import type { Beat, CaptionMode } from './captions';
 import type { Clip } from './narrator';
 
@@ -226,4 +227,6 @@ export interface Topic {
    * shot with none is shown with its captions, as before.
    */
   voice?: Record<string, Clip[]>;
+  /** The topic's card on the Question Wall (topics/<slug>/tile.ts). A topic without one is reached by its address alone. */
+  tile?: Tile;
 }
