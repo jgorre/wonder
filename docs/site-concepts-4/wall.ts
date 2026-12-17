@@ -82,13 +82,13 @@ function stars(live: number) {
 }
 const scene = (n: Name, live: number) => (n === 'stars' ? stars(live) : before(n, live));
 
-export interface Card { name: Name; x: number; y: number; w: number; h: number; s: number; at: number; hy: number; size: number; lines: string; pad: number; r: number; live: number; gain: number }
+export interface Card { name: Name; x: number; y: number; w: number; h: number; s: number; at: number; hy: number; size: number; lines: string; pad: number; r: number; live: number; gain: number; /** How much further right the dark face reaches under the words. */ dark?: number }
 export const small = (name: Name, x: number, y: number, w: number, h: number, size: number): Card => {
   const l = LOOK[name];
   return { name, x, y, w, h, s: l.s * (h / 208), at: 0.755, hy: (l.hy * h) / 208, size, lines: l.lines, pad: 30, r: 22, live: 0, gain: 1 };
 };
 const grown = (a: Card, g: number, dy: number): Card => ({ ...a, x: a.x - (a.w * (g - 1)) / 2, y: a.y - (a.h * (g - 1)) / 2 + dy, w: a.w * g, h: a.h * g, s: a.s * g, hy: a.hy * g, size: a.size * g, pad: a.pad * g, r: a.r * g });
-const picture = (c: CanvasRenderingContext2D, a: Card, x = a.x, y = a.y) => c.drawImage(scene(a.name, a.live), x + a.w * a.at - 800 * a.s, y + a.hy - HZ * a.s, 1600 * a.s, 900 * a.s);
+export const picture = (c: CanvasRenderingContext2D, a: Card, x = a.x, y = a.y) => c.drawImage(scene(a.name, a.live), x + a.w * a.at - 800 * a.s, y + a.hy - HZ * a.s, 1600 * a.s, 900 * a.s);
 
 // ---- the light on the wall, at half size and in linear light ----
 const [W, H] = [1600, 900];
@@ -181,7 +181,8 @@ function tile(host: HTMLElement, c: CanvasRenderingContext2D, a: Card) {
   q.scale(2, 2);
   picture(q, a, 0, 0);
   q.globalCompositeOperation = 'destination-in';
-  const m = q.createLinearGradient(a.w * (a.live ? 0.3 : 0.36), 0, a.w * (a.live ? 0.6 : 0.66), 0);
+  const from = (a.live ? 0.3 : 0.36) + (a.dark ?? 0);
+  const m = q.createLinearGradient(a.w * from, 0, a.w * (from + 0.3 + (a.dark ?? 0) / 2), 0);
   for (let i = 0; i <= 8; i++) m.addColorStop(i / 8, `rgba(0,0,0,${(i / 8) ** 2 * (3 - (2 * i) / 8)})`);
   q.fillStyle = m;
   q.fillRect(0, 0, a.w, a.h);
@@ -211,10 +212,11 @@ function tile(host: HTMLElement, c: CanvasRenderingContext2D, a: Card) {
   );
 }
 
-export function build(host: HTMLElement, cards: Card[], over?: Name) {
+/** `light`: what lights the wall (round five hangs the same cards on Eclipse's wall). */
+export function build(host: HTMLElement, cards: Card[], over?: Name, light = lit) {
   const all = cards.map((a) => (!over ? a : a.name === over ? { ...grown(a, 1.045, -5), live: 1, gain: 1.75 } : { ...a, gain: 0.8 }));
   const [, c] = canvas(host, 0, 0, W, H);
-  c.drawImage(lit(all), 0, 0, W, H);
+  c.drawImage(light(all), 0, 0, W, H);
   for (const a of all) tile(host, c, a);
   frame(host);
   const t = all.find((a) => a.name === over);
