@@ -62,6 +62,8 @@ Learned while building the first animatic. These apply to every topic.
 - **A calm first second.** Tiles fade in one after another and their scenes wake as they appear. A one-line header with the name; almost nothing else. At the bottom, a short note on what this is (free, no ads, no accounts, made to make you curious).
 - **One featured tile** for the newest topic, larger than the rest, so a launch feels like an event.
 - **One wall, no grouping for now.** Grouping or search comes later, when the number of topics demands it.
+- **Refined 2026-12-17, after the first concept round:** the wall is **cards with air**: separate cards with real gaps between them on a calm background, never touching, never a seamless strip. **The question is written on the card itself**, legible at any size. Each card is still a **living scene** (gentle loop, fully alive on hover), and **one featured card** is larger. The background is open: calm, but deep and amazing.
+- **The card question** is the question as it would pop into someone's head: short (about 3–7 words), plain everyday words, no numbers, no "actually", no clever framing ("How did a cattle drive work?", "How are AI chips made?"). It is not the film's opening hook; the film can open far more specifically.
 - Rejected: a navigable "living world" map, a powers-of-ten zoom, and a cold-open montage (impractical on repeat visits).
 
 **Quality.** Be vicious about quality. We have an engineer who can iterate endlessly, so "good enough" is never a reason to stop.
@@ -139,6 +141,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-17: Question Wall refined: cards with air, the question on the card, plain card questions (Part 1, "The homepage").
 - 2026-12-17: defined a "locally finished" topic (Part 2). Working name: iWonder.
 - 2026-12-17: the "your turn" arrow comes up about 0.5 s after the last narrated word, no longer waiting for motion; motion plays on under it (Narration).
 - 2026-12-17: retro after the first finished topic (cattle-drive). Process table updated to the flow as actually run (parallel checks, storyboard animatic, concept phase, chapter-by-chapter production with live watches, narrator audition, on-screen facts check). New: working rules for prompts; one narrator per kind of topic; tags optional per narrator.
