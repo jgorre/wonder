@@ -196,7 +196,8 @@ function paint44(c: Ctx, f: Frame) {
   c.fillStyle = land;
   c.fillRect(-1400, FOOT[1], 4400, 900);
   const since = t - at(1, 0.0);
-  column(c, { vent: [FOOT[0] + 4, FOOT[1] - TALL * 0.5], since, height: 500, climb: 5.5, width: 7, spread: 0.085, rate: 30, small: 8, large: 60, umbrella: 210, wind: 150, linger: 4.4, tone: ASH, seed: 7 });
+  // (we look from the north-east: the blast went north, to our right; the wind that day blew east-north-east, towards us and a little to our left)
+  column(c, { vent: [FOOT[0] + 4, FOOT[1] - TALL * 0.5], since, height: 486, climb: 5.5, width: 7, spread: 0.085, rate: 30, small: 8, large: 60, umbrella: 230, wind: -46, linger: 4.4, tone: ASH, seed: 7 });
   sideways(c, t - at(0, 0.2));
   c.restore();
   // the day goes on under it
