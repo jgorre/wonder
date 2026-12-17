@@ -101,6 +101,15 @@ Each topic's working files (question, spine, research, script, checks, STATUS.md
 - **One narrator per kind of topic, chosen by audition** (process/README.md, "Narration"): Danny for tech and science, Spuds Oxley for history. Kokoro is only the scratch voice for drafts. ElevenLabs Starter (commercial licence) is required before anything is public.
 - Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
 
+### What "finished" means for a topic (decided 2026-12-17)
+A topic is **locally finished** when all of these hold. Sound, deployment, the ElevenLabs licence and slow-machine performance are separate decisions, outside this definition for now.
+1. Its story passed every gate, and both its spoken and on-screen facts passed the final fact-check.
+2. Every chapter is produced, to the motion bar and the calm-camera rule.
+3. Its final narrator is recorded.
+4. It has its Question Wall tile (a gently looping living scene and its question in type) and the expand transition from tile into its first shot.
+5. It has its way out at the end (to be decided).
+6. A local release check passed: a full narrated playthrough, and Safari.
+
 ### Model budget (operational)
 Fable usage is limited (about half of the plan's usage), so it is spent only where it shows on screen.
 - **Fable:** new shots and visual production, showpiece moments, style decisions, engine design, and work where the quality bar is fuzzy.
@@ -130,6 +139,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-17: defined a "locally finished" topic (Part 2). Working name: iWonder.
 - 2026-12-17: the "your turn" arrow comes up about 0.5 s after the last narrated word, no longer waiting for motion; motion plays on under it (Narration).
 - 2026-12-17: retro after the first finished topic (cattle-drive). Process table updated to the flow as actually run (parallel checks, storyboard animatic, concept phase, chapter-by-chapter production with live watches, narrator audition, on-screen facts check). New: working rules for prompts; one narrator per kind of topic; tags optional per narrator.
 - 2026-12-15: animatics become storyboard-grade and are archived before production; production starts from a blank skeleton with a concept phase (three directions as stills); motion bar added (process/README.md).
