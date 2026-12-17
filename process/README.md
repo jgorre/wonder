@@ -12,13 +12,26 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 | 1b | Spine | Chat | Claude (chat) | brief-spine.md | 01-spine.md | 🚦 Jordan |
 | 1b+ | Spine review | Chat | fresh agent | brief-story-editor.md (spine mode) | checks/spine-story-edit.md | |
 | 2 | Script | Chat | Claude (chat), one chapter first as a taste test | brief-script.md | 03-script.md | 🚦 Jordan (Chapter 1 taste test) |
-| 3 | Script checks | Chat | fresh agents (Opus), in order; Claude decides which fixes go in | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md | |
-| 4 | Narrated animatic | Claude Code (Opus) | | prompt from chat | playable topic | 🚦 Jordan (story gate) |
-| 5 | Story fixes | Both | | | updated script + animatic | 🚦 Jordan |
-| 6 | Production | Claude Code (Fable) | | prompt from chat | finished chapter | 🚦 Jordan, per chapter |
-| 7 | Final narration | Claude Code (Opus) | | prompt from chat | narration clips | quick listen |
-| 8 | Verify | Both | agents + Claude Code + a fresh human | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
+| 3 | Script checks | Chat | five fresh agents (Opus), in parallel; Claude decides which fixes go in and logs why | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md, checks/*-decisions.md | |
+| 4 | Storyboard animatic | Claude Code (Opus) | storyboard-grade: plain shapes, Kokoro scratch voice | prompt from chat | playable topic | 🚦 Jordan (story gate, a full watch) |
+| 5 | Story fixes | Both | Claude rewrites from Jordan's notes; all five checks re-run for big changes, a light check (fact + read-aloud) for small ones; animatic rebuilt; repeat until the gate passes | | updated script + animatic; checks/story-gate-N.md | 🚦 Jordan |
+| 6 | Production | Claude Code (Fable) | 6a concept phase: three directions as stills from a blank skeleton, Jordan picks; 6b chapter by chapter, Jordan watches each live | prompt from chat | finished chapters | 🚦 Jordan, per chapter |
+| 7 | Narrator and narration | Jordan (ElevenLabs website) + Claude Code (Opus) | audition voices on one passage; record one take per chapter from the script's spoken text; Opus cuts and swaps them in | prompt from chat | narration clips | 🚦 Jordan, a full watch |
+| 8 | Verify | Both | final fact-check of the script (chat) and of on-screen-only facts (checks/onscreen-facts.md, written by Fable); a release check (full narrated playthrough, Safari) right before publishing | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
 | 9 | Ship and retro | Both | | | BIBLE.md updates | |
+
+## Working rules for prompts (learned on cattle-drive, 2026-12-17)
+1. **Only the fixes Jordan asked for.** Claude suggests any extra fix separately and adds it only after a yes.
+2. **Self-contained when the session is cleared.** A prompt for a cleared session names every file to read; it never leans on "as before" or "the system you built".
+3. **Commit your own cleanups before handing off.** Uncommitted edits leak into the next agent's diffs (one leaked description of archived work this way).
+4. **Long runs need an awake Mac.** A sleeping Mac freezes Claude Code mid-run.
+5. **Scope is agreed, not assumed.** Sound, hosting, licence and performance are separate decisions; nothing is folded into a run because it "comes next".
+
+## Narration (learned on cattle-drive)
+- **One narrator per kind of topic, found by audition.** Danny (ElevenLabs) for tech and science; Spuds Oxley (ElevenLabs) for history. Audition 2–3 voices on one passage with range (calm, danger, stillness) before recording a whole topic.
+- **Tags only if the narrator needs them.** Spuds reads best with none (stability 100). The script's Say lines keep spoken forms; tags are per narrator.
+- **One take per chapter**, not one per topic: a bad line costs one chapter's credits, and the slicing expects chapter files.
+- Kokoro stays the scratch voice until the narrator is chosen.
 
 ## The context bundle
 Every writer and reviewer agent receives, and must read before working:

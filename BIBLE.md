@@ -98,7 +98,7 @@ Each topic's working files (question, spine, research, script, checks, STATUS.md
 - **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
 - **Subtitles are on by default** (toggle with C). "Read instead" gives the captioned version without sound.
 - **A clear "your turn" cue:** when a shot is truly done (narration and motion), a large, calm arrow of light comes up at the right-hand side of the screen and breathes slowly; that whole side is clickable. While a shot plays there is no arrow.
-- **Voice quality is a gate of its own.** Kokoro (free, local) works but sounds a little bland; ElevenLabs is the next candidate if Kokoro can't be made more expressive.
+- **One narrator per kind of topic, chosen by audition** (process/README.md, "Narration"): Danny for tech and science, Spuds Oxley for history. Kokoro is only the scratch voice for drafts. ElevenLabs Starter (commercial licence) is required before anything is public.
 - Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
 
 ### Model budget (operational)
@@ -112,24 +112,25 @@ Fable usage is limited (about half of the plan's usage), so it is spent only whe
 Any new medium or big idea (a voice, sound, a new interaction) gets a quick, raw taste test before any build: a few samples to listen to or look at, no integration. Only build once the sample passes.
 
 ### The gold standard
-Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard every future chapter and topic is measured against. It is tagged in git as `gold-standard-ch1`. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
+Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard every future chapter and topic is measured against. It is tagged in git as `gold-standard-ch1`. topics/cattle-drive is the first finished topic (2026-12-17): the reference for a whole topic, from question to final narration. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
 
 ### Notes
-- The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow.
+- The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow. (Done: cattle-drive went from question to finished topic in five days, 2026-12-13 to 2026-12-17.)
 - Each topic's working files (question, storyboard, fact sheet, script) live in `topics/<topic-slug>/`.
 
 ---
 
 ## Topic backlog
-- **In progress:** *how the chip that powers AI gets made* (`topics/ai-chip/`). Step 0 approved 2026-12-12.
+- **Finished:** *how did a dozen riders walk 3,000 half-wild cattle 800 miles?* (`topics/cattle-drive/`), 2026-12-17. Parked: sound, licence, hosting, slow-machine performance.
+- **In progress:** *how the chip that powers AI gets made* (`topics/chip/`, script v3 checked, storyboard animatic built; pilot Chapter 1 in `topics/ai-chip/`).
 - The wider chip trade: memory, everyday chips, assembly and testing (split off from ai-chip).
 - How a bank works (`topics/bank/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
-- What a cowboy actually does / how a cattle drive works (`topics/cattle-drive/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
 - How a ranch operates (the economics of a ranch)
 
 ---
 
 ## Changelog
+- 2026-12-17: retro after the first finished topic (cattle-drive). Process table updated to the flow as actually run (parallel checks, storyboard animatic, concept phase, chapter-by-chapter production with live watches, narrator audition, on-screen facts check). New: working rules for prompts; one narrator per kind of topic; tags optional per narrator.
 - 2026-12-15: animatics become storyboard-grade and are archived before production; production starts from a blank skeleton with a concept phase (three directions as stills); motion bar added (process/README.md).
 - 2026-12-13: chip script reset. The pilot's full script (right pacing, depth and energy) becomes the base; Fable's draft 3 is set aside (too long and dense). Claude in the chat now writes spines and scripts; agents only check, in "repair, don't inflate" mode (process/README.md).
 - 2026-12-13: flow v2.1 after the first story gate: a Fable-written spine (gated) before the script; Fable writes the script; story editor and cold reader added before fact-check and expert read. The first full script failed the story gate (fact-first, no through-line); ai-chip restarts from the question with the new process.
