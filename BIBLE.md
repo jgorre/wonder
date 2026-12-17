@@ -97,7 +97,7 @@ Each topic's working files (question, spine, research, script, checks, STATUS.md
 ### Narration (decided 2026-12-13)
 - **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
 - **Subtitles are on by default** (toggle with C). "Read instead" gives the captioned version without sound.
-- **A clear "your turn" cue:** the forward button is calm while a shot plays and clearly comes alive (with "Continue") when it's waiting.
+- **A clear "your turn" cue:** when a shot is truly done (narration and motion), a large, calm arrow of light comes up at the right-hand side of the screen and breathes slowly; that whole side is clickable. While a shot plays there is no arrow.
 - **Voice quality is a gate of its own.** Kokoro (free, local) works but sounds a little bland; ElevenLabs is the next candidate if Kokoro can't be made more expressive.
 - Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
 

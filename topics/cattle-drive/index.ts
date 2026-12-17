@@ -16,7 +16,7 @@ const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?
  * cattle-drive, in production (flow step 6) in the "Long shadows" look (look.ts, concepts/).
  * All five chapters are built (scenes/ch1.ts to scenes/ch5.ts) on the topic's herd system
  * (herd/). The blank skeleton stands behind them only as a fallback. The ending card (5.5) is
- * the engine's.
+ * the topic's own (scenes/ch5/deeper.ts).
  */
 export const topic: Topic = {
   content,

@@ -24,7 +24,7 @@ Screen: A thin line of track ends in Kansas and runs on east to Chicago. One ste
 
 **1.4** 🖐 *Guess-then-reveal (kit)*
 Words: Guess.
-Screen: A slider from $1 to $100. The viewer drags and locks in. Reveal: **$40 or more.** A marker shows where their guess landed. Moves on by itself after the reveal.
+Screen: A plain slider from $1 to $50. The viewer drags and locks in. Reveal: **$40 or more.** A marker shows where their guess landed. Moves on by itself after the reveal.
 
 **1.5**
 Words: In Chicago, it could sell for $40 or more. Twenty times as much as it sells for in Texas.
@@ -91,7 +91,7 @@ Screen: Close on the lit leaders: the two point riders return, and one rides in 
 
 **3.3**
 Words: And the herd walks slowly, on purpose: ten to fifteen miles a day, for two or three months, grazing as it goes.
-Screen: Close over the herd: it eases to a dawdle and spreads, heads going down to graze as it walks. Days pass calmly over it: the shadows lengthen, the land goes red and dark, and morning comes back.
+Screen: Over the herd as it walks on along the trail in one long line, all one way, at one steady pace. Here and there a head dips into the grass for a few steps and comes up again.
 
 ---
 
@@ -107,7 +107,7 @@ Screen: From above: the whole herd comes up to the bank as one broad column, bun
 
 **4.3**
 Words: Riders drive the leaders into the water, and the rest follow. But if the leaders panic midstream, they swim in a circle. Cattle caught in the middle can be pushed under and drown. Riders have to break the circle, in the water.
-Screen: The whole herd goes into the water as one unbroken line behind its leaders: in the water each animal is only a head, horns and a wake, and has lost its shadow. Midstream the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside, the rest of the line swims straight across past it, and the herd lands.
+Screen: The whole herd goes into the water as one unbroken line behind its leaders, straight across: in the water each animal is only a head, horns and a wake, and has lost its shadow. On the words "they swim in a circle", and not before, the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside, the rest of the line swims straight across past it, and the herd lands.
 
 **4.4**
 Words: Sometimes, riders drowned too.
@@ -153,7 +153,7 @@ Say: For about twenty-five years, millions of cattle walked north this way. With
 Screen: The map: herds go north along the dotted trail as a stream of lights. Track grows down into Texas, and a net of barbed wire spreads over the open country; the lights stop short. Kansas is barred and its southern border comes alight. The trail's dots go out, from the north end back to its start. Soft cut: one last time, the drive from high up, the long line moving, twelve lights round it, the leaders gold; the camera eases back and holds.
 
 **5.5: Go deeper**
-- 📖 **Book: Andy Adams, *The Log of a Cowboy* (1903)** (https://gutenberg.org/cache/epub/12797/pg12797-images.html). A novel by a former trail hand, based on his own 1882 drive. Free to read. Read it to ride along.
+- 📖 **Book: Andy Adams, *The Log of a Cowboy* (1903)** (https://gutenberg.org/cache/epub/12797/pg12797-images.html). A novel by a former trail hand, about an 1882 drive. Free to read. Read it to ride along.
 - 🎬 **Video: 60 Minutes, "Green River Drift"** (https://www.cbsnews.com/news/green-river-drift-cattle-drive-60-minutes-2021-10-17/). Wyoming ranchers still walk their herds up to summer grazing in the mountains every year. This is that drive, in about 13 minutes.
 - 📰 **Long read: Handbook of Texas, "Cattle Trailing"** (https://www.tshaonline.org/handbook/entries/cattle-trailing). The whole history in one place.
 - 🕳️ **Rabbit hole: USDA, "Cattle Fever Ticks"** (https://www.nal.usda.gov/collections/stories/cattle-fever-ticks). The fever ticks that helped close the trails, and the riders who still patrol the Texas border against them.

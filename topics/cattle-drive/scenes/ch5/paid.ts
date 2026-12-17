@@ -184,8 +184,9 @@ function paintHome(c: Ctx, f: Frame): Lens {
   const W = thePaid();
   // (they go on riding through the hold: the shot's own clock runs on after its words)
   const since = Math.max(t, f.life) - HOME[0];
-  const u = seg(Math.max(t, f.life), HOME[0], T53.seconds + 6, calm);
-  const L = lens({ tx: lerp(-2700, -3300, u), tz: 470, elev: Math.PI / 2, S: lerp(0.26, 0.275, u), k: 1 / 9000, px: 800, py: 338 });
+  // (the camera is at rest by the shot's end: the arrow that says "go on" never comes up over a picture that is still moving)
+  const u = seg(t, HOME[0], T53.seconds, calm);
+  const L = lens({ tx: lerp(-2700, -3000, u), tz: 470, elev: Math.PI / 2, S: lerp(0.26, 0.2675, u), k: 1 / 9000, px: 800, py: 338 });
   let n = 0;
   W.home.forEach((r) => {
     const s = 2300 + 62 * since - r.back;

@@ -31,10 +31,12 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *    narrator is never cut off by the film and never talks over the next sentence. The words
  *    show while they are being said (C hides them); with the sound off (S, or "Read
  *    instead") the shot is exactly the captioned one.
- *  - The forward button says whose turn it is: dimmed while a shot plays, alive and labelled
- *    the moment the shot is waiting for the viewer. A narrated shot is waiting as soon as the
- *    narrator has finished and its picture has stopped moving: the reading time a silent viewer
- *    would need after the last sentence is not played out to an empty screen.
+ *  - A large arrow of light at the right-hand side of the screen says whose turn it is: it is
+ *    not there while a shot plays, and comes up, calmly, once the shot is waiting for the
+ *    viewer. All of that side of the screen then goes on when clicked. A narrated shot is
+ *    waiting as soon as the narrator has finished and its picture has stopped moving: the
+ *    reading time a silent viewer would need after the last sentence is not played out to an
+ *    empty screen.
  *  - A touch moment that carries the story on (`advance`, e.g. a guess once locked in) plays
  *    its reveal and then moves to the next shot by itself; it never asks for a second press.
  *  - A click on the scene does the same, except during a touch moment: there it does nothing
@@ -165,11 +167,21 @@ function motionEnd(tl: gsap.core.Timeline): number {
 }
 
 /**
- * Whose turn it is. 'playing': the shot is still playing (or the narrator still speaking).
+ * Whose turn it is (the arrow shows for 'ready' alone). 'playing': the shot is still playing (or the narrator still speaking).
  * 'ready': it has finished and is waiting for the viewer to move on. 'open': a touch moment
  * that is waiting to be used (or skipped). '': not saying (a frozen frame, the last shot).
  */
 export type Turn = '' | 'playing' | 'open' | 'ready';
+
+/**
+ * The arrow: a ray of light that gathers out of nothing and ends in a wide, open head. Drawn
+ * twice: a soft light, which is what breathes, and the bright line on it, which holds still.
+ */
+const ARROW = '<path class="onward-ray" d="M4 120 C60 119.4 120 117.6 190 117 L190 123 C120 122.4 60 120.6 4 120 Z"/><path d="M110 22 C136 58 164 92 200 120 C164 148 136 182 110 218 C131 180 154 148 183 120 C154 92 131 60 110 22 Z"/>';
+const ONWARD =
+  '<span class="onward-shade"></span><span class="onward-arrow"><span class="onward-glow"></span>' +
+  `<svg class="onward-light" viewBox="0 0 208 240" aria-hidden="true">${ARROW}</svg>` +
+  `<svg class="onward-line" viewBox="0 0 208 240" aria-hidden="true"><defs><linearGradient id="onward-ray" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.75" stop-color="#fff"/></linearGradient></defs>${ARROW}</svg></span>`;
 
 /** The breath the narrator leaves between two sentences when one has run into the next one's time. */
 const BREATH = 0.28;
@@ -221,7 +233,7 @@ export interface PlayerState {
   rate: number;
   /** The words show while they are narrated (the default; C turns them off and on). */
   captionsOn: boolean;
-  /** Whose turn it is, as the forward button shows it. */
+  /** Whose turn it is, as the arrow shows it. */
   turn: Turn;
   /** The original pacing: when each sentence's caption appears on the shot's timeline. */
   cues: number[];
@@ -244,6 +256,8 @@ export class Player {
   private chapEls: HTMLElement[] = [];
   private tickEls: HTMLElement[] = [];
   private nextBtn!: HTMLButtonElement;
+  /** The "your turn" cue: the arrow at the right-hand side of the screen. */
+  private onward!: HTMLButtonElement;
   private prevBtn!: HTMLButtonElement;
   private debugEl!: HTMLElement;
   private chapterCard!: HTMLElement;
@@ -856,11 +870,8 @@ export class Player {
       this.chapEls.push(chap);
     });
 
-    // The forward button is long enough to hold a word: "Continue" is written in it while
-    // the shot is waiting for the viewer, and only then (see data-turn in the stylesheet).
-    this.nextBtn = h('button', 'nav nav-next', chrome);
-    h('span', 'turn-label', this.nextBtn, 'Continue');
-    h('span', 'nav-arrow', this.nextBtn, '›');
+    // The forward button in the bar is the plain pair of the back button: it works at any time.
+    this.nextBtn = h('button', 'nav nav-next', chrome, '›');
     this.nextBtn.setAttribute('aria-label', 'Next');
     this.prevBtn.addEventListener('click', () => {
       this.prevBtn.blur();
@@ -868,6 +879,17 @@ export class Player {
     });
     this.nextBtn.addEventListener('click', () => {
       this.nextBtn.blur();
+      this.next();
+    });
+
+    // The cue that it is the viewer's turn. It lies over the whole right-hand side of the screen
+    // (not only of the picture: a wide window has dark margins), and is there only while the shot
+    // is waiting (see data-turn in the stylesheet).
+    this.onward = h('button', 'onward', this.root);
+    this.onward.setAttribute('aria-label', 'Continue');
+    this.onward.innerHTML = ONWARD;
+    this.onward.addEventListener('click', () => {
+      this.onward.blur();
       this.next();
     });
 
@@ -1169,9 +1191,8 @@ export class Player {
       },
     };
 
-    const scene: Scene = shot.sources
-      ? sourcesScene(this.topic.content)
-      : (this.topic.scenes[shot.id] ?? fallbackScene);
+    // (the ending card is the engine's, unless the topic has drawn its own)
+    const scene: Scene = this.topic.scenes[shot.id] ?? (shot.sources ? sourcesScene(this.topic.content) : fallbackScene);
 
     m.gctx = gsap.context(() => {
       scene(ctx);
@@ -1352,7 +1373,7 @@ export class Player {
   }
 
   /**
-   * Whose turn it is, shown on the forward button (see the stylesheet: `data-turn`). A shot is
+   * Whose turn it is, shown by the arrow (see the stylesheet: `data-turn`). A shot is
    * still playing while its timeline runs or its narrator speaks; after that it is waiting.
    */
   private updateTurn(m: Mounted) {

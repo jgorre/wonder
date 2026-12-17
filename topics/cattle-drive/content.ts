@@ -35,8 +35,8 @@ export const content: TopicContent = {
         {
           id: "1.4",
           words: "Guess.",
-          screen: "A slider from $1 to $100. The viewer drags and locks in. Reveal: **$40 or more.** A marker shows where their guess landed. Moves on by itself after the reveal.",
-          touch: { kind: 'guess-reveal', min: 1, max: 100, answer: 40, answerText: '$40 or more' },
+          screen: "A plain slider from $1 to $50. The viewer drags and locks in. Reveal: **$40 or more.** A marker shows where their guess landed. Moves on by itself after the reveal.",
+          touch: { kind: 'guess-reveal', min: 1, max: 50, answer: 40, answerText: '$40 or more' },
         },
         {
           id: "1.5",
@@ -119,7 +119,7 @@ export const content: TopicContent = {
         {
           id: "3.3",
           words: "And the herd walks slowly, on purpose: ten to fifteen miles a day, for two or three months, grazing as it goes.",
-          screen: "Close over the herd: it eases to a dawdle and spreads, heads going down to graze as it walks. Days pass calmly over it: the shadows lengthen, the land goes red and dark, and morning comes back.",
+          screen: "Over the herd as it walks on along the trail in one long line, all one way, at one steady pace. Here and there a head dips into the grass for a few steps and comes up again.",
         },
       ],
     },
@@ -139,7 +139,7 @@ export const content: TopicContent = {
         {
           id: "4.3",
           words: "Riders drive the leaders into the water, and the rest follow. But if the leaders panic midstream, they swim in a circle. Cattle caught in the middle can be pushed under and drown. Riders have to break the circle, in the water.",
-          screen: "The whole herd goes into the water as one unbroken line behind its leaders: in the water each animal is only a head, horns and a wake, and has lost its shadow. Midstream the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside, the rest of the line swims straight across past it, and the herd lands.",
+          screen: "The whole herd goes into the water as one unbroken line behind its leaders, straight across: in the water each animal is only a head, horns and a wake, and has lost its shadow. On the words \"they swim in a circle\", and not before, the leaders turn downstream and go on turning; the line winds round them into a ring, and three in its middle go under. A rider comes to the ring's upstream shoulder and turns the animals there out toward the far bank; the ring comes apart from the outside, the rest of the line swims straight across past it, and the herd lands.",
         },
         {
           id: "4.4",
@@ -199,7 +199,7 @@ export const content: TopicContent = {
           words: "",
           screen: "",
           sources: [
-            "📖 **Book: Andy Adams, *The Log of a Cowboy* (1903)** (https://gutenberg.org/cache/epub/12797/pg12797-images.html). A novel by a former trail hand, based on his own 1882 drive. Free to read. Read it to ride along.",
+            "📖 **Book: Andy Adams, *The Log of a Cowboy* (1903)** (https://gutenberg.org/cache/epub/12797/pg12797-images.html). A novel by a former trail hand, about an 1882 drive. Free to read. Read it to ride along.",
             "🎬 **Video: 60 Minutes, \"Green River Drift\"** (https://www.cbsnews.com/news/green-river-drift-cattle-drive-60-minutes-2021-10-17/). Wyoming ranchers still walk their herds up to summer grazing in the mountains every year. This is that drive, in about 13 minutes.",
             "📰 **Long read: Handbook of Texas, \"Cattle Trailing\"** (https://www.tshaonline.org/handbook/entries/cattle-trailing). The whole history in one place.",
             "🕳️ **Rabbit hole: USDA, \"Cattle Fever Ticks\"** (https://www.nal.usda.gov/collections/stories/cattle-fever-ticks). The fever ticks that helped close the trails, and the riders who still patrol the Texas border against them.",

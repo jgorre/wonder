@@ -151,12 +151,13 @@ export interface Billow {
 
 const SKY_W = 2400;
 const SKY_H = 720;
-let skyPic: { cv: HTMLCanvasElement; key: string } | null = null;
+/** One sky for each height of the sun the film asks for (there are two), at the size of the window it was last seen in. */
+const skyPics = new Map<number, { cv: HTMLCanvasElement; q: number }>();
 /** The sky at dusk with the sun on the horizon, painted once: the sun at the middle of its bottom edge. */
 function sky(k: number, above: number): HTMLCanvasElement {
   const q = Math.max(0.5, Math.round(k * 0.6 * 20) / 20);
-  const key = `${q}-${above}`;
-  if (skyPic?.key === key) return skyPic.cv;
+  const had = skyPics.get(above);
+  if (had?.q === q) return had.cv;
   const [cv, g] = offscreen(SKY_W * q, SKY_H * q);
   g.scale(q, q);
   const HZ = SKY_H;
@@ -218,7 +219,7 @@ function sky(k: number, above: number): HTMLCanvasElement {
   }
   g.globalCompositeOperation = 'lighter';
   light(sx, sy, 250, '255,236,190', 0.3);
-  skyPic = { cv, key };
+  skyPics.set(above, { cv, q });
   return cv;
 }
 

@@ -4,7 +4,7 @@ import { bigNumberWords, clamp, h } from '../util';
 import { createSlider } from './slider';
 
 /**
- * Guess-then-reveal on a logarithmic slider.
+ * Guess-then-reveal on a slider: logarithmic unless the topic asks for a plain, even scale.
  *
  * The viewer drags to a guess and locks it in; the answer is then revealed on the same
  * scale, with a line left where the guess landed. There is no right or wrong, no score:
@@ -18,6 +18,8 @@ export interface GuessRevealOptions {
   w: number;
   min: number;
   max: number;
+  /** How the numbers are laid along the line. 'log' (the default) for a guess across many sizes of number; 'linear' for a short, everyday range. */
+  scale?: 'log' | 'linear';
   answer: number;
   /** The reveal as it should be written, e.g. "336,000,000,000." */
   answerText: string;
@@ -49,10 +51,11 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
   const s = { ...defaults, ...o.strings };
   const format = o.format ?? bigNumberWords;
   const rows = o.rows ?? { slider: 150, button: 250 };
-  const lo = Math.log10(o.min);
-  const hi = Math.log10(o.max);
-  const toValue = (v: number) => 10 ** (lo + v * (hi - lo));
-  const toPos = (n: number) => clamp((Math.log10(n) - lo) / (hi - lo));
+  const linear = o.scale === 'linear';
+  const lo = linear ? o.min : Math.log10(o.min);
+  const hi = linear ? o.max : Math.log10(o.max);
+  const toValue = (v: number) => (linear ? lo + v * (hi - lo) : 10 ** (lo + v * (hi - lo)));
+  const toPos = (n: number) => clamp(((linear ? n : Math.log10(n)) - lo) / (hi - lo));
 
   let guessed = false;
   let revealed = false;
@@ -103,6 +106,13 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
     // the guess is written on its own mark, so the readout can step aside for the answer
     const guessMark = slider.mark(slider.get(), `${s.yourGuess}: ${format(guess)}`, 'guess');
     const answerMark = slider.mark(toPos(o.answer), '', 'answer');
+    if (linear) {
+      // (on an even scale a good guess lands right beside the answer: its label steps aside, so the answer's light does not cut through it)
+      const label = guessMark.firstElementChild as HTMLElement;
+      const apart = (slider.get() - toPos(o.answer)) * o.w;
+      const aside = Math.max(0, label.offsetWidth / 2 + 16 - Math.abs(apart));
+      if (aside > 0) label.style.transform = `translateX(calc(-50% ${apart > 0 ? '+' : '-'} ${aside}px))`;
+    }
     readout.textContent = `${s.yourGuess}: ${format(guess)}`;
     readout.classList.add('settled');
     ctx.run(() => {
@@ -129,7 +139,10 @@ export function guessReveal(ctx: SceneContext, o: GuessRevealOptions): TouchHand
     settled: () => revealed,
     ready: () => landed,
     nudge: (dir) => {
-      if (!slider.locked()) slider.set(slider.get() + dir * 0.02);
+      if (slider.locked()) return;
+      // (on an even scale a press moves by whole numbers, so the number shown always changes)
+      if (linear) slider.set(toPos(Math.round(toValue(slider.get())) + dir * Math.max(1, Math.round((hi - lo) / 50))));
+      else slider.set(slider.get() + dir * 0.02);
     },
     commit: reveal,
     demo: (p) => {

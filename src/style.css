@@ -32,7 +32,7 @@ button { font: inherit; color: inherit; }
 .home-topic span { color: var(--line); }
 
 /* ------------------------------------------------------------ player frame */
-.player { --s: 1; --u: calc(var(--s) * 1px); height: 100vh; height: 100dvh; display: grid; place-items: center; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
+.player { position: relative; --s: 1; --u: calc(var(--s) * 1px); height: 100vh; height: 100dvh; display: grid; place-items: center; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
 .frame { position: relative; width: calc(1600px * var(--s)); height: calc(900px * var(--s)); overflow: hidden; background: var(--bg); }
 .stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform: scale(var(--s)); transform-origin: 0 0; }
 .layers, .layer, .overlay { position: absolute; inset: 0; }
@@ -97,17 +97,26 @@ button { font: inherit; color: inherit; }
 .nav { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; border: calc(1.5 * var(--u)) solid var(--dim); background: var(--panel); font-size: calc(26 * var(--u)); line-height: 1; padding: 0 0 calc(4 * var(--u)); cursor: pointer; flex: none; }
 .nav:hover:not(:disabled) { border-color: var(--ink); }
 .nav:disabled { opacity: 0.25; cursor: default; }
-/* Whose turn it is (player.ts sets data-turn). The forward button is long enough to hold a word.
-   'playing': the shot is still playing, and the button is calm and dimmed. 'ready': the shot is
-   waiting for you: the button lights, breathes slowly, and says "Continue". 'open' (a touch
-   moment in use) and '' (a frozen frame): plain. */
-.nav-next { width: calc(150 * var(--u)); border-radius: 999px; display: flex; align-items: center; justify-content: flex-end; gap: calc(10 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(18 * var(--u)); transition: opacity 0.45s ease, border-color 0.45s ease, background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease; }
-.nav-arrow { padding-bottom: calc(4 * var(--u)); }
-.turn-label { flex: 1; text-align: center; font: 600 calc(15 * var(--u)) var(--font); letter-spacing: 0.04em; white-space: nowrap; opacity: 0; transition: opacity 0.45s ease; }
-.player[data-turn='playing'] .nav-next { opacity: 0.4; }
-.player[data-turn='ready'] .nav-next { border-color: var(--accent); color: var(--accent); background: rgba(255, 194, 71, 0.1); animation: ready 2.6s ease-in-out infinite; }
-.player[data-turn='ready'] .turn-label { opacity: 1; }
-@keyframes ready { 50% { box-shadow: 0 0 calc(18 * var(--u)) rgba(255, 194, 71, 0.45); } }
+/* Whose turn it is (player.ts sets data-turn). 'ready': the shot is done and waiting for you, and
+   a large arrow of light comes up at the right-hand side of the screen and breathes, slowly; all
+   of that side can be clicked. At any other time ('playing'; 'open', a touch moment in use; '', a
+   frozen frame) there is no arrow. */
+.onward { --glow: 255, 194, 71; --halo: 255, 170, 60; --scrim: 14, 17, 22; --margin: max(0px, calc((100vw - 1600 * var(--u)) / 2)); --sill: max(0px, calc((100vh - 900 * var(--u)) / 2)); all: unset; position: absolute; z-index: 5; right: 0; top: 0; bottom: calc(var(--sill) + 60 * var(--u)); width: calc(var(--margin) + 230 * var(--u)); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; -webkit-tap-highlight-color: transparent; }
+.player[data-turn='ready'] .onward { opacity: 1; visibility: visible; transition: opacity 1.2s ease 0.3s, visibility 0s; }
+/* (on a shot whose picture can be pointed at, it keeps to the arrow itself) */
+.player.has-touch .onward { width: calc(var(--margin) + 196 * var(--u)); }
+/* a little dark gathered at the edge, so that the light reads on a bright picture */
+.onward-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 42% at 100% calc(50% + 72 * var(--u)), rgba(var(--scrim), 0.62), rgba(var(--scrim), 0.34) 45%, rgba(var(--scrim), 0) 100%); }
+.onward-arrow { position: absolute; right: calc(var(--margin) + 40 * var(--u)); top: calc(50% - 18 * var(--u)); width: calc(156 * var(--u)); height: calc(180 * var(--u)); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.onward:hover .onward-arrow, .onward:focus-visible .onward-arrow { transform: translateX(calc(10 * var(--u))); }
+.onward-arrow > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* Two lights that breathe by their opacity alone, so the browser paints each of them once. */
+.onward-glow { inset: calc(-70 * var(--u)) !important; width: auto !important; height: auto !important; background: radial-gradient(closest-side at 62% 50%, rgba(var(--halo), 0.5), rgba(var(--halo), 0.16) 48%, rgba(var(--halo), 0)); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
+.onward-light { fill: rgb(var(--glow)); stroke: rgb(var(--glow)); stroke-width: 7; stroke-linejoin: round; filter: blur(calc(9 * var(--u))); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
+.onward-line { fill: #fff; }
+.onward-line .onward-ray { fill: url(#onward-ray); }
+.onward-light .onward-ray { opacity: 0.4; }
+@keyframes onward { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
 /* The narrator's two switches in the bar (the S and C keys, for anyone without a keyboard). */
 .opt { all: unset; pointer-events: auto; cursor: pointer; color: var(--line); }
@@ -171,9 +180,10 @@ button { font: inherit; color: inherit; }
 /* On a phone the picture is small, so the chapter title sits in the words area instead of over the picture. */
 .portrait .chapter-card { --u: 0.62px; left: 18px; top: auto; bottom: 68px; }
 .portrait .shot-label-touch { display: none; }
-/* Upright there is no room for the word: the forward button is a circle that lights. */
-.portrait .nav-next { width: calc(40 * var(--u)); padding: 0; justify-content: center; }
-.portrait .turn-label { display: none; }
+/* Upright, the picture is small and the words are under it: the arrow stands in the corner below them, above the controls. */
+.player.portrait .onward { --margin: 0px; top: auto; bottom: 60px; width: 104px; height: 120px; }
+.portrait .onward-arrow { right: 18px; top: 22px; width: 62px; height: 72px; }
+.portrait .onward-light { filter: blur(6px); }
 .portrait .gate { position: fixed; --u: 1px; gap: 28px; padding: 0 18px; background: rgba(14, 17, 22, 0.78); }
 .portrait .gate-title { font-size: 34px; }
 .portrait .gate-choices { flex-direction: column; gap: 14px; }

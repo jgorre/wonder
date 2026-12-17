@@ -41,7 +41,8 @@ export const ch1: Record<string, Scene> = {
     ctx.look('house');
     ctx.cut();
     const { min, max, answer, answerText } = shot.touch;
-    const where = (n: number) => (Math.log10(n) - Math.log10(min)) / (Math.log10(max) - Math.log10(min));
+    // (an even scale, $1 to $50: Jordan, 2026-12-17)
+    const where = (n: number) => (n - min) / (max - min);
     const state: GuessState = { pos: 0.5, answer: where(answer), reveal: 0 };
     // (while the viewer is choosing a number, get the herd of 1.7 ready: a tenth of a second's work, not seen here;
     // and begin on Chapter 2's, a few milliseconds at a time)
@@ -56,16 +57,13 @@ export const ch1: Record<string, Scene> = {
       rows: GUESS.rows,
       min,
       max,
+      scale: 'linear',
       answer,
       answerText,
       format: (n) => '$' + Math.round(n),
       // (what to do is said by the player's hint, so nothing is written where the guess will be)
       strings: { prompt: '' },
-      ticks: [
-        { value: 1, label: '$1' },
-        { value: 10, label: '$10' },
-        { value: 100, label: '$100' },
-      ],
+      ticks: [1, 10, 20, 30, 40, 50].map((value) => ({ value, label: '$' + value })),
       onGuess: (n) => {
         state.pos = where(n);
         ctx.repaint();

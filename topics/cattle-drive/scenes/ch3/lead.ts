@@ -115,13 +115,14 @@ export interface Going {
   time: number;
   /** How far the chapter has carried it beyond what it has walked in that time. */
   trip: number;
-  /** How much more ground its legs have covered than a steady walk would have: less (3.3: it dawdles), or some of `trip` (see `Lapse.stepped`). */
+  /** How much more ground its legs have covered than a steady walk would have: some of `trip` (see `Lapse.stepped`). */
   stroll: number;
   /** Its pace now, units a second. */
   pace: number;
-  /** How wide it has spread: 1 as it travels. And how fast it is spreading, a second. */
+  /** How wide it travels: 1 as Chapter 2 has it. */
   wide: number;
-  spreading?: number;
+  /** How much each animal gains, loses and sways about its own place: 1 (if not given) as in Chapter 2; less, and it keeps in line. */
+  loose?: number;
 }
 
 export interface Standing {
@@ -185,14 +186,14 @@ function placeOn(course: Trail, beasts: Beast[], g: Going, out: Placed[], nudged
   const t = g.time;
   const gone = PACE * t + g.trip;
   const walked = PACE * t + g.stroll;
-  const spreading = g.spreading ?? 0;
+  const loose = g.loose ?? 1;
   for (let i = 0; i < beasts.length; i++) {
     const b = beasts[i];
-    const dr = b.drift[0] * (Math.sin(b.drift[1] * t + b.drift[2]) - Math.sin(b.drift[2]));
+    const dr = loose * b.drift[0] * (Math.sin(b.drift[1] * t + b.drift[2]) - Math.sin(b.drift[2]));
     let s = b.s0 + gone + dr;
-    let o = b.off * g.wide + b.sway[0] * Math.sin(b.sway[1] * t + b.sway[2]);
-    let ds = g.pace + b.drift[0] * b.drift[1] * Math.cos(b.drift[1] * t + b.drift[2]);
-    let dout = b.sway[0] * b.sway[1] * Math.cos(b.sway[1] * t + b.sway[2]) + b.off * spreading;
+    let o = b.off * g.wide + loose * b.sway[0] * Math.sin(b.sway[1] * t + b.sway[2]);
+    let ds = g.pace + loose * b.drift[0] * b.drift[1] * Math.cos(b.drift[1] * t + b.drift[2]);
+    let dout = loose * b.sway[0] * b.sway[1] * Math.cos(b.sway[1] * t + b.sway[2]);
     let more = 0;
     const n = nudged?.get(b);
     if (n) {
@@ -230,9 +231,6 @@ export interface LeadFrame {
   nudged?: Map<Beast, Nudge>;
   /** How far the frame's light has gone over from the middle of the picture to the leaders, 0..1. */
   follow?: number;
-  shadows?: View['cast'];
-  /** How dark the shadows are (the film's own, if not given): they go with the sun. */
-  shade?: number;
   graze?: View['graze'];
   /** Grass on the land, 0..1, worn where the herd has come over it: from `from` behind the leaders up to `to` behind them, `half` to each side of its way. */
   grass?: { a: number; from: number; to: number; half: number };
@@ -275,8 +273,6 @@ export function paintLead(c: Ctx, f: Frame, o: LeadFrame): Lens {
     far: true,
     focus: [lerp(800, lead[0], follow), lerp(330, lead[1], follow)],
     cloud: dustOver(trail, front, o.going.time, o.dust ?? 1, o.cam.S),
-    cast: o.shadows,
-    shadow: o.shade,
     graze: o.graze,
     meadow: o.grass && { a: o.grass.a, worn: { line: wayOf(trail, front - o.grass.from, front - o.grass.to), half: o.grass.half, a: 1 } },
   });

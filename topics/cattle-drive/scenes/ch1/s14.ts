@@ -1,5 +1,5 @@
 /**
- * 1.4: guess. The steer twice, the Texas price on one; a line from $1 to $100 to drag for the
+ * 1.4: guess. The steer twice, the Texas price on one; an even line from $1 to $50 to drag for the
  * other. The higher the guess, the more the light makes of it; then the answer.
  */
 import type { Frame } from '../../../../src/engine/canvas';

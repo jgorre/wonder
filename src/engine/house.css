@@ -48,11 +48,8 @@
 .player[data-look='house'] .shot-label { font-family: var(--sans); font-variant-numeric: tabular-nums; }
 .player[data-look='house'].has-touch .shot-label { color: var(--accent); }
 .player[data-look='house'] .nav { background: rgba(var(--scrim), 0.6); border: calc(1 * var(--u)) solid var(--dim); color: var(--ink); }
-/* Whose turn it is. Playing: the forward button is dim. Waiting for you: it is lit the way the
-   kit's lit button is ("Lock in my guess"), breathes slowly, and says "Continue". */
-.player[data-look='house'] .turn-label { font: 600 max(calc(13 * var(--u)), 9px) var(--sans); letter-spacing: 0.24em; text-indent: 0.24em; text-transform: uppercase; }
-.player[data-look='house'][data-turn='playing'] .nav-next { opacity: 0.38; }
-.player[data-look='house'][data-turn='ready'] .nav-next { border-color: rgba(255, 255, 255, 0.9); background: linear-gradient(to bottom, rgba(var(--glow), 0.5), rgba(var(--halo), 0.42)); color: #fff; text-shadow: 0 0 calc(10 * var(--u)) rgba(var(--scrim), 0.6); box-shadow: 0 0 0 calc(1 * var(--u)) rgba(var(--glow), 0.25), 0 0 calc(22 * var(--u)) calc(2 * var(--u)) rgba(var(--halo), 0.75), 0 0 calc(60 * var(--u)) calc(8 * var(--u)) rgba(var(--halo), 0.3); animation: house-turn 2.8s ease-in-out infinite; }
+/* The arrow that says it is your turn, in the topic's own light. */
+.player[data-look='house'] .onward { --glow: inherit; --halo: inherit; --scrim: inherit; }
 @keyframes house-turn { 50% { box-shadow: 0 0 0 calc(1 * var(--u)) rgba(var(--glow), 0.45), 0 0 calc(32 * var(--u)) calc(5 * var(--u)) rgba(var(--halo), 0.95), 0 0 calc(90 * var(--u)) calc(16 * var(--u)) rgba(var(--halo), 0.5); } }
 .player[data-look='house'] .opt { font: inherit; color: var(--line); }
 .player[data-look='house'] .opt:hover:not(:disabled), .player[data-look='house'] .opt:focus-visible { color: var(--ink); }

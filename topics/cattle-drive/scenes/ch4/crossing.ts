@@ -6,7 +6,8 @@
  *
  *  - Each animal has a place on the ribbon: how far behind the leaders (`d`) and how far to one
  *    side (`o`). The ribbon is fed along a line from the bank to a point in midstream.
- *  - There the leaders panic and turn downstream, and go on turning. The ribbon winds round
+ *  - There, on the words "they swim in a circle" and not before, the leaders turn downstream,
+ *    and go on turning. The ribbon winds round
  *    them, each turn lying outside the last, and the whole coil turns together: so the more of
  *    the line has wound on, the slower its middle turns. That is the mill: a jam at its centre.
  *  - A rider breaks it at its upstream shoulder, the one place an animal on the outside of the
@@ -51,7 +52,7 @@ const H_LAND = 0.1;
 const HX = Math.cos(H);
 const HZ = Math.sin(H);
 /** A swimmer's pace, and the pace of the cattle being pushed down the bank to the water. Film paces: the ring has to be seen to turn. */
-const SWIM = 150;
+const SWIM = 170;
 const PUSH = 60;
 /** How far along the line an animal is, `T` seconds after it took to the water (before that, it is still on the bank). */
 const SETTLE = 0.8;
@@ -61,19 +62,31 @@ const OUT = 820;
 const JX = OUT * HX;
 const JZ = OUT * HZ;
 /** The leaders' own circle, and how much wider each turn of the coil lies than the last (the line's width). */
-const R0 = 80;
-const PITCH = 164;
-const HALF = 80;
+const R0 = 60;
+const PITCH = 142;
+const HALF = 74;
 /** How far round the coil a place `u` along it is from its inner end, and how far out. */
 const roundTo = (u: number) => (Math.sqrt(R0 * R0 + (PITCH / Math.PI) * u) - R0) / (PITCH / TAU);
 const radiusAt = (u: number) => Math.sqrt(R0 * R0 + (PITCH / Math.PI) * u);
 
-/** 4.3's clock: the leaders are this far out as it opens, and the rider breaks the ring on "Riders have to break the circle". */
-const T_TURN = solve(gone, OUT, 0, 20);
-const T_OPEN = solve(gone, 430, 0, 20);
+/**
+ * 4.3's clock. The shot opens on the herd as 4.2 left it, standing at the head of the way down to
+ * the water. It is driven in, gathering pace, and swims straight across for as long as that is
+ * all the narrator has said. The leaders come to the place they turn exactly on "they swim in a
+ * circle" (0.65 of the way through that sentence, by the recording), and not a moment before;
+ * the rider breaks the ring on "Riders have to break the circle".
+ */
+export const TURN_AT = T43.at(1, 0.65);
 export const BREAK = T43.at(3, 0.05);
-/** All of the line has wound on by then: this much of it. */
-const WOUND = SWIM * (T_OPEN + BREAK - T_TURN);
+const T_TURN = solve(gone, OUT, 0, 20);
+const T_STAND = -1;
+/** How long the line takes to gather its pace: whatever time the words leave over. */
+const RAMP = 2 * Math.max(0, TURN_AT - (T_TURN - T_STAND));
+/** Seconds since the leaders took to the water, at `t` of the shot. */
+const swumBy = (t: number) => (t < 0 ? T_STAND : t < RAMP ? T_STAND + (t * t) / (2 * RAMP) : T_TURN + t - TURN_AT);
+/** How much of the line has wound on by then, and once the ring is broken (no more does). */
+const woundBy = (t: number) => Math.min(WOUND, SWIM * (t - TURN_AT));
+const WOUND = SWIM * (BREAK - TURN_AT);
 const ROUND = roundTo(WOUND);
 const RIM = radiusAt(WOUND);
 /** How fast the ring turns once nothing more winds on to it (radians a second: from, to, and how long the change takes), and how far it turns before the first animal is turned out. */
@@ -152,7 +165,11 @@ export function theCrossing(): Crossing {
   const rand = prng(404);
   const line: Swims[] = [];
   // the line: a few abreast in the water, where it is three times as long as it was on the bank
-  const fits = (d: number, o: number) => line.every((q) => !((Math.abs(q.o - o) < 31 && Math.abs(q.d - d) < 104) || (Math.abs(q.o - o) < 11 && Math.abs(q.d - d) < 236)));
+  // (those that wind on to the ring follow closer, nose to tail: it has only the length of two sentences to become one, and has to be seen as one)
+  const fits = (d: number, o: number) => {
+    const k = d < WOUND ? 0.72 : 1;
+    return line.every((q) => !((Math.abs(q.o - o) < 30 * k + 1 && Math.abs(q.d - d) < 104 * k) || (Math.abs(q.o - o) < 11 && Math.abs(q.d - d) < 236 * k)));
+  };
   const add = (d: number, o: number, lead: boolean) => {
     const round = roundTo(d);
     line.push({ b: steer(rand, 0, 0, lead ? { lead: false } : {}), d, o, round, r: radiusAt(d) + o, out: 0, pace: 0, rest: 0, lane: 0 });
@@ -180,7 +197,7 @@ export function theCrossing(): Crossing {
   // those the ring takes: caught in its middle, not the leaders
   const lost = line
     .slice(0, ring)
-    .filter((s) => s.d > 300)
+    .filter((s) => s.d > 300 && s.d < woundBy(T43.at(2, 0.3)) - 40)
     .sort((a, b) => a.r - b.r)
     .slice(0, 3);
   lost.forEach((s, i) => (s.under = T43.at(2, 0.3) + i * 0.95));
@@ -283,10 +300,9 @@ export interface Moment {
 function place(m: Moment) {
   const X = theCrossing();
   const t = m.t;
-  // (before the shot of the swim, the line stands at the head of the way down to the water)
-  const T = t < 0 ? -1.0 : T_OPEN + t;
+  const T = swumBy(t);
   const x = t - BREAK;
-  const wound = Math.min(WOUND, SWIM * (T - T_TURN));
+  const wound = woundBy(t);
   const rim = radiusAt(Math.max(0, wound));
   const round = wound > 0 ? roundTo(wound) + turned(x) : 0;
   const spin = wound <= 0 ? 0 : x > 0 ? spinAt(x) : SWIM / rim;
@@ -322,7 +338,7 @@ function place(m: Moment) {
       p.z = at * HZ + sd * HX;
       p.a = H + Math.atan((side(at + 5) - side(at - 5)) * 0.1);
       p.phase = s.b.phase0 + at / (STRIDE * s.b.scale);
-      p.still = t < 0 ? there : 0;
+      p.still = t < 0 ? there : 1 - smooth(t / Math.min(1.2, RAMP || 1));
       speed = at > 0 ? SWIM : PUSH;
     } else if (s.past !== undefined) {
       // past the broken ring, upstream of it: straight on for the far bank behind the rider, up it, and to a place to stand
@@ -349,7 +365,7 @@ function place(m: Moment) {
       if (s.under !== undefined) {
         if (t > s.under + 0.25) {
           const r = (rings[nr++] ??= { x: 0, z: 0, age: 0 });
-          const a0 = H + Math.PI / 2 - (roundTo(Math.min(WOUND, SWIM * (T_OPEN + s.under + 0.5 - T_TURN))) + turned(s.under + 0.5 - BREAK) - s.round);
+          const a0 = H + Math.PI / 2 - (roundTo(woundBy(s.under + 0.5)) + turned(s.under + 0.5 - BREAK) - s.round);
           r.x = cx + s.r * Math.cos(a0);
           r.z = cz + s.r * Math.sin(a0);
           r.age = t - s.under - 0.25;

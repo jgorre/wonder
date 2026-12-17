@@ -4,7 +4,8 @@
  *  4.1  The drive from high up, as Chapter 2 left it, on open land under passing cloud. The
  *       camera drifts ahead of the herd and finds what lies across its way.
  *  4.2  The herd comes up to the bank and stops. The water goes by, fast.
- *  4.3  The line swims; the leaders turn back on themselves; the ring; a rider breaks it.
+ *  4.3  The line swims straight across; on "they swim in a circle" its leaders turn back on
+ *       themselves; the ring; a rider breaks it.
  *  4.4  The far bank. A saddled horse comes out of the water with nobody on it.
  *
  * The camera is calm throughout: one slow move a shot. What happens is in the herd.
@@ -17,9 +18,9 @@ import { finish, paintHerd } from '../../herd/render';
 import { PACE } from '../ch1/s11';
 import { TRAIL_SUN } from '../ch1/s17';
 import { FRONT0, calm, dustOver, theDrive } from '../ch2/drive';
-import { BREAK, paintCrossing, ride, type Keys } from './crossing';
+import { BREAK, TURN_AT, paintCrossing, ride, type Keys } from './crossing';
 import { depth, paintRiver } from './river';
-import { T41, T42, T44 } from './when';
+import { T41, T42, T43, T44 } from './when';
 
 const log = (a: number, b: number, u: number) => Math.exp(lerp(Math.log(a), Math.log(b), u));
 
@@ -131,37 +132,45 @@ export function paint42(c: Ctx, f: Frame) {
 // ------------------------------------------------------------------ 4.3
 
 /**
- * The rider who breaks the ring swims on the line's upstream side, is carried past when the
- * leaders turn, and comes back to the ring's shoulder. There he turns for the far bank, and the
- * line that was coming to the ring follows him across instead. The one who went ahead waits in
- * the shallows under the far bank. The third stays where the herd goes down into the water.
+ * The rider who breaks the ring goes down to the water beside the leaders and swims with them, on
+ * the line's upstream side. When they turn he is carried past, and comes back to the ring's
+ * shoulder. There he turns for the far bank, and the line that was coming to the ring follows him
+ * across instead. Another goes ahead of the leaders and waits in the shallows under the far bank.
+ * The third brings the rest of the herd down to the water. (They are already on their way as the
+ * shot opens, from where 4.2 left them.)
  */
 const IN_WATER: Keys[] = [
   [
-    [0, 470, 92],
-    [2.5, 810, 74],
-    [5.0, 1030, 36],
-    [BREAK - 3.4, 1040, 44],
-    [BREAK - 1.2, 940, 40],
+    [-0.6, -66, 300],
+    [3.2, 60, 190],
+    [TURN_AT, 800, 66],
+    [TURN_AT + 2.4, 1030, 36],
+    [BREAK - 3.1, 1040, 44],
+    [BREAK - 1.0, 940, 40],
     [BREAK + 5.4, 1700, -60],
     [BREAK + 9.6, 1830, 330],
   ],
   [
-    [0, 800, -130],
-    [3.6, 1260, -330],
-    [7.6, 1596, -480],
+    [-0.6, -62, -330],
+    [9.0, 1180, -420],
+    [13.0, 1596, -480],
   ],
   [
-    [0, -100, 330],
-    [1, -100, 330],
+    [-0.6, -760, 430],
+    [7.0, -120, 345],
   ],
 ];
 
+/** How far the shot's own clock has run ahead of its words (they can be held back for a clip that is slow to arrive). */
+let ahead = 0;
+
 export function paint43(c: Ctx, f: Frame) {
-  const t = f.life;
-  // one move, with the leaders, out to the middle of the river; and when the ring is broken, on towards the far bank
-  const u = seg(f.t, 0.2, 8.2, calm);
-  const v = seg(t, BREAK + 0.8, BREAK + 9, calm);
+  // what happens keeps to the words while they last, and runs on after them
+  if (f.t < f.duration) ahead = f.life - f.t;
+  const t = f.life - ahead;
+  // one move, with the leaders, from the bank out to the middle of the river; and when the ring is broken, on towards the far bank
+  const u = seg(f.t, 0.2, TURN_AT + 2.2, calm);
+  const v = seg(f.t, BREAK + 0.8, T43.seconds - 0.1, calm);
   const L = paintCrossing(
     c,
     f,
@@ -173,7 +182,7 @@ export function paint43(c: Ctx, f: Frame) {
         return ride(p, IN_WATER[i], t, 0);
       },
     },
-    { x: lerp(lerp(560, 1010, u), 1240, v), z: lerp(lerp(-70, -290, u), -250, v), S: lerp(log(0.6, 0.68, u), 0.62, v) },
+    { x: lerp(lerp(330, 960, u), 1240, v), z: lerp(lerp(-90, -310, u), -250, v), S: lerp(log(0.57, 0.68, u), 0.62, v) },
     200 + t,
   );
   finish(c, f, L);

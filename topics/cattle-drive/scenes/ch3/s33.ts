@@ -1,142 +1,72 @@
 /**
- * 3.3: slowly, on purpose. Low over the herd, where every animal throws its whole side view
- * along the ground: they ease to a dawdle, spread a little, and one after another the heads go
- * down into the grass. In the shadows they can be seen to graze as they walk. And the days go
- * by over them: each afternoon the shadows grow long, the light goes, and it is morning again.
- * It goes on for as long as the viewer cares to watch.
+ * 3.3: slowly, on purpose. Over the herd as it walks on along the trail: one long line, going one
+ * way at one steady pace, from one side of the picture to the other. Now here, now there, a head
+ * goes down into the grass for a few steps and comes up again; in the long shadows each can be
+ * seen to graze as it walks. Nothing else happens, and that is the point.
+ *
+ * (Jordan's final watch, 2026-12-17: the herd used to slow, spread out and turn this way and that
+ * while the days went by over it, and nobody could tell what was going on. So there is no day
+ * here now: the light is the film's own and holds still, and the line is a line.)
  */
 import type { Frame } from '../../../../src/engine/canvas';
-import { clamp, ease, lerp, mixHex, seg, type Ctx } from '../../../../src/engine/draw';
-import { glow } from '../../../../src/engine/house';
+import { ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
 import type { Beast } from '../../herd/herd';
-import { CATTLE } from '../../look';
 import { PACE } from '../ch1/s11';
-import { TRAIL_SUN } from '../ch1/s17';
 import { calm, finish, theDrive } from '../ch2/drive';
-import { carried, paintLead, spotOf, standing, stepped, type Mount } from './lead';
+import { carried, paintLead, standing, stepped, type Mount } from './lead';
 import { GOLD } from './s31';
 import { T33 } from './when';
 
-/** How slowly it goes once it has settled to grazing: a share of the pace it travels at. */
-const DAWDLE = 0.42;
 /**
- * Days have gone by since 3.2: the herd is this much further along the course its leaders were
+ * Time has gone by since 3.2: the herd is this much further along the course its leaders were
  * turned onto, with both bends behind it, out of the picture.
  */
 const ON = 4200;
-/** The herd eases down to that, from the shot's start: how long it takes. */
-const EASING = 4.2;
-/** How much less ground it has covered than a herd at the walk, `life` seconds in. */
-const lost = (life: number) => {
-  const x = Math.min(EASING, Math.max(0, life));
-  // (the pace falls evenly to its new one, then stays there)
-  return -PACE * (1 - DAWDLE) * ((x * x) / (2 * EASING) + Math.max(0, life - EASING));
+/** How near each animal keeps to its own place in the line: much nearer than on an open stretch, so that they all face the way they are going. */
+const IN_LINE = 0.35;
+/** The line is drawn in a little closer than the herd travels at its loosest. */
+const WIDE = 0.64;
+/** And it is thinner here: this many of the cattle are left out, so that each one's shadow, and the head in it, falls on open ground. */
+const THIN = 0.34;
+let left: Beast[] | null = null;
+const leftOut = () => {
+  const d = theDrive();
+  return (left ??= d.herds[0].beasts.filter((b) => b.kind === 'steer' && !d.leaders.includes(b) && b.r < THIN));
 };
-const paceAt = (life: number) => PACE * lerp(1, DAWDLE, clamp(life / EASING));
 
-/**
- * A day, as the light tells it. It goes by slowly: the shot's own length is one long afternoon,
- * and whoever stays sees the night through and the morning come. (Jordan, 2026-12-15: the first
- * cut turned a day over in under five seconds, and it read as an effect. Time is slow.)
- *
- * The seconds of one day, from the middle of the afternoon:
- */
-const DAY = {
-  /** The shot opens this far into it. */
-  opens: 1.5,
-  /** The sun goes down: the shadows grow long and swing round with it. */
-  lengthen: [3, 16],
-  /** The land warms, reddens and goes to plum. */
-  dusk: [9, 20.5],
-  /** With the sun gone the shadows go out. */
-  shadowsOut: [14, 18.5],
-  /** First light: the plum lifts as slowly as it came. */
-  dawn: [24.5, 34],
-  /** The sun is up, on the other side of the sky: long shadows again, and they shorten all morning. */
-  shadowsIn: [27, 31],
-  shorten: [28.5, 41],
-  length: 44,
-} as const;
-/** How far the evening's shadows swing round, and where the morning's begin: radians from the film's own sun. */
-const EVENING = 0.34;
-const MORNING = -0.46;
-/** A shadow's length for each unit of height: by day (the film's own), and with the sun on the horizon. */
-const SHORT = 2.4;
-const LONG = 6.6;
+/** The camera: how far behind the leaders it looks as the shot opens. It goes along with the herd, but more slowly, so the line is seen to walk on past it. */
+const BACK = 3000;
+const SLIPS = 0.5 * PACE;
+const FURTHEST = 7000;
+const back = (life: number) => BACK + FURTHEST * (1 - Math.exp((-SLIPS * life) / FURTHEST));
 
-/** The light at a moment of the shot. */
-function lightAt(life: number) {
-  const x = (life + DAY.opens) % DAY.length;
-  const span = (r: readonly [number, number], e = ease.sine) => seg(x, r[0], r[1], e);
-  const morning = x >= DAY.dawn[0];
-  // how low the sun is, 0..1: it sinks all afternoon, and climbs all morning
-  const low = morning ? 1 - span(DAY.shorten) : span(DAY.lengthen, (u) => ease.sine(u) ** 1.25);
-  const dark = morning ? 1 - span(DAY.dawn) : span(DAY.dusk);
-  const shadows = morning ? span(DAY.shadowsIn) : 1 - span(DAY.shadowsOut);
-  return {
-    dark,
-    shadows,
-    cast: { bearing: TRAIL_SUN.bearing + (morning ? MORNING : EVENING) * low, stretch: lerp(SHORT, LONG, low) },
-  };
+/** A head goes down for part of every turn of its own slow clock: how long that is, and how much of it is spent in the grass. */
+const turnOf = (b: Beast) => 8 + 6 * ((b.r * 7.3) % 1);
+const DOWN = 0.5;
+const DIP = 1.1;
+function headDown(b: Beast, life: number): number {
+  const turn = turnOf(b);
+  const x = (((life + b.r * 97) % turn) + turn) % turn;
+  return Math.min(seg(x, 0, DIP, ease.io), 1 - seg(x, DOWN * turn, DOWN * turn + DIP, ease.io));
 }
-/** The film's own shadows: how dark they lie on lit ground (as the herd's renderer has it). */
-const SHADE = 0.62;
-
-/** How far the herd spreads to graze, and how long it takes over it. */
-const SPREAD = { from: 1.12, to: 1.6, takes: 13 };
-
-/** When each head goes down: one after another, through the first seconds. */
-const headDown = (b: Beast, life: number) => seg(life, 0.5 + b.r * 3.4, 1.5 + b.r * 3.4, ease.io);
 
 export function paint33(c: Ctx, f: Frame, m: Mount) {
   const { t, life } = f;
   const here = standing(f, m);
-  const light = lightAt(life);
-  const su = clamp(life / SPREAD.takes);
-  const wide = lerp(SPREAD.from, SPREAD.to, calm(su));
+  for (const b of leftOut()) b.show = 0;
   const L = paintLead(c, f, {
     at: here,
-    going: {
-      time: here.time,
-      trip: carried(3) + ON + lost(life),
-      stroll: stepped(3) + lost(life),
-      pace: paceAt(life),
-      wide,
-      spreading: su < 1 ? ((SPREAD.to - SPREAD.from) * (Math.PI / 2) * Math.sin(Math.PI * su)) / SPREAD.takes : 0,
-    },
-    // over the herd, behind its leaders, with room below it for the shadows: closer, very slowly, the whole time
-    cam: { s: here.front + carried(3) + ON + lost(life) - 2900, side: -200, S: lerp(0.36, 0.4, seg(t, 0, T33.seconds, calm)), py: 330 },
+    going: { time: here.time, trip: carried(3) + ON, stroll: stepped(3), pace: PACE, wide: WIDE, loose: IN_LINE },
+    // over the line, with room below it for the shadows; closer, very slowly, all through the words
+    cam: { s: here.front + carried(3) + ON - back(life), side: -150, S: lerp(0.385, 0.41, seg(t, 0, T33.seconds, calm)), py: 330 },
     cast: () => [1, 1],
     gold: () => GOLD,
     graze: (b) => headDown(b, life),
-    shadows: light.cast,
-    shade: SHADE * light.shadows,
     dust: 0.3,
     // good grass, and the herd's way worn through it
-    grass: { a: 1, from: 7600, to: 300, half: 300 * wide },
+    grass: { a: 1, from: 13000, to: 300, half: 300 * WIDE },
   });
-  // evening: the land goes red, then plum; and it never goes black (there is a moon, and the eye gets used to the dark)
-  const { dark } = light;
-  if (dark > 0.003) {
-    c.save();
-    c.globalCompositeOperation = 'multiply';
-    c.globalAlpha = Math.min(1, dark * 1.15);
-    c.fillStyle = mixHex('#c8686a', '#6a4a86', dark ** 1.6);
-    c.fillRect(0, 0, 1600, 900);
-    c.globalCompositeOperation = 'source-over';
-    c.globalAlpha = 0.42 * dark ** 2;
-    c.fillStyle = CATTLE.dark;
-    c.fillRect(0, 0, 1600, 900);
-    c.restore();
-    // and as it goes, the riders' lights come out
-    const d = theDrive();
-    for (const h of d.hands) {
-      if (h.role !== 'swing' && h.role !== 'flank') continue;
-      const [x, y] = spotOf(L, h);
-      if (x < -60 || x > 1660) continue;
-      glow(c, x, y, 54, CATTLE.gold, 0.5 * dark);
-      glow(c, x, y, 9, CATTLE.hot, 0.95 * dark);
-    }
-  }
+  // (Chapter 2's herd has them all)
+  for (const b of leftOut()) b.show = 1;
   finish(c, f, L);
 }

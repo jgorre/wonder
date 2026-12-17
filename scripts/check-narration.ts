@@ -15,8 +15,8 @@
  *     runs past its time, the shot's timeline waits for it;
  *   - each sentence's words are on screen while it is spoken (C turns them off);
  *   - each shot waits at its end;
- *   - the "your turn" cue (the forward button alight, saying "Continue") shows only while the
- *     shot is waiting, and the button is dimmed for as long as the shot plays or the narrator speaks;
+ *   - the "your turn" cue (the large arrow at the right-hand side) shows, breathes and can be
+ *     clicked only while the shot is waiting: never while it plays or the narrator speaks;
  *   - the cue lights as soon as the shot is really waiting: once the narrator has finished, only
  *     what is left of the picture's own motion may come before it (never a silent reader's time);
  *   - a guess, once locked in, plays its reveal and the film moves on by itself, without the cue
@@ -53,19 +53,18 @@ const check = (ok: boolean, what: string) => {
   return ok;
 };
 
-/** One look at the page: the player's state, and how the forward button really looks. */
+/** One look at the page: the player's state, and how the "your turn" arrow really looks. */
 const look = (page: Page) =>
   page.evaluate(() => {
     const s = window.__explainer.state()!;
-    const btn = document.querySelector('.nav-next')!;
-    const label = document.querySelector('.turn-label')!;
+    const arrow = getComputedStyle(document.querySelector('.onward')!);
     return {
       ...s,
       at: performance.now(),
       spoken: window.__explainer.spoken().length,
-      button: Number(getComputedStyle(btn).opacity),
-      label: Number(getComputedStyle(label).opacity),
-      pulse: getComputedStyle(btn).animationName,
+      arrow: Number(arrow.opacity),
+      clickable: arrow.visibility === 'visible',
+      pulse: getComputedStyle(document.querySelector('.onward-glow')!).animationName,
     };
   });
 type Look = Awaited<ReturnType<typeof look>>;
@@ -108,15 +107,12 @@ function checkCue(id: string, looks: Look[], reduced = false) {
     // (the turn is worked out once a frame, so a look taken on the very frame it changes may be one behind)
     wrongTurn = now.turn === want ? 0 : wrongTurn + 1;
     if (wrongTurn === 3) check(false, `${id}: the turn says "${now.turn}" at ${now.time.toFixed(2)} s when it should say "${want}"`);
-    if (now.at - since < 800) return;
+    if (now.at - since < (now.turn === 'ready' ? 1900 : 600)) return;
     if (now.turn === 'ready') {
-      check(now.label > 0.95, `${id}: waiting, but "Continue" is not showing (opacity ${now.label})`);
-      check(now.button > 0.95, `${id}: waiting, but the forward button is dimmed (opacity ${now.button})`);
-      if (!reduced) check(now.pulse !== 'none', `${id}: waiting, but the forward button is not breathing`);
+      check(now.arrow > 0.95 && now.clickable, `${id}: waiting, but the arrow is not showing (opacity ${now.arrow})`);
+      check((now.pulse === 'none') === reduced, `${id}: waiting, and the arrow is ${reduced ? 'moving, with reduced motion asked for' : 'not breathing'}`);
     } else {
-      check(now.label < 0.05, `${id}: "Continue" is showing while the shot is ${now.turn || 'not waiting'} (${now.time.toFixed(2)} s, opacity ${now.label})`);
-      check(now.pulse === 'none', `${id}: the forward button is breathing while the shot is ${now.turn || 'not waiting'}`);
-      if (now.turn === 'playing') check(now.button < 0.5, `${id}: playing, but the forward button is not dimmed (opacity ${now.button})`);
+      check(now.arrow < 0.05 && !now.clickable, `${id}: the arrow is showing while the shot is ${now.turn || 'not waiting'} (${now.time.toFixed(2)} s, opacity ${now.arrow})`);
     }
   });
 }
@@ -263,7 +259,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
         const after = await watch(page, (now) => now.id !== id, 12);
         const stay = after.filter((l) => l.id === id);
         check(after[after.length - 1].id !== id, `${id}: after the guess was locked in, the film did not move on by itself`);
-        check(stay.every((l) => l.turn !== 'ready' && l.label < 0.05), `${id}: "Continue" lit after the guess was locked in: the film should carry on by itself`);
+        check(stay.every((l) => l.turn !== 'ready' && l.arrow < 0.05), `${id}: the arrow came up after the guess was locked in: the film should carry on by itself`);
         check(stay.some((l) => l.settled), `${id}: the answer was never revealed`);
         const took = (Date.now() - locked) / 1000;
         check(took > 1.5 && took < 6, `${id}: moved on ${took.toFixed(1)} s after the guess was locked in (the answer needs a moment, but no more)`);
@@ -303,9 +299,9 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
     check(s.showing.length === s.sentences, `${id}: after → in mid-shot the shot's words should all be showing (${s.showing.length} of ${s.sentences})`);
     const cut = await page.evaluate(() => window.__explainer.spoken().at(-1));
     check(cut?.cut !== undefined, `${id}: the narrator should have been stopped mid-sentence`);
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1900);
     s = await look(page);
-    check(s.turn === 'ready' && s.label > 0.95, `${id}: a finished shot should say it is the viewer's turn`);
+    check(s.turn === 'ready' && s.arrow > 0.95, `${id}: a finished shot should say it is the viewer's turn`);
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(200);
     s = await look(page);
