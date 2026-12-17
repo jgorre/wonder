@@ -28,13 +28,13 @@ Pictures land in `shots/<slug>/` (not committed). Open `shots/<slug>/index.html`
 ## Check it
 
 ```
-npm run check        # fast (about three minutes, most of it check:beats): run before every commit
-npm run check:full   # slow (about an hour: every narrated shot of both topics played in real time): run at milestones
+npm run check        # fast: run when asked (there are no commit hooks)
+npm run check:full   # slow (about an hour: beats, plus every narrated shot of both topics played in real time): run at milestones
 ```
 
-`npm run check` type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, spoken forms, labels, quoted on-screen text, source links), checks the narrator's files against the script (`check:voice`), proves that the air's out-of-focus orbs only ever fade (`check:air`), and proves that in beats no sentence is on screen while a picture makes its move (`check:beats`, about 3 minutes).
+`npm run check` type-checks, makes sure no recording or oversized file is tracked by git, compares every word in `topics/*/content.ts` with the approved `03-script.md` (words, spoken forms, labels, quoted on-screen text, source links), checks the narrator's files against the script (`check:voice`), and proves that the air's out-of-focus orbs only ever fade (`check:air`).
 
-`npm run check:full` does all of that, plays every narrated topic in a headless browser and checks the voice and the "your turn" cue in use (`check:narration`, below), and clicks through each topic to prove navigation never sticks: three times, normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way. Run it at milestones only: before a chapter or story gate, before shipping, or when asked.
+`npm run check:full` does all of that, proves that in beats no sentence is on screen while a picture makes its move (`check:beats`, about 3 minutes), plays every narrated topic in a headless browser and checks the voice and the "your turn" cue in use (`check:narration`, below), and clicks through each topic to prove navigation never sticks: three times, normally, with reduced motion switched on, and on a phone-sized portrait screen. The engine's canvas self-test (below) is walked the same way. Run it at milestones only: before a chapter or story gate, before shipping, or when asked.
 
 ```
 npm run check:flash                # measures every shot's frames against the flash limit (takes about 8 minutes)
