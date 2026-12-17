@@ -10,7 +10,9 @@ npx playwright install chromium   # once, for the screenshot loop and the checks
 npm run dev                       # then open the address it prints
 ```
 
-A narrated topic opens on a start screen: **Start** (with sound) or **Read instead** (no sound).
+The address opens the homepage, the Question Wall (`src/home`): click a card and it grows into its film, with sound. A topic brings its card in `topics/<slug>/tile.ts`; the made-up cards are all in `src/home/placeholders.ts`. Topics without a card (`ai-chip`) are reached by their address, for example `#/ai-chip`.
+
+A narrated topic opened by its address starts on a start screen: **Start** (with sound) or **Read instead** (no sound).
 
 Keys: **→** or **space** or a click moves on: while a shot is still playing, the first press finishes it (and stops the narrator) and the next goes to the next shot. **←** goes back. **S** turns the sound on or off, **C** hides or shows the words while they are narrated (they start shown). **↑ ↓ Enter** work a touch moment. **r** replays the shot, **d** shows the script's Screen line and the clock, **Esc** goes back to the homepage, and so does **→** once the last shot has finished. Any shot has its own address, for example `#/ai-chip/4.5`.
 

@@ -156,6 +156,8 @@ export class Home {
   async close(slug: string, gone: () => void) {
     let f = this.flight;
     this.awake = true;
+    // the film's words and controls go first
+    this.door.classList.add('quiet', 'leaving');
     if (!f) {
       // (opened by its own address: the wall has not been seen yet)
       f = this.flight = this.fly(null, 1, false);
@@ -169,7 +171,6 @@ export class Home {
     f.gone = gone;
     this.wake(true);
     f.to = 0;
-    this.door.classList.add('quiet', 'leaving');
     this.lay(f);
     // the keyboard is left on the card the viewer came from
     f.q?.place.focus({ preventScroll: true });
