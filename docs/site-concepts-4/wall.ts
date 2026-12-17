@@ -13,7 +13,7 @@ import { clipTo, frame } from '../site-concepts-3/kit/wall';
 type Name = Before | 'stars';
 interface Look { lines: string; face: string; lit: string; ring: string; s: number; hy: number }
 /** `s` and `hy` (the scene's scale, and its horizon from the card's top) are for a small card 208 high. */
-const LOOK: Record<Name, Look> = {
+export const LOOK: Record<Name, Look> = {
   cattle: { lines: '', face: '#0c0610', lit: '#ffae70', ring: '#ff7430', s: 0.62, hy: 0 },
   chip: { lines: 'How are\nAI chips\nmade?', face: '#080516', lit: '#b09dff', ring: '#6a44ff', s: 0.36, hy: 158 },
   sea: { lines: 'What lives\nin the\ndeep sea?', face: '#030a14', lit: '#7fd6ff', ring: '#1590ff', s: 0.4, hy: 160 },

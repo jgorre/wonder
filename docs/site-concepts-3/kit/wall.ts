@@ -89,7 +89,7 @@ function blur(f: Float32Array, sigma: number) {
 }
 
 /** The wall's surface: long, shallow strokes of plaster, as a height. Only grazing light shows it. */
-function relief(): Float32Array {
+export function relief(): Float32Array {
   const f = new Float32Array(W * H);
   const r = prng(77);
   const layer = (cx: number, cy: number, a: number) => {

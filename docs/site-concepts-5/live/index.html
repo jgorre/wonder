@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iWonder: the moving wall (test)</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0910; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+      #wall { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+      #stage { position: absolute; width: 1600px; height: 900px; transform-origin: 0 0; }
+      /* the place holds still and takes the pointer; the card inside it is what lifts */
+      .place { position: absolute; cursor: pointer; }
+      .place.up { z-index: 1; }
+      .card { position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity; opacity: 0; }
+      .card canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="wall"></canvas>
+    <div id="stage"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
