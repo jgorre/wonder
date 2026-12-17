@@ -52,6 +52,7 @@ uniform vec3 view;     // the world point in the middle of the box, and the zoom
 uniform float cell;    // the size of a crystal, in world units
 uniform float moho;    // the depth at which the crust gives way to the green rock
 uniform float top;     // above this depth nothing is drawn
+uniform float edge;    // how soft that edge is
 uniform vec2 sea;      // the sea of fire a viewer imagines: its level, and how far it is believed
 uniform float warm, tight, wet;
 uniform vec4 pipe;     // the magma's path down: x, from, to, how bright
@@ -108,7 +109,7 @@ void main(){
     vec3 lit = col + vec3(1.0,0.4,0.1)*exp(min(d,0.0)/120.0)*0.42;
     col = mix(col, mix(lit, lava, under), sea.y);
   }
-  float a = smoothstep(top-90.0, top+90.0, w.y);
+  float a = smoothstep(top-edge, top+edge, w.y);
   frag = vec4(col*a, a);
 }`;
 
@@ -119,6 +120,8 @@ export interface Rock {
   cell?: number;
   moho?: number;
   top?: number;
+  /** How soft the top edge is, in world units (90 when it is a fade into another picture). */
+  edge?: number;
   sea?: [number, number];
   warm?: number;
   tight?: number;
@@ -127,11 +130,12 @@ export interface Rock {
   lean?: number;
   t?: number;
   res?: number;
+  alpha?: number;
 }
 
 export function rock(c: Ctx, o: Rock): boolean {
   return shade(c, 'rock', SRC, [0, 0, 1600, 900], {
-    view: [o.at[0], o.at[1], o.zoom ?? 1], cell: o.cell ?? 26, moho: o.moho ?? -1e6, top: o.top ?? -1e6,
+    view: [o.at[0], o.at[1], o.zoom ?? 1], cell: o.cell ?? 26, moho: o.moho ?? -1e6, top: o.top ?? -1e6, edge: o.edge ?? 90,
     sea: o.sea ?? [0, 0], warm: o.warm ?? 0, tight: o.tight ?? 0.6, wet: o.wet ?? 0, pipe: o.pipe ?? [0, 0, 1, 0], lean: o.lean ?? 0, t: o.t ?? 0,
-  }, { res: o.res ?? 1 });
+  }, { res: o.res ?? 1, alpha: o.alpha ?? 1 });
 }

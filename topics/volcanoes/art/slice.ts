@@ -176,19 +176,19 @@ function standing(): HTMLCanvasElement {
 /** Stage point of a world point in a slice's view. */
 export const onSlice = (o: { at: [number, number]; k: number }, x: number, y: number): [number, number] => [800 + (x - o.at[0]) * o.k, 450 + (y - o.at[1]) * o.k];
 
-/** The whole slice: the far hills and the mountain standing behind, then the cut ground. */
-export function slice(c: Ctx, o: Slice): boolean {
-  const [sx, sy] = onSlice(o, COAST.mountain, -0.8);
-  const z = o.k / COAST.k;
-  // far hills along the land, pale with distance
+/**
+ * What stands behind a slice of the ground: far hills, pale with distance, and the mountain.
+ * `sx, sy` is the stage point of the mountain's foot, `z` the scale (1: the mountain is about
+ * 120 units tall), and the hills run from `from` to the right-hand edge.
+ */
+export function skyline(c: Ctx, sx: number, sy: number, z: number, from: number) {
   c.save();
   for (const [h, col, seed] of [[26, '#3d5c8c', 1.3], [15, '#2c466f', 4.1]] as const) {
     c.beginPath();
-    const [x0] = onSlice(o, -6, 0);
-    c.moveTo(x0, sy + 4);
-    for (let x = x0; x <= 1640; x += 16) {
+    c.moveTo(from, sy + 4);
+    for (let x = from; x <= 1640; x += 16) {
       const u = (x - sx) / z;
-      const rise = Math.min(1, Math.max(0, (x - x0) / (120 * z)));
+      const rise = Math.min(1, Math.max(0, (x - from) / (120 * z)));
       c.lineTo(x, sy - z * rise * h * (0.55 + 0.45 * Math.sin(u * 0.011 + seed) * Math.sin(u * 0.027 + seed * 2) + 0.3 * Math.sin(u * 0.06 + seed * 3)));
     }
     c.lineTo(1640, sy + 4);
@@ -199,6 +199,12 @@ export function slice(c: Ctx, o: Slice): boolean {
   const s = (COAST.tall * COAST.k * z) / 500;
   c.drawImage(standing(), sx - 800 * s, sy - 612 * s, 1600 * s, 900 * s);
   c.restore();
+}
+
+/** The whole slice: the far hills and the mountain standing behind, then the cut ground. */
+export function slice(c: Ctx, o: Slice): boolean {
+  const [sx, sy] = onSlice(o, COAST.mountain, -0.8);
+  skyline(c, sx, sy, o.k / COAST.k, onSlice(o, -6, 0)[0]);
   return shade(c, 'slice', SRC, [0, 0, 1600, 900], {
     view: [o.at[0], o.at[1], o.k], slide: o.slide, water: [o.water ?? 0, 1], melt: o.melt ?? 0, rise: o.rise ?? 0, pool: o.pool ?? 0, feed: o.feed ?? 0,
     mtn: [COAST.mountain, COAST.store, COAST.tall], t: o.t ?? 0,
