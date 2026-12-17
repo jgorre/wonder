@@ -36,19 +36,34 @@ export interface Light {
 const FRAG = `
 uniform sampler2D map;
 uniform vec3 eye, look, sun, key, fill, haze, snowC, rockC, forestC, heatAt;
-uniform vec4 body; uniform vec3 pipe; uniform float full, flow;
-uniform float fov, thick, gain, bulge, slide, spread, cut, dirt, glow, span, snowline;
+uniform vec3 slides; uniform vec4 body; uniform vec3 pipe; uniform float full, flow;
+uniform float fov, thick, gain, bulge, cut, dirt, glow, span, snowline;
 vec4 tex(vec2 p){ return texture(map, p/span + 0.5); }
 // ground height, and in y how much of it is the sliding part
 vec2 ground(vec2 p){
   vec4 a = tex(p);
   float d = a.g;
-  if(slide > 0.0){
-    vec2 q = vec2((p.x - slide)/(1.0) , p.y/(1.0 + spread*0.5));
-    d = tex(q).g * (1.0 - 0.62*spread);
-    d *= 1.0 + 0.35*spread*(noise(p*5.0)-0.5);
+  float moved = max(slides.x, max(slides.y, slides.z));
+  if(moved > 0.0){
+    // three great blocks, the lowest first; each stretches and thins as it runs out
+    d = 0.0;
+    for(int k=0;k<3;k++){
+      float s = k==0 ? slides.x : k==1 ? slides.y : slides.z;
+      float lo = k==0 ? 0.78 : k==1 ? 0.18 : -9.0;
+      float hi = k==0 ? 9.0 : k==1 ? 0.78 : 0.18;
+      float sp = clamp(s/4.0, 0.0, 1.0);
+      float st = 1.0 + 1.5*sp;
+      float x0 = k==2 ? -0.62 : lo;
+      vec2 q = vec2(x0 + (p.x - x0 - s)/st, p.y/(1.0+0.5*sp));
+      float w = smoothstep(lo-0.16, lo+0.16, q.x)*(1.0-smoothstep(hi-0.16, hi+0.16, q.x));
+      float rough = 1.0 + 0.7*sp*(noise(q*3.2 + float(k)*3.0)-0.5);
+      float th = tex(q).g * w / (st*(1.0+0.5*sp));
+      // (a block that has run out is a low, lumpy sheet, not a peak)
+      float cap = mix(1.5, 0.15, smoothstep(0.0, 2.0, s));
+      d += min(th, cap + (th-cap)*0.12) * rough;
+    }
   }
-  return vec2(a.r + d + bulge*a.b*0.36*(1.0-clamp(slide*2.0,0.0,1.0)), d);
+  return vec2(a.r + d + bulge*a.b*0.5*(1.0-clamp(moved*2.0,0.0,1.0)), d);
 }
 float H(vec2 p){ return ground(p).x; }
 vec3 normal(vec2 p, float e){
@@ -163,11 +178,12 @@ void main(){
   vec3 sn = mix(snowC, rockC*1.15, dirt*smoothstep(0.35,0.75,fbm(p.xz*3.2+8.0)));
   alb = mix(alb, sn, snow);
   // fresh broken rock: the crater's walls and the slide
+  float slide = max(slides.x, max(slides.y, slides.z));
   float raw = slide > 0.0 ? clamp(tex(p.xz).g*5.0,0.0,1.0)*(1.0-clamp(gd.y*6.0,0.0,1.0)) : 0.0;
   alb = mix(alb, rockC*vec3(1.05,0.95,0.88)*(0.5+0.8*fine), raw);
   float rub = slide > 0.0 ? clamp(gd.y*5.0,0.0,1.0)*smoothstep(0.1,1.2,slide) : 0.0;
   alb = mix(alb, rockC*(0.35+1.1*fbm(p.xz*9.0)), rub*0.85);
-  float ao = mix(0.5, 1.12, shelter);
+  float ao = mix(0.5, 1.12, shelter) * (1.0 + 0.5*raw);
   col = alb*(key*k*sh + fill*(0.45+0.55*n.y)*ao);
   if(heatAt.z > 0.0){ float dd = length(p-vec3(heatAt.x, heatAt.y, 0.0)); col += (0.15+alb)*vec3(1.0,0.36,0.10)*glow*exp(-dd/heatAt.z); }
   // the air between
@@ -196,9 +212,8 @@ export interface Scene3 {
   light: Light;
   box?: [number, number, number, number];
   bulge?: number;
-  /** How far the north side has slid, in km; and how far it has spread out as it goes, 0..1. */
-  slide?: number;
-  spread?: number;
+  /** How far the north side has slid, in km: all of it, or each of its three blocks (the lowest first). */
+  slide?: number | [number, number, number];
   /** Take away everything east of this z. */
   cut?: number;
   dirt?: number;
@@ -220,7 +235,7 @@ export function mountain(c: Ctx, o: Scene3): boolean {
     eye: o.cam.eye, look: o.cam.look, fov: o.cam.fov,
     sun: o.light.sun.map((v) => v / s), key: rgb(o.light.key).map((v) => v * 1.55), fill: rgb(o.light.fill).map((v) => v * 0.75), haze: rgb(o.light.haze), thick: o.light.thick,
     snowC: rgb(o.light.snow), rockC: rgb(o.light.rock), forestC: rgb(o.light.forest), gain: o.light.gain ?? 1,
-    bulge: o.bulge ?? 0, slide: o.slide ?? 0, spread: o.spread ?? 0, cut: o.cut ?? 99, dirt: o.dirt ?? 0, snowline: o.snowline ?? 0.95,
+    bulge: o.bulge ?? 0, slides: typeof o.slide === 'number' ? [o.slide, o.slide, o.slide] : (o.slide ?? [0, 0, 0]), cut: o.cut ?? 99, dirt: o.dirt ?? 0, snowline: o.snowline ?? 0.95,
     heatAt: [o.heat?.x ?? 0, o.heat?.y ?? 0, o.heat?.reach ?? 0], glow: o.heat?.a ?? o.magma?.glow ?? 1, span: SPAN,
     body: [...MAGMA.body, 0], pipe: MAGMA.pipe, full: o.magma?.full ?? 0, flow: o.magma?.flow ?? 0,
   }, { res: o.res ?? 1, alpha: o.alpha, maps: { map: GROUND } });

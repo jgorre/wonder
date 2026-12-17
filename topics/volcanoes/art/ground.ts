@@ -153,7 +153,7 @@ export function ground(): Float32Array {
       out[o * 4] = was - thick;
       out[o * 4 + 1] = thick;
       // the swelling: high on the north side
-      const bx = (x - 0.95) / 0.75, bz = z / 0.85;
+      const bx = (x - 1.02) / 0.7, bz = z / 0.85;
       out[o * 4 + 2] = Math.exp(-(bx * bx + bz * bz) * 1.1);
     }
   // shelter: how far a point lies below the ground around it
