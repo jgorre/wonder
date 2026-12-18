@@ -62,7 +62,7 @@ Learned while building the first animatic. These apply to every topic.
 **The homepage** must inspire awe from the first second and foreshadow the experiences to come. Concept agreed 2026-12-12: **the Question Wall.**
 - **Tiles are windows, not thumbnails.** Each topic is a tile showing a small living scene from that topic, looping very gently at all times and coming fully alive on hover.
 - **The question is the hero.** Topics appear as questions in beautiful type ("What does a cowboy actually do all day?"), never as categories.
-- **The click is the magic moment.** Clicking a tile expands it to fill the screen, and its scene becomes the topic's first shot: no page load, no cut.
+- **The click is the magic moment.** Clicking a tile expands it to fill the screen and flows into the topic's first shot: no page load, no cut. **Softened 2026-12-18:** the card shows the topic's signature image. When that is also the first shot (the cattle drive), the move is one continuous shot; when it isn't (the chip opens on a chat bubble), the hand-off from card to first shot is designed, never a plain fade. The opening hook is never bent to fit the card. The chip's card is the glowing chip.
 - **A calm first second.** Tiles fade in one after another and their scenes wake as they appear. A one-line header with the name; almost nothing else. At the bottom, a short note on what this is (free, no ads, no accounts, made to make you curious).
 - **One featured tile** for the newest topic, larger than the rest, so a launch feels like an event.
 - **One wall, no grouping for now.** Grouping or search comes later, when the number of topics demands it.

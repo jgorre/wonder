@@ -14,11 +14,11 @@ Say: You just asked an AI a question. A second later, it answered. [curious] But
 Screen: A single chat bubble on a dark canvas. The question is "Why is the sky blue?" The answer types itself out: "Sunlight contains every colour. Air scatters blue light far more than red, so blue reaches your eyes from every direction." Then the whole bubble shrinks to a glowing dot.
 
 **1.2**
-Words: Not in your phone. Your question flew to a data centre: a building full of computers.
+Words: It didn't happen on your phone. Your question flew to a data centre: a building full of computers.
 Screen: The dot streaks across a stylised globe and lands at a vast, low building. Lights inside.
 
 **1.3**
-Words: Inside, there are rows and rows of servers, computers built for exactly this. In each one, a few special chips do the actual work.
+Words: Inside are rows and rows of servers: powerful computers, stacked in tall racks. Your answer was worked out by AI chips inside them. It usually takes several of these chips, working together, just to answer one question.
 Screen: Continuous zoom: building → aisle → rack → server board → one chip package, lit from within.
 
 **1.4**
@@ -28,16 +28,16 @@ Screen: The package rotates slowly. Its surface starts to shimmer, hinting at st
 
 **1.5** 🖐 *Guess-then-reveal (kit)*
 Words: Guess.
-Screen: A logarithmic slider from one thousand to one trillion. The viewer drags and locks in. Reveal: **336,000,000,000.** A line marks where their guess landed. Moves on by itself after the reveal.
+Screen: A plain linear slider from 1 billion to 750 billion. The viewer drags and locks in. Reveal: **336,000,000,000.** A line marks where their guess landed. Moves on by itself after the reveal.
 
 **1.6**
-Words: 336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.
-Say: [short pause] Three hundred and thirty-six billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over two hundred trillion.
+Words: 336 billion. That's about forty transistors for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.
+Say: [short pause] Three hundred and thirty-six billion. That's about forty transistors for every person on Earth, on one chip. And one rack of these servers holds over two hundred trillion.
 Screen: The number counts up. Tiny dots pour out of the chip and fill a world map, densely.
 
 **1.7**
-Words: No single company can make a chip like this. It takes a chain of them, and at a few links in that chain, only one company on Earth knows how. Let's follow one chip, from idea to answer.
-Say: No single company can make a chip like this. It takes a chain of them, and at a few links in that chain, only one company on Earth knows how. Let's follow one chip [short pause] from idea — to answer.
+Words: No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's follow one chip, all the way from an idea to your answer.
+Say: No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's follow one chip, [short pause] all the way from an idea to your answer.
 Screen: The chip splits into a faint chain of five glowing stations: design, sand, light, layers, memory. They become the chapter markers.
 
 ---
