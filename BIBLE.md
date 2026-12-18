@@ -33,7 +33,9 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 - Lean into what code does brilliantly: geometric shapes, flat color and gradients, precise scale and zoom, data-driven visuals, particles and generative patterns, typography, smooth motion.
 - Avoid what code does poorly: expressive characters, faces, hands, painterly illustration. Any people are kept very simple or abstract. **Systems, objects, places and scale are the stars.**
 - Claude Code works with a **screenshot loop** from day one: render, look, critique, fix. Nothing is judged from code alone.
-- The art direction is chosen by a style spike: the same scene rendered in 2–3 directions, picked by eye.
+- **One house style for every topic: docs/art-direction.md (approved 2026-12-12). Read it before any visual work.** In short: show the idea, not the world; objects are symbols, not models; a plain dark canvas; light carries the meaning; almost nothing on screen, and every bit of it perfect. The pilot's Chapter 1 (git tag gold-standard-ch1) and the homepage wall show it.
+- **Each topic varies within the house style, never away from it:** its own palette, atmosphere and signature image. A new style (realistic 3D, woodblock, painterly and so on) is never a topic's look.
+- **3D only when a shot truly needs it**; the default is flat, graphic and glowing. The cattle drive's overhead herd is the one approved case, an exception and never a pattern to copy.
 
 **Device.** Laptop first: a wide canvas, pointer and keyboard (arrow keys advance). Mobile must stay readable and work, but nothing is designed around it.
 
@@ -48,7 +50,9 @@ Learned while building the first animatic. These apply to every topic.
 
 - **Touch moments never carry essential content.** Anything the viewer needs to understand must also be in the Words, so someone who skips every touch moment still gets the whole story.
 - **Captions and navigation.** One sentence per beat: each sentence appears alone and whole in the same spot, replacing the previous one; the scene stays calm while it can be read, and the big motion plays between sentences. Sentences advance on their own at reading pace; each shot waits for → at its end. → / space / click: moves on (never skipping a shot's motion). ← goes back. ↑ / ↓ / Enter work the touch moment; clicking the scene during a touch moment never advances. Next always works.
-- **On-screen text beyond the Words.** Short labels, slider labels and prompts ("Drag to guess") are allowed without being in the script. Any number, name or claim shown on screen must be in the script and come from the fact sheet.
+- **On-screen text beyond the Words.** Short labels, slider labels and prompts ("Drag to guess") are allowed without being in the script. Any number, name or claim shown on screen must either be in the script, or be listed in the topic's checks/onscreen-facts.md with its source and pass the final fact-check.
+- **Motion bar.** No flipping between a few drawn frames; no gliding or snapping turns. Animals walk with a real gait, riders and objects turn on smooth eased paths, steady 60 fps. Check motion by capturing a couple of seconds of frames and looking at them.
+- **Calm camera.** The camera is a patient narrator, not an action cam: slow eased moves, no whip-pans or sudden reframes between shots; when the subject changes, prefer a gentle drift or a cut over a fast travel.
 - **Sources are links.** The script lists each end-of-topic source with a verified URL, not just a title.
 - **No harmful flashing.** Rapid flashes (e.g. the tin plasma) must stay below accessibility flash thresholds, and the experience respects the system's reduced-motion setting.
 - **Scripts stay machine-checkable.** Keep the `Words:` / `Screen:` format so the build can verify every on-screen word against the approved script.
@@ -80,23 +84,11 @@ Learned while building the first animatic. These apply to every topic.
 
 How a new topic gets made. **v2 (2026-12-13).** We expect to keep adjusting it.
 
-Roles: **Jordan** holds the gates 🚦. **Claude (chat)** is product, research and script. **Fresh agents** do the independent checks. **Claude Code (Opus)** does animatics, narration and plumbing. **Claude Code (Fable)** does the art.
+Roles: **Jordan** holds the gates 🚦. **Claude (chat)** does product and research, and writes the spine and the script. **Fresh agents** only check; they never rewrite. **Claude Code (Opus)** does storyboard animatics, narration and plumbing. **Claude Code (Fable)** does the art.
 
-Principles: story before facts: every scene answers the question the viewer is holding and leaves them with the next. Name companies whenever it makes an example clearer. Jordan never gates a raw script; he gates a watchable story. Machine checks always run before a human gate. Fable starts only after the story is proven. Kokoro narrates every draft; Danny (ElevenLabs) only once a chapter's words are locked.
+Principles: story before facts: every scene answers the question the viewer is holding and leaves them with the next. Name companies whenever it makes an example clearer. Jordan never gates a raw script; he gates a watchable story. Fable starts only after the story is proven. Kokoro narrates every draft; the topic's narrator records only once a chapter's words are locked. Checks run on one schedule (process/README.md, "When checks run"): build-and-load every run, Jordan's live watch per chapter, one release check per finished topic; performance and sound later.
 
-| # | Step | Who | Gate |
-|---|---|---|---|
-| 0 | **Question:** what you'll understand at the end, the awe hook, the scope | Claude (chat) | 🚦 Jordan approves the question |
-| 1 | **Research:** fact sheet with sources; one surprise per chapter; candidate end sources | Claude (chat) + research agents | |
-| 1b | **Spine:** each chapter's one job (what the viewer understands by its end) and its hand-off to the next; for each scene, the question the viewer arrives with, what it answers, and the question it leaves. Written for the audience: a smart, curious 14-year-old beginner | **Fable** (agent) | 🚦 Jordan approves the spine |
-| 2 | **Script:** written from the approved spine: Words, Screen lines, and Say: lines written for the ear | **Fable** (agent) | |
-| 3 | **Script checks, in this order:** story editor (developmental edit: through-line, one job per chapter, transitions, needs before solutions, the question answered); cold reader (a smart 14-year-old beginner flags every confusion, unexplained word and "wait, why?"); fact-check; expert read; read-aloud. Fixes applied after each | Fresh agents + Claude (chat) | |
-| 4 | **Narrated animatic:** the whole topic with placeholder visuals, Kokoro narration and real pacing | Claude Code (Opus) | 🚦 **Story gate:** Jordan (and ideally a fresh viewer) watches start to finish; reading the script is optional |
-| 5 | **Story fixes:** loop steps 3–4 until the story works | Claude (chat) + Claude Code (Opus) | 🚦 Re-watch what changed |
-| 6 | **Production:** real art, one chapter at a time, still narrated by Kokoro | Claude Code (Fable) | 🚦 Each chapter |
-| 7 | **Final narration:** Danny, one take per chapter once its words are locked | Claude Code (Opus) | Quick listen |
-| 8 | **Verify:** final fact-check of on-screen text; flash, performance and accessibility checks; a fresh-eyes playthrough | Agents + Claude Code + a fresh human | 🚦 Jordan's final review |
-| 9 | **Ship and retro:** goes live with a "last checked" date; lessons folded back into this bible | Claude (chat) + Claude Code | |
+**The step table (who does what, where, and every gate) lives in one place: process/README.md.** In short: question 🚦 → research → spine 🚦 → script → five checks → storyboard animatic 🚦 story gate → story fixes 🚦 → production: concept phase 🚦, then each chapter 🚦 → narrator and narration 🚦 → verify 🚦 → ship and retro. No step or gate is skipped unless Jordan says so.
 
 Each topic's working files (question, spine, research, script, checks, STATUS.md) live in `topics/<slug>/`.
 
@@ -123,13 +115,12 @@ Fable usage is limited (about half of the plan's usage), so it is spent only whe
 - **Fable:** new shots and visual production, showpiece moments, style decisions, engine design, and work where the quality bar is fuzzy.
 - **Opus:** integration and plumbing (APIs, narration, build steps, checks), fixes from clear review notes, script and text updates, housekeeping.
 - Keep Fable runs small: one chapter at a time, clear sessions between jobs, taste tests before builds.
-- Planned experiment: produce one simpler chapter (e.g. Ch 3) with Opus and compare it against the Fable chapters.
 
 ### Taste test first
 Any new medium or big idea (a voice, sound, a new interaction) gets a quick, raw taste test before any build: a few samples to listen to or look at, no integration. Only build once the sample passes.
 
 ### The gold standard
-Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard every future chapter and topic is measured against. It is tagged in git as `gold-standard-ch1`. topics/cattle-drive is the first finished topic (2026-12-17): the reference for a whole topic, from question to final narration. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
+Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the **visual** gold standard every future chapter and topic is measured against, together with docs/art-direction.md. It is tagged in git as `gold-standard-ch1`. topics/cattle-drive is the first finished topic (2026-12-17): the reference for a whole topic's story, pacing and process, from question to final narration. It is **not** a visual reference: its look belongs to its own topic. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
 
 ### Notes
 - The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow. (Done: cattle-drive went from question to finished topic in five days, 2026-12-13 to 2026-12-17.)
@@ -139,7 +130,8 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 
 ## Topic backlog
 - **Finished:** *how did a dozen riders walk 3,000 half-wild cattle 800 miles?* (`topics/cattle-drive/`), 2026-12-17. Parked: sound, licence, hosting, slow-machine performance.
-- **In progress:** *how the chip that powers AI gets made* (`topics/chip/`, script v3 checked, storyboard animatic built; pilot Chapter 1 in `topics/ai-chip/`).
+- **In progress:** *how the chip that powers AI gets made* (`topics/chip/`, script v3 checked; next: Jordan's story gate on its storyboard animatic; pilot Chapter 1 in `topics/ai-chip/`).
+- **Parked experiment:** *why do volcanoes erupt?* (branch `volcanoes`, unmerged). Fable ran it alone without gates and off the house style; not used.
 - The wider chip trade: memory, everyday chips, assembly and testing (split off from ai-chip).
 - How a bank works (`topics/bank/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
 - How a ranch operates (the economics of a ranch)
@@ -147,6 +139,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the gold standard
 ---
 
 ## Changelog
+- 2026-12-18: document cleanup. One house style for every topic (docs/art-direction.md); 3D only when a shot truly needs it; the pilot's Chapter 1 is the visual reference, the cattle drive the reference for story and process. Motion bar and calm camera moved into the production rules. The step table lives only in process/README.md; BIBLE's stale table removed (Fable no longer writes scripts; one narrator per kind of topic; checks only on request; on-screen-only facts allowed when listed and checked).
 - 2026-12-17: the real homepage is built (src/home): the wall, cards that grow into their films, and a way out at the end of a topic, which is on trial (Part 1, "The homepage").
 - 2026-12-17: Question Wall refined: cards with air, the question on the card, plain card questions (Part 1, "The homepage").
 - 2026-12-17: defined a "locally finished" topic (Part 2). Working name: iWonder.

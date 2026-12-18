@@ -3,7 +3,7 @@
 Read this before writing or judging anything. It is the standard every topic is held to. The private pilot (ai-chip Chapter 1, git tag `gold-standard-ch1`) is the proof that it can be met.
 
 ## The promise
-A viewer picks a question they're curious about. Ten to fifteen minutes later they understand the answer, and they feel the way you feel after a great Kurzgesagt video: amazed that the world works like this, and wanting to go do something. Understanding is the floor. Wonder is the goal.
+A viewer picks a question they're curious about. About ten minutes later they understand the answer, and they feel the way you feel after a great Kurzgesagt video: amazed that the world works like this, and wanting to go do something. Understanding is the floor. Wonder is the goal.
 
 ## Who we're talking to
 A smart, curious 14-year-old who knows nothing about the subject. Never talk down to them; never assume they know a single term. Adults should love it too, because respect for the beginner is what makes it clear.
@@ -13,7 +13,7 @@ A smart, curious 14-year-old who knows nothing about the subject. Never talk dow
 - **Scale reveals that land.** A guess, then "336 billion", then "about forty switches for every person on Earth, on one chip." A big number is always made human.
 - **One idea per frame, made beautiful by light.** Simple symbols on a dark canvas; the thing that matters glows. The benchmark is the tin plasma frame: almost nothing on screen, every bit of it perfect.
 - **Motion that feels physical and satisfying.** Jordan's words on the first motion test: "satisfying", "the army firing is fantastic", "data visibly flows into the chip".
-- **A narrator who performs, not reads.** Danny (ElevenLabs): warm, curious, with real pauses where they matter ("Let's follow one chip… from idea… to answer.").
+- **A narrator who performs, not reads.** In the pilot, Danny (ElevenLabs): warm, curious, with real pauses where they matter ("Let's follow one chip… from idea… to answer.").
 - **The viewer drives.** Each shot plays at the narrator's pace, then waits as long as the viewer wants.
 
 ## What went wrong in the first full script (never repeat)

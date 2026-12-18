@@ -15,9 +15,9 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 | 3 | Script checks | Chat | five fresh agents (Opus), in parallel; Claude decides which fixes go in and logs why | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md, checks/*-decisions.md | |
 | 4 | Storyboard animatic | Claude Code (Opus) | storyboard-grade: plain shapes, Kokoro scratch voice | prompt from chat | playable topic | 🚦 Jordan (story gate, a full watch) |
 | 5 | Story fixes | Both | Claude rewrites from Jordan's notes; all five checks re-run for big changes, a light check (fact + read-aloud) for small ones; animatic rebuilt; repeat until the gate passes | | updated script + animatic; checks/story-gate-N.md | 🚦 Jordan |
-| 6 | Production | Claude Code (Fable) | 6a concept phase: three directions as stills from a blank skeleton, Jordan picks; 6b chapter by chapter, Jordan watches each live | prompt from chat | finished chapters | 🚦 Jordan, per chapter |
+| 6 | Production | Claude Code (Fable) | 6a concept phase: three directions within the house style (docs/art-direction.md) as stills from a blank skeleton, Jordan picks; 6b chapter by chapter, Jordan watches each live | prompt from chat | finished chapters | 🚦 Jordan, per chapter |
 | 7 | Narrator and narration | Jordan (ElevenLabs website) + Claude Code (Opus) | audition voices on one passage; record one take per chapter from the script's spoken text; Opus cuts and swaps them in | prompt from chat | narration clips | 🚦 Jordan, a full watch |
-| 8 | Verify | Both | final fact-check of the script (chat) and of on-screen-only facts (checks/onscreen-facts.md, written by Fable); a release check (full narrated playthrough, Safari) right before publishing | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
+| 8 | Verify | Both | final fact-check of the script (chat) and of on-screen-only facts (checks/onscreen-facts.md, written by Fable); the release check once the topic is locally finished (see "When checks run") | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
 | 9 | Ship and retro | Both | | | BIBLE.md updates | |
 
 ## Working rules for prompts (learned on cattle-drive, 2026-12-17)
@@ -26,6 +26,7 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 3. **Commit your own cleanups before handing off.** Uncommitted edits leak into the next agent's diffs (one leaked description of archived work this way).
 4. **Long runs need an awake Mac.** A sleeping Mac freezes Claude Code mid-run.
 5. **Scope is agreed, not assumed.** Sound, hosting, licence and performance are separate decisions; nothing is folded into a run because it "comes next".
+6. **A prompt never contradicts BIBLE or this file.** If a task needs something different, BIBLE (or this file) changes first, with Jordan's yes. Learned on the volcano experiment (2026-12-18): a prompt asking for "three distinct look directions" and self-decided gates produced a film off the house style.
 
 ## Narration (learned on cattle-drive)
 - **One narrator per kind of topic, found by audition.** Danny (ElevenLabs) for tech and science; Spuds Oxley (ElevenLabs) for history. Audition 2–3 voices on one passage with range (calm, danger, stillness) before recording a whole topic.
@@ -40,6 +41,7 @@ Every writer and reviewer agent receives, and must read before working:
 3. docs/art-direction.md (what can be drawn, and how)
 4. topics/<slug>/00-question.md and 02-research.md (the only source of facts)
 5. Its own brief
+Fable (concept phase and production) reads docs/art-direction.md before anything else, every session.
 Writers (spine, script) also receive: the touch-moment kit list (below), Jordan's story-gate notes on any earlier draft, and the pilot style stills (docs/style-spike/v1/, docs/pilot/).
 
 ## Who writes, who checks (decided 2026-12-13)
@@ -56,10 +58,18 @@ Why: the Fable-written draft 3 of topics/chip was more correct but lost the ener
 Learned from cattle-drive Chapter 1: Fable, given the polished animatic as a "starting point", made a prettier animatic instead of imagining. So:
 1. **Animatics are storyboard-grade.** Flat shapes, labels, simple motion: enough to judge the story, deliberately plain so nobody polishes them into production. Cheaper and faster too.
 2. **A storyboard-grade animatic stays in place** as the placeholder for chapters not yet produced (plain 2D shapes, white lines on a dark grey background, like chip-v3's): too plain to anchor production. Only a polished animatic, one that could anchor, is archived (a branch and a tag; nothing deleted) and replaced. A blank canvas is never the intended look of an unproduced chapter.
-3. **Production starts with a concept phase.** Fable proposes three genuinely different visual concepts for the topic, as stills (the hero frame plus the topic's signature shot), and stops. Jordan picks or mixes. Only then is Chapter 1 built.
+3. **Production starts with a concept phase.** Fable reads docs/art-direction.md first, then proposes three concepts for the topic as stills (the hero frame plus the topic's signature shot), and stops. All three stay inside the house style: they differ in palette, atmosphere and signature image, never in style (no realistic 3D, woodblock or painterly looks). Jordan picks or mixes. Only then is Chapter 1 built.
 4. **Fable never opens the archive** (branch, tags, git history) or other topics' placeholder scenes. The pilot's gold-standard Chapter 1 is the only visual reference besides docs/art-direction.md and the style spikes.
 5. **Motion bar.** No flipping between a few drawn frames; no gliding or snapping turns. Animals walk with a real gait, riders and objects turn on smooth eased paths, steady 60 fps. Fable checks his own motion by capturing a couple of seconds of frames and looking at them.
 6. **Calm camera.** The camera is a patient narrator, not an action cam: slow eased moves, no whip-pans or sudden reframes between shots; when the subject changes, prefer a gentle drift or a cut over a fast travel (Jordan, cattle-drive Chapter 2).
+
+## When checks run (decided 2026-12-18)
+One schedule, nothing else:
+1. **Every Claude Code run:** typecheck/build, and open the page once to confirm it loads and plays.
+2. **Each produced chapter:** Jordan watches it live. That is the test.
+3. **When a topic is locally finished (step 8): the release check, run once.** `npm run check:full` (script, voice, layout, beats timing, narrated playthrough, walkthroughs) and `npm run check:flash`, then Jordan plays it through in Safari. Results go in checks/release-check.md.
+4. **Before anything goes public:** performance (`npm run check:perf`) and sound are separate decisions, made later. They are not part of any step until Jordan decides them.
+Any other check runs only when a prompt asks for it.
 
 ## Touch-moment kit (what can be built)
 guess-then-reveal (log slider, lock in, reveal), hover-to-inspect, scrubber (drag through a process), zoom (drag through scale), plus at most one bespoke moment per topic when truly earned. No game mechanics, ever. Touch moments never carry essential content.
