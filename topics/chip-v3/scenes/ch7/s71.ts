@@ -17,8 +17,9 @@ import { paint11, T11 } from '../ch1/s11';
 import { globe } from '../ch1/s12';
 import { chain, CHAIN, GLYPHS } from '../ch1/s17';
 import { plasma, tinDrop } from '../ch4/parts';
+import { chatBreath, chatGlow } from '../ch6/s62';
 import { diorama, T63 } from '../ch6/towers';
-import { hairline, plan, size, stage, stroke, WARM } from '../kit';
+import { handover, hairline, onward, plan, size, stage, stroke, waiting, WARM } from '../kit';
 import { wafer } from '../symbols';
 
 const { xs: XS, y: Y, r: R } = CHAIN;
@@ -152,15 +153,36 @@ const heat71 = (t: number, i: number) => {
   return on * (1 - 0.62 * passed);
 };
 
+/**
+ * While 7.1 waits, the light goes on down the chain, a station at a time: it leaves the last
+ * station for the first and comes round again, each station and its image burning up as the
+ * one before sinks back. It sets off from where the shot ended (the last station alight), from
+ * a standstill.
+ */
+const TURN = 1.9;
+const wait71 = waiting();
+/** How brightly station `i` burns when the light is at `at` (4 is the last station; 5 is the first again). */
+const round71 = (at: number, i: number) => {
+  let d = (((at - i) % 5) + 5) % 5;
+  if (d > 2.5) d -= 5;
+  return 0.38 + 0.62 * (Math.abs(d) < 1 ? Math.cos((Math.PI * d) / 2) ** 2 : 0);
+};
+/** How each station burned when the viewer moved on: 7.2 cuts in on this chain, and lets it settle. */
+const heats71 = handover<number[]>();
+
 export function paint71(c: Ctx, f: Frame) {
   const { t } = f;
+  const w = wait71(f);
+  const at = 4 + (w - (1 - Math.exp(-w))) / TURN;
+  const heat = (i: number) => (w > 0 ? round71(at, i) : heat71(t, i));
+  heats71.leave(f, XS.map((_, i) => heat(i)));
   stage(c, f, { glow: 0.55 }, () => {
     c.save();
     c.translate(0, DOWN);
     c.globalAlpha = seg(t, 0, 0.7, ease.out);
-    chain(c, f, 1, () => 1, (i) => heat71(t, i));
+    chain(c, f, 1, () => 1, heat);
     c.restore();
-    images(c, f, (i) => seg(t, T71.cues[i], T71.cues[i] + 0.7, ease.out), (i) => heat71(t, i), DOWN);
+    images(c, f, (i) => seg(t, T71.cues[i], T71.cues[i] + 0.7, ease.out), heat, DOWN);
   });
 }
 
@@ -173,19 +195,25 @@ const OPEN: [number, number] = [1.9, 3.5];
 /** How much of 1.1's fall is run backwards. */
 const REWIND = 0.74;
 
+/** While 7.2 waits, the chat it opened into glows on: the light it came out of swells and sinks round it. */
+const wait72 = waiting();
+
 export function paint72(c: Ctx, f: Frame) {
   const { t } = f;
   const fold = seg(t, FOLD[0], FOLD[1], ease.io);
+  // (if 7.1's light was part-way round the chain when the viewer moved on, the chain settles from there)
+  const was = heats71.take(f);
+  const settled = seg(t, 0, 0.6, ease.io);
   const point = () => {
     c.save();
     c.translate(0, lerp(DOWN, CY - Y, fold));
-    chain(c, f, 1 - fold, () => 1 - seg(t, FOLD[0], FOLD[0] + 0.8), () => 0.38 * (1 - fold));
+    chain(c, f, 1 - fold, () => 1 - seg(t, FOLD[0], FOLD[0] + 0.8), (i) => (was ? lerp(was[i], 0.38, settled) : 0.38) * (1 - fold));
     c.restore();
   };
   if (t < OPEN[0]) {
     stage(c, f, { glow: 0.55 }, () => {
       point();
-      images(c, f, () => 1 - seg(t, 0.1, 0.7), (i) => (i === 4 ? 1 : 0.38), DOWN);
+      images(c, f, () => 1 - seg(t, 0.1, 0.7), (i) => (was ? was[i] : i === 4 ? 1 : 0.38), DOWN);
     });
     return;
   }
@@ -200,6 +228,7 @@ export function paint72(c: Ctx, f: Frame) {
       point();
       c.restore();
     });
+  chatGlow(c, f, chatBreath(wait72(f)));
 }
 
 // ---------------------------------------------------------------- 7.3
@@ -274,8 +303,11 @@ function thread(c: Ctx, a: [number, number], b: [number, number], u: number, alp
   return at;
 }
 
+/** 7.3's clock runs on while it waits: the world goes on arguing, each station pulling on its threads in its turn. */
+const clock73 = onward();
+
 export function paint73(c: Ctx, f: Frame) {
-  const { t } = f;
+  const t = clock73(f);
   const [S1, S2, S3] = T73.cues;
   const world = seg(t, 0.7, 2.0, ease.out);
   const fs = size(f, 14.5, 10.5);
@@ -334,8 +366,11 @@ export const T74 = plan('7.4', { lead: 0.4, tail: 2.8 });
 const SIXTH = XS[4] + (XS[4] - XS[3]);
 const BLINK = 0.55;
 
+/** 7.4's clock runs on while it waits: the sixth station goes on blinking, at the same slow beat. */
+const clock74 = onward();
+
 export function paint74(c: Ctx, f: Frame) {
-  const { t } = f;
+  const t = clock74(f);
   const [S1, S2, , S4, S5, S6] = T74.cues;
   // the chain makes room
   const fit = seg(t, S1 + 0.1, S1 + 1.5, ease.io);
