@@ -6,14 +6,16 @@
  * dark as large as a planet, a ball of liquid mirror. A needle of laser light finds it and it
  * opens into a disc. A second pulse, a column of light, and the disc is gone: in its place a
  * small star, bright enough to show the chamber round it, with the next drop already on its
- * way. Its light pours out in fine waves. And the film stays there, this close and this slow,
- * for as long as the viewer does: the star burns down, the next drop drifts in by the last of
- * its light, the needle finds it, the column finds it, and there is a star again. Every drop
- * gets the whole of it (one star every six or seven seconds: nowhere near three flashes a second).
+ * way. Its light pours out in fine waves. Then the film lets go of it: the camera comes back
+ * out to the whole chamber and time runs up again, and what one drop was given, every drop is
+ * given, quickly. They fly in from the nozzle one behind another; the needle opens each, the
+ * column ends it, and it is a star, two and a half times a second (the flash limit is three).
+ * The film stays there, wide and fast, for as long as the viewer does.
  *
- * 4.7. A cut back to the whole chamber, and the film runs up to its true pace: the drops become a thread,
- * the flashes come closer and count for less, until there is only a steady star. Under it a
- * count runs at the script's rate, 50,000 for every real second the viewer sits there.
+ * 4.7. The same picture, at the very moment 4.6 was left (no cut to see), and the film runs up
+ * to its true pace: the drops become a thread, the hits keep their beat and count for less,
+ * until there is only a steady star. Under it a count runs at the script's rate, 50,000 for
+ * every real second the viewer sits there.
  */
 import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
@@ -35,9 +37,6 @@ const R = FLOW.r;
 /** How fast it runs (stage units a second): at its true-feeling pace, and in slow motion. */
 const TRUE = FLOW.speed;
 const CRAWL = 9;
-/** 4.7 opens with the drops hit one after another, this far apart in time (2.2 a second; the flash limit is 3). */
-const BEAT = 0.45;
-const PACE = GAP / BEAT;
 /** Time slows. */
 const SLOW: [number, number] = [3.4, 6.2];
 /** The camera goes in to the focus, and stays. */
@@ -47,19 +46,18 @@ const CLOSE = 6.5;
 const PRE = S2 + 0.9;
 const MAIN = S3 + 1.6;
 /**
- * The drops behind it get the same two pulses, at the same two points: the needle this far
- * short of the focus, the column at it. Once the first star is spent the slow motion eases a
- * little, so that one drop arrives every `EVERY` seconds: slow enough to see all of it, soon
- * enough that whoever is waiting is never waiting for it.
+ * Then the film lets go. The camera comes back out to the whole chamber, and time runs up
+ * again: not to the true pace (nothing could be seen), but fast. The drops that come now fly
+ * `SPREAD` apart at `FAST`, so one is hit every `EVERY` seconds: 2.5 a second, each of them a
+ * whole hit, and under the flash limit of 3.
  */
-const EVERY = 6.6;
-const DRIFT = GAP / EVERY;
-const STRIKE = 26;
-/** When the needle finds the second drop (it is still crawling then), and time eases from there. */
-const PRE1 = MAIN + (GAP - STRIKE) / CRAWL;
-const EASE: [number, number] = [PRE1, PRE1 + 1.8];
-/** A star burns down over this long, and is out just after the needle has found the next drop. */
-const SPENT: [number, number] = [-1.7, 0.3];
+const OUT: [number, number] = [MAIN + 7.6, MAIN + 10.3];
+const UP: [number, number] = [OUT[0], OUT[0] + 2.6];
+const FAST = 500;
+const SPREAD = 200;
+const EVERY = SPREAD / FAST;
+/** Between two hits the star never goes out: it burns down to this, and the next drop lights it again. */
+const EMBER = 0.4;
 
 /** The laser comes in from the upper right. */
 const BEAM = (27 * Math.PI) / 180;
@@ -68,9 +66,9 @@ const BY = -Math.sin(BEAM);
 
 const mix = (a: number, b: number, u: number) => Math.exp(lerp(Math.log(a), Math.log(b), u));
 /** How fast the stream runs at shot-time t. */
-const rate = (t: number) => (t < EASE[0] ? mix(TRUE, CRAWL, seg(t, SLOW[0], SLOW[1], ease.io)) : mix(CRAWL, DRIFT, seg(t, EASE[0], EASE[1], ease.io)));
+const rate = (t: number) => (t < UP[0] ? mix(TRUE, CRAWL, seg(t, SLOW[0], SLOW[1], ease.io)) : mix(CRAWL, FAST, seg(t, UP[0], UP[1], ease.io)));
 const STEP = 0.01;
-const LAST = EASE[1] + 0.5;
+const LAST = UP[1] + 0.5;
 /** How far the stream has run by shot-time t. */
 const RUN: number[] = (() => {
   const out = [0];
@@ -79,14 +77,14 @@ const RUN: number[] = (() => {
 })();
 const ran = (t: number) => {
   const n = RUN.length - 1;
-  if (t >= n * STEP) return RUN[n] + (t - n * STEP) * DRIFT;
+  if (t >= n * STEP) return RUN[n] + (t - n * STEP) * FAST;
   const i = clamp(t / STEP, 0, n - 0.001);
   return lerp(RUN[Math.floor(i)], RUN[Math.floor(i) + 1], i % 1);
 };
 /** The shot-time by which the stream has run `d`. */
 const when = (d: number) => {
   const n = RUN.length - 1;
-  if (d >= RUN[n]) return n * STEP + (d - RUN[n]) / DRIFT;
+  if (d >= RUN[n]) return n * STEP + (d - RUN[n]) / FAST;
   let lo = 0;
   let hi = n;
   while (hi - lo > 1) {
@@ -96,14 +94,41 @@ const when = (d: number) => {
   }
   return (lo + (d - RUN[lo]) / (RUN[hi] - RUN[lo])) * STEP;
 };
+/**
+ * How far behind the drop we watch drop `i` flies. Up close they are a `GAP` apart. The ones
+ * that come once the film has let go are a `SPREAD` apart (none of them is in sight when it does).
+ */
+const behind = (i: number, t: number) => (i <= 1 || t < OUT[0] ? i * GAP : GAP + (i - 1) * SPREAD);
 /** Drop `i` (0 is the one we watch; higher numbers follow it) is here at shot-time t. */
-const dropX = (i: number, t: number) => FOCUS.x + ran(t) - ran(MAIN) - i * GAP;
-/** Drop `k`'s two pulses: when the needle finds it (`pre`), and when the column does (`main`). */
-const HITS: { pre: number; main: number }[] = [{ pre: PRE, main: MAIN }];
-const hit = (k: number) => (HITS[k] ??= { pre: when(ran(MAIN) + k * GAP - STRIKE), main: when(ran(MAIN) + k * GAP) });
+const dropX = (i: number, t: number) => FOCUS.x + ran(t) - ran(MAIN) - behind(i, t);
+/**
+ * Drop `k`'s two pulses: when the needle finds it (`pre`), and when the column does (`main`).
+ * `pace` is how many times faster than the first drop's all of it goes: the drops that follow
+ * get everything the first one got, in the time they have.
+ */
+interface Hit {
+  pre: number;
+  main: number;
+  pace: number;
+}
+const FIRST: Hit = { pre: PRE, main: MAIN, pace: 1 };
+const lands = (k: number) => (k <= 0 ? MAIN : when(ran(MAIN) + GAP + (k - 1) * SPREAD));
+function hit(k: number): Hit {
+  if (k <= 0) return FIRST;
+  const main = lands(k);
+  const lead = clamp(0.36 * (main - lands(k - 1)), 0.144, 0.5);
+  return { pre: main - lead, main, pace: 0.7 / lead };
+}
+/** How hard drop `k`'s star burns at shot-time t. The first is held to be looked at; the rest flare and burn down to an ember. */
+function flare(k: number, t: number) {
+  const age = t - lands(k);
+  if (age < 0) return 0;
+  if (k <= 0) return seg(age, 0, 0.16, ease.out) * lerp(1, 0.84, seg(age, 0.4, 3.2, ease.io)) * lerp(1, EMBER / 0.84, seg(t, OUT[0], OUT[0] + 1.2, ease.io));
+  return seg(age, 0, 0.05, ease.out) * (EMBER + (1 - EMBER) * Math.exp((-3.4 * age) / (lands(k + 1) - lands(k))));
+}
 
-/** How close the camera is at shot-time t (1 is the wide view). */
-const zoomAt = (t: number) => Math.exp(Math.log(CLOSE) * seg(t, IN[0], IN[1], ease.io));
+/** How close the camera is at shot-time t (1 is the wide view): in to the focus, and out again. */
+const zoomAt = (t: number) => Math.exp(Math.log(CLOSE) * seg(t, IN[0], IN[1], ease.io) * (1 - seg(t, OUT[0], OUT[1], ease.io)));
 
 /**
  * A shot's own clock, running on after its timeline has ended (the stream does not stop while
@@ -216,21 +241,21 @@ function drop(c: Ctx, x: number, y: number, r: number, o: { flat?: number; lit?:
 // ---------------------------------------------------------------- the light
 
 /** One pulse of the laser on its way in to (x, y): `p` 0 far off, 1 arrived; then `held` 0 to 1 while it pours in and fades. */
-function pulse(c: Ctx, x: number, y: number, p: number, held: number, strong: number) {
-  if (p <= 0 || held >= 1) return;
+function pulse(c: Ctx, x: number, y: number, p: number, held: number, strong: number, thin = 1, fade = 1, lance = false) {
+  if (p <= 0 || held >= 1 || fade <= 0) return;
   const reach = 1500;
   const len = lerp(110, 520, strong);
   const head = reach * (1 - p);
-  const from = p < 1 ? head + len : reach;
-  const a = p < 1 ? 1 : 1 - held;
+  const from = p < 1 && !lance ? head + len : reach;
+  const a = (p < 1 ? 1 : 1 - held) * fade;
   c.save();
   c.lineCap = 'round';
   c.globalCompositeOperation = 'lighter';
-  for (const [w, col, al] of [[lerp(9, 54, strong), CHIP.violet, 0.22], [lerp(3.4, 22, strong), CHIP.pale, 0.6], [lerp(1.3, 8, strong), CHIP.hot, 1]] as [number, string, number][]) {
-    // (on its way in it is a bolt with a tail; once it lands, a beam)
+  for (const [w, col, al] of [[lerp(9, 54, strong) * thin, CHIP.violet, 0.22], [lerp(3.4, 22, strong) * thin, CHIP.pale, 0.6], [lerp(1.3, 8, strong) * thin, CHIP.hot, 1]] as [number, string, number][]) {
+    // (on its way in it is a bolt with a tail; once it lands, a beam. A quick one lances in as a beam, so no place along it lights twice)
     const g = c.createLinearGradient(x + BX * head, y + BY * head, x + BX * from, y + BY * from);
     g.addColorStop(0, rgba(col, al * a));
-    g.addColorStop(1, rgba(col, p < 1 ? 0 : al * a));
+    g.addColorStop(1, rgba(col, p < 1 && !lance ? 0 : al * a));
     c.strokeStyle = g;
     c.lineWidth = w;
     stroke(c, x + BX * head, y + BY * head, x + BX * from, y + BY * from);
@@ -277,8 +302,8 @@ function star(c: Ctx, x: number, y: number, p: number, s: number, film: number) 
  * long since it lit; `turn` sets the tin flying a different way for each drop. It is all gone
  * well before the star after next.
  */
-function thrown(c: Ctx, x: number, y: number, s: number, film: number, age: number, turn = 0) {
-  const left = 1 - seg(age, 7, 11.5, ease.io);
+function thrown(c: Ctx, x: number, y: number, s: number, film: number, age: number, turn = 0, fade = 1) {
+  const left = (1 - seg(age, 7, 11.5, ease.io)) * fade;
   if (age < 0 || left <= 0) return;
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -353,39 +378,57 @@ function chamberRings(c: Ctx, z: number, lit: number, a = 1) {
   c.restore();
 }
 
-/** 4.7's opening beat: the fire's strength a time `since` after a drop is hit, when they come one after another. */
-const burst = (since: number) => (since < 0 ? 0 : since < 0.08 ? since / 0.08 : Math.exp(-(since - 0.08) * 6.2));
+// ---------------------------------------------------------------- the chamber
 
-// ---------------------------------------------------------------- 4.6
+/** 4.7's part in the picture: the stream running up to its true pace, and the light going steady. */
+interface Rush {
+  /** 0 to 1: the hits count for less and less, until the star and the beam are steady. */
+  steady: number;
+  /** 0 to 1: the drops become one thread. */
+  thread: number;
+  /** How far the stream has run since the first drop was hit, and how fast it is running. */
+  run: number;
+  v: number;
+}
 
-export function paint46(c: Ctx, f: Frame) {
-  const t = clock46(f);
+/**
+ * The chamber at 4.6's time t: the stream, the laser, the star. Both shots paint it. `words` is
+ * what the shot writes on the picture.
+ */
+function chamber(c: Ctx, f: Frame, t: number, rush: Rush | null, words: () => void) {
   const z = zoomAt(t);
   const near = Math.log(z) / Math.log(CLOSE);
+  /** How large the light stands in the frame. */
+  const view = lerp(0.5, 1, near);
   const sx = (x: number) => FOCUS.x + (x - FOCUS.x) * z;
   const y = FOCUS.y;
-  const v = rate(t) * z;
+  const steady = rush?.steady ?? 0;
+  const hits = 1 - steady;
+  const v = (rush?.v ?? rate(t)) * z;
+  const run = ran(t) - ran(MAIN);
+  const late = t >= OUT[0];
 
   // the drop that is the star now (none, before the first), and the one the laser is waiting for
-  let cur = t < MAIN ? -1 : Math.max(0, Math.floor((ran(t) - ran(MAIN)) / GAP));
-  while (cur > 0 && t < hit(cur).main) cur--;
-  while (cur >= 0 && t >= hit(cur + 1).main) cur++;
-  const next = hit(cur + 1);
+  let cur = t < MAIN ? -1 : run < GAP ? 0 : 1 + Math.floor((run - GAP) / SPREAD);
+  while (cur > 0 && t < lands(cur)) cur--;
+  while (cur >= 0 && t >= lands(cur + 1)) cur++;
 
   // the first pulse opens a drop; the second is the end of it
   const open = (since: number) => (since < 0 ? 0 : seg(since, 0, 0.85, ease.out) * (1 + 0.16 * Math.exp(-since * 2.6) * Math.sin(since * 13)));
-  // its star burns on, and is spent as the needle finds the next drop: then it all happens again
-  const age = cur < 0 ? -1 : t - hit(cur).main;
-  const power = age < 0 ? 0 : seg(age, 0, 0.16, ease.out) * lerp(1, 0.84, seg(age, 0.4, 3.2, ease.io)) * (1 - seg(t, next.pre + SPENT[0], next.pre + SPENT[1], ease.io));
-  const white = age < 0 ? 0 : seg(age, 0, 0.13, ease.out) * (1 - seg(age, 0.13, 1.7, ease.out));
-  const euv = seg(t, S4 + 0.15, S4 + 1.1, ease.io) * (1 - seg(t, S4 + 1.9, S4 + 3.5, ease.io));
-  // (the first star's light waits for the words that name it; after that it pours from each as it lights)
-  const pour = cur === 0 ? seg(t, S4 + 0.15, S4 + 1.1, ease.io) : seg(age, 0.5, 1.6, ease.io);
-  const fs = size(f, 14, 10.5);
+  // its star burns on; once the film has let go, each burns down to an ember and the next drop lights it again
+  const age = cur < 0 ? -1 : t - lands(cur);
+  const fire = cur < 0 ? 0 : Math.max(flare(cur, t), cur > 0 ? flare(cur - 1, t) : 0);
+  const power = lerp(fire, 0.86 + 0.02 * Math.sin(f.film * 2.3), steady);
+  // (the first star whitens the whole frame; the ones that follow, only the air round them)
+  const white = age < 0 ? 0 : cur === 0 ? seg(age, 0, 0.13, ease.out) * (1 - seg(age, 0.13, 1.7, ease.out)) : 0.4 * seg(age, 0, 0.05, ease.out) * (1 - seg(age, 0.05, 0.3, ease.out)) * hits;
+  // (the first star's light waits for the words that name it; after that it never stops)
+  const pour = cur > 0 ? 1 : seg(t, S4 + 0.15, S4 + 1.1, ease.io);
+  // (the air takes its light from the star; once the hits come quickly it takes most of it from their average, so the room does not pump)
+  const amb = lerp(power, 0.62, 0.6 * seg(t, OUT[0], OUT[1]));
 
-  stage(c, f, { intensity: lerp(0.3, 0.9, clamp(power * 1.3)), glow: 0.3 + 0.7 * clamp(power), bloom: 0.4 + 0.22 * clamp(power) }, () => {
+  stage(c, f, { intensity: lerp(lerp(0.3, 0.9, clamp(amb * 1.3)), 0.75, steady), glow: 0.3 + 0.7 * clamp(lerp(amb, power, steady)), bloom: lerp(0.4 + 0.22 * clamp(amb), 0.55, steady) }, () => {
     chamberRings(c, z, clamp(power));
-    if (white > 0) haze(c, FOCUS.x, y, 1500, 1100, CHIP.pale, 0.5 * white);
+    if (white > 0) haze(c, FOCUS.x, y, cur > 0 ? 1280 * view : 1500, cur > 0 ? 940 * view : 1100, CHIP.pale, 0.5 * white);
 
     // where the tin comes from
     const nx = sx(NOZ.x);
@@ -399,11 +442,11 @@ export function paint46(c: Ctx, f: Frame) {
 
     // the laser, for the drop just hit and the drop to come: a line each pulse will come down, then the pulse itself
     for (const k of [cur, cur + 1]) {
-      if (k < 0) continue;
-      const { pre, main } = hit(k);
+      if (k < 0 || hits <= 0) continue;
+      const { pre, main, pace } = hit(k);
       const lead = main - pre;
       const struck = sx(dropX(k, pre));
-      const aim = during(t, pre - 1.5, main + 0.3, 0.8, 0.5);
+      const aim = during(t, k ? Math.max(OUT[0], pre - 1.5 / pace) : pre - 1.5, main + 0.3 / pace, 0.8 / pace, 0.5 / pace) * hits;
       if (aim > 0) {
         c.save();
         c.globalCompositeOperation = 'lighter';
@@ -416,51 +459,93 @@ export function paint46(c: Ctx, f: Frame) {
           c.lineWidth = 1;
           stroke(c, x, y, x + BX * 1500, y + BY * 1500);
         };
-        line(struck, aim * (1 - seg(t, pre + 0.2, pre + 1)));
+        line(struck, aim * (1 - seg(t, pre + 0.2 / pace, pre + 1 / pace)));
         line(FOCUS.x, aim * seg(t, pre + Math.min(0.9, lead * 0.26), pre + Math.min(2, lead * 0.64)));
         c.restore();
       }
-      pulse(c, struck + BX * R * z, y + BY * R * z, seg(t, pre - 0.5, pre), seg(t, pre, pre + 0.35), 0);
-      pulse(c, FOCUS.x, y, seg(t, main - 0.55, main), seg(t, main + 0.25, main + 1.1), 1);
+      const thin = k ? 0.75 * view : 1;
+      // (a quick one's first pulse stays on until the second lands: one rise and one fall of light for each drop, not two)
+      const spent = k ? 0.25 * seg(t, pre, pre + 0.35 / pace) + 0.75 * seg(t, main, main + 0.3 / pace) : seg(t, pre, pre + 0.35 / pace);
+      pulse(c, struck + BX * R * z, y + BY * R * z, seg(t, pre - 0.5 / pace, pre), spent, 0, thin, hits, k > 0);
+      pulse(c, FOCUS.x, y, seg(t, main - 0.55 / pace, main), seg(t, main + 0.25 / pace, main + 1.1 / pace), 1, thin, hits, k > 0);
+    }
+    if (steady > 0) {
+      // (at the true pace: a beam that never goes out)
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      streak(c, FOCUS.x + BX * 330, y + BY * 330, 330, 3.6, CHIP.pale, 0.55 * steady, -BEAM);
+      streak(c, FOCUS.x + BX * 640, y + BY * 640, 640, 1.4, CHIP.line, 0.5 * steady, -BEAM);
+      c.restore();
     }
 
-    // the stream
+    // the stream: drops; at speed, dashes; at the true pace, one thread of molten light
     const len = v / 34;
     const blur = seg(len, R * z * 1.6, R * z * 5);
-    const from = Math.floor((ran(t) - ran(MAIN) - (1700 - FOCUS.x) / z) / GAP) - 1;
-    const to = Math.ceil((ran(t) - ran(MAIN) + (FOCUS.x - NOZ.x)) / GAP);
-    for (let i = from; i <= to; i++) {
-      const wx = dropX(i, t);
+    // (seen from far off and going fast, a drop draws a tail behind it, and its pancake is drawn large enough to see)
+    const far = late ? 1 - near : 0;
+    const tail = far * seg(v, 120, 420);
+    const thread = rush?.thread ?? 0;
+    const from = rush ? Math.max(1, Math.ceil((rush.run - GAP) / SPREAD) + 1) : late ? cur + 1 : Math.floor((run - (1700 - FOCUS.x) / z) / GAP) - 1;
+    const to = late ? from + Math.ceil((FOCUS.x - NOZ.x) / SPREAD) + 1 : Math.ceil((run + (FOCUS.x - NOZ.x)) / GAP);
+    // (in 4.7 the stream outruns the hits, so there a drop opens by where it is, not by when its pulse comes)
+    const byPlace = seg(steady, 0, 0.25);
+    for (let i = from; i <= to && thread < 1; i++) {
+      const wx = rush ? FOCUS.x + rush.run - behind(i, t) : dropX(i, t);
       if (wx < NOZ.x - 2) continue;
-      if (i >= 0 && t >= hit(i).main) continue;
+      if (rush ? wx >= FOCUS.x : i >= 0 && t >= lands(i)) continue;
       const x = sx(wx);
       if (x < -200 || x > 1800) continue;
       // (the drops that went by before the laser woke are lost in the glare, and do not come back)
-      const a = clamp((wx - NOZ.x) / 24) * (i < 0 ? 1 - seg(t, MAIN + 0.1, MAIN + 1.1) : 1);
-      if (blur > 0) dash(c, x, y, R * z, len, a * blur);
+      const a = clamp((wx - NOZ.x) / 24) * (i < 0 ? 1 - seg(t, MAIN + 0.1, MAIN + 1.1) : 1) * (1 - thread);
+      const h = i >= 0 ? hit(i) : null;
+      const placed = seg(wx, FOCUS.x - FAST * 0.144, FOCUS.x - 24, ease.out);
+      const flat = h ? lerp(open((t - h.pre) * h.pace), placed, byPlace) : 0;
+      const streaks = Math.max(blur, tail * (1 - clamp(flat)));
+      if (streaks > 0) dash(c, x, y, R * z, len * lerp(1, 2.4, tail), a * streaks);
       if (blur < 1) {
-        const flat = i >= 0 ? open(t - hit(i).pre) : 0;
-        const lit = i >= 0 ? during(t, hit(i).pre - 0.03, hit(i).pre + 0.9, 0.05, 0.7) + seg(t, hit(i).main - 0.3, hit(i).main) : 0;
-        drop(c, x, y, R * z, { flat, lit, sun: x < FOCUS.x ? 0.85 * clamp(power) * clamp(1.3 - (FOCUS.x - x) / 900) : 0, a: a * (1 - blur), wobble: 0.022 * Math.sin(f.film * 3.1 + i * 2.4) * near });
+        const lit = h ? lerp(during(t, h.pre - 0.03, h.pre + 0.9 / h.pace, 0.05, 0.7 / h.pace) + seg(t, h.main - 0.3 / h.pace, h.main), placed, byPlace) : 0;
+        drop(c, x, y, R * z * (1 + 0.7 * far * clamp(flat)), { flat, lit, sun: x < FOCUS.x ? 0.85 * clamp(power) * clamp(1.3 - (FOCUS.x - x) / 900) : 0, a: a * (1 - blur), wobble: 0.022 * Math.sin(f.film * 3.1 + i * 2.4) * near });
       }
     }
+    if (thread > 0) {
+      const x0 = sx(NOZ.x);
+      const line = c.createLinearGradient(x0, 0, FOCUS.x, 0);
+      line.addColorStop(0, rgba(WARM.gold, 0.9 * thread));
+      line.addColorStop(0.7, rgba(CHIP.hot, 0.85 * thread));
+      line.addColorStop(1, rgba(CHIP.hot, 0));
+      c.strokeStyle = line;
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      stroke(c, x0, y, FOCUS.x - 20 * z, y);
+      streak(c, (x0 + FOCUS.x) / 2, y, 300 * z, 5, WARM.gold, 0.4 * thread);
+      // (it shivers: the only sign that it is not one thing but fifty thousand a second)
+      const shimmer = prng(Math.floor(f.film * 30));
+      for (let k = 0; k < 9; k++) glow(c, lerp(x0 + 30 * z, FOCUS.x - 60 * z, shimmer()), y, 7, CHIP.hot, 0.5 * thread * shimmer());
+    }
+
     // where the first pulse lands: a spark, and a breath of tin thrown back along the beam
-    const sincePre = t - next.pre;
-    if (sincePre > -0.03 && sincePre < 2.2) {
-      const flat = clamp(open(sincePre));
-      const px = sx(dropX(cur + 1, t)) + BX * R * z * lerp(1, 0.6, flat);
+    for (const k of [cur, cur + 1]) {
+      if (k < 0 || hits <= 0) continue;
+      const h = hit(k);
+      const since = (t - h.pre) * h.pace;
+      if (since <= -0.03 || since >= 2.2) continue;
+      const flat = clamp(open(since));
+      const s = k ? lerp(0.6, 1, near) * view : 1;
+      // (a quick drop flies on from where it was struck, and the spark stays behind: struck in one place, blasted in the next)
+      const px = sx(dropX(k, k ? h.pre : Math.min(t, h.main))) + BX * R * z * lerp(1, 0.6, flat);
       const py = y + BY * R * z * lerp(1, 0.6, flat);
-      const flash = during(t, next.pre - 0.03, next.pre + 0.7, 0.05, 0.6);
-      glow(c, px, py, 150, CHIP.pale, 0.5 * flash);
-      glow(c, px, py, 60, '#FFFFFF', 0.95 * flash);
-      streak(c, px, py, 210, 2.4, CHIP.hot, 0.7 * flash, -BEAM + Math.PI / 2);
-      const rand = prng(8 + cur + 1);
+      // (and it holds until the column comes: one rise and one fall of light for each drop, not two)
+      const flash = (k ? seg(since, -0.03, 0.02, ease.io) * (1 - seg(t, h.main + 0.02, h.main + 0.02 + 0.5 / h.pace, ease.io)) : during(t, h.pre - 0.03, h.pre + 0.7, 0.05, 0.6)) * hits;
+      glow(c, px, py, 150 * s, CHIP.pale, 0.5 * flash);
+      glow(c, px, py, 60 * s, '#FFFFFF', 0.95 * flash);
+      streak(c, px, py, 210 * s, 2.4, CHIP.hot, 0.7 * flash, -BEAM + Math.PI / 2);
+      const rand = prng(8 + k);
       c.save();
       c.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < 22; k++) {
+      for (let j = 0; j < 22; j++) {
         const ang = -BEAM + (rand() - 0.5) * 1.5;
-        const d = (40 + rand() * 150) * (1 - Math.exp(-sincePre * 1.6));
-        const a = (0.4 + 0.6 * rand()) * Math.exp(-sincePre * 1.7) * seg(sincePre, 0, 0.06);
+        const d = (40 + rand() * 150) * s * (1 - Math.exp(-since * 1.6));
+        const a = (0.4 + 0.6 * rand()) * Math.exp(-since * 1.7) * seg(since, 0, 0.06) * hits;
         c.fillStyle = rgba(rand() < 0.4 ? WARM.gold : CHIP.hot, a);
         c.beginPath();
         c.arc(px + Math.cos(ang) * d, py + Math.sin(ang) * d, 0.9 + rand() * 1.3, 0, TAU);
@@ -469,11 +554,32 @@ export function paint46(c: Ctx, f: Frame) {
       c.restore();
     }
 
-    waves(c, FOCUS.x, y, pour * clamp(power * 1.6), f.film, lerp(0.5, 1, near));
-    star(c, FOCUS.x, y, power, lerp(0.5, 1, near), f.film);
-    // (what the star before threw off is still on its way out when this one lights)
-    for (const k of [cur - 1, cur]) if (k >= 0) thrown(c, FOCUS.x, y, lerp(0.5, 1, near), f.film, t - hit(k).main, k * 2.4);
+    waves(c, FOCUS.x, y, lerp(pour * clamp(power * 1.6), 0.8, steady), f.film, lerp(view, 0.62, steady));
+    star(c, FOCUS.x, y, power, view + 0.06 * steady, f.film);
+    // (what the stars before threw off is still on its way out when this one lights)
+    for (let k = Math.max(0, cur - 4); k <= cur; k++) {
+      const quick = k ? clamp(2.2 / (lands(k + 1) - lands(k)), 1, 6) : 1;
+      thrown(c, FOCUS.x, y, view, f.film, (t - lands(k)) * quick, k * 2.4, k ? hits : 1);
+    }
 
+    words();
+  });
+}
+
+// ---------------------------------------------------------------- 4.6
+
+/**
+ * Where 4.6 was when it was last on screen. If 4.7 is reached by watching 4.6, it goes on from
+ * that very moment, so the cut between them moves nothing.
+ */
+let left = { film: -1, t: 0 };
+
+export function paint46(c: Ctx, f: Frame) {
+  const t = clock46(f);
+  if (f.live) left = { film: f.film, t };
+  const y = FOCUS.y;
+  const fs = size(f, 14, 10.5);
+  chamber(c, f, t, null, () => {
     // how fast the drops fly
     const speed = during(t, 1.5, 7.0, 0.6, 0.7);
     if (speed > 0) {
@@ -484,6 +590,7 @@ export function paint46(c: Ctx, f: Frame) {
       stroke(c, 658, ly + 24, 647, ly + 17.5);
       stroke(c, 658, ly + 24, 647, ly + 30.5);
     }
+    const euv = seg(t, S4 + 0.15, S4 + 1.1, ease.io) * (1 - seg(t, S4 + 1.9, S4 + 3.5, ease.io));
     tag(c, 'slow motion', CX, 64, CHIP.pale, 0.75 * seg(t, SLOW[0] + 1.2, SLOW[1], ease.io), 'center', fs);
     tag(c, 'extreme ultraviolet light', FOCUS.x, y + 262, CHIP.hot, 0.9 * euv, 'center', fs);
   });
@@ -495,79 +602,61 @@ export function paint46(c: Ctx, f: Frame) {
 const RUSH: [number, number] = [0.5, 3.3];
 const COUNT_FROM = 1.5;
 const PER_SECOND = 50000;
-/** How far the stream has run by 4.7's time t, as its pace climbs from its opening beat to the true one. */
-const RUN47: number[] = (() => {
-  const out = [0];
-  for (let t = 0; t < RUSH[1]; t += STEP) out.push(out[out.length - 1] + mix(PACE, TRUE, seg(t + STEP / 2, RUSH[0], RUSH[1], ease.io)) * STEP);
-  return out;
-})();
-const ran47 = (t: number) => {
-  if (t >= RUSH[1]) return RUN47[RUN47.length - 1] + (t - RUSH[1]) * TRUE;
-  const i = clamp(t / STEP, 0, RUN47.length - 1.001);
-  return lerp(RUN47[Math.floor(i)], RUN47[Math.floor(i) + 1], i % 1);
-};
+/**
+ * Where in 4.6's time 4.7 begins. Reached by watching 4.6 (once the camera has begun to come
+ * out), it begins where 4.6 was left: if that is early, the camera finishes coming out under
+ * 4.7's first words, and is wide before its number comes up. Reached any other way (frozen,
+ * stepped back to, the camera still close), it begins at `JOIN`: the wide view, a moment after
+ * a drop is hit.
+ */
+const JOIN = lands(2 + Math.ceil((ran(T46.seconds) - ran(MAIN) - GAP) / SPREAD)) + 0.26 * EVERY;
+const JOIN_FROM = OUT[0];
+let entered = { origin: NaN, base: JOIN };
+function begins(f: Frame) {
+  if (!f.live) return JOIN;
+  // (a shot's film clock and its own run together, so the gap between them tells one showing of it from the next)
+  const origin = f.film - f.life;
+  if (!(Math.abs(origin - entered.origin) < 0.01)) {
+    const carried = f.life < 0.5 && Math.abs(origin - left.film) < 0.25 && left.t >= JOIN_FROM;
+    entered = { origin, base: carried ? left.t : JOIN };
+  }
+  return entered.base;
+}
+/** How fast the stream runs at 4.7's time t, having begun at 4.6's time `base`: as 4.6 left it, then up to the true pace. */
+const pace47 = (base: number, t: number) => mix(rate(base + t), TRUE, seg(t, RUSH[0], RUSH[1], ease.io));
+/** How far it has run by then, since the first drop was hit. */
+let ranFrom = { base: NaN, run: [] as number[] };
+function ran47(base: number, t: number) {
+  if (ranFrom.base !== base) {
+    const run = [ran(base) - ran(MAIN)];
+    for (let s = 0; s < RUSH[1]; s += STEP) run.push(run[run.length - 1] + pace47(base, s + STEP / 2) * STEP);
+    ranFrom = { base, run };
+  }
+  const { run } = ranFrom;
+  const n = run.length - 1;
+  if (t >= n * STEP) return run[n] + (t - n * STEP) * TRUE;
+  const i = clamp(t / STEP, 0, n - 0.001);
+  return lerp(run[Math.floor(i)], run[Math.floor(i) + 1], i % 1);
+}
 
 export function paint47(c: Ctx, f: Frame) {
   const t = clock47(f);
+  const base = begins(f);
   const y = FOCUS.y;
-  // the flashes keep their beat (never faster), and count for less and less, until the light is steady
+  // the hits keep their beat (never faster), and count for less and less, until the light is steady
   const steady = seg(t, RUSH[0] + 0.2, RUSH[1], ease.io);
-  const beat = burst(((t % BEAT) + BEAT) % BEAT);
-  const power = lerp(beat, 0.86 + 0.02 * Math.sin(f.film * 2.3), steady);
-  const v = mix(PACE, TRUE, seg(t, RUSH[0], RUSH[1], ease.io));
-  const len = v / 34;
-  const blur = seg(len, R * 1.6, R * 5);
-  const thread = seg(t, RUSH[1] - 1.1, RUSH[1] + 0.3, ease.io);
+  // (the drops are one thread before they pass any one place more than three times a second: no flicker on the way up)
+  const v = pace47(base, t);
+  const thread = Math.max(seg(t, RUSH[1] - 1.1, RUSH[1] + 0.3, ease.io), seg(v, 1.04 * FAST, 1.5 * FAST, ease.io));
   const fs = size(f, 14, 10.5);
 
-  stage(c, f, { intensity: lerp(0.3, 0.75, steady), glow: 0.3 + 0.7 * power, bloom: 0.4 + 0.15 * steady }, () => {
-    chamberRings(c, 1, clamp(power));
-    c.save();
-    c.translate(NOZ.x, y);
-    nozzle(c);
-    c.restore();
-
-    // the laser: flickers, then a beam that never goes out
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const flick = during(((t + 0.14) % BEAT + BEAT) % BEAT, 0, 0.26, 0.1, 0.12) * (1 - steady);
-    const beam = Math.max(flick * 0.6, 0.55 * steady);
-    streak(c, FOCUS.x + BX * 330, y + BY * 330, 330, lerp(2.6, 3.6, steady), CHIP.pale, beam, -BEAM);
-    streak(c, FOCUS.x + BX * 640, y + BY * 640, 640, 1.4, CHIP.line, 0.5 * steady, -BEAM);
-    c.restore();
-
-    // the stream: drops, then dashes, then one thread of molten light
-    const far = ran47(t);
-    if (thread < 1) {
-      for (let wx = FOCUS.x - (((far % GAP) + GAP) % GAP); wx > NOZ.x; wx -= GAP) {
-        const a = clamp((wx - NOZ.x) / 24) * (1 - thread);
-        if (blur > 0) dash(c, wx, y, R, len, a * blur);
-        if (blur < 1) drop(c, wx, y, R, { flat: seg(wx, FOCUS.x - 44, FOCUS.x - 12, ease.io), a: a * (1 - blur) });
-      }
-    }
-    if (thread > 0) {
-      const run = c.createLinearGradient(NOZ.x, 0, FOCUS.x, 0);
-      run.addColorStop(0, rgba(WARM.gold, 0.9 * thread));
-      run.addColorStop(0.7, rgba(CHIP.hot, 0.85 * thread));
-      run.addColorStop(1, rgba(CHIP.hot, 0));
-      c.strokeStyle = run;
-      c.lineWidth = 2.6;
-      c.lineCap = 'round';
-      stroke(c, NOZ.x, y, FOCUS.x - 20, y);
-      streak(c, (NOZ.x + FOCUS.x) / 2, y, 300, 5, WARM.gold, 0.4 * thread);
-      // (it shivers: the only sign that it is not one thing but fifty thousand a second)
-      const shimmer = prng(Math.floor(f.film * 30));
-      for (let k = 0; k < 9; k++) glow(c, lerp(NOZ.x + 30, FOCUS.x - 60, shimmer()), y, 7, CHIP.hot, 0.5 * thread * shimmer());
-    }
-
-    waves(c, FOCUS.x, y, 0.8 * steady, f.film, 0.62);
-    star(c, FOCUS.x, y, power, 0.46 + 0.1 * steady, f.film);
-
+  chamber(c, f, base + t, { steady, thread, run: ran47(base, t), v }, () => {
     // the number, and what it comes to while you sit here
     const shown = seg(t, 1.2, 2.0, ease.out);
     figures(c, '50,000', CX, 118, size(f, 88, 28), CHIP.ink, shown, 'center', 500);
     tag(c, 'times every second', CX, 154, CHIP.pale, 0.85 * shown, 'center', fs);
-    tag(c, 'slow motion', 1360, 64, CHIP.pale, 0.75 * (1 - seg(t, RUSH[0], RUSH[0] + 1.2, ease.io)), 'center', fs);
+    // (4.6's label, where 4.6 left it: gone before the number comes up in its place)
+    tag(c, 'slow motion', CX, 64, CHIP.pale, 0.75 * (1 - seg(t, 0.3, 1.1, ease.io)), 'center', fs);
     tag(c, 'real speed', 1360, 64, CHIP.hot, 0.8 * seg(t, RUSH[1] - 0.6, RUSH[1] + 0.3, ease.io), 'center', fs);
 
     const counting = seg(t, COUNT_FROM, COUNT_FROM + 0.5, ease.out);
