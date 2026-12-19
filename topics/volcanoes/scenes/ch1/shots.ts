@@ -14,7 +14,7 @@ import { ground, mountain, outline, shake, shudder, tremor, VENT, type MountainN
 export const AT = { x: 700, y: 522 };
 
 /** The mountain on its ground, at its place, shaking by `shaking` and with rings running out by `rings`. */
-function place(c: Ctx, f: Frame, m: MountainNow, o: { rings?: number; shaking?: number; ground?: number } = {}, after?: () => void) {
+export function place(c: Ctx, f: Frame, m: MountainNow, o: { rings?: number; shaking?: number; ground?: number } = {}, after?: () => void) {
   ground(c, AT.x + 70, AT.y, 900, o.ground ?? 1);
   c.save();
   c.translate(AT.x, AT.y);
@@ -75,7 +75,7 @@ const GOES = T13.cues[1] + 0.2;
 const SLIDE = 6.4;
 
 /** The picture 1.3 ends on, and 1.4 opens on. */
-const FALLEN: MountainNow = { bulge: 1, slide: 1, xray: 1, heat: 1, rise: 1 };
+export const FALLEN: MountainNow = { bulge: 1, slide: 1, xray: 1, heat: 1, rise: 1 };
 
 export function paint13(c: Ctx, f: Frame) {
   const { t } = f;
