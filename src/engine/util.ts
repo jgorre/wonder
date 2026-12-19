@@ -45,7 +45,8 @@ export function hashString(s: string): number {
 export function splitSentences(words: string): string[] {
   return words
     .trim()
-    .split(/(?<=[.?!])\s+/)
+    // (the full stop of "St." in a name, as in "St. Helens", does not end a sentence)
+    .split(/(?<=[.?!])(?<!\bSt\.)\s+/)
     .filter((s) => s.length > 0);
 }
 

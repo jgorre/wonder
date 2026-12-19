@@ -1,0 +1,564 @@
+{
+  "source": "manual",
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "dtype": "fp32",
+  "package": "kokoro-js@1.2.1",
+  "voice": "am_michael",
+  "speed": 1,
+  "format": "mp3, mono, 48 kbit/s",
+  "shots": {
+    "1.1": [
+      {
+        "file": "1.1-1.mp3",
+        "said": "Washington State, nineteen eighty.",
+        "seconds": 2.235,
+        "bytes": 13824,
+        "sha": "0ddf2ea199da08db"
+      },
+      {
+        "file": "1.1-2.mp3",
+        "said": "A snowy mountain called St. Helens has been quiet for a hundred and twenty-three years.",
+        "seconds": 5.384,
+        "bytes": 32688,
+        "sha": "a847f904fcf994e3"
+      },
+      {
+        "file": "1.1-3.mp3",
+        "said": "Then, in March, it starts to shake.",
+        "seconds": 2.146,
+        "bytes": 13248,
+        "sha": "6fd75b5affbf07aa"
+      }
+    ],
+    "1.2": [
+      {
+        "file": "1.2-1.mp3",
+        "said": "All spring, its north side swells, as if something is pushing it from inside.",
+        "seconds": 4.958,
+        "bytes": 30096,
+        "sha": "f73517a63cc9cfa0"
+      },
+      {
+        "file": "1.2-2.mp3",
+        "said": "Some days it grows by about a metre and a half.",
+        "seconds": 2.861,
+        "bytes": 17568,
+        "sha": "da6d3b2bfadd4a44"
+      },
+      {
+        "file": "1.2-3.mp3",
+        "said": "Something is pushing: melted rock, called magma.",
+        "seconds": 3.268,
+        "bytes": 20016,
+        "sha": "24bcc8fcd3fceaac"
+      }
+    ],
+    "1.3": [
+      {
+        "file": "1.3-1.mp3",
+        "said": "On a Sunday morning in May, an earthquake shakes the swollen side loose.",
+        "seconds": 4.468,
+        "bytes": 27216,
+        "sha": "d09340dceec536d9"
+      },
+      {
+        "file": "1.3-2.mp3",
+        "said": "The whole north side of the mountain slides away.",
+        "seconds": 2.797,
+        "bytes": 17136,
+        "sha": "72f86feac96dd30f"
+      },
+      {
+        "file": "1.3-3.mp3",
+        "said": "It's the largest landslide in recorded history.",
+        "seconds": 3.006,
+        "bytes": 18432,
+        "sha": "0eecb7419c8d49f7"
+      }
+    ],
+    "1.4": [
+      {
+        "file": "1.4-1.mp3",
+        "said": "Seconds later, the mountain explodes.",
+        "seconds": 2.38,
+        "bytes": 14688,
+        "sha": "e60b38abd447f2cd"
+      }
+    ],
+    "1.5": [
+      {
+        "file": "1.5-1.mp3",
+        "said": "Notice the order.",
+        "seconds": 1.217,
+        "bytes": 7632,
+        "sha": "398cd619b666d270"
+      },
+      {
+        "file": "1.5-2.mp3",
+        "said": "First the mountain fell, and then it blew up.",
+        "seconds": 2.58,
+        "bytes": 15840,
+        "sha": "065d83cffde80236"
+      },
+      {
+        "file": "1.5-3.mp3",
+        "said": "Why would losing one side make a mountain explode?",
+        "seconds": 3.069,
+        "bytes": 18720,
+        "sha": "aca14277715a0370"
+      }
+    ],
+    "2.1": [
+      {
+        "file": "2.1-1.mp3",
+        "said": "To find out, we have to follow the magma down.",
+        "seconds": 2.89,
+        "bytes": 17712,
+        "sha": "315fab8ddfaf94fa"
+      },
+      {
+        "file": "2.1-2.mp3",
+        "said": "You might picture a glowing ocean of lava under our feet.",
+        "seconds": 3.459,
+        "bytes": 21168,
+        "sha": "c996fdffefbb0cb8"
+      },
+      {
+        "file": "2.1-3.mp3",
+        "said": "There isn't one.",
+        "seconds": 1.126,
+        "bytes": 7056,
+        "sha": "3eaf8078094ff82c"
+      }
+    ],
+    "2.2": [
+      {
+        "file": "2.2-1.mp3",
+        "said": "Below us lie nearly three thousand kilometres of rock, and almost all of it is solid.",
+        "seconds": 5.747,
+        "bytes": 34848,
+        "sha": "4428774fea58ed06"
+      },
+      {
+        "file": "2.2-2.mp3",
+        "said": "Down there, it's so hot that up here it would start to melt.",
+        "seconds": 3.29,
+        "bytes": 20160,
+        "sha": "4e1b19bc9d88f1f5"
+      },
+      {
+        "file": "2.2-3.mp3",
+        "said": "But the weight of all the rock above squeezes it so hard that it stays solid.",
+        "seconds": 4.655,
+        "bytes": 28224,
+        "sha": "eabe793617c3940c"
+      },
+      {
+        "file": "2.2-4.mp3",
+        "said": "That squeeze is called pressure.",
+        "seconds": 1.793,
+        "bytes": 11088,
+        "sha": "f2d321dd2f1147ba"
+      }
+    ],
+    "2.3": [
+      {
+        "file": "2.3-1.mp3",
+        "said": "So how does it ever melt?",
+        "seconds": 1.597,
+        "bytes": 9936,
+        "sha": "5d27227bac6ab541"
+      },
+      {
+        "file": "2.3-2.mp3",
+        "said": "Under volcanoes like St. Helens, the rock doesn't get hotter.",
+        "seconds": 3.955,
+        "bytes": 24048,
+        "sha": "797b1716fbc8e5db"
+      },
+      {
+        "file": "2.3-3.mp3",
+        "said": "It gets wet.",
+        "seconds": 1.029,
+        "bytes": 6480,
+        "sha": "3783131bca816952"
+      }
+    ],
+    "2.4": [
+      {
+        "file": "2.4-1.mp3",
+        "said": "Off the coast, the sea floor slowly slides down under the land, carrying water locked inside it.",
+        "seconds": 6.382,
+        "bytes": 38592,
+        "sha": "85955f972e35c0df"
+      },
+      {
+        "file": "2.4-2.mp3",
+        "said": "Deep down, that water seeps out into the hot rock.",
+        "seconds": 3.219,
+        "bytes": 19728,
+        "sha": "2c5c837ea89e3bc4"
+      },
+      {
+        "file": "2.4-3.mp3",
+        "said": "And just as salt helps ice melt, water helps rock melt.",
+        "seconds": 3.881,
+        "bytes": 23616,
+        "sha": "0600f83839651ec7"
+      }
+    ],
+    "2.5": [
+      {
+        "file": "2.5-1.mp3",
+        "said": "Melted rock is lighter than the solid rock around it, so it rises, like a drop of oil in water.",
+        "seconds": 6.782,
+        "bytes": 41040,
+        "sha": "090b7521fdc2e123"
+      },
+      {
+        "file": "2.5-2.mp3",
+        "said": "A few kilometres under the mountain, it gathers.",
+        "seconds": 2.908,
+        "bytes": 17856,
+        "sha": "c509f4b99aa0d29b"
+      },
+      {
+        "file": "2.5-3.mp3",
+        "said": "But rising isn't exploding.",
+        "seconds": 1.857,
+        "bytes": 11520,
+        "sha": "f05c5cb954b393a3"
+      },
+      {
+        "file": "2.5-4.mp3",
+        "said": "So what throws it out?",
+        "seconds": 1.445,
+        "bytes": 9072,
+        "sha": "116c0b1d0ed718c6"
+      }
+    ],
+    "3.1": [
+      {
+        "file": "3.1-1.mp3",
+        "said": "Think of a closed bottle of fizzy drink.",
+        "seconds": 2.395,
+        "bytes": 14688,
+        "sha": "9abe9585350bd9a8"
+      },
+      {
+        "file": "3.1-2.mp3",
+        "said": "It's full of gas, but you can't see any.",
+        "seconds": 2.135,
+        "bytes": 13104,
+        "sha": "c6c9cec9cba9bef4"
+      },
+      {
+        "file": "3.1-3.mp3",
+        "said": "The cap keeps it under pressure, so the gas stays dissolved.",
+        "seconds": 3.712,
+        "bytes": 22608,
+        "sha": "d3dce21121fbd155"
+      }
+    ],
+    "3.2": [
+      {
+        "file": "3.2-1.mp3",
+        "said": "Open it, and the pressure drops.",
+        "seconds": 1.925,
+        "bytes": 11952,
+        "sha": "1265d8a3843c1ae5"
+      },
+      {
+        "file": "3.2-2.mp3",
+        "said": "Out comes the gas, as bubbles.",
+        "seconds": 2.11,
+        "bytes": 12960,
+        "sha": "2fd1b5c21fdc5a32"
+      }
+    ],
+    "3.3": [
+      {
+        "file": "3.3-1.mp3",
+        "said": "Magma has gas dissolved in it too, mostly water: the same water that helped melt the rock.",
+        "seconds": 6.343,
+        "bytes": 38448,
+        "sha": "5b0da61b54149548"
+      },
+      {
+        "file": "3.3-2.mp3",
+        "said": "Deep down, the pressure keeps it in.",
+        "seconds": 2.066,
+        "bytes": 12816,
+        "sha": "d140d2f179265581"
+      }
+    ],
+    "3.4": [
+      {
+        "file": "3.4-1.mp3",
+        "said": "Now bring the magma up yourself, and watch.",
+        "seconds": 2.657,
+        "bytes": 16272,
+        "sha": "fb153c2cdf53377e"
+      }
+    ],
+    "3.5": [
+      {
+        "file": "3.5-1.mp3",
+        "said": "As magma rises, there's less rock pressing down on it.",
+        "seconds": 3.589,
+        "bytes": 21888,
+        "sha": "ccde079ce5dc6f29"
+      },
+      {
+        "file": "3.5-2.mp3",
+        "said": "Bubbles appear.",
+        "seconds": 1.118,
+        "bytes": 7056,
+        "sha": "d059380e7b9b9359"
+      },
+      {
+        "file": "3.5-3.mp3",
+        "said": "They make the magma lighter, so it rises faster, and the faster it rises, the faster they grow.",
+        "seconds": 6.395,
+        "bytes": 38736,
+        "sha": "fe0fa303d7c14561"
+      }
+    ],
+    "3.6": [
+      {
+        "file": "3.6-1.mp3",
+        "said": "How much gas is in there?",
+        "seconds": 1.681,
+        "bytes": 10512,
+        "sha": "6d170619654fe364"
+      },
+      {
+        "file": "3.6-2.mp3",
+        "said": "Imagine one bucket of this magma, brought all the way up at once.",
+        "seconds": 4.275,
+        "bytes": 26064,
+        "sha": "3595d8829503f7a5"
+      },
+      {
+        "file": "3.6-3.mp3",
+        "said": "How many buckets would it fill?",
+        "seconds": 1.735,
+        "bytes": 10800,
+        "sha": "a954cb8fd2259fab"
+      }
+    ],
+    "3.7": [
+      {
+        "file": "3.7-1.mp3",
+        "said": "Guess.",
+        "seconds": 0.738,
+        "bytes": 4752,
+        "sha": "cfba6d01b8eac152"
+      }
+    ],
+    "3.8": [
+      {
+        "file": "3.8-1.mp3",
+        "said": "About six hundred and seventy buckets, almost all of it steam.",
+        "seconds": 4.066,
+        "bytes": 24768,
+        "sha": "51600c625791ea41"
+      },
+      {
+        "file": "3.8-2.mp3",
+        "said": "That's what throws magma out of a volcano.",
+        "seconds": 2.655,
+        "bytes": 16272,
+        "sha": "4c9bd805a54442c9"
+      }
+    ],
+    "3.9": [
+      {
+        "file": "3.9-1.mp3",
+        "said": "But Hawaii's magma has gas in it too, and it mostly just pours out.",
+        "seconds": 4.569,
+        "bytes": 27792,
+        "sha": "692411dc68cface0"
+      },
+      {
+        "file": "3.9-2.mp3",
+        "said": "So why did St. Helens explode?",
+        "seconds": 2.224,
+        "bytes": 13680,
+        "sha": "457113f39760f2c5"
+      }
+    ],
+    "4.1": [
+      {
+        "file": "4.1-1.mp3",
+        "said": "It's about how thick the magma is.",
+        "seconds": 2.034,
+        "bytes": 12528,
+        "sha": "036d3841aa6b45ed"
+      },
+      {
+        "file": "4.1-2.mp3",
+        "said": "Hawaii's is runny, so the bubbles slip out, and it flows.",
+        "seconds": 3.576,
+        "bytes": 21744,
+        "sha": "7c15a28414e41ca2"
+      },
+      {
+        "file": "4.1-3.mp3",
+        "said": "St. Helens' magma was thick and sticky, with far more gas, and the bubbles were trapped.",
+        "seconds": 5.663,
+        "bytes": 34272,
+        "sha": "e53602b8fb72e6f7"
+      }
+    ],
+    "4.2": [
+      {
+        "file": "4.2-1.mp3",
+        "said": "By May, that sticky magma was packed inside the mountain.",
+        "seconds": 3.32,
+        "bytes": 20304,
+        "sha": "fe21f48bf9c412dd"
+      },
+      {
+        "file": "4.2-2.mp3",
+        "said": "The only thing holding it in was the mountain itself, like the cap on a bottle.",
+        "seconds": 4.957,
+        "bytes": 30096,
+        "sha": "15b502c41013d07c"
+      },
+      {
+        "file": "4.2-3.mp3",
+        "said": "Then the side slid away.",
+        "seconds": 1.568,
+        "bytes": 9792,
+        "sha": "5d998b97612db535"
+      },
+      {
+        "file": "4.2-4.mp3",
+        "said": "The cap came off.",
+        "seconds": 1.282,
+        "bytes": 8064,
+        "sha": "d312ceaf154f2c9c"
+      }
+    ],
+    "4.3": [
+      {
+        "file": "4.3-1.mp3",
+        "said": "The bubbles swelled so fast that they tore the magma apart.",
+        "seconds": 3.534,
+        "bytes": 21600,
+        "sha": "97a1b20ea41ce4d0"
+      },
+      {
+        "file": "4.3-2.mp3",
+        "said": "That's what volcanic ash is: not smoke, but tiny shards of rock and glass.",
+        "seconds": 5.208,
+        "bytes": 31680,
+        "sha": "44d94cffc450e6a8"
+      }
+    ],
+    "4.4": [
+      {
+        "file": "4.4-1.mp3",
+        "said": "The blast tore out sideways.",
+        "seconds": 1.797,
+        "bytes": 11088,
+        "sha": "ed22a9f41f55886a"
+      },
+      {
+        "file": "4.4-2.mp3",
+        "said": "Then ash rose twenty-four kilometres into the sky, and kept coming for nine hours.",
+        "seconds": 5.528,
+        "bytes": 33552,
+        "sha": "dc498f5bd7d503d6"
+      }
+    ],
+    "4.5": [
+      {
+        "file": "4.5-1.mp3",
+        "said": "Fifty-seven people died.",
+        "seconds": 1.789,
+        "bytes": 11088,
+        "sha": "4ac9d97ea6ad84be"
+      }
+    ],
+    "4.6": [
+      {
+        "file": "4.6-1.mp3",
+        "said": "So, why do volcanoes erupt?",
+        "seconds": 1.992,
+        "bytes": 12384,
+        "sha": "1e11e9b806223233"
+      },
+      {
+        "file": "4.6-2.mp3",
+        "said": "Melted rock is lighter than solid rock, so it rises.",
+        "seconds": 3.777,
+        "bytes": 23040,
+        "sha": "5923a2154f72d99c"
+      },
+      {
+        "file": "4.6-3.mp3",
+        "said": "It carries gas.",
+        "seconds": 1.239,
+        "bytes": 7776,
+        "sha": "a3bca7e023969f41"
+      },
+      {
+        "file": "4.6-4.mp3",
+        "said": "And when the pressure lets go, the gas drives it out.",
+        "seconds": 3.111,
+        "bytes": 19008,
+        "sha": "1b7c4919aa958f96"
+      }
+    ],
+    "4.7": [
+      {
+        "file": "4.7-1.mp3",
+        "said": "About twenty volcanoes are probably erupting somewhere on Earth right now.",
+        "seconds": 4.766,
+        "bytes": 28944,
+        "sha": "b9335f92f29f1668"
+      },
+      {
+        "file": "4.7-2.mp3",
+        "said": "Nobody can stop them.",
+        "seconds": 1.529,
+        "bytes": 9504,
+        "sha": "0bbf5b6856b34bde"
+      },
+      {
+        "file": "4.7-3.mp3",
+        "said": "But most give signs first: they shake, and they swell, just as St. Helens did.",
+        "seconds": 5.168,
+        "bytes": 31392,
+        "sha": "3e4b2bfc313bdafd"
+      }
+    ],
+    "4.8": [
+      {
+        "file": "4.8-1.mp3",
+        "said": "In nineteen ninety-one, scientists read those signs at Pinatubo, in the Philippines.",
+        "seconds": 5.69,
+        "bytes": 34560,
+        "sha": "e097e2844a2b47df"
+      },
+      {
+        "file": "4.8-2.mp3",
+        "said": "More than sixty thousand people got out before it erupted.",
+        "seconds": 3.859,
+        "bytes": 23472,
+        "sha": "823b572e4d02db9b"
+      },
+      {
+        "file": "4.8-3.mp3",
+        "said": "Someone has to be watching.",
+        "seconds": 1.73,
+        "bytes": 10800,
+        "sha": "4b94e9e0643f033c"
+      }
+    ]
+  },
+  "name": "am_michael",
+  "takes": {}
+}
