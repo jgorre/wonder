@@ -111,6 +111,7 @@ The engine has shared tools for produced shots. They are not a look to copy: eac
 - `src/engine/house.ts`: the drawing vocabulary (glow, haze, streak, spark, shade, the breathing camera, small-caps tags).
 - `src/engine/house.css`: the words, the chrome and the touch-moment kit, as produced shots show them. A topic supplies its palette as custom properties (`topics/ai-chip/look.css`) and its canvas colours and air in `look.ts`.
 - `frame.film` is a clock that runs on across every change of shot while the film is running, so drifting air, the camera and anything else alive do not jump at a join. `ctx.cut()` joins two shots on a matching picture; without it a shot dissolves in over the last one.
+- A finished shot breathes by itself while it waits for the viewer (`IDLE` in `src/engine/player.ts`). A shot whose picture already lives on (a herd that walks on, a waiting loop of its own) calls `ctx.ownLoop()` and is left alone.
 - The air's large out-of-focus orbs come from `farOrbs()` in `src/engine/atmosphere.ts`: each drifts on a fixed path and fades to nothing before it reaches the frame's edge or the part of the picture kept clear, so one can never appear or vanish abruptly. A topic's `airAt` limits how fast the air's light may change while the film runs (`frame.live`), so it cannot jump at a join either. `npm run check:air` follows every orb through half an hour of film to prove it.
 - The pilot's dot-matrix world map (`topics/ai-chip/world.ts`) is made by `scripts/world-dots.ts` from Natural Earth's public-domain land outline.
 

@@ -36,7 +36,7 @@ export const ch5: Record<string, Scene> = {
   // A dust particle drifts onto the wafer. Under it, one chip turns red.
   '5.5': shot(T55, paint55),
   // Two cubes of air: a dense swarm, and almost none.
-  '5.6': shot(T56, paint56),
+  '5.6': shot(T56, paint56, { ownLoop: true }),
   // Two factories, Samsung and TSMC. Samsung's lights up first; a flag goes up.
   '5.7': shot(T57, paint57),
   // Two wafers: mostly red with a few green; mostly green. No numbers on screen.

@@ -14,6 +14,7 @@ export const ch2: Record<string, Scene> = {
   // The herd from above, strung out like a river. One mile.
   '2.1': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint21, { seconds: T21.seconds, ambient: true });
     say(ctx, T21.cues);
@@ -22,6 +23,7 @@ export const ch2: Record<string, Scene> = {
   // The point riders at the front; then the pairs down the sides: swing, flank.
   '2.2': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint22, { seconds: T22.seconds, ambient: true });
     say(ctx, T22.cues);
@@ -30,6 +32,7 @@ export const ch2: Record<string, Scene> = {
   // The tail of the herd, in everyone's dust: the drag riders.
   '2.3': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint23, { seconds: T23.seconds, ambient: true });
     say(ctx, T23.cues);
@@ -38,6 +41,7 @@ export const ch2: Record<string, Scene> = {
   // Ahead of it all: the trail boss, the chuck wagon. Off to one side: the horse herd.
   '2.4': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint24, { seconds: T24.seconds, ambient: true });
     say(ctx, T24.cues);
@@ -96,6 +100,7 @@ export const ch2: Record<string, Scene> = {
   // A mile of cattle and twelve riders: the camera draws back until all of it is small.
   '2.6': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     const held0 = hold.held;
     ctx.paint((c, f) => paint26(c, f, held0), { seconds: T26.seconds, ambient: true });

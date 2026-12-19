@@ -119,6 +119,7 @@ const set = (el: HTMLElement, md: string) =>
 export const deeper: Scene = (ctx) => {
   const { overlay, shot, tl } = ctx;
   ctx.look('house');
+  ctx.ownLoop();
   ctx.paint(paint55, { seconds: 1.4, ambient: true });
   const page = h('div', 'deeper', overlay);
   const heading = h('h2', 'deeper-heading', page, shot.heading ?? '');

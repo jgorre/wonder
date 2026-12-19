@@ -191,6 +191,12 @@ export interface SceneContext {
   /** Enter with a hard cut instead of the default cross-fade (for match cuts from the previous shot). */
   cut(): void;
   /**
+   * This shot keeps itself alive while it waits for the viewer (a herd that walks on, a loop of
+   * its final state), so the engine's idle breath leaves it alone. Every other shot breathes
+   * once its timeline has ended (IDLE in player.ts): a scene never freezes.
+   */
+  ownLoop(): void;
+  /**
    * Dress the player for this shot: the words, the chrome and the touch-moment kit take the
    * named look while the shot is on screen (`data-look` on the player, see house.css). Shots
    * that do not ask keep the animatic's plain look.

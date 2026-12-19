@@ -52,7 +52,10 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *    opened, sought and photographed on its own (the screenshot loop depends on this).
  *  - A canvas scene is painted by the engine, not by itself: once when the shot is shown,
  *    then on every frame in which its timeline (or its ambient clock, or its touch moment)
- *    moved, and never otherwise. A finished shot costs nothing.
+ *    moved, and never otherwise.
+ *  - A scene never freezes: once a shot's timeline has ended, its picture breathes (IDLE, below)
+ *    until the viewer moves on. A shot with a waiting loop of its own says so (`ctx.ownLoop()`)
+ *    and is left alone.
  */
 
 /** What each kind of touch moment asks of the viewer, unless the moment says it better itself. */
@@ -129,6 +132,8 @@ interface Mounted {
   /** Time by which all words (and the label) are on screen. */
   wordsDone: number;
   cut: boolean;
+  /** The shot keeps itself alive while it waits (SceneContext.ownLoop): no idle breath. */
+  ownLoop: boolean;
   /**
    * Reduced motion: the shot as a few stills, one per sentence. `at` is when the still appears,
    * `show` is the moment of the shot it shows (the picture as it stands when that sentence ends).
@@ -218,6 +223,29 @@ const ARROW_FADE_DELAY = 0.3;
  */
 const SLOWEST = 0.35;
 
+/**
+ * The idle breath: what keeps a finished shot alive while it waits for the viewer. The picture
+ * (never the words or the controls) comes a little closer and goes back, wanders a few pixels
+ * inside the room that gives it (so its edge never shows), and its light swells and fades.
+ * One setting for every topic: tune it here.
+ */
+const IDLE = {
+  /** How much closer the picture comes at the top of a breath, and how long one breath takes (seconds). */
+  closer: 0.024,
+  breath: 13,
+  /** How much of the room at the picture's edges it may wander into, 0..1. */
+  wander: 0.5,
+  /** How much brighter the light is at the top of its pulse, and how long one pulse takes (seconds). */
+  light: 0.08,
+  pulse: 7,
+  /** Seconds for the breath to come up once a shot has ended, and to settle once the next one plays. */
+  rise: 2,
+  settle: 2.5,
+  /** The still point of the move, in stage units: the middle of the picture, above the words. */
+  x: STAGE_W / 2,
+  y: 330,
+};
+
 /** The beat between a finished moment that carries the story on (an answer revealed) and the next shot. */
 const CARRY_BEAT = 0.4;
 
@@ -302,6 +330,11 @@ export class Player {
   private captionsOn = true;
   private turn: Turn = '';
   private shownChapter = -1;
+  /**
+   * The idle breath (IDLE): how far it has come up, 0..1, and its own clock. It belongs to the
+   * player, not to a shot, so it carries over a join and settles there instead of jumping.
+   */
+  private idle = { depth: 0, t: 0 };
   private arriving: { t: number; life: number } | null = null;
   /** "Chapter 3" or "Interlude", by chapter. */
   private chapterNames: string[];
@@ -475,6 +508,8 @@ export class Player {
     this.current = m;
     this.frozen = typeof mode === 'number';
     this.root.classList.toggle('frozen', this.frozen);
+    // (the new picture takes up the breath where the old one is; a frozen one has none)
+    this.breathe(m, 0);
     // A narrated topic asks first: with sound, or to read. The shot waits behind the question.
     const ask = mode === 'play' && this.undecided;
     this.setGate(ask);
@@ -581,6 +616,7 @@ export class Player {
     if (!m) return;
     this.frozen = true;
     this.root.classList.add('frozen');
+    this.breathe(m, 0);
     m.lead?.kill();
     m.lead = undefined;
     m.stepper?.kill();
@@ -606,6 +642,41 @@ export class Player {
     m.painted = { t, life: m.life };
     // Only a shot that is playing live may trade sharpness for speed: photographs are always full size.
     surface.paint({ t: Math.max(t, m.from), duration: m.tl.duration(), life: m.life, film: m.film, scale: this.scale, reduced: prefersReducedMotion(), live: !this.frozen && !prefersReducedMotion() }, !this.frozen && !force);
+  }
+
+  /**
+   * The idle breath, `dt` seconds on. It comes up while the shot's timeline is over, settles while
+   * one is playing (or the shot keeps itself alive), and moves every picture on screen alike: one
+   * camera, also while one shot dissolves into the next.
+   */
+  private breathe(m: Mounted, dt: number) {
+    const idle = this.idle;
+    const was = idle.depth;
+    if (this.frozen || prefersReducedMotion()) idle.depth = 0;
+    else {
+      const waiting = !m.ownLoop && !m.lead && !this.gated && m.tl.progress() >= 1;
+      idle.depth = Math.max(0, Math.min(1, idle.depth + (waiting ? dt / IDLE.rise : -dt / IDLE.settle)));
+    }
+    idle.t = idle.depth > 0 ? idle.t + dt : 0;
+    if (was === 0 && idle.depth === 0) return;
+    const on = idle.depth > 0;
+    const depth = idle.depth * idle.depth * (3 - 2 * idle.depth);
+    const wave = (period: number) => (2 * Math.PI * idle.t) / period;
+    const swell = (period: number) => (1 - Math.cos(wave(period))) / 2;
+    const closer = depth * IDLE.closer * swell(IDLE.breath);
+    // (unequal periods, so the move never repeats itself exactly)
+    const x = IDLE.x * closer * IDLE.wander * Math.sin(wave(IDLE.breath * 1.7));
+    const y = IDLE.y * closer * IDLE.wander * Math.sin(wave(IDLE.breath * 2.3));
+    const light = 1 + depth * IDLE.light * swell(IDLE.pulse);
+    // (a wide window has dark margins beside the picture: it must not grow into them)
+    this.layers.style.overflow = on ? 'clip' : '';
+    for (const { layer } of [m, ...this.leaving])
+      for (const el of layer.querySelectorAll<HTMLElement | SVGSVGElement>(':scope > .scene, :scope > .scene-canvas')) {
+        el.style.transformOrigin = on ? `${IDLE.x}px ${IDLE.y}px` : '';
+        el.style.transform = on ? `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) scale(${(1 + closer).toFixed(5)})` : '';
+        el.style.filter = on ? `brightness(${light.toFixed(4)})` : '';
+        el.style.willChange = on ? 'transform, filter' : '';
+      }
   }
 
   /** Carry on from a frozen moment, in real time. */
@@ -1216,6 +1287,7 @@ export class Player {
       touch: null,
       wordsDone: 0,
       cut: false,
+      ownLoop: false,
       steps: [],
       stepper: null,
       surface: null,
@@ -1254,6 +1326,9 @@ export class Player {
       },
       cut: () => {
         m.cut = true;
+      },
+      ownLoop: () => {
+        m.ownLoop = true;
       },
       look: (name) => {
         m.look = name;
@@ -1533,6 +1608,7 @@ export class Player {
     if (m.voiced && !this.frozen && !this.gated) this.drive(m, deltaMs / 1000);
     this.paintShot(m);
     for (const old of this.leaving) this.carryLeaving(old, deltaMs / 1000);
+    this.breathe(m, deltaMs / 1000);
     // the hint has done its work once the viewer has finished the moment
     if (m.hintEl && !m.hintGone && m.touch?.settled?.()) {
       m.hintGone = true;

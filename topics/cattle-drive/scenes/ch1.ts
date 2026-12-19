@@ -16,6 +16,7 @@ export const ch1: Record<string, Scene> = {
   // A mass of longhorns walking against the sun; a few riders at its edges.
   '1.1': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     ctx.paint(paint11, { seconds: T11.seconds, ambient: true });
     say(ctx, T11.cues);
   },
@@ -107,6 +108,7 @@ export const ch1: Record<string, Scene> = {
   // The herd on the trail, side-on; then the camera rises until it is a shape on the land.
   '1.7': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearse17();
     ctx.paint(paint17, { seconds: T17.seconds, ambient: true });
     say(ctx, T17.cues);

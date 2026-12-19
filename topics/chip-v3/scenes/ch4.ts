@@ -17,11 +17,12 @@ export const ch4: Record<string, Scene> = {
   // Coat, expose, rinse: the pattern stands in the coating.
   '4.2': shot(T42, paint42),
   // A wide, lazy wave tries to print the pattern: the lines come out as soft blobs.
-  '4.3': shot(T43, paint43, { cut: true }),
+  '4.3': shot(T43, paint43, { cut: true, ownLoop: true }),
   // Bespoke touch moment: drag the light from 436 nm down to 13.5 nm.
   '4.4': (ctx) => {
     ctx.look('house');
     ctx.cut();
+    ctx.ownLoop();
     const state = shrinkState();
     ctx.paint((c, f) => paint44(c, f, state), { seconds: T44.seconds, ambient: true });
     T44.cues.forEach((at, i) => ctx.cue(i, at));
@@ -64,9 +65,9 @@ export const ch4: Record<string, Scene> = {
   // Darkness, held for a beat (never longer than 1.5 seconds). A thin stream appears.
   '4.5': shot(T45, paint45, { cut: true }),
   // Slow motion: droplet, flatten, flash. Then speed it up.
-  '4.6': shot(T46, paint46, { cut: true }),
+  '4.6': shot(T46, paint46, { cut: true, ownLoop: true }),
   // The flashes blur into a single steady glow.
-  '4.7': shot(T47, paint47, { cut: true }),
+  '4.7': shot(T47, paint47, { cut: true, ownLoop: true }),
   // The glow zigzags between curved mirrors, strikes the mask, and lands on the coated wafer.
   '4.8': shot(T48, paint48, { cut: true }),
   // One mirror grows until it covers a map of Germany. A tiny marker shows the tallest bump.

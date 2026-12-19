@@ -35,6 +35,7 @@ export const ch3: Record<string, Scene> = {
   // No riders. The few at the front come alight; they turn, and the line turns after them.
   '3.1': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     const m = mount(1);
     ctx.paint((c, f) => paint31(c, f, m), { seconds: T31.seconds, ambient: true });
@@ -44,6 +45,7 @@ export const ch3: Record<string, Scene> = {
   // The riders come back: they steer the leaders and hold the edges, and the herd walks itself.
   '3.2': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     const m = mount(2);
     ctx.paint((c, f) => paint32(c, f, m), { seconds: T32.seconds, ambient: true });
@@ -53,6 +55,7 @@ export const ch3: Record<string, Scene> = {
   // Slowly, on purpose: grazing as it goes, day after day.
   '3.3': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     const m = mount(3);
     ctx.paint((c, f) => paint33(c, f, m), { seconds: T33.seconds, ambient: true });

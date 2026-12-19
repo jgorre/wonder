@@ -59,10 +59,11 @@ export function plan(id: string, o: { lead?: number; gap?: number | number[]; ro
 }
 
 /** A produced shot: the house look, its painter, and its sentences at their moments. */
-export function shot(T: Plan, paint: Painter, o: { cut?: boolean; label?: number; setup?: (ctx: SceneContext) => void } = {}): Scene {
+export function shot(T: Plan, paint: Painter, o: { cut?: boolean; ownLoop?: boolean; label?: number; setup?: (ctx: SceneContext) => void } = {}): Scene {
   return (ctx) => {
     ctx.look('house');
     if (o.cut) ctx.cut();
+    if (o.ownLoop) ctx.ownLoop();
     ctx.paint(paint, { seconds: T.seconds, ambient: true });
     T.cues.forEach((at, i) => ctx.cue(i, at));
     if (o.label !== undefined) ctx.labelAt(o.label);

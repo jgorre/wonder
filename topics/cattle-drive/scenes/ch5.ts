@@ -23,6 +23,7 @@ for (const [paint, moments] of [
 export const ch5: Record<string, Scene> = {
   '5.1': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint51, { seconds: T51.seconds, ambient: true });
     say(ctx, T51.cues);
@@ -35,12 +36,14 @@ export const ch5: Record<string, Scene> = {
   },
   '5.3': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint53, { seconds: T53.seconds, ambient: true });
     say(ctx, T53.cues);
   },
   '5.4': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint54, { seconds: T54.seconds, ambient: true });
     say(ctx, T54.cues);

@@ -11,9 +11,9 @@ import { shot } from './kit';
 /** Chapter 3: The ingredients */
 export const ch3: Record<string, Scene> = {
   // A handful of sand. Grains drift apart, one glinting brighter than the rest.
-  '3.1': shot(T31, paint31),
+  '3.1': shot(T31, paint31, { ownLoop: true }),
   // The digits of the percentage tick up one nine at a time, each nine slower and heavier than the last.
-  '3.2': shot(T32, paint32, { cut: true }),
+  '3.2': shot(T32, paint32, { cut: true, ownLoop: true }),
   // Hover-to-inspect: a periodic table, mostly dim, with a few lit cells.
   '3.3': (ctx) => {
     const touch = ctx.shot.touch;
