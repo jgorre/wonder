@@ -70,7 +70,7 @@ const hairline = (c: Ctx, a: number, w = 1.4) => {
 };
 
 /** Each station's sign: a few hairlines, drawn around (0, 0). */
-const GLYPHS: ((c: Ctx) => void)[] = [
+export const GLYPHS: ((c: Ctx) => void)[] = [
   // the blueprint: a sheet with lines on it
   (c) => {
     rrect(c, -21, -16, 42, 32, 3);

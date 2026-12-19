@@ -14,10 +14,10 @@ import { ch7 } from './scenes/ch7';
 const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
 
 /**
- * chip-v3: the narrated animatic of topics/chip/03-script-v3.md (flow step 4). Chapter 1 is the
- * pilot's gold-standard art; Chapters 2–7 are the pilot's placeholders, copied from topics/ai-chip
- * and renumbered to v3, with simple new shots where v3 has something new (2.1, 3.5, 4.1, 4.3,
- * 5.1, 5.2, 5.10). The ending card (7.5) is the engine's.
+ * chip-v3: the film of topics/chip/03-script-v3.md, in production (flow step 6). Chapter 1 is
+ * the pilot's gold-standard art, fitted to script v3; Chapters 2 to 7 are painted in the same
+ * house style (scenes/chN). The voice is still the Kokoro scratch voice. The ending card (7.5)
+ * is the engine's.
  */
 export const topic: Topic = {
   content,

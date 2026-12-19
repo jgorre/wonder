@@ -50,3 +50,10 @@ Every other number or name on screen is in the script's Words or its Screen line
 - 6.2: four towers of memory with 13, 9, 11 and 8 floors on a plate of wiring, the approved v1 motion test (docs/style-spike/v1). The number of towers and floors is a picture of "towers of memory … like floors of a building", not a figure for any real package. No text on screen.
 - 6.3: "a thin base of tiny wires" and "Packaging" (the script's words). "chips waiting to be packaged" with "2023" (the script's year). Eleven waiting chips are drawn, a picture of "a long queue", not a count.
 - 6.4: the slider's stops are named package, server board, rack, building, globe (the script's list). The pictures are Chapter 1's (1.2, 1.3), run backwards. The chat at the end is 1.1's, word for word. Hint: "Scroll or drag to zoom out".
+
+## Chapter 7
+- 7.1: the five station names from 1.7 (design, sand, light, layers, memory). Over each, a small picture of its chapter: a sheet with a lattice of 273 points (a picture of "an army of switches"), a wafer with 16 warm grains, two drops of tin and a burst of light, ten rows of wires on a strip of silicon (a picture of "dozens of layers"; the bottom three violet, as in 5.3), and 6.2's towers. None of the counts is a figure.
+- 7.2: 1.1's chat, word for word.
+- 7.3: the five stations on a globe, joined by seven threads. The places are abstract on purpose: the script names no company or country here, and neither does the screen. No text.
+- 7.4: the five station names again. The sixth station is a dashed outline with no name.
+- 7.5: the ending card is the engine's, from the script's "Go deeper" list.

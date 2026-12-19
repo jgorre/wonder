@@ -68,7 +68,7 @@ const path = (u: number): [number, number] => {
  * the point on its edge that the camera holds, `turn` how far round from the top that point is.
  * Far enough in, the edge is the horizon and the ball is the ground.
  */
-function globe(c: Ctx, at: [number, number], r: number, turn: number, lines: number, a: number) {
+export function globe(c: Ctx, at: [number, number], r: number, turn: number, lines: number, a: number) {
   if (a <= 0.003) return;
   const gx = at[0] - r * Math.sin(turn);
   const gy = at[1] + r * Math.cos(turn);
