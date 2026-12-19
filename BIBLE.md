@@ -33,9 +33,14 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 - Lean into what code does brilliantly: geometric shapes, flat color and gradients, precise scale and zoom, data-driven visuals, particles and generative patterns, typography, smooth motion.
 - Avoid what code does poorly: expressive characters, faces, hands, painterly illustration. Any people are kept very simple or abstract. **Systems, objects, places and scale are the stars.**
 - Claude Code works with a **screenshot loop** from day one: render, look, critique, fix. Nothing is judged from code alone.
-- **One house style for every topic: docs/art-direction.md (approved 2026-12-12). Read it before any visual work.** In short: show the idea, not the world; objects are symbols, not models; a plain dark canvas; light carries the meaning; almost nothing on screen, and every bit of it perfect. The pilot's Chapter 1 (git tag gold-standard-ch1) and the homepage wall show it.
-- **Each topic varies within the house style, never away from it:** its own palette, atmosphere and signature image. A new style (realistic 3D, woodblock, painterly and so on) is never a topic's look.
-- **3D only when a shot truly needs it**; the default is flat, graphic and glowing. The cattle drive's overhead herd is the one approved case, an exception and never a pattern to copy.
+
+**What every film should feel like**
+1. **Every frame is a moment, not a diagram.** It should make you *feel* something (scale, wonder, stillness, danger) as well as understand.
+2. **Dark and cinematic.** Deep, atmospheric canvases, where light leads the eye to what matters.
+3. **Depth is welcome:** real light, shadow, texture, and 3D when it makes the moment better, as long as the frame stays calm and the idea stays clear.
+4. **Never:** clip art, icons, infographic layouts, or busy realism that buries the idea.
+
+The bar is Jordan's concept gate: three directions as stills, Jordan picks. It is never skipped.
 
 **Device.** Laptop first: a wide canvas, pointer and keyboard (arrow keys advance). Mobile must stay readable and work, but nothing is designed around it.
 
@@ -57,7 +62,6 @@ Learned while building the first animatic. These apply to every topic.
 - **No harmful flashing.** Rapid flashes (e.g. the tin plasma) must stay below accessibility flash thresholds, and the experience respects the system's reduced-motion setting.
 - **Scripts stay machine-checkable.** Keep the `Words:` / `Screen:` format so the build can verify every on-screen word against the approved script.
 - **Phones:** every shot must be readable and navigable on a phone. Touch moments may be simplified there, but must never block progress.
-- **Start from the house kit.** New production starts from the house kit (docs/house-kit.md) where a block fits, and invents only what the topic's own signature shots need.
 - **Dependencies:** check the licence of anything that would matter if the project is ever open-sourced (GSAP has its own licence, not an open-source one).
 
 **The homepage** must inspire awe from the first second and foreshadow the experiences to come. Concept agreed 2026-12-12: **the Question Wall.**
@@ -122,7 +126,7 @@ Fable usage is limited (about half of the plan's usage), so it is spent only whe
 Any new medium or big idea (a voice, sound, a new interaction) gets a quick, raw taste test before any build: a few samples to listen to or look at, no integration. Only build once the sample passes.
 
 ### The gold standard
-Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the **visual** gold standard every future chapter and topic is measured against, together with docs/art-direction.md. It is tagged in git as `gold-standard-ch1`. topics/cattle-drive is the first finished topic (2026-12-17): the reference for a whole topic's story, pacing and process, from question to final narration. It is **not** a visual reference: its look belongs to its own topic. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
+The pilot's Chapter 1 (ai-chip, tagged in git as `gold-standard-ch1`), the chip film (topics/chip-v3) and the cattle drive (topics/cattle-drive) are examples of the level we aim for, never looks to copy. The cattle drive is also the first finished topic (2026-12-17): the reference for a whole topic's story, pacing and process, from question to final narration. The rest of the ai-chip topic is no longer a throwaway pilot: it becomes the real first topic, built once through flow v2.
 
 ### Notes
 - The first topic is slower by design: it also has to produce the style spike, the interaction kit and the screenshot loop. Topic two is the real test of this flow. (Done: cattle-drive went from question to finished topic in five days, 2026-12-13 to 2026-12-17.)
@@ -141,6 +145,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the **visual** go
 ---
 
 ## Changelog
+- 2026-12-19: the house-style rules and the house kit are replaced by 'What every film should feel like' and a concept phase that is never skipped; Screen lines describe intent; the volcano is parked again.
 - 2026-12-19: the house kit (docs/house-kit.md, src/engine/house-kit, #/kit): what works in the pilot's Chapter 1, the chip film and the wall, as blocks that take a palette. New production starts from it (Production rules).
 - 2026-12-18: document cleanup. One house style for every topic (docs/art-direction.md); 3D only when a shot truly needs it; the pilot's Chapter 1 is the visual reference, the cattle drive the reference for story and process. Motion bar and calm camera moved into the production rules. The step table lives only in process/README.md; BIBLE's stale table removed (Fable no longer writes scripts; one narrator per kind of topic; checks only on request; on-screen-only facts allowed when listed and checked).
 - 2026-12-17: the real homepage is built (src/home): the wall, cards that grow into their films, and a way out at the end of a topic, which is on trial (Part 1, "The homepage").

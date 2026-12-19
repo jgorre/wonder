@@ -7,7 +7,7 @@ import { topics } from '../topics';
 import type { Framing, Tile } from './tile';
 
 /** The topics' slugs, in the order they hang. */
-const ORDER = ['cattle-drive', 'chip-v3', 'volcanoes'];
+const ORDER = ['cattle-drive', 'chip-v3'];
 /** How many places the wall has. Those no topic has taken yet hang empty (BIBLE.md, "The homepage"). */
 const PLACES = 6;
 

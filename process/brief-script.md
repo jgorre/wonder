@@ -12,7 +12,7 @@ The context bundle (process/README.md): soul.md (twice), the covenant, the art d
 4. **Concrete over abstract.** Pictures, comparisons and numbers made human.
 5. **Each scene's words deliver exactly its spine row:** answer the question it arrives with, set up the one it leaves with.
 6. **The awe moments** get the most care: a clean setup, then the reveal, then a beat to let it land.
-7. **Words match the picture.** The Screen line describes one simple, drawable idea (art direction), and the words never fight it.
+7. **Words match the picture.** The Screen line describes one simple, drawable idea (art direction), and the words never fight it. Screen lines describe intent, not drawing instructions: what the viewer must understand or feel in the shot. How it looks is the concept phase's job.
 8. **Facts only from the research.** Mark anything else as a research gap.
 9. Voice: see soul.md.
 

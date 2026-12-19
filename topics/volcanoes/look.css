@@ -1,2 +1,0 @@
-/* The volcano topic's palette for the house style (src/engine/house.css): deep night blue for the world, warm orange-gold light for heat. */
-.player[data-topic='volcanoes'][data-look='house'] { --bg: #03060f; --ink: #f6f1e8; --line: #8e9bc4; --dim: #33406e; --faint: #18203f; --panel: #0a1230; --accent: #ffc878; --glow: 255, 200, 120; --halo: 255, 138, 42; --scrim: 3, 6, 15; }

@@ -19,7 +19,6 @@ import { findTopic, topics } from './topics';
  *   ?hud=0                  hide words and chrome      ?debug=1  show the script's Screen line
  *   ?rm=1                   behave as if the system asked for reduced motion
  *   #/voices                the narrator's candidate voices, side by side
- *   #/kit                   the house kit: every block of src/engine/house-kit in motion (docs/house-kit.md)
  * Opened from its card on the wall, a topic begins at once, with sound (or as the viewer last had it). Opened
  * by its address, a narrated topic first asks "Start" (with sound) or "Read instead". To skip the question:
  *   ?sound=off              read instead (there is no sound=on: a browser plays nothing before a click)
@@ -60,7 +59,6 @@ function parseHash() {
 
 let disposeSpike: (() => void) | null = null;
 let disposeVoices: (() => void) | null = null;
-let disposeKit: (() => void) | null = null;
 let captionsSet = false;
 
 function route() {
@@ -99,23 +97,6 @@ function route() {
   }
   disposeVoices?.();
   disposeVoices = null;
-  // The house kit's demo page: every block a new topic starts from, on a loop.
-  if (slug === 'kit') {
-    player?.destroy();
-    player = null;
-    playerSlug = '';
-    home.hide();
-    document.title = 'House kit · iWonder';
-    if (!disposeKit) {
-      disposeKit = () => {};
-      void import('./kit-demo').then((m) => {
-        if (disposeKit) disposeKit = m.renderKit(app);
-      });
-    }
-    return;
-  }
-  disposeKit?.();
-  disposeKit = null;
   const topic = slug ? findTopic(slug) : undefined;
   if (params.has('rm')) setReducedMotion(params.get('rm') === '1');
   const captions = params.get('captions') ?? new URLSearchParams(location.search).get('captions');

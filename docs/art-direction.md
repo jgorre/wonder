@@ -1,3 +1,5 @@
+Pilot-era history (2026-12-12). Superseded by BIBLE's 'What every film should feel like' (2026-12-19). Not a rulebook for new topics.
+
 # Art direction (v1, 2026-12-12)
 
 Status: **APPROVED 2026-12-12.** The v1 motion test (pilot 2.4 and 6.3, plus the bank still) met the bar: satisfying motion, same quality as the Lumen 4.5 benchmark. This is the house style for every topic (confirmed 2026-12-18). Topics vary palette, atmosphere and signature image within it; never the style itself.
