@@ -17,14 +17,11 @@ import { warmSound } from '../engine/narrator';
 import { h } from '../engine/util';
 import './home.css';
 import { HZ, smooth } from './paint';
-import { living, type Living } from './tile';
+import { LAND, living, PACE, type Living } from './tile';
 import { ask } from './type';
 import { edge, ledge, shade, Wall, type Hung } from './wall';
 
-/** How quick the springs are: the move takes about 1.5 seconds. */
-const PACE = 9;
-/** How far the move has got when the film begins, if the card is its first picture, or dissolves into it. */
-const LAND = 0.97;
+/** How far the move has got when the film begins, if the card dissolves into it. (If the card is its first picture: LAND, in tile.ts, with how quick the springs are: the move takes about 1.5 seconds.) */
 const LAND_SOFT = 0.86;
 /** How long that dissolve takes, and the one back from the film's picture to the card's, in seconds. */
 const MELT = 0.9;
@@ -276,6 +273,7 @@ export class Home {
     if (f.to === 1 && !f.landed && f.p > (f.same ? LAND : LAND_SOFT)) {
       f.landed = true;
       const first = f.same ? f.q?.a.tile.first : undefined;
+      first?.landing?.();
       f.begin?.(first ? { t: first.from, life: first.life(f.q!.t) } : null);
       this.door.classList.remove('quiet');
     }

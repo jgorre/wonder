@@ -87,7 +87,8 @@ function layout(c: Ctx, fs: number): Layout {
   return l;
 }
 
-export function paint11(c: Ctx, f: Frame) {
+/** `behind`: something of the picture before this one that is still leaving, painted behind the chat (the card's chip: see ../../tile.ts). */
+export function paint11(c: Ctx, f: Frame, behind?: (c: Ctx, f: Frame) => void) {
   const { t } = f;
   const T = T11();
   const typed = T.type + CHAT.answer.length / SPEED;
@@ -101,6 +102,7 @@ export function paint11(c: Ctx, f: Frame) {
 
   camera(c, f.film, () => {
     air.behind(c, at);
+    behind?.(c, f);
 
     if (fall < 1) {
       const asked = seg(t, T.ask, T.ask + 0.6, ease.out);

@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { guessReveal } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
 import { content } from '../content';
+import { fromCard } from '../tile';
 import { paint11, T11 } from './ch1/s11';
 import { paint12, T12 } from './ch1/s12';
 import { paint13, T13 } from './ch1/s13';
@@ -17,7 +18,9 @@ export const ch1: Record<string, Scene> = {
   '1.1': (ctx) => {
     const { paint, look } = ctx;
     look('house');
-    paint(paint11, { seconds: T11().seconds, ambient: true });
+    // Entered from its card on the Question Wall, the card's chip is still going back into the dark: it finishes behind the chat.
+    const chip = ctx.reducedMotion ? null : fromCard();
+    paint(chip ? (c, f) => paint11(c, f, chip) : paint11, { seconds: T11().seconds, ambient: true });
     say(ctx, T11());
   },
 

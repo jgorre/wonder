@@ -8,7 +8,7 @@ import { PLACEHOLDERS } from './placeholders'; // (remove with the placeholders)
 import type { Framing, Tile } from './tile';
 
 /** The topics' slugs, and the placeholders' names, in the order they hang. */
-const ORDER = ['cattle-drive', 'chip', 'volcano', 'sea', 'aurora', 'honey'];
+const ORDER = ['cattle-drive', 'chip-v3', 'volcano', 'sea', 'aurora', 'honey'];
 
 export interface Card extends Required<Framing> {
   name: string;

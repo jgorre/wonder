@@ -28,8 +28,37 @@ export interface Tile {
    * If the scene is the film's own first shot, the card grows straight into it: the moment of that shot to show
    * until its clock gets there (leaving out a fade up from the dark), and the shot's `life` at the card's time `t`.
    * Without this the card dissolves into the first shot.
+   *
+   * A card whose image is not the film's first shot hands off by design (BIBLE.md, "The homepage"): its scene is
+   * that shot's opening picture with the card's image in it, and as it grows (`g`) the image gives way, so that by
+   * the time the film begins the two are one picture. If the image is still on its way out then, the shot goes on
+   * with it: `landing` tells the topic that its film is about to begin in the card, and `aloft` gives both sides
+   * one clock.
    */
-  first?: { from: number; life(t: number): number };
+  first?: { from: number; life(t: number): number; landing?(): void };
+}
+
+/** How quick the two springs of the move are, and how far it has got when a film begins in a card that is its first picture (index.ts). */
+export const PACE = 9;
+export const LAND = 0.97;
+/** The move itself, if nothing turns it round: two critically damped springs in a row, `x` = PACE × seconds. */
+const spring = (x: number) => 1 - Math.exp(-x) * (1 + x + (x * x) / 2 + (x * x * x) / 6);
+/** How far a card has grown into its film, this many seconds after it left the wall. */
+export const grown = (seconds: number) => spring(PACE * Math.max(0, seconds));
+/**
+ * The other way round: seconds a card has been off the wall when it has grown `g` of the way. A scene that gives
+ * way as it grows can do so on this clock, and its film can carry on from `aloft(LAND)`.
+ */
+export function aloft(g: number): number {
+  const to = Math.min(g, 0.9995);
+  if (to <= 0) return 0;
+  let [lo, hi] = [0, 16];
+  for (let n = 0; n < 26; n++) {
+    const x = (lo + hi) / 2;
+    if (spring(x) < to) lo = x;
+    else hi = x;
+  }
+  return (lo + hi) / 2 / PACE;
 }
 
 /** The part of the 1600×900 scene that is painted. */
