@@ -99,6 +99,9 @@ export function paint61(c: Ctx, f: Frame) {
       const was = chip510.take(f);
       const off = was === null ? 0 : (was - 0.32) * (1 - seg(t, 0, 0.4, ease.io));
       wafer(c, { r: WAF.r * lerp(1, 0.8, gone), lit: 0.8, gleam: 1, dies: (d) => (d === ONE ? (lift > 0 ? 0 : 1.3 + off) : 0.9), tint: (d) => (d === ONE && lift <= 0 ? rgba(CHIP.hot, 0.44 + 0.75 * off) : null) });
+      // (and the soft light 5.10 holds around it goes out over the first moments, not at the cut)
+      const halo = was === null ? 0 : 0.75 * was * (1 - seg(t, 0, 0.6, ease.io));
+      if (halo > 0) glow(c, ONE.x * K, ONE.y * K, 70, CHIP.hot, halo);
       // the cuts: light running along every line of the grid, across and then down
       const R = WAF.r;
       c.beginPath();
