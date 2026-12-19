@@ -28,12 +28,12 @@ export const content: TopicContent = {
         },
         {
           id: "1.2",
-          words: "Not in your phone. Your question flew to a data centre: a building full of computers.",
+          words: "It didn't happen on your phone. Your question flew to a data centre: a building full of computers.",
           screen: "The dot streaks across a stylised globe and lands at a vast, low building. Lights inside.",
         },
         {
           id: "1.3",
-          words: "Inside, there are rows and rows of servers, computers built for exactly this. In each one, a few special chips do the actual work.",
+          words: "Inside are rows and rows of servers: powerful computers, stacked in tall racks. Your answer was worked out by AI chips inside them. It usually takes several of these chips, working together, just to answer one question.",
           screen: "Continuous zoom: building → aisle → rack → server board → one chip package, lit from within.",
         },
         {
@@ -45,19 +45,19 @@ export const content: TopicContent = {
         {
           id: "1.5",
           words: "Guess.",
-          screen: "A logarithmic slider from one thousand to one trillion. The viewer drags and locks in. Reveal: **336,000,000,000.** A line marks where their guess landed. Moves on by itself after the reveal.",
-          touch: { kind: 'guess-reveal', min: 1e3, max: 1e12, answer: 336e9, answerText: '336,000,000,000' },
+          screen: "A plain linear slider from 1 billion to 750 billion. The viewer drags and locks in. Reveal: **336,000,000,000.** A line marks where their guess landed. Moves on by itself after the reveal.",
+          touch: { kind: 'guess-reveal', min: 1e9, max: 750e9, answer: 336e9, answerText: '336,000,000,000' },
         },
         {
           id: "1.6",
-          words: "336 billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.",
-          say: "[short pause] Three hundred and thirty-six billion. That's about forty switches for every person on Earth, on one chip. And one rack of these servers holds over two hundred trillion.",
+          words: "336 billion. That's about forty transistors for every person on Earth, on one chip. And one rack of these servers holds over 200 trillion.",
+          say: "[short pause] Three hundred and thirty-six billion. That's about forty transistors for every person on Earth, on one chip. And one rack of these servers holds over two hundred trillion.",
           screen: "The number counts up. Tiny dots pour out of the chip and fill a world map, densely.",
         },
         {
           id: "1.7",
-          words: "No single company can make a chip like this. It takes a chain of them, and at a few links in that chain, only one company on Earth knows how. Let's follow one chip, from idea to answer.",
-          say: "No single company can make a chip like this. It takes a chain of them, and at a few links in that chain, only one company on Earth knows how. Let's follow one chip [short pause] from idea — to answer.",
+          words: "No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's go through the process of making an AI chip, one step at a time.",
+          say: "No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's go through the process of making an AI chip, one step at a time.",
           screen: "The chip splits into a faint chain of five glowing stations: design, sand, light, layers, memory. They become the chapter markers.",
         },
       ],
@@ -67,7 +67,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: "2.1",
-          words: "Every chip starts as an idea: a design. And the design starts with the work the chip has to do.",
+          words: "Before a chip gets made, someone has to design it. How the chip gets designed depends on the kind of work the chip will do.",
           screen: "The first station glows. A blank sheet of blueprint paper unrolls.",
         },
         {
@@ -77,29 +77,30 @@ export const content: TopicContent = {
         },
         {
           id: "2.3",
-          words: "None of it is hard. There's just an absurd amount of it. And most of these calculations don't depend on each other, so huge batches can happen at the same time.",
+          words: "None of it is hard. There's just an absurd amount of it. And most of these calculations don't depend on each other, so huge batches can be calculated at the same time.",
           screen: "The calculations, lighting up one by one, suddenly all fire at once.",
         },
         {
           id: "2.4",
-          words: "A regular processor is like a few dozen geniuses: brilliant, but few. An AI chip is like an army of thousands of simple clerks, all working at once.",
+          words: "A regular processor is like a few dozen geniuses: they can solve hard problems, but one step at a time. An AI chip is like an army of thousands of simple clerks. Each one can only do simple multiplication and addition, but they all work at the same time.",
           screen: "Split screen. Left: a few dozen large figures working through a stack of paper. Right: a grid of thousands of tiny identical figures. The right side clears its stack in a blink.",
         },
         {
           id: "2.5",
-          words: "The clerks are made of switches. Wired in the right pattern, switches can add, and adding is how you multiply. Designing the chip means deciding where each switch goes, and how they connect. The result is a blueprint.",
+          words: "Each clerk is made of transistors. Wired in the right pattern, transistors can add, and if you can add, you can multiply: exactly the maths your question turned into. Designing the chip means deciding where every one of those transistors goes, and how they're wired together. The result is a blueprint.",
           screen: "One clerk dissolves into a small cluster of switches adding two numbers. Pull back: the clusters tile into a vast, fine pattern on the blueprint sheet.",
         },
         {
           id: "2.6",
-          words: "Here's the surprise. NVIDIA, the company most famous for designing these chips, doesn't own a single chip factory. A company called TSMC builds them.",
-          say: "Here's the surprise. Nvidia, the company most famous for designing these chips, doesn't own a single chip factory. [short pause] A company called T S M C builds them.",
+          words: "NVIDIA is the best-known designer of AI chips. But what can be confusing about the chip industry is that designers like NVIDIA don't make the chips themselves; they only design them. NVIDIA hands its blueprints to another company, TSMC, which builds the chips.",
+          say: "Nvidia is the best-known designer of AI chips. But what can be confusing about the chip industry is that designers like Nvidia don't make the chips themselves; they only design them. Nvidia hands its blueprints to another company, T S M C, which builds the chips.",
           label: "This is what NVIDIA does: designs the chip, then hands the blueprint to TSMC to build.",
           screen: "A designer's desk with the blueprint. No smoke, no machines. The blueprint rolls up and is handed across to a distant factory.",
         },
         {
           id: "2.7",
-          words: "A blueprint is just a drawing. To become a chip, it has to be built out of something real.",
+          words: "A blueprint is only a drawing, though. So what does TSMC actually build a chip out of?",
+          say: "A blueprint is only a drawing, though. [curious] So what does T S M C actually build a chip out of?",
           screen: "The rolled blueprint flies toward the second station.",
         },
       ],
@@ -109,7 +110,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: "3.1",
-          words: "It starts with something you've walked on: sand.",
+          words: "Out of something you've walked on: sand.",
           screen: "A handful of sand. Grains drift apart, one glinting brighter than the rest.",
         },
         {
@@ -120,30 +121,30 @@ export const content: TopicContent = {
         },
         {
           id: "3.3",
-          words: "That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers. Many chips are built right into the surface of each wafer.",
-          screen: "A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.",
-        },
-        {
-          id: "3.4",
           words: "But silicon isn't alone. A modern chip mixes more than 25 different elements. Hover to see what some of them do.",
           say: "But silicon isn't alone. A modern chip mixes more than twenty-five different elements. Hover to see what some of them do.",
           screen: "A periodic table, mostly dim. Lit cells the viewer can hover:",
           touch: {
             kind: 'hover-inspect',
             items: [
-              { md: "**Silicon:** the base, and the switches themselves.", targets: ["Si"] },
+              { md: "**Silicon:** the base, and the transistors themselves.", targets: ["Si"] },
               { md: "**Copper:** the wires. In an area the size of a fingernail, about a hundred kilometres of them.", targets: ["Cu"] },
               { md: "**Cobalt and tantalum:** ultra-thin liners that stop the copper from wandering.", targets: ["Co","Ta"] },
-              { md: "**Hafnium:** helps the tiniest switches work. Also used to control nuclear reactors.", targets: ["Hf"] },
+              { md: "**Hafnium:** helps the tiniest transistors work. Also used to control nuclear reactors.", targets: ["Hf"] },
               { md: "**Gold:** a thin plating on some of the contacts.", targets: ["Au"] },
               { md: "**Tin:** remember this one.", targets: ["Sn"] },
             ],
           },
         },
         {
+          id: "3.4",
+          words: "The silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers. Many chips are built right into the surface of each wafer.",
+          screen: "A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.",
+        },
+        {
           id: "3.5",
-          words: "Here's the hard part. Each switch is so small that about 1,700 of them would fit side by side across a single human hair. How do you build that?",
-          say: "Here's the hard part. Each switch is so small that about seventeen hundred of them would fit side by side across a single human hair. [short pause] How do you build that?",
+          words: "Now TSMC has NVIDIA's chip blueprint, and it has all the materials it needs. But the blueprint calls for billions of transistors, each so small that about 1,700 of them would fit side by side across a single human hair. How do you build something that small?",
+          say: "Now T S M C has Nvidia's chip blueprint, and it has all the materials it needs. But the blueprint calls for billions of transistors, each so small that about seventeen hundred of them would fit side by side across a single human hair. [short pause] How do you build something that small?",
           screen: "One hair's width drawn as a wide glowing bar. A row of fine ticks, one per switch, fills it from edge to edge.",
         },
       ],
@@ -335,7 +336,7 @@ export const content: TopicContent = {
         {
           id: "7.5",
           words: '',
-          heading: 'Go deeper',
+          heading: "Go deeper",
           screen: 'The ending card: curated sources and the last-checked date.',
           sources: [
             "📖 **Book: *Chip War* by Chris Miller** (https://www.simonandschuster.com/books/9781982172008). The story of how chips became the world's most important technology, and the people and countries who fought over them. Read it for the drama this topic left out.",

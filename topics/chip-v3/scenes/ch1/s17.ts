@@ -18,29 +18,30 @@ import { script, timing } from './timing';
 const FALL = 0.95;
 /** When things happen, in seconds. */
 const FLOW = {
-  seconds: 11.4,
-  cues: [0.2, 2.9, 7.9],
+  seconds: 21.6,
+  cues: [0.2, 4.2, 9.15, 15.7],
   beats: undefined as Beat[] | undefined,
   /** The map goes out and the chip comes back to the middle. */
   back: [0.35, 2.3],
   /** The chip divides: five lights run out along the chain and open into stations. */
-  split: [2.9, 4.5],
-  open: 3.9,
+  split: [4.3, 6.0],
+  open: 5.35,
   /** Each station has its moment, in turn. */
-  turns: [5.0, 7.6],
+  turns: [6.4, 15.0],
   /** A light runs the chain; each station drops one into its chapter marker. */
-  run: [8.1, 10.1],
+  run: [16.3, 19.0],
 };
 /** The same, in beats: each sentence, then what it sets off. */
 const BEATS: typeof FLOW = (() => {
   const b = script('1.7');
   b.move(0.4); // the map, blazing, and the rack
-  b.say(); // "Nobody builds something like this alone."
+  b.say(); // "No single company can make a chip like this all by itself."
   const back = b.move(2.3); // the map goes out; the chip comes back to the middle
-  b.say(); // "Making it takes many companies, and a handful of them do something almost no one else on Earth can."
+  b.say(); // "Every step is done by a different company that specialises in that one thing."
   const split = b.move(1.9); // the chip divides into five stations
+  b.say(); // "And some steps are so hard that only one company in the world has ever managed to pull them off."
   const turns = b.move(3.1); // and each has its moment
-  b.say(); // "Let's follow one chip from idea to answer."
+  b.say(); // "So let's go through the process of making an AI chip, one step at a time."
   const run = b.move(2.2); // a light runs the chain
   b.move(FALL + 2.0); // and each station's light falls into its chapter marker
   return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, back: [back + 0.1, back + 2.05], split: [split, split + 1.6], open: split + 1.0, turns: [turns, turns + 2.6], run: [run + 0.2, run + 2.2] };

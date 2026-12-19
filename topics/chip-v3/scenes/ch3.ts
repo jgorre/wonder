@@ -97,7 +97,7 @@ export const ch3: Record<string, Scene> = {
   },
 
   // A crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.
-  '3.3': ({ svg, tl, cue }) => {
+  '3.4': ({ svg, tl, cue }) => {
     const x = 380;
     const w = 150;
     const bottom = 540;
@@ -150,7 +150,7 @@ export const ch3: Record<string, Scene> = {
   },
 
   // Hover-to-inspect: a periodic table, mostly dim, with a few lit cells.
-  '3.4': (ctx) => {
+  '3.3': (ctx) => {
     const { svg, tl, cue, shot } = ctx;
     if (shot.touch?.kind !== 'hover-inspect') return;
     const size = 44;

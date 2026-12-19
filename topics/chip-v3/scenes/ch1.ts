@@ -48,14 +48,14 @@ export const ch1: Record<string, Scene> = {
     say(ctx, T14());
   },
 
-  // Guess-then-reveal: a line of light from one thousand to one trillion.
+  // Guess-then-reveal: a plain, even line of light from 1 billion to 750 billion.
   '1.5': (ctx) => {
     const { shot, tl } = ctx;
     if (shot.touch?.kind !== 'guess-reveal') return;
     ctx.look('house');
     ctx.cut();
     const { min, max, answer, answerText } = shot.touch;
-    const where = (n: number) => (Math.log10(n) - Math.log10(min)) / (Math.log10(max) - Math.log10(min));
+    const where = (n: number) => (n - min) / (max - min);
     const state: GuessState = { pos: 0.5, answer: where(answer), reveal: 0 };
     guessed.revealed = false;
     const T = T15();
@@ -68,15 +68,15 @@ export const ch1: Record<string, Scene> = {
       rows: GUESS.rows,
       min,
       max,
+      scale: 'linear',
       answer,
       answerText,
       // (what to do is said by the player's hint, so nothing is written where the guess will be)
       strings: { prompt: '' },
+      // (the two ends of the line, as the script gives them)
       ticks: [
-        { value: 1e3, label: 'one thousand' },
-        { value: 1e6, label: 'one million' },
-        { value: 1e9, label: 'one billion' },
-        { value: 1e12, label: 'one trillion' },
+        { value: min, label: '1 billion' },
+        { value: max, label: '750 billion' },
       ],
       onGuess: (n) => {
         state.pos = where(n);

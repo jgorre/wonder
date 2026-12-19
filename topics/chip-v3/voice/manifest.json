@@ -33,10 +33,10 @@
     "1.2": [
       {
         "file": "1.2-1.mp3",
-        "said": "Not in your phone.",
-        "seconds": 1.292,
-        "bytes": 8064,
-        "sha": "d93b42b0aa0bebda"
+        "said": "It didn't happen on your phone.",
+        "seconds": 1.651,
+        "bytes": 10224,
+        "sha": "34880d4cd63a1ca4"
       },
       {
         "file": "1.2-2.mp3",
@@ -49,17 +49,24 @@
     "1.3": [
       {
         "file": "1.3-1.mp3",
-        "said": "Inside, there are rows and rows of servers, computers built for exactly this.",
-        "seconds": 5.333,
-        "bytes": 32400,
-        "sha": "64d682081cddf74b"
+        "said": "Inside are rows and rows of servers: powerful computers, stacked in tall racks.",
+        "seconds": 6.038,
+        "bytes": 36576,
+        "sha": "772f060e90d2e1da"
       },
       {
         "file": "1.3-2.mp3",
-        "said": "In each one, a few special chips do the actual work.",
-        "seconds": 3.454,
-        "bytes": 21024,
-        "sha": "a11617659324a253"
+        "said": "Your answer was worked out by AI chips inside them.",
+        "seconds": 3.222,
+        "bytes": 19728,
+        "sha": "335b79148dc8d474"
+      },
+      {
+        "file": "1.3-3.mp3",
+        "said": "It usually takes several of these chips, working together, just to answer one question.",
+        "seconds": 5.432,
+        "bytes": 32976,
+        "sha": "979134be3588478c"
       }
     ],
     "1.4": [
@@ -111,10 +118,10 @@
       },
       {
         "file": "1.6-2.mp3",
-        "said": "That's about forty switches for every person on Earth, on one chip.",
-        "seconds": 4.23,
-        "bytes": 25776,
-        "sha": "30366f3b8b488bbe"
+        "said": "That's about forty transistors for every person on Earth, on one chip.",
+        "seconds": 4.503,
+        "bytes": 27360,
+        "sha": "49c7a173ec161690"
       },
       {
         "file": "1.6-3.mp3",
@@ -127,40 +134,47 @@
     "1.7": [
       {
         "file": "1.7-1.mp3",
-        "said": "No single company can make a chip like this.",
-        "seconds": 2.742,
-        "bytes": 16848,
-        "sha": "5328abe3e98d9103"
+        "said": "No single company can make a chip like this all by itself.",
+        "seconds": 3.693,
+        "bytes": 22464,
+        "sha": "66f4ea4f37effd04"
       },
       {
         "file": "1.7-2.mp3",
-        "said": "It takes a chain of them, and at a few links in that chain, only one company on Earth knows how.",
-        "seconds": 6.359,
-        "bytes": 38448,
-        "sha": "cc2df5d6a2603ad6"
+        "said": "Every step is done by a different company that specialises in that one thing.",
+        "seconds": 4.624,
+        "bytes": 28080,
+        "sha": "7873250723c664d0"
       },
       {
         "file": "1.7-3.mp3",
-        "said": "Let's follow one chip from idea — to answer.",
-        "seconds": 2.863,
-        "bytes": 17568,
-        "sha": "de1822d2b47b24f9"
+        "said": "And some steps are so hard that only one company in the world has ever managed to pull them off.",
+        "seconds": 6.234,
+        "bytes": 37728,
+        "sha": "53cabca4dd0f14c4"
+      },
+      {
+        "file": "1.7-4.mp3",
+        "said": "So let's go through the process of making an AI chip, one step at a time.",
+        "seconds": 4.886,
+        "bytes": 29664,
+        "sha": "c78b9c7be4753494"
       }
     ],
     "2.1": [
       {
         "file": "2.1-1.mp3",
-        "said": "Every chip starts as an idea: a design.",
-        "seconds": 2.878,
-        "bytes": 17568,
-        "sha": "92dc5df82578d494"
+        "said": "Before a chip gets made, someone has to design it.",
+        "seconds": 3.203,
+        "bytes": 19584,
+        "sha": "c62d00dde31cb795"
       },
       {
         "file": "2.1-2.mp3",
-        "said": "And the design starts with the work the chip has to do.",
-        "seconds": 2.976,
-        "bytes": 18288,
-        "sha": "7b56ae084d7da5a5"
+        "said": "How the chip gets designed depends on the kind of work the chip will do.",
+        "seconds": 4.45,
+        "bytes": 27072,
+        "sha": "71b2aceb2097bb63"
       }
     ],
     "2.2": [
@@ -196,49 +210,56 @@
       },
       {
         "file": "2.3-3.mp3",
-        "said": "And most of these calculations don't depend on each other, so huge batches can happen at the same time.",
-        "seconds": 6.558,
-        "bytes": 39744,
-        "sha": "7ebfad49fd93907d"
+        "said": "And most of these calculations don't depend on each other, so huge batches can be calculated at the same time.",
+        "seconds": 7.133,
+        "bytes": 43200,
+        "sha": "c61361fc4c6bc077"
       }
     ],
     "2.4": [
       {
         "file": "2.4-1.mp3",
-        "said": "A regular processor is like a few dozen geniuses: brilliant, but few.",
-        "seconds": 4.654,
-        "bytes": 28224,
-        "sha": "9289cfb915c21f8a"
+        "said": "A regular processor is like a few dozen geniuses: they can solve hard problems, but one step at a time.",
+        "seconds": 7.237,
+        "bytes": 43776,
+        "sha": "330408ff0b3180ac"
       },
       {
         "file": "2.4-2.mp3",
-        "said": "An AI chip is like an army of thousands of simple clerks, all working at once.",
-        "seconds": 5.475,
-        "bytes": 33264,
-        "sha": "54746a08f149c83d"
+        "said": "An AI chip is like an army of thousands of simple clerks.",
+        "seconds": 4.173,
+        "bytes": 25344,
+        "sha": "c1e5d1c48216ccc7"
+      },
+      {
+        "file": "2.4-3.mp3",
+        "said": "Each one can only do simple multiplication and addition, but they all work at the same time.",
+        "seconds": 6.026,
+        "bytes": 36576,
+        "sha": "2149e113857e4671"
       }
     ],
     "2.5": [
       {
         "file": "2.5-1.mp3",
-        "said": "The clerks are made of switches.",
-        "seconds": 1.823,
-        "bytes": 11232,
-        "sha": "c9a81cb485d33d0e"
+        "said": "Each clerk is made of transistors.",
+        "seconds": 2.115,
+        "bytes": 13104,
+        "sha": "1e1964f96b561330"
       },
       {
         "file": "2.5-2.mp3",
-        "said": "Wired in the right pattern, switches can add, and adding is how you multiply.",
-        "seconds": 4.98,
-        "bytes": 30240,
-        "sha": "1ce1fde9eb1450b8"
+        "said": "Wired in the right pattern, transistors can add, and if you can add, you can multiply: exactly the maths your question turned into.",
+        "seconds": 8.866,
+        "bytes": 53568,
+        "sha": "c25321ee3b4874c3"
       },
       {
         "file": "2.5-3.mp3",
-        "said": "Designing the chip means deciding where each switch goes, and how they connect.",
-        "seconds": 4.854,
-        "bytes": 29520,
-        "sha": "95cb886598010806"
+        "said": "Designing the chip means deciding where every one of those transistors goes, and how they're wired together.",
+        "seconds": 6.653,
+        "bytes": 40320,
+        "sha": "262dc6370adf2d2e"
       },
       {
         "file": "2.5-4.mp3",
@@ -251,49 +272,49 @@
     "2.6": [
       {
         "file": "2.6-1.mp3",
-        "said": "Here's the surprise.",
-        "seconds": 1.353,
-        "bytes": 8496,
-        "sha": "6a3c62bea3da352e"
+        "said": "Nvidia is the best-known designer of AI chips.",
+        "seconds": 3.507,
+        "bytes": 21456,
+        "sha": "20b5f947feced90e"
       },
       {
         "file": "2.6-2.mp3",
-        "said": "Nvidia, the company most famous for designing these chips, doesn't own a single chip factory.",
-        "seconds": 5.978,
-        "bytes": 36288,
-        "sha": "480f6a6a669f538c"
+        "said": "But what can be confusing about the chip industry is that designers like Nvidia don't make the chips themselves; they only design them.",
+        "seconds": 8.779,
+        "bytes": 52992,
+        "sha": "e2113a0dff9b8cc5"
       },
       {
         "file": "2.6-3.mp3",
-        "said": "A company called T S M C builds them.",
-        "seconds": 2.763,
-        "bytes": 16992,
-        "sha": "3d0810d882a3ec23"
+        "said": "Nvidia hands its blueprints to another company, T S M C, which builds the chips.",
+        "seconds": 5.955,
+        "bytes": 36144,
+        "sha": "80628caecc73fccc"
       }
     ],
     "2.7": [
       {
         "file": "2.7-1.mp3",
-        "said": "A blueprint is just a drawing.",
-        "seconds": 1.915,
-        "bytes": 11808,
-        "sha": "8499cc9a5bbf6c06"
+        "said": "A blueprint is only a drawing, though.",
+        "seconds": 2.172,
+        "bytes": 13392,
+        "sha": "cd718612b3b514dd"
       },
       {
         "file": "2.7-2.mp3",
-        "said": "To become a chip, it has to be built out of something real.",
-        "seconds": 3.51,
-        "bytes": 21456,
-        "sha": "ab33132005e83c26"
+        "said": "So what does T S M C actually build a chip out of?",
+        "seconds": 3.447,
+        "bytes": 21024,
+        "sha": "93ad69b0464fffcc"
       }
     ],
     "3.1": [
       {
         "file": "3.1-1.mp3",
-        "said": "It starts with something you've walked on: sand.",
-        "seconds": 2.782,
-        "bytes": 16992,
-        "sha": "70c0d2aa2ee2f9c3"
+        "said": "Out of something you've walked on: sand.",
+        "seconds": 2.266,
+        "bytes": 13968,
+        "sha": "a6f2078ee42b5a20"
       }
     ],
     "3.2": [
@@ -322,63 +343,63 @@
     "3.3": [
       {
         "file": "3.3-1.mp3",
-        "said": "That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers.",
-        "seconds": 7.309,
-        "bytes": 44208,
-        "sha": "64bc32f9364e2c26"
-      },
-      {
-        "file": "3.3-2.mp3",
-        "said": "Many chips are built right into the surface of each wafer.",
-        "seconds": 3.676,
-        "bytes": 22464,
-        "sha": "0782ea890a382ac7"
-      }
-    ],
-    "3.4": [
-      {
-        "file": "3.4-1.mp3",
         "said": "But silicon isn't alone.",
         "seconds": 1.623,
         "bytes": 10080,
         "sha": "8b863af14a9ff4c4"
       },
       {
-        "file": "3.4-2.mp3",
+        "file": "3.3-2.mp3",
         "said": "A modern chip mixes more than twenty-five different elements.",
         "seconds": 3.924,
         "bytes": 23904,
         "sha": "ad2f381991b664ec"
       },
       {
-        "file": "3.4-3.mp3",
+        "file": "3.3-3.mp3",
         "said": "Hover to see what some of them do.",
         "seconds": 1.965,
         "bytes": 12096,
         "sha": "f27a00fa355286d9"
       }
     ],
+    "3.4": [
+      {
+        "file": "3.4-1.mp3",
+        "said": "The silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers.",
+        "seconds": 7.22,
+        "bytes": 43632,
+        "sha": "72d5524b8820bee3"
+      },
+      {
+        "file": "3.4-2.mp3",
+        "said": "Many chips are built right into the surface of each wafer.",
+        "seconds": 3.676,
+        "bytes": 22464,
+        "sha": "0782ea890a382ac7"
+      }
+    ],
     "3.5": [
       {
         "file": "3.5-1.mp3",
-        "said": "Here's the hard part.",
-        "seconds": 1.403,
-        "bytes": 8784,
-        "sha": "29512449f59d8e96"
+        "said": "Now T S M C has Nvidia's chip blueprint, and it has all the materials it needs.",
+        "seconds": 6.029,
+        "bytes": 36576,
+        "sha": "ade9cdc07f17bada"
       },
       {
         "file": "3.5-2.mp3",
-        "said": "Each switch is so small that about seventeen hundred of them would fit side by side across a single human hair.",
-        "seconds": 7.566,
-        "bytes": 45792,
-        "sha": "9d6fd6941f82434a"
+        "said": "But the blueprint calls for billions of transistors, each so small that about seventeen hundred of them would fit side by side across a single human hair.",
+        "seconds": 10.197,
+        "bytes": 61488,
+        "sha": "9816e9760880c44e"
       },
       {
         "file": "3.5-3.mp3",
-        "said": "How do you build that?",
-        "seconds": 1.326,
-        "bytes": 8352,
-        "sha": "dbb7e174712406a1"
+        "said": "How do you build something that small?",
+        "seconds": 1.984,
+        "bytes": 12240,
+        "sha": "0631b67b7db905b4"
       }
     ],
     "4.1": [

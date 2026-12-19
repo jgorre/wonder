@@ -18,11 +18,11 @@ const SPEED = 46;
 /** When things happen, in seconds. */
 const FLOW = {
   seconds: 9.9,
-  cues: [0.3, 2.2, 5.5],
+  cues: [0.3, 2.75, 5.5],
   beats: undefined as Beat[] | undefined,
   ask: 0.15,
-  think: 1.25,
-  type: 2.3,
+  think: 1.35,
+  type: 2.55,
   /** The chat falls in to a point. */
   fall: 7.7,
 };

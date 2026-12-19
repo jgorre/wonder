@@ -12,7 +12,7 @@
 | 3 Script checks | ✅ story edit, cold read, fact-check, expert read, read-aloud (checks/); applied in drafts 2–3. Recheck at step 8: the expert-read additions (copper grooves, 193 nm 'tricks', HBM wide connection) and the publish-day items at the top of the script |
 | 4 Narrated animatic | ✅ 2026-12-13, of draft 3: all 36 shots as placeholders, Kokoro (am_michael) on every sentence, touch moments 1.4 / 3.2 / 4.1; about 13 min with narration. To rebuild from script v3 |
 | 5 Story gate | after the v3 animatic |
-| 6 Production | (Chapter 1 art may reuse the pilot's, if the new Chapter 1 fits) |
+| 6 Production | 🔄 started 2026-12-19, before the story gate is finished (Jordan's decision, below). The film is topics/chip-v3, `#/chip-v3/1.1`. Chapter 1: produced (the pilot's Chapter 1 art, fitted to script v3) |
 | 7 Final narration | |
 | 8 Verify | |
 | 9 Ship | |
@@ -24,3 +24,16 @@ Working through 03-script-v3.md a chapter at a time with Jordan in the chat; the
 - Chapters 1 and 2: done (edits are in 03-script-v3.md).
 - Next: Chapter 3 onward.
 - New or changed claims to fact-check before the animatic is rebuilt: 1.3 (it usually takes several AI chips working together to answer one question); 1.7 (some steps only one company has ever managed); 2.4 (each AI-chip unit does simple multiplication and addition); 2.6 (NVIDIA is the best-known designer of AI chips and makes none itself; TSMC builds them).
+
+## Production starts before the story gate is finished (Jordan's decision, 2026-12-19)
+Production of the whole topic, all seven chapters, starts now, from 03-script-v3.md as it stands today. The film is topics/chip-v3 (`#/chip-v3/1.1`).
+- Chapters 1–3 have been through the story gate. Chapters 4–7 have not: their art may have to be redone if the script changes. That risk is accepted.
+- There is no separate concept phase. The chip's look is the pilot's Chapter 1 look (deep blue and violet, light carrying the meaning), and every chapter matches it.
+- Chapters are produced in order, 1 to 7, and each is committed when it is finished, so a finished chapter can be watched on its own. A chapter keeps its storyboard animatic until its turn.
+- The narration is still the Kokoro scratch voice (regenerated 2026-12-19 for the lines that changed), so the timing is right; the final narration is step 7.
+
+### Produced so far
+- Chapter 1 (2026-12-19): the pilot's Chapter 1 art, fitted to script v3: the chat's real answer, 1.3 with three sentences (the camera rests on the server board while several chips work together), the guess in 1.5 on a plain, even line from 1 billion to 750 billion, and 1.7 with four sentences.
+
+### Lines that could not be drawn as written
+- None so far.

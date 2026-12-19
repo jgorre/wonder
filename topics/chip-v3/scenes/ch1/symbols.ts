@@ -153,7 +153,7 @@ export const TRAY = { w: 1056, h: 240, chips: 4, pitch: 230, chip: 132 };
 export const trayChipX = (i: number) => (i - (TRAY.chips - 1) / 2) * TRAY.pitch;
 
 /** `hot` is the chip the eye should rest on (-1 for none); `work` is how hard the chips are working, 0..1. */
-export function tray(c: Ctx, px: number, hot: number, work: (i: number) => number, detail = 1) {
+export function tray(c: Ctx, px: number, hot: number, work: (i: number) => number, detail = 1, all = 0) {
   const T = TRAY;
   const hair = Math.max(1.1 / px, 0.8);
   shade(c, 0, 8, T.w * 0.6, T.h * 0.95, CHIP.bg0, 0.7);
@@ -172,7 +172,8 @@ export function tray(c: Ctx, px: number, hot: number, work: (i: number) => numbe
   for (let i = 0; i < T.chips; i++) {
     c.save();
     c.translate(trayChipX(i), 0);
-    chip(c, T.chip, px, (i === hot ? 1 : 0.5) * (0.75 + 0.25 * work(i)), detail);
+    // (`all`: every chip is working, not only the one the eye rests on)
+    chip(c, T.chip, px, (i === hot ? 1 : 0.5 + 0.34 * all) * (0.75 + 0.25 * work(i)), detail);
     c.restore();
   }
 }

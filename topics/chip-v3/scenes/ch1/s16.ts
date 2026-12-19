@@ -22,19 +22,19 @@ import { CHIP_SIZE, DIE, RACK, rack, rackTrayY, TRAY, trayChipX } from './symbol
 const FLIGHT = 0.95;
 /** When things happen, in seconds. */
 const FLOW = {
-  seconds: 10.6,
-  cues: [0.15, 2.6, 7.1],
+  seconds: 11.7,
+  cues: [0.15, 2.9, 7.7],
   beats: undefined as Beat[] | undefined,
   /** The number appears, and counts up. */
   appear: 0.1,
   count: [0.35, 2.0],
   /** The chip and its number step aside. */
-  aside: [2.5, 3.4],
+  aside: [2.8, 3.7],
   /** The switches pour out: the first leaves and the last lands. */
-  pour: [3.1, 6.9],
+  pour: [3.4, 7.4],
   /** The chip becomes one light in a rack; the map blazes. */
-  rack: [7.1, 8.3],
-  blaze: [7.5, 9.0],
+  rack: [7.7, 8.9],
+  blaze: [8.1, 9.6],
 };
 /**
  * The same, in beats: each sentence, then what it sets off. Someone who has just watched the

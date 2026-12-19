@@ -1,6 +1,6 @@
 /**
  * 1.5: guess. The chip steps up out of the way, still switching, and a line of light with a
- * bead on it runs from a thousand to a trillion. The words on it are the kit's (real text
+ * bead on it runs from one billion to 750 billion, evenly. The words on it are the kit's (real text
  * above the picture); the light around them is painted here, so the moment belongs to the
  * film: the chip works harder the higher you guess, and the answer arrives as a burst.
  */

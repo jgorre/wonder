@@ -13,8 +13,8 @@ import { script, timing } from './timing';
 
 /** When things happen, in seconds. */
 const FLOW = {
-  seconds: 10.6,
-  cues: [0.3, 2.7, 5.1, 8.9],
+  seconds: 13.2,
+  cues: [0.3, 2.95, 5.1, 10.5],
   beats: undefined as Beat[] | undefined,
   /** It turns one way, then the other, and comes back to face us. */
   turns: [[0.5, 3.5], [3.1, 6.5]],
@@ -22,10 +22,10 @@ const FLOW = {
   tips: [[0.5, 6.5]],
   tip: 0.2,
   /** The switches appear, and the camera leans in. */
-  alive: 5.1,
-  lean: [4.9, 8.5],
+  alive: 5.4,
+  lean: [5.2, 9.6],
   /** "How many?" */
-  ask: 8.9,
+  ask: 10.5,
 };
 /** The same, in beats: each sentence, then what it sets off. Each turn is its own motion, and it faces us squarely between them. */
 const BEATS: typeof FLOW = (() => {

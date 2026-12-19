@@ -17,7 +17,7 @@ import { script, timing } from './timing';
 /** When things happen, in seconds. */
 const FLOW = {
   seconds: 10.0,
-  cues: [0.25, 2.0],
+  cues: [0.25, 2.25],
   beats: undefined as Beat[] | undefined,
   phone: 0.3,
   /** The camera pulls back from the phone to the globe. */
@@ -33,10 +33,10 @@ const FLOW = {
 const BEATS: typeof FLOW = (() => {
   const b = script('1.2');
   b.move(0.35); // the point of light, at rest
-  b.say(); // "Not in your phone."
+  b.say(); // "It didn't happen on your phone."
   const phone = b.move(1.25); // the phone is drawn around it
   const back = b.move(1.5); // and left far behind: the globe
-  b.say(); // "Your question flew to a data center: a building full of machines, somewhere far away."
+  b.say(); // "Your question flew to a data centre: a building full of computers."
   const fly = b.move(1.4); // it crosses the globe
   const dive = b.move(3.0); // the camera goes in on where it landed
   const found = b.move(0.45) + 0.45; // a held breath, and the light goes in

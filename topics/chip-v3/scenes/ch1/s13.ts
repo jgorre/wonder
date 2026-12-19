@@ -18,28 +18,30 @@ import { BUILDING, chip, CHIP_SIZE, RACK, rack, rackTrayY, ROWS, rows, rowsAt, s
 
 /** When things happen, in seconds. */
 const FLOW = {
-  seconds: 10.2,
-  cues: [0.25, 5.5],
+  seconds: 16.0,
+  cues: [0.25, 6.6, 10.15],
   beats: undefined as Beat[] | undefined,
   /**
    * The four legs of the zoom, each from one picture filling the frame to the next: the
    * building to the hall, the hall to one rack, the rack to one computer, the computer to the chip.
    */
-  legs: [[0.5, 3.2], [3.2, 5.5], [5.5, 7.5], [7.5, 9.3]],
+  legs: [[0.6, 3.5], [3.5, 6.1], [6.9, 9.5], [12.9, 15.4]],
   /** True if the camera rests between legs (then each leg eases from and to wherever it rests). */
-  rests: false,
+  rests: true,
 };
 /**
  * The same, in beats. The first sentence is about the servers, so the camera goes in as far
- * as one server and rests there while the second is read; then it goes in to the chip.
+ * as one server and rests there while the next two are read; then it goes in to the chip.
  */
 const BEATS: typeof FLOW = (() => {
   const b = script('1.3');
   b.move(0.4); // the building, found
-  b.say(); // "Inside: row after row of servers, computers built for exactly this."
+  b.say(); // "Inside are rows and rows of servers: powerful computers, stacked in tall racks."
   const z = b.move(7.0); // through a slit of light: the hall, one rack, one server
   b.move(0.2);
-  b.say(); // "In each one, a few special chips do the actual work."
+  b.say(); // "Your answer was worked out by AI chips inside them."
+  b.move(1.6); // the chips on the board, working together
+  b.say(); // "It usually takes several of these chips, working together, just to answer one question."
   const chip = b.move(2.5); // in to one chip
   b.move(0.4);
   return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, legs: [[z, z + 2.7], [z + 2.7, z + 5.0], [z + 5.0, z + 7.0], [chip, chip + 2.5]], rests: true };
@@ -122,7 +124,10 @@ export function paint13(c: Ctx, f: Frame) {
     },
     (px) => {
       c.translate(CX, CY);
-      tray(c, px, HOT_CHIP, (i) => 0.5 + 0.5 * Math.sin(f.film * 1.7 + i * 1.9), seg(px, 0.45, 1));
+      // "several of these chips, working together": while the camera rests on the board, the
+      // work passes along the chips, and every one of them is plainly alight
+      const together = T.rests ? seg(t, T.legs[2][1] - 0.4, T.legs[2][1] + 0.6, ease.io) * (1 - seg(t, T.legs[3][0] + 0.2, T.legs[3][0] + 1.4, ease.io)) : 0;
+      tray(c, px, HOT_CHIP, (i) => lerp(0.5 + 0.5 * Math.sin(f.film * 1.7 + i * 1.9), 1.55 + 0.75 * Math.sin(f.film * 3.4 - i * 1.25) ** 2, together), seg(px, 0.45, 1), together);
     },
     (px) => {
       c.translate(CX, CY);
