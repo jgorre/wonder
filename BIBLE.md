@@ -103,7 +103,7 @@ Each topic's working files (question, spine, research, script, checks, STATUS.md
 ### Narration (decided 2026-12-13)
 - **Voice is the direction.** Each topic is narrated; the narrator speaks each sentence on the original shot pacing, holding the animation if a sentence runs long. Each shot waits for → at its end, so the viewer can sit with any moment as long as they like.
 - **Subtitles are on by default** (toggle with C). "Read instead" gives the captioned version without sound.
-- **A clear "your turn" cue:** about 0.5 s after the last narrated word ends, a large, calm chevron of light (">", called the arrow) comes up at the right-hand side of the screen, vertically centred and a little in from the edge, and breathes slowly; that whole side is clickable. It does not wait for motion: anything still moving plays on to its natural end under the arrow, and never stops, jumps or restarts when the arrow comes up or when the viewer moves on. Exceptions: a touch moment's arrow still waits for the viewer, and a shot with no narration waits out its reading time. While the narrator speaks there is no arrow. (The 0.5 s is one setting for every topic: `ARROW_AFTER_WORDS` in src/engine/player.ts.) **The arrow is one shape on every topic, coloured in the topic's palette** (decided 2026-12-19, and redrawn that day: a plain chevron, ">", two strokes in one even weight with round ends and no shaft, drawn once in src/engine/player.ts; stills in docs/arrow/).
+- **A clear "your turn" cue:** about 0.5 s after the last narrated word ends, a large, calm chevron of light (">", called the arrow) comes up at the right-hand side of the screen, vertically centred and a little in from the edge, and breathes slowly; that whole side is clickable. It does not wait for motion: anything still moving plays on to its natural end under the arrow, and never stops, jumps or restarts when the arrow comes up or when the viewer moves on. **A shot never ends on a frozen frame** (decided 2026-12-19): while the viewer waits on the arrow, the shot's own animation keeps going, its action repeating or continuing seamlessly for as long as they wait (chip-v3 4.6 is the model: its waiting loop is the scene itself, still alive). No camera moves, zoom or drift for this, and nothing new added to the picture: only the scene's own motion, kept alive in a loop that is calm, has no visible restart or jump, and follows the flash rules. Exceptions: a touch moment's arrow still waits for the viewer, and a shot with no narration waits out its reading time. While the narrator speaks there is no arrow. (The 0.5 s is one setting for every topic: `ARROW_AFTER_WORDS` in src/engine/player.ts.) **The arrow is one shape on every topic, coloured in the topic's palette** (decided 2026-12-19, and redrawn that day: a plain chevron, ">", two strokes in one even weight with round ends and no shaft, drawn once in src/engine/player.ts; stills in docs/arrow/).
 - **One narrator per kind of topic, chosen by audition** (process/README.md, "Narration"): Danny for tech and science, Spuds Oxley for history. Kokoro is only the scratch voice for drafts. ElevenLabs Starter (commercial licence) is required before anything is public.
 - Rejected: auto-advancing one-sentence captions (too slow, unclear when to press); scrolling; cutting the script into short phrases (loses educational power).
 
@@ -135,12 +135,17 @@ The pilot's Chapter 1 (ai-chip, tagged in git as `gold-standard-ch1`), the chip 
 ---
 
 ## Topic backlog
-- **Finished:** *how did a dozen riders walk 3,000 half-wild cattle 800 miles?* (`topics/cattle-drive/`), 2026-12-17. Parked: sound, licence, hosting, slow-machine performance.
-- **In progress:** *how the chip that powers AI gets made* (`topics/chip/`, script v3 checked; next: Jordan's story gate on its storyboard animatic; pilot Chapter 1 in `topics/ai-chip/`).
-- **Parked:** *why do volcanoes erupt?* (`topics/volcanoes/`), parked 2026-12-19; text kept for a restart with a concept phase.
-- The wider chip trade: memory, everyday chips, assembly and testing (split off from ai-chip).
-- How a bank works (`topics/bank/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
-- How a ranch operates (the economics of a ranch)
+Jordan picks the topics. Updated 2026-12-19.
+- **Finished:** *How did a cattle drive work?* (`topics/cattle-drive/`), 2026-12-17. Parked: sound, licence, hosting, slow-machine performance.
+- **Paused:** *How are AI chips made?* (`topics/chip/`, film in `topics/chip-v3/`). Art produced; the script needs more work with Jordan (Chapters 4–7 not yet reviewed). Tackled in pieces.
+- **Parked:** *Why do volcanoes erupt?* (`topics/volcanoes/`), 2026-12-19; text kept for a restart with a concept phase.
+- **Next up (not started unless noted):**
+  - How does a bank work? (`topics/bank/`: steps 0–2 drafted 2026-12-12, never gated; restart from the question)
+  - What is the theory of relativity?
+  - How do electric car batteries work?
+  - Nuclear: energy or the bomb (angle to decide)
+  - The wider chip trade: memory, everyday chips, assembly and testing (split off from the chip)
+- Dropped: how a ranch operates (too close to the cattle drive).
 
 ---
 
