@@ -24,9 +24,9 @@ const LAND: [number, number][] = (() => {
   return pts;
 })();
 
-/** Where the lights are: [longitude, latitude] in degrees. The first is on Luzon, in the Philippines. */
+/** Where the lights are: [longitude, latitude] in degrees. The first is where Pinatubo stands, on Luzon in the Philippines. */
 export const LIGHTS: [number, number][] = [
-  [121.0, 14.0],
+  [120.35, 15.13],
   [-155.3, 19.4],
   [-98.6, 19.0],
   [-90.9, 14.5],

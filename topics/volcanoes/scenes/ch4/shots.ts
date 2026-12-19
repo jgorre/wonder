@@ -10,7 +10,7 @@ import { ashColumn, burst, patch, scatter } from '../ash';
 import { blast } from '../blast';
 import { BOTTLE, bubble, cap, vessel } from '../bottle';
 import { drop, melt, riser } from '../earth';
-import { globe, onGlobe, type GlobeNow } from '../globe';
+import { globe, LIGHTS, onGlobe, type GlobeNow } from '../globe';
 import { label, labelOf, plan } from '../kit';
 import { ground, MT, mountain, outline, tremor, VENT } from '../mountain';
 import { AT, FALLEN, place } from '../ch1/shots';
@@ -434,7 +434,7 @@ export function paint48(c: Ctx, f: Frame) {
   const g: GlobeNow = { ...BALL, lon: lonAt(T47.seconds + t), clock: f.film, shake: 1, swell: 1, first: 0 };
   // one of the lights comes forward, and grows into a mountain
   const comes = seg(t, 0.3, 2.9, ease.io);
-  const [lx, ly] = onGlobe(g, 121, 14);
+  const [lx, ly] = onGlobe(g, ...LIGHTS[0]);
   const drawn = seg(t, 2.1, 4.2, ease.io);
   const there = seg(t, 3.2, 4.8, ease.io);
   const watching = seg(t, T48.cues[0] + 2.6, T48.cues[0] + 3.8, ease.io);
