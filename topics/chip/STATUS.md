@@ -18,3 +18,9 @@
 | 9 Ship | |
 
 Notes: the private pilot (topics/ai-chip, tag gold-standard-ch1) stays untouched as the reference.
+
+## Story gate on script v3 (Jordan, 2026-12-19)
+Working through 03-script-v3.md a chapter at a time with Jordan in the chat; the animatic and voice are NOT rebuilt until the whole script is through.
+- Chapters 1 and 2: done (edits are in 03-script-v3.md).
+- Next: Chapter 3 onward.
+- New or changed claims to fact-check before the animatic is rebuilt: 1.3 (it usually takes several AI chips working together to answer one question); 1.7 (some steps only one company has ever managed); 2.4 (each AI-chip unit does simple multiplication and addition); 2.6 (NVIDIA is the best-known designer of AI chips and makes none itself; TSMC builds them).

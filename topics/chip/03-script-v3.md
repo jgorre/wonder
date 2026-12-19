@@ -36,8 +36,8 @@ Say: [short pause] Three hundred and thirty-six billion. That's about forty tran
 Screen: The number counts up. Tiny dots pour out of the chip and fill a world map, densely.
 
 **1.7**
-Words: No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's follow one chip, all the way from an idea to your answer.
-Say: No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's follow one chip, [short pause] all the way from an idea to your answer.
+Words: No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's go through the process of making an AI chip, one step at a time.
+Say: No single company can make a chip like this all by itself. Every step is done by a different company that specialises in that one thing. And some steps are so hard that only one company in the world has ever managed to pull them off. So let's go through the process of making an AI chip, one step at a time.
 Screen: The chip splits into a faint chain of five glowing stations: design, sand, light, layers, memory. They become the chapter markers.
 
 ---
@@ -45,7 +45,7 @@ Screen: The chip splits into a faint chain of five glowing stations: design, san
 ## Chapter 2: The idea
 
 **2.1**
-Words: Every chip starts as an idea: a design. And the design starts with the work the chip has to do.
+Words: Before a chip gets made, someone has to design it. How the chip gets designed depends on the kind of work the chip will do.
 Screen: The first station glows. A blank sheet of blueprint paper unrolls.
 
 **2.2**
@@ -53,25 +53,26 @@ Words: To an AI, your question is a list of numbers. To come up with each word o
 Screen: The question "Why is the sky blue?" dissolves into a column of numbers. Pairs light up, multiply, and feed into running sums. A word of the answer pops out.
 
 **2.3**
-Words: None of it is hard. There's just an absurd amount of it. And most of these calculations don't depend on each other, so huge batches can happen at the same time.
+Words: None of it is hard. There's just an absurd amount of it. And most of these calculations don't depend on each other, so huge batches can be calculated at the same time.
 Screen: The calculations, lighting up one by one, suddenly all fire at once.
 
 **2.4**
-Words: A regular processor is like a few dozen geniuses: brilliant, but few. An AI chip is like an army of thousands of simple clerks, all working at once.
+Words: A regular processor is like a few dozen geniuses: they can solve hard problems, but one step at a time. An AI chip is like an army of thousands of simple clerks. Each one can only do simple multiplication and addition, but they all work at the same time.
 Screen: Split screen. Left: a few dozen large figures working through a stack of paper. Right: a grid of thousands of tiny identical figures. The right side clears its stack in a blink.
 
 **2.5**
-Words: The clerks are made of switches. Wired in the right pattern, switches can add, and adding is how you multiply. Designing the chip means deciding where each switch goes, and how they connect. The result is a blueprint.
+Words: Each clerk is made of transistors. Wired in the right pattern, transistors can add, and if you can add, you can multiply: exactly the maths your question turned into. Designing the chip means deciding where every one of those transistors goes, and how they're wired together. The result is a blueprint.
 Screen: One clerk dissolves into a small cluster of switches adding two numbers. Pull back: the clusters tile into a vast, fine pattern on the blueprint sheet.
 
 **2.6**
-Words: Here's the surprise. NVIDIA, the company most famous for designing these chips, doesn't own a single chip factory. A company called TSMC builds them.
-Say: Here's the surprise. Nvidia, the company most famous for designing these chips, doesn't own a single chip factory. [short pause] A company called T S M C builds them.
+Words: NVIDIA is the best-known designer of AI chips. But what can be confusing about the chip industry is that designers like NVIDIA don't make the chips themselves; they only design them. NVIDIA hands its blueprints to another company, TSMC, which builds the chips.
+Say: Nvidia is the best-known designer of AI chips. But what can be confusing about the chip industry is that designers like Nvidia don't make the chips themselves; they only design them. Nvidia hands its blueprints to another company, T S M C, which builds the chips.
 Screen: A designer's desk with the blueprint. No smoke, no machines. The blueprint rolls up and is handed across to a distant factory.
 Label: *This is what NVIDIA does: designs the chip, then hands the blueprint to TSMC to build.*
 
 **2.7**
-Words: A blueprint is just a drawing. To become a chip, it has to be built out of something real.
+Words: A blueprint is only a drawing, though. So what does TSMC actually build a chip out of?
+Say: A blueprint is only a drawing, though. [curious] So what does T S M C actually build a chip out of?
 Screen: The rolled blueprint flies toward the second station.
 
 ---
@@ -79,7 +80,7 @@ Screen: The rolled blueprint flies toward the second station.
 ## Chapter 3: The ingredients
 
 **3.1**
-Words: It starts with something you've walked on: sand.
+Words: Out of something you've walked on: sand.
 Screen: A handful of sand. Grains drift apart, one glinting brighter than the rest.
 
 **3.2**
@@ -87,24 +88,24 @@ Words: Sand is rich in silicon. It gets purified to as much as 99.999999999%: ab
 Say: Sand is rich in silicon. It gets purified to as much as ninety-nine point nine nine nine nine nine nine nine nine nine percent: [short pause] about one unwanted atom for every hundred billion. Even a few stray atoms change how silicon carries electricity.
 Screen: The digits of the percentage tick up one nine at a time, each nine slower and heavier than the last.
 
-**3.3**
-Words: That silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers. Many chips are built right into the surface of each wafer.
-Screen: A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.
-
-**3.4** 🖐 *Hover-to-inspect (kit)*
+**3.3** 🖐 *Hover-to-inspect (kit)*
 Words: But silicon isn't alone. A modern chip mixes more than 25 different elements. Hover to see what some of them do.
 Say: But silicon isn't alone. A modern chip mixes more than twenty-five different elements. Hover to see what some of them do.
 Screen: A periodic table, mostly dim. Lit cells the viewer can hover:
-- **Silicon:** the base, and the switches themselves.
+- **Silicon:** the base, and the transistors themselves.
 - **Copper:** the wires. In an area the size of a fingernail, about a hundred kilometres of them.
 - **Cobalt and tantalum:** ultra-thin liners that stop the copper from wandering.
-- **Hafnium:** helps the tiniest switches work. Also used to control nuclear reactors.
+- **Hafnium:** helps the tiniest transistors work. Also used to control nuclear reactors.
 - **Gold:** a thin plating on some of the contacts.
 - **Tin:** remember this one.
 
+**3.4**
+Words: The silicon is grown into a single perfect crystal and sliced into thin, mirror-smooth discs called wafers. Many chips are built right into the surface of each wafer.
+Screen: A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.
+
 **3.5**
-Words: Here's the hard part. Each switch is so small that about 1,700 of them would fit side by side across a single human hair. How do you build that?
-Say: Here's the hard part. Each switch is so small that about seventeen hundred of them would fit side by side across a single human hair. [short pause] How do you build that?
+Words: Now TSMC has NVIDIA's chip blueprint, and it has all the materials it needs. But the blueprint calls for billions of transistors, each so small that about 1,700 of them would fit side by side across a single human hair. How do you build something that small?
+Say: Now T S M C has Nvidia's chip blueprint, and it has all the materials it needs. But the blueprint calls for billions of transistors, each so small that about seventeen hundred of them would fit side by side across a single human hair. [short pause] How do you build something that small?
 Screen: One hair's width drawn as a wide glowing bar. A row of fine ticks, one per switch, fills it from edge to edge.
 
 ---
