@@ -10,7 +10,7 @@
 | 2 Script | draft 1 (03-script.md), about 640 words; five new numbers to verify (listed at the top of the script) |
 | 3 Checks | not run (none asked for). The script's five new numbers are still to verify (listed at the top of the script) |
 | 4 Storyboard animatic | skipped by Jordan's decision: art and Kokoro voice in one go |
-| 6 Production | **done 2026-12-19, by Fable: all four chapters, art and Kokoro scratch voice.** Plays at `#/volcanoes/1.1`; not on the homepage (no tile yet). 🚦 Jordan to watch |
+| 6 Production | **done 2026-12-19, by Fable: all four chapters, art and Kokoro scratch voice.** Plays at `#/volcanoes/1.1`, and from its card on the homepage (see "The card"). 🚦 Jordan to watch |
 
 ## Jordan's decisions, 2026-12-19
 
@@ -31,6 +31,15 @@
 - **Checks:** typecheck after every chapter; every shot looked at as stills (and the moving ones as motion strips); each chapter opened and played in the browser once. No check suites were run, by instruction.
 - **On-screen facts** the narration does not say: checks/onscreen-facts.md. The one to look at is 4.7: the twenty lights are illustrative places, not today's eruptions.
 
+## The card, 2026-12-19
+
+- **On the wall:** "Why do volcanoes erupt?" hangs in the third place (right column, under the chip), as `topics/volcanoes/tile.ts`. The cattle drive is still the featured card.
+- **Its scene is shot 1.1 itself**, at the moment the mountain is all there, on the film's clock. So the click is one continuous move into 1.1, like the cattle drive's, and the film leaves out its drawing-in from the dark when entered that way.
+- **Asleep:** the night drifts and a faint ring runs out along the ground. **Under the pointer:** the rings come up to the film's strength, the mountain trembles, and a warm light rises inside it. That warm light is the card's own addition (1.1 has none: the film keeps the magma for 1.2). It fades as the card grows, so the film still opens on a cold, quiet mountain. 🚦 Jordan to judge.
+- **Colours:** the card is the film's night blue; "erupt?" and the light inside are the film's heat (gold). The cattle drive beside it is also warm, but the two cards do not read alike.
+- **Hooks in the film:** two constants in `scenes/ch1/shots.ts` (`AIR11`, `HERE11`), so the card and 1.1 are one picture. Nothing else in the film changed.
+- **Checked:** the wall loads; the card opens the film and returns by Esc and by the browser's back. No check suites were run, by instruction.
+
 ## Not drawn exactly as written
 
 The words are unchanged. These pictures differ from their Screen lines:
@@ -50,4 +59,3 @@ The words are unchanged. These pictures differ from their Screen lines:
 ## Still open
 
 - The voice is Kokoro, for drafts only; some names may be mispronounced.
-- No Question Wall card (tile) yet: the homepage was left alone.

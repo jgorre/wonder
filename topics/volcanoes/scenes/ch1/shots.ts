@@ -29,6 +29,9 @@ export function place(c: Ctx, f: Frame, m: MountainNow, o: { rings?: number; sha
 // ---------------------------------------------------------------- 1.1
 
 export const T11 = plan('1.1', { lead: 2.2, gap: [0.5, 0.9], tail: 3.2 });
+/** The shot's air, and the moment from which the mountain is all there. (Its card on the Question Wall is this picture: ../../tile.ts.) */
+export const AIR11 = { glow: 0.3, bloom: 0.22 };
+export const HERE11 = 3.0;
 /** The ground shakes from here on. */
 const SHAKES = T11.cues[2] + 1.0;
 
@@ -37,8 +40,8 @@ export function paint11(c: Ctx, f: Frame) {
   const drawn = seg(t, 0.3, 2.0, ease.io);
   const there = seg(t, 1.2, 2.6, ease.io);
   const quake = seg(t, SHAKES, SHAKES + 1.6, ease.io);
-  stage(c, f, { glow: 0.3, bloom: 0.22 }, () => {
-    place(c, f, { a: there, snow: seg(t, 1.6, 3.0, ease.io) }, { rings: quake, shaking: 0.55 * quake, ground: seg(t, 0.2, 1.6) }, () => {
+  stage(c, f, AIR11, () => {
+    place(c, f, { a: there, snow: seg(t, 1.6, HERE11, ease.io) }, { rings: quake, shaking: 0.55 * quake, ground: seg(t, 0.2, 1.6) }, () => {
       // drawn in one stroke, out of the dark
       if (there < 1) lightLine(c, { ...V, halo: COLD.pale, pale: COLD.snow }, outline(), drawn, 1 - there);
     });
