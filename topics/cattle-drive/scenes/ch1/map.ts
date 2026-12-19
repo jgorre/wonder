@@ -265,6 +265,8 @@ export interface MapState {
   herd: number;
   /** The cattle of Texas step back (0..1) while one of them is looked at. */
   dim?: number;
+  /** The cities' lights breathing deeper, 0..1: what the map does while a shot that ends on them waits. */
+  deep?: number;
   /** How much larger than the whole-country view the shot's camera has made the map (default 1): its lines and lettering are set a little finer for it, and its animals drawn sharp. */
   zoom?: number;
 }
@@ -324,10 +326,12 @@ export function paintMap(c: Ctx, f: Frame, s: MapState, life: number) {
       const [x, y] = at(lon, lat);
       const on = seg(s.cities, i * 0.035, i * 0.035 + 0.45, ease.out) * a;
       if (on <= 0) return;
-      const breathe = 0.82 + 0.18 * Math.sin(life * (0.9 + (i % 5) * 0.17) + i * 1.9);
+      const swell = Math.sin(life * (0.9 + (i % 5) * 0.17) + i * 1.9);
+      const deep = s.deep ?? 0;
+      const breathe = 0.82 + 0.18 * swell + deep * (0.34 * swell - 0.1);
       glow(c, x, y, 44 * size + 13, CATTLE.ember, 0.3 * on * breathe);
       glow(c, x, y, 18 * size + 7, CATTLE.gold, 0.8 * on * breathe);
-      glow(c, x, y, 6.5 * size + 3, CATTLE.hot, on);
+      glow(c, x, y, 6.5 * size + 3, CATTLE.hot, on * (1 - deep * 0.3 * (1 - swell)));
     });
 
   // the railroad: a thin line of track with its ties, drawn from Chicago west

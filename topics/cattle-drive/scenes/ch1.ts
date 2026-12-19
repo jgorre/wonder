@@ -24,6 +24,7 @@ export const ch1: Record<string, Scene> = {
   // The map: Texas fills with cattle; the cities of the north light up.
   '1.2': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     ctx.paint(paint12, { seconds: T12.seconds, ambient: true });
     say(ctx, T12.cues);
   },
@@ -100,6 +101,7 @@ export const ch1: Record<string, Scene> = {
   // The map again: the trail draws itself to the end of the track; the herd sets out.
   '1.6': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     ctx.cut();
     ctx.paint(paint16, { seconds: T16.seconds, ambient: true });
     say(ctx, T16.cues);

@@ -65,12 +65,14 @@ export const ch4: Record<string, Scene> = {
   },
   '4.7': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint47, { seconds: T47.seconds, ambient: true });
     say(ctx, T47.cues);
   },
   '4.8': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint48, { seconds: T48.seconds, ambient: true });
     say(ctx, T48.cues);

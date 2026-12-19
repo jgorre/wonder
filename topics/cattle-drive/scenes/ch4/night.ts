@@ -503,8 +503,8 @@ export function inMill(m: Mill, d: number, o: number, p: { x: number; z: number;
   return (m.pace * r) / m.rim;
 }
 
-/** The column at a moment: `wound` and `pace` as above; `ran` is how far its animals have run in all (their legs keep step with it). */
-export function milling(wound: number, pace: number, ranInAll: number, time: number, riders: (i: number, p: Placed, m: Mill) => number): { placed: Placed[]; mill: Mill } {
+/** The column at a moment: `wound` and `pace` as above; `ran` is how far its animals have run in all (their legs keep step with it). `restless` 0..1 is for a herd at a stand while its shot waits: every animal shifting a little where it stands. */
+export function milling(wound: number, pace: number, ranInAll: number, time: number, riders: (i: number, p: Placed, m: Mill) => number, restless = 0): { placed: Placed[]; mill: Mill } {
   const N = theNight();
   const rim = radiusAt(wound);
   const m: Mill = { wound, pace, cx: 0, cz: rim, rim };
@@ -514,7 +514,10 @@ export function milling(wound: number, pace: number, ranInAll: number, time: num
     p.b = h.b;
     h.b.show = 1;
     const sway = 7 * Math.sin(time * 1.3 + h.b.r * 60) * pace;
-    const v = inMill(m, h.d, h.o + sway, p);
+    // (at a stand it is not stone: each shifts a little where it stands, in its own time)
+    const shift = restless * 13 * Math.sin(time * 0.95 + h.b.r * 47);
+    const v = inMill(m, h.d + restless * 16 * Math.sin(time * 0.74 + h.b.r * 83), h.o + sway + shift, p);
+    p.a += restless * 0.15 * Math.sin(time * 0.83 + h.b.r * 131);
     p.phase = h.b.phase0 + (ranInAll * (h.d < wound ? (radiusAt(h.d) - h.o) / rim : 1)) / (STRIDE * h.b.scale);
     p.lie = 0;
     p.run = clamp(v * 1.6);

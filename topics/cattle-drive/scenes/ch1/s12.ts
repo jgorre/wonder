@@ -7,7 +7,7 @@ import { ease, seg, type Ctx } from '../../../../src/engine/draw';
 import { camera } from '../../../../src/engine/house';
 import { airAt, mapAir } from '../../look';
 import { paintMap, type MapState } from './map';
-import { cuesFor, saidBy } from './timing';
+import { broughtIn, cuesFor, saidBy, waiting } from './timing';
 
 const CUES = cuesFor('1.2', 0.5, [0.5, 0.95]);
 export const T12 = { cues: CUES, seconds: saidBy('1.2', CUES) + 0.9 };
@@ -34,6 +34,9 @@ export function mapShot(c: Ctx, f: Frame, state: MapState, extra?: (c: Ctx) => v
   air.grain(c, now);
 }
 
+/** While the shot waits, the cities' lights go on breathing, each in its own time, and deeper: they are what is hungry. */
+const wait12 = waiting();
+
 export function paint12(c: Ctx, f: Frame) {
   const { t } = f;
   mapShot(c, f, {
@@ -41,5 +44,6 @@ export function paint12(c: Ctx, f: Frame) {
     show: seg(t, 0.15, 1.5, ease.out),
     cattle: seg(t, CUES[1] - 0.1, CUES[1] + 3.0),
     cities: seg(t, CUES[2] + 0.1, CUES[2] + 2.6),
+    deep: broughtIn(wait12(f), 2.5),
   });
 }

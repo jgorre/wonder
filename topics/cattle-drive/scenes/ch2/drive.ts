@@ -233,6 +233,8 @@ export interface DriveFrame {
   dust?: number;
   /** Paint only these of everything placed, [from, to): for rehearsing the herd a few animals at a time. */
   only?: [number, number];
+  /** A herd that is being held (2.5), while its shot waits: every steer shifting a little where it stands, 0..1. */
+  restless?: number;
 }
 
 /** Paint the drive. Returns the lens it was seen through, for whatever the shot sets over it; call `finish` after that. */
@@ -246,6 +248,14 @@ export function paintDrive(c: Ctx, f: Frame, o: DriveFrame): Lens {
   for (const b of d.team) b.show = o.wagon ?? 0;
   for (const b of d.spares) b.show = o.spares ?? 0;
   placeEach(d.herds, o.time, placed);
+  if (o.restless)
+    for (const p of placed) {
+      if (p.b.kind !== 'steer') continue;
+      // (each in its own time, on the film's clock: the herd's own is stopped)
+      p.x += o.restless * 16 * Math.sin(f.film * 0.9 + p.b.r * 47);
+      p.z += o.restless * 13 * Math.sin(f.film * 0.7 + p.b.r * 83);
+      p.a += o.restless * 0.2 * Math.sin(f.film * 0.8 + p.b.r * 131);
+    }
   const L = lens(camOf(o.seat, o.time));
   paintHerd(c, f, L, o.only ? placed.slice(o.only[0], o.only[1]) : placed, { sun: TRAIL_SUN, time: o.time, f0: 1040, far: true, focus: [800, 330], cloud: dust(o.time, o.dust ?? 1, o.seat.S) });
   c.setTransform(f.k, 0, 0, f.k, 0, 0);

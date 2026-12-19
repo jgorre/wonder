@@ -3,6 +3,7 @@
  * shot gives the moment every sentence arrives, set from how long the narrator takes to say the
  * one before, so the picture's moves land on the words.
  */
+import type { Frame } from '../../../../src/engine/canvas';
 import type { SceneContext } from '../../../../src/engine/types';
 import { spoken, stripTags } from '../../../../src/engine/util';
 import { content } from '../../content';
@@ -43,6 +44,30 @@ export function wordsOf(id: string, cues: number[]): (i: number, u?: number) => 
   const said = spokenFor(id);
   return (i, u = 0) => cues[i] + said[i] * u;
 }
+
+/**
+ * A shot's waiting clock: how many seconds it has been held at its end, waiting on the arrow.
+ * It is 0 while the shot's timeline runs, and in a frozen frame (a photograph of the end is
+ * always the same one). A shot never ends on a frozen frame (BIBLE, Narration): what a painter
+ * does with this clock is the shot's own action going on, and it must begin from nothing at 0.
+ * One clock a shot: `const wait = waiting()` beside its painter.
+ */
+export function waiting() {
+  let held = -1;
+  return (f: Frame) => {
+    if (!f.live || f.t < f.duration - 0.001) {
+      held = -1;
+      return 0;
+    }
+    if (held < 0) held = f.life;
+    return Math.max(0, f.life - held);
+  };
+}
+/** What the wait brings in, 0 to 1 over its first `over` seconds: slowly, so nothing starts with a jump. */
+export const broughtIn = (wait: number, over = 1.5) => {
+  const x = Math.min(1, Math.max(0, wait / over));
+  return x * x * (3 - 2 * x);
+};
 
 /** Tell the player when the words come. */
 export function say(ctx: SceneContext, cues: number[]) {

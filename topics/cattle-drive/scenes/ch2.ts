@@ -52,6 +52,7 @@ export const ch2: Record<string, Scene> = {
     const { shot } = ctx;
     if (shot.touch?.kind !== 'hover-inspect') return;
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     const state: Inspecting = { on: null };
     const held0 = hold.held;

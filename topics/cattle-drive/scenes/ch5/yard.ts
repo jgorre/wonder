@@ -25,6 +25,7 @@ import { TRAIL_SUN } from '../ch1/s17';
 import { calm } from '../ch2/drive';
 import { softCut } from './cut';
 import { CHUTE, DOOR, YARD, townGround, townRoofs, townShadows, type TownFrame } from './town';
+import { waiting } from '../ch1/timing';
 import { T52 } from './when';
 
 const at = T52.at;
@@ -275,6 +276,14 @@ const EAST = route([
 const NEW_YORK = onMap(-74.0, 40.71);
 const MID: [number, number] = [(RAILHEAD[0] + NEW_YORK[0]) / 2, (RAILHEAD[1] + NEW_YORK[1]) / 2 + 26];
 
+/**
+ * While the shot waits, the trains go on going east: one more light sets out from the end of
+ * the line, runs to Chicago and on to New York, and then another. Each comes out of nothing
+ * at the end of the track and is gone into New York's light.
+ */
+const TRAINS = { from: 0.5, takes: 8 };
+const wait52 = waiting();
+
 function paintEast(c: Ctx, f: Frame) {
   const { t } = f;
   const z = lerp(1.5, 1.57, seg(t, TO_MAP[0], T52.seconds, calm));
@@ -315,6 +324,16 @@ function paintEast(c: Ctx, f: Frame) {
       const here = toNewYork >= 1 ? 0.5 + 0.12 * Math.sin(f.life * 1.7) : 1;
       glow(g, p.x, p.y, 34, CATTLE.gold, 0.8 * here);
       glow(g, p.x, p.y, 11, CATTLE.hot, here);
+      // (while the shot waits) the next train, and the next
+      const w = wait52(f);
+      if (w > TRAINS.from) {
+        const u = ((w - TRAINS.from) / TRAINS.takes) % 1;
+        const d = u * (RAIL.length + EAST.length);
+        const q = d < RAIL.length ? pointOn(RAIL, RAIL.length - d) : pointOn(EAST, d - RAIL.length);
+        const lit = Math.sin(Math.PI * u) ** 0.5;
+        glow(g, q.x, q.y, 34, CATTLE.gold, 0.8 * lit);
+        glow(g, q.x, q.y, 11, CATTLE.hot, lit);
+      }
       // Chicago takes most of them: its light swells as the train comes in
       const taken = seg(t, at(2, 0.3), at(2, 0.5), ease.out);
       glow(g, CHICAGO[0], CHICAGO[1], 46, CATTLE.gold, 0.5 * taken);

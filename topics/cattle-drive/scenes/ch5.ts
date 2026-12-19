@@ -30,6 +30,7 @@ export const ch5: Record<string, Scene> = {
   },
   '5.2': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     rehearseDrive();
     ctx.paint(paint52, { seconds: T52.seconds, ambient: true });
     say(ctx, T52.cues);

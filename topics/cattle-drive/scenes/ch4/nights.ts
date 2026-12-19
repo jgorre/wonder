@@ -15,6 +15,7 @@ import { TAU, clamp, ease, lerp, prng, seg, type Ctx } from '../../../../src/eng
 import { finish } from '../../herd/render';
 import type { Placed } from '../../herd/herd';
 import { BED, LONG, RUN, bedded, inMill, milling, paintNight, type Mill } from './night';
+import { broughtIn, waiting } from '../ch1/timing';
 import { T45, T46, T47, T48 } from './when';
 
 const smooth = (u: number) => {
@@ -179,10 +180,19 @@ function cam47(clock: number, wound: number) {
   return { x: -most(-(wound - 560), 230, 240), z: lerp(-50, 300, u), S: lerp(0.4, 0.34, u) };
 }
 
+/**
+ * While either shot waits, the herd is never stone: 4.7's goes on running and winding (its
+ * clock runs on), and once the coil has come to a stand every animal in it goes on shifting
+ * where it stands, each in its own time, for as long as the wait lasts.
+ */
+const wait47 = waiting();
+const wait48 = waiting();
+const stands = (f: Frame, wait: number, clock: number) => (f.live ? broughtIn(wait, 2.5) * smooth((clock - STOPS) / 3) : 0);
+
 export function paint47(c: Ctx, f: Frame) {
   const clock = f.life;
   const { wound, pace } = millAt(clock);
-  const { placed, mill } = milling(wound, pace, wound + RUN * TURNED, clock, riders(clock, wound, pace));
+  const { placed, mill } = milling(wound, pace, wound + RUN * TURNED, clock, riders(clock, wound, pace), stands(f, wait47(f), clock));
   const L = paintNight(c, f, {
     cam: cam47(clock, wound),
     placed,
@@ -198,7 +208,7 @@ export function paint47(c: Ctx, f: Frame) {
 export function paint48(c: Ctx, f: Frame) {
   const clock = T47.seconds + f.life;
   const { wound, pace } = millAt(clock);
-  const { placed, mill } = milling(wound, pace, wound + RUN * TURNED, clock, riders(clock, wound, pace));
+  const { placed, mill } = milling(wound, pace, wound + RUN * TURNED, clock, riders(clock, wound, pace), stands(f, wait48(f), clock));
   // from where 4.7 left it, up and over the middle of the coil; and, once it has stopped, a little nearer
   const from = cam47(T47.seconds, millAt(T47.seconds).wound);
   const u = seg(f.t, 0, 7.5, ease.sine);
