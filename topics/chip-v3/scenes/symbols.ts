@@ -275,3 +275,104 @@ export function fab(c: Ctx, px: number, lit = 1, a = 1) {
   haze(c, 0, -F.h * 0.5, F.w * 0.45, 18, CHIP.pale, 0.16 * v);
   c.restore();
 }
+
+// ---------------------------------------------------------------- the wafer
+
+/** The wafer: a mirror-smooth disc of silicon, with the chips built into its face. Origin: its middle. */
+export const WAFER = { r: 210, die: 30, edge: 9 };
+
+/** One chip on the wafer: its middle, its number, and how far out it is (0 middle, 1 rim). */
+export interface Die {
+  x: number;
+  y: number;
+  n: number;
+  d: number;
+}
+/** Every whole square of the grid that fits on the disc. */
+export const DIES: Die[] = (() => {
+  const out: Die[] = [];
+  const { r, die, edge } = WAFER;
+  const half = Math.ceil(r / die);
+  for (let j = -half; j < half; j++)
+    for (let i = -half; i < half; i++) {
+      const x = (i + 0.5) * die;
+      const y = (j + 0.5) * die;
+      if (Math.hypot(Math.abs(x) + die / 2, Math.abs(y) + die / 2) <= r - edge) out.push({ x, y, n: out.length, d: Math.hypot(x, y) / r });
+    }
+  return out;
+})();
+
+function discPath(c: Ctx, R: number) {
+  // (the small notch every wafer carries, at the bottom)
+  const n = 0.035;
+  c.beginPath();
+  c.arc(0, 0, R, Math.PI / 2 + n, Math.PI / 2 - n + Math.PI * 2);
+  c.lineTo(0, R - 8);
+  c.closePath();
+}
+
+/**
+ * The wafer. `face` turns it: 1 faces us, near 0 is edge-on. `gleam` is where the band of
+ * reflected light lies across it (0 to 1, corner to corner). `dies` is how much of the grid
+ * of chips shows (a number, or one for each chip); `tint` paints a chip a colour of its own.
+ */
+export function wafer(
+  c: Ctx,
+  o: { r?: number; face?: number; lit?: number; gleam?: number; dies?: number | ((d: Die) => number); tint?: (d: Die) => string | null; a?: number; px?: number } = {},
+) {
+  const a = clamp(o.a ?? 1);
+  if (a <= 0.003) return;
+  const R = WAFER.r;
+  const s = (o.r ?? R) / R;
+  const face = clamp(o.face ?? 1, 0.012, 1);
+  const lit = o.lit ?? 0.6;
+  const px = (o.px ?? 1) * s;
+  c.save();
+  c.globalAlpha *= a;
+  c.scale(s * face, s);
+  haze(c, 0, 0, R * 1.3, R * 1.3, CHIP.blue, 0.13 * lit);
+  discPath(c, R);
+  const body = c.createLinearGradient(-R * 0.7, -R, R * 0.7, R);
+  body.addColorStop(0, '#34349C');
+  body.addColorStop(0.42, '#1B1B5E');
+  body.addColorStop(1, '#0C0C38');
+  c.fillStyle = body;
+  c.fill();
+  // the mirror: a broad band of light lying across it, and a thin one beside it
+  c.save();
+  c.clip();
+  c.rotate(-0.62);
+  const at = lerp(-1.35, 1.35, o.gleam ?? 0.3) * R;
+  for (const [off, half, strength] of [[0, 0.46, 0.2 + 0.34 * lit], [0.52, 0.07, 0.12 + 0.3 * lit]]) {
+    const band = c.createLinearGradient(at + (off - half) * R, 0, at + (off + half) * R, 0);
+    band.addColorStop(0, rgba(CHIP.pale, 0));
+    band.addColorStop(0.5, rgba(CHIP.pale, strength));
+    band.addColorStop(1, rgba(CHIP.pale, 0));
+    c.fillStyle = band;
+    c.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+  }
+  c.restore();
+  // the chips
+  if (o.dies) {
+    const { die } = WAFER;
+    const inset = 1.6;
+    c.lineWidth = Math.max(0.8 / px, 0.6);
+    for (const d of DIES) {
+      const amount = typeof o.dies === 'function' ? o.dies(d) : o.dies;
+      if (amount <= 0.003) continue;
+      const tint = o.tint?.(d);
+      c.fillStyle = tint ?? rgba(CHIP.hi, 0.34 * clamp(amount) + 0.5 * clamp(amount - 1));
+      c.fillRect(d.x - die / 2 + inset, d.y - die / 2 + inset, die - 2 * inset, die - 2 * inset);
+      c.strokeStyle = rgba(CHIP.pale, 0.34 * clamp(amount));
+      c.strokeRect(d.x - die / 2 + inset, d.y - die / 2 + inset, die - 2 * inset, die - 2 * inset);
+    }
+  }
+  discPath(c, R);
+  const rim = c.createLinearGradient(0, -R, 0, R);
+  rim.addColorStop(0, rgba(CHIP.hot, 0.5 + 0.45 * lit));
+  rim.addColorStop(1, rgba(CHIP.line, 0.4 + 0.3 * lit));
+  c.strokeStyle = rim;
+  c.lineWidth = Math.max(1.5 / px, 1.1) / Math.sqrt(face);
+  c.stroke();
+  c.restore();
+}

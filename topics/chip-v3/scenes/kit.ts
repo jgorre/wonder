@@ -147,3 +147,6 @@ export function figures(c: Ctx, str: string, x: number, y: number, size: number,
 export const size = (f: Frame, px: number, min = 11) => legible(px, f, min);
 
 export { lerp };
+
+/** The one warm light in a cool film: whatever is the odd one out (a genius, a stray atom, a fault). */
+export const WARM = { amber: '#FF9E2C', gold: '#FFCB6B', hot: '#FFF2D8' };

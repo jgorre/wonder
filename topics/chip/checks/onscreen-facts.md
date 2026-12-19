@@ -14,3 +14,9 @@ Every other number or name on screen is in the script's Words or its Screen line
 - 2.4: labels "A regular processor" and "An AI chip". 24 warm lights stand for "a few dozen"; about 2,900 points for "thousands". The ring round each side is the same job: the left fills a notch each time one light works, the right closes at once.
 - 2.5: the sums written over the cluster are plain arithmetic: "2 + 3 = 5", "3 + 3 + 3 + 3 = 12", "4 × 3 = 12". The cluster is 15 switches and is not a real adder circuit. The blueprint's floor plan is invented.
 - 2.6: names "NVIDIA" and "TSMC"; under them "designs" and "builds".
+
+## Chapter 3
+- 3.2: the percentage starts at "99%" and gains one nine at a time up to the script's 99.999999999%. The lattice is a picture, not a count: 484 atoms with 46 warm strangers at the start, fewer after each nine, one at the end. The three warm points in the last sentence stand for "a few".
+- 3.3: the periodic table is the standard 18-column layout (118 cells; the two long periods' third column stands for the fifteen set out underneath). Seven cells are lit, the script's seven, each in its true place and carrying its symbol: Si (period 3, group 14), Cu (4, 11), Co (4, 9), Ta (6, 5), Hf (6, 4), Au (6, 11), Sn (5, 14). The script says "more than 25 different elements"; only the seven it names are lit. Hint: "Point at a lit element".
+- 3.4: seven discs come off the crystal (a real crystal gives far more). The wafer's grid is 112 squares, a picture of "many chips", not a count. The wafer carries the small notch real wafers have.
+- 3.5: "TSMC". The count runs from 0 to the script's 1,700, then reads "about 1,700". Labels: "transistors, side by side", "the width of one human hair". The glass enlarges the row 13 times so that single ticks can be seen; the enlargement is not stated on screen.
