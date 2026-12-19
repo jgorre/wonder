@@ -33,3 +33,14 @@ Every other number or name on screen is in the script's Words or its Screen line
 - 4.10: the bus outline is labelled "a bus, for scale". Figures: "about 100,000" with "parts", "17 years" and "$9 billion" each with "to develop" (all the script's). The machine becomes six crates and three aircraft, a picture of "several jumbo jets"; no count is shown. The machine's three sections (lasers and tin, mirrors, the body with mask and wafer) are a simplification, not ASML's own layout.
 - 4.11: "ASML" with "the Netherlands"; "ZEISS" with "mirrors · Germany"; "TRUMPF" with "lasers · Germany" (all the script's).
 - 4.12: the tag reads "hundreds of millions of dollars" (the script's). The pile is 21 bundles, a picture of "the money", not an amount.
+
+## Chapter 5
+- 5.1, 5.2: five stations in a ring, named deposit, print, etch, clean, check (the script's names). The four machines that are not the light machine are drawn alike, each with a small picture of its job; they are not drawings of real tools. In the middle: "one layer, from the side", a picture of the five steps on one layer (five kept strips are invented).
+- 5.3: the cross-section is a picture: 13 wire layers stand for "dozens", each thicker and coarser than the one beneath, on a row of 90 switches. The bottom three glow violet (the script's "a few of the bottom layers"); the count three is not stated. Labels: "one layer", "switches", "wires", "extreme ultraviolet", "longer waves".
+- 5.4: the step names again, then "repeat". The counter reads "week 1" to "week 13" (the script's "from 1 to about 13"), ending "about week 13". The first layer takes a third of the drag so its steps can be read; that share means nothing. Hint: "Drag to build a chip".
+- 5.5: the wafer's 112 squares again (a picture, not a count). One chip turns red. Label in the close view: "a speck of dust on a wire". The speck is drawn far larger against the wafer than it would be.
+- 5.6: labels "City air", "A clean room", and "one cubic metre" under each (the script's unit). The left cube holds 1,500 drawn specks, a picture of "tens of millions"; the right holds three, a picture of "almost none". Neither number is shown.
+- 5.7: "Samsung", "TSMC", and "the same machines". The flag is plain.
+- 5.8: "Samsung", "TSMC". Key: "works" (green), "does not" (red). No numbers on screen. Samsung's wafer shows 20 green of 112 (under one in five, to match "one in five or fewer"); TSMC's shows 99 green of 112, a picture of "mostly green", not a reported figure.
+- 5.9: "TSMC" and "the most advanced AI chips". 60 chips are drawn; 57 light as coming from the factory and three stay dark, a picture of "nearly every", not a share.
+- 5.10: the wafer's 112 squares; one glows and dims.

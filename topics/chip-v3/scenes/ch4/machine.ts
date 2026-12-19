@@ -16,7 +16,7 @@ export const APART: Record<Part, [number, number]> = { lasers: [-110, 0], mirror
 /** The middle of each part's top edge, for a name above it. */
 export const TOP: Record<Part, [number, number]> = { lasers: [-260, -70], mirrors: [-10, -125], body: [250, -100] };
 
-function block(c: Ctx, x: number, y: number, w: number, h: number, lit: number, r = 7) {
+export function block(c: Ctx, x: number, y: number, w: number, h: number, lit: number, r = 7) {
   const g = c.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, rgba('#34339A', 1));
   g.addColorStop(0.12, rgba('#232266', 1));
@@ -33,7 +33,7 @@ function block(c: Ctx, x: number, y: number, w: number, h: number, lit: number, 
   c.stroke();
 }
 
-function pane(c: Ctx, x: number, y: number, w: number, h: number, r = 9) {
+export function pane(c: Ctx, x: number, y: number, w: number, h: number, r = 9) {
   rrect(c, x, y, w, h, r);
   c.fillStyle = '#05061E';
   c.fill();
