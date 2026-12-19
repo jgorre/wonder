@@ -8,7 +8,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { hairline, plan, serif, size, stage, stroke, WARM } from '../kit';
+import { hairline, plan, serif, size, slowing, stage, stroke, waiting, WARM } from '../kit';
 import { DIES, wafer, WAFER } from '../symbols';
 
 export const T55 = plan('5.5', { lead: 0.4, tail: 1.9 });
@@ -45,8 +45,15 @@ function speck(c: Ctx, x: number, y: number, r: number, a: number, turn = 0) {
   c.restore();
 }
 
+/**
+ * While 5.5 waits, the wires in the close-up go on carrying their light, a little more
+ * calmly, and on the broken one it still stops at the speck.
+ */
+const wait55 = waiting();
+
 export function paint55(c: Ctx, f: Frame) {
   const { t } = f;
+  const flow = t + slowing(wait55(f), 0.7);
   const S2 = T55.cues[1];
   const shown = seg(t, 0.1, 1.0, ease.out);
   // hundreds of steps: light passing over the chips, again and again
@@ -106,7 +113,7 @@ export function paint55(c: Ctx, f: Frame) {
           c.fillRect(qx - 9, y - 10, 14 * dead, 20);
         }
         for (let k = 0; k < 3; k++) {
-          const px = qx - R + ((t * 150 + k * 130 + i * 57) % (R * 2 + 60)) - 30;
+          const px = qx - R + ((flow * 150 + k * 130 + i * 57) % (R * 2 + 60)) - 30;
           if (dead > 0 && px > qx - 12) continue;
           glow(c, px, y, 16, CHIP.hot, 0.8);
         }

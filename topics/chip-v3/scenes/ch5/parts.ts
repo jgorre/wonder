@@ -25,8 +25,20 @@ export function trackAt(at: number): [number, number] {
 /** The light machine's size as one station of the ring. */
 export const SMALL = 0.3;
 
-/** One of the other machines: a cabinet with a window that says what it does. */
-function tool(c: Ctx, kind: number, lit: number, film: number) {
+/**
+ * How far a machine's `work` must go for the picture in its window to come round to where it
+ * began (0 for a window that does not move): a whole fall of the film's specks, a whole wave of
+ * the wash. A machine that is given a whole number of these while it is lit is, when it goes
+ * dark again, exactly as it was.
+ */
+export const WORK_CYCLE = [1 / 0.35, 0, 0, TAU / 2.4, 0];
+
+/**
+ * One of the other machines: a cabinet with a window that says what it does. `work` is how far
+ * what its window shows has got, for a shot that lights it slowly (without it, the window runs
+ * on the film's clock at the pace of `lit`, as a station does when the wafer docks).
+ */
+function tool(c: Ctx, kind: number, lit: number, film: number, work?: number) {
   block(c, -96, -52, 192, 92, lit);
   block(c, -90, 40, 180, 12, lit, 3);
   block(c, 52, -74, 44, 22, lit, 4);
@@ -41,10 +53,10 @@ function tool(c: Ctx, kind: number, lit: number, film: number) {
   if (kind === 0) {
     // deposit: a film settling on the surface
     for (let i = 0; i < 9; i++) {
-      const fall = (film * 0.35 * lit + i * 0.37) % 1;
-      c.globalAlpha = 0.9 * (lit > 0 ? 1 - fall * 0.6 : 0.5);
+      const fall = ((work !== undefined ? work * 0.35 : film * 0.35 * lit) + i * 0.37) % 1;
+      c.globalAlpha = 0.9 * (work !== undefined ? lerp(0.5, 1 - fall * 0.6, clamp(lit * 6)) : lit > 0 ? 1 - fall * 0.6 : 0.5);
       c.beginPath();
-      c.arc(-40 + i * 10, -16 + 24 * (lit > 0 ? fall : (i * 0.37) % 1), 1.8, 0, TAU);
+      c.arc(-40 + i * 10, -16 + 24 * (lit > 0 || work !== undefined ? fall : (i * 0.37) % 1), 1.8, 0, TAU);
       c.fill();
     }
     c.globalAlpha = 1;
@@ -57,7 +69,7 @@ function tool(c: Ctx, kind: number, lit: number, film: number) {
     // clean: a wash
     for (let k = 0; k < 3; k++) {
       c.beginPath();
-      for (let x = -42; x <= 42; x += 3) c.lineTo(x, -12 + k * 12 + 4 * Math.sin(x / 7 + k + film * 2.4 * lit));
+      for (let x = -42; x <= 42; x += 3) c.lineTo(x, -12 + k * 12 + 4 * Math.sin(x / 7 + k + (work !== undefined ? work * 2.4 : film * 2.4 * lit)));
       c.stroke();
     }
   } else {
@@ -75,10 +87,13 @@ function tool(c: Ctx, kind: number, lit: number, film: number) {
   c.fillRect(48, 12, 30, 4);
 }
 
-/** The ring: every station at its place. `a`, `lit` and `named` are per station; `print` places the light machine. */
+/**
+ * The ring: every station at its place. `a`, `lit` and `named` are per station; `print` places
+ * the light machine; `work`, per station, is how far its window has got (see `tool`).
+ */
 export function ring(
   c: Ctx,
-  o: { a: number[]; lit: number[]; named: number[]; fs: number; film: number; track?: number; print?: { x: number; y: number; s: number } },
+  o: { a: number[]; lit: number[]; named: number[]; fs: number; film: number; track?: number; print?: { x: number; y: number; s: number }; work?: (number | undefined)[] },
 ) {
   // the track the wafer rides
   if (o.track) {
@@ -102,7 +117,7 @@ export function ring(
     if (i === PRINT) {
       c.scale(s, s);
       machine(c, { lit: o.lit[i], film: o.film });
-    } else tool(c, i, o.lit[i], o.film);
+    } else tool(c, i, o.lit[i], o.film, o.work?.[i]);
     c.restore();
     // (the two at the top are named above, clear of the wafer that docks beneath them)
     const below = i < 2 ? (i === PRINT ? -52 : -84) : 86;
@@ -234,10 +249,33 @@ export const LAYERS: Layer[] = (() => {
 export const CITY_TOP = LAYERS[LAYERS.length - 1].y;
 
 /**
- * The cross-section. `built` is how many wire layers are up (the one being made is filled from
- * the left); `euv` lights the finest few violet, `rest` lights the others blue.
+ * While a shot waits on the city: light climbs it, layer after layer, from the switches to
+ * the top, the way it was built, and comes round again. `w` is how long the shot has waited,
+ * `top` how many layers are up; the answer is how much of that light layer `i` has (0 to 1).
+ * A crest starts below the street and leaves above the roof, so no climb has a start to see;
+ * and a second follows half a round behind the first, so the city is never without one.
  */
-export function city(c: Ctx, o: { built: number; euv?: number; rest?: number; a?: number; from?: number }) {
+export const CLIMB = 9;
+export function climbing(i: number, w: number, top = CITY.n): number {
+  if (w <= 0) return 0;
+  const round = (CLIMB * (top + 4)) / (CITY.n + 4);
+  let most = 0;
+  for (const behind of [0, 0.5]) {
+    const lap = w / round - behind;
+    if (lap < 0) continue;
+    const crest = lerp(-2.5, top + 1.5, lap % 1);
+    most = Math.max(most, Math.exp(-(((i - crest) / 1.3) ** 2)));
+  }
+  return most;
+}
+
+/**
+ * The cross-section. `built` is how many wire layers are up (the one being made is filled from
+ * the left); `euv` lights the finest few violet, `rest` lights the others blue. `light`, if
+ * given, says how brightly each layer is lit just now (in place of its group's light): 1 is a
+ * layer fully lit, and anything over 1 is light passing through it, which whitens its wires.
+ */
+export function city(c: Ctx, o: { built: number; euv?: number; rest?: number; a?: number; from?: number; light?: (i: number) => number }) {
   const a = o.a ?? 1;
   if (a <= 0.003) return;
   const euv = o.euv ?? 0;
@@ -266,8 +304,11 @@ export function city(c: Ctx, o: { built: number; euv?: number; rest?: number; a?
     const L = LAYERS[i];
     const amount = clamp(o.built - i);
     const fine = i < CITY.euv;
-    const light = fine ? euv : rest;
-    const colour = fine ? hexMix('#5B7BFF', '#B48CFF', euv) : hexMix('#4A66E8', '#7F9BFF', rest);
+    const given = o.light ? Math.max(0, o.light(i)) : fine ? euv : rest;
+    const light = clamp(given);
+    const over = clamp(given - 1);
+    const plain = fine ? hexMix('#5B7BFF', '#B48CFF', euv) : hexMix('#4A66E8', '#7F9BFF', rest);
+    const colour = over > 0 ? hexMix(plain, CHIP.hot, 0.6 * over) : plain;
     c.save();
     if (amount < 1) {
       c.beginPath();

@@ -8,6 +8,7 @@ import { clamp, ease, lerp, prng, rgba, seg, type Ctx } from '../../../../src/en
 import { glow, put, rrect, sprite, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
 import { hairline, onward, plan, size, stage, stroke } from '../kit';
+import { chip510 } from '../ch5/s57';
 import { DIES, wafer, WAFER } from '../symbols';
 
 export const T61 = plan('6.1', { lead: 0.4, tail: 1.9 });
@@ -94,7 +95,10 @@ export function paint61(c: Ctx, f: Frame) {
       c.save();
       c.translate(WAF.x - 120 * gone, WAF.y);
       c.globalAlpha = 1 - gone;
-      wafer(c, { r: WAF.r * lerp(1, 0.8, gone), lit: 0.8, gleam: 1, dies: (d) => (d === ONE ? (lift > 0 ? 0 : 1.3) : 0.9), tint: (d) => (d === ONE && lift <= 0 ? rgba(CHIP.hot, 0.44) : null) });
+      // (5.10's chip goes on pulsing while it waits: wherever the cut found it, it comes to rest from there)
+      const was = chip510.take(f);
+      const off = was === null ? 0 : (was - 0.32) * (1 - seg(t, 0, 0.4, ease.io));
+      wafer(c, { r: WAF.r * lerp(1, 0.8, gone), lit: 0.8, gleam: 1, dies: (d) => (d === ONE ? (lift > 0 ? 0 : 1.3 + off) : 0.9), tint: (d) => (d === ONE && lift <= 0 ? rgba(CHIP.hot, 0.44 + 0.75 * off) : null) });
       // the cuts: light running along every line of the grid, across and then down
       const R = WAF.r;
       c.beginPath();

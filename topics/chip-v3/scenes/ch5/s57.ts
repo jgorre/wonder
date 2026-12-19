@@ -10,7 +10,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, rrect, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { during, hairline, plan, serif, size, stage, stroke } from '../kit';
+import { during, hairline, handover, plan, serif, settle, size, stage, stroke, waiting } from '../kit';
 import { machine } from '../ch4/machine';
 import { DIES, fab, FAB, wafer, WAFER } from '../symbols';
 import { BAD, GOOD } from './s55';
@@ -94,8 +94,18 @@ const FATE = (() => {
   return { samsung, tsmc };
 })();
 
+/**
+ * While 5.8 waits, customers keep choosing TSMC: the same lights, on the same paths, go on
+ * crossing to its wafer one after another, each coming from nothing and ending in nothing.
+ */
+const wait58 = waiting();
+const CUSTOMERS = 22;
+const CHOOSES = 0.4;
+const CROSSING = 1.6;
+
 export function paint58(c: Ctx, f: Frame) {
   const { t } = f;
+  const w = wait58(f);
   const [S1, S2] = T58.cues;
   const shown = seg(t, 0.1, 0.9, ease.out);
   // the test passes over each wafer: every chip shows what it is
@@ -145,8 +155,9 @@ export function paint58(c: Ctx, f: Frame) {
     // customers: lights that go to TSMC
     if (chosen > 0) {
       const rnd = prng(9);
-      for (let i = 0; i < 22; i++) {
-        const p = clamp(seg(t, S2 + 0.3 + i * 0.07, S2 + 1.5 + i * 0.07, ease.io));
+      for (let i = 0; i < CUSTOMERS; i++) {
+        const since = w - 0.3 - i * CHOOSES;
+        const p = since > 0 ? ease.io(clamp((since % (CUSTOMERS * CHOOSES)) / CROSSING)) : clamp(seg(t, S2 + 0.3 + i * 0.07, S2 + 1.5 + i * 0.07, ease.io));
         const x0 = lerp(520, 1080, rnd());
         const tx = RIGHT + (rnd() - 0.5) * 240;
         const ty = 292 + (rnd() - 0.5) * 240;
@@ -186,8 +197,26 @@ function chip(c: Ctx, x: number, y: number, s: number, lit: number, a = 1) {
   c.restore();
 }
 
+/**
+ * While 5.9 waits, the chips keep flowing out: a light leaves the factory door for one chip,
+ * then another for the next, in no order, the way the first ones went.
+ */
+const wait59 = waiting();
+const FLOWS = 0.3;
+const FLIGHT = 1.2;
+const OUT = (() => {
+  const rnd = prng(59);
+  return Array.from({ length: COLS * ROWS }, (_, i) => i)
+    .filter((i) => !ELSEWHERE.has(i))
+    .map((i) => ({ i, k: rnd() }))
+    .sort((a, b) => a.k - b.k)
+    .map((o) => o.i);
+})();
+const TURN_OF = new Map(OUT.map((i, n) => [i, n]));
+
 export function paint59(c: Ctx, f: Frame) {
   const { t } = f;
+  const w = wait59(f);
   const [S1, S2] = T59.cues;
   const shown = seg(t, 0.1, 0.9, ease.out);
   // not the machine: it dims. The factory: it glows.
@@ -220,11 +249,15 @@ export function paint59(c: Ctx, f: Frame) {
       const from = S2 + 0.9 + (col + row * 0.6) * 0.16;
       const fly = ELSEWHERE.has(i) ? 0 : seg(t, from, from + 0.9, ease.io);
       chip(c, x, y, FIELD.chip, seg(fly, 0.9, 1), field);
-      if (fly > 0 && fly < 1) {
-        const px = lerp(DOOR.x, x, fly);
-        const py = lerp(DOOR.y, y, fly) - 30 * Math.sin(Math.PI * fly);
-        glow(c, px, py, 20, CHIP.hot, 0.9 * Math.sin(Math.PI * fly));
-        c.strokeStyle = rgba(CHIP.pale, 0.3 * Math.sin(Math.PI * fly));
+      // (while it waits: this chip's turn comes round again)
+      const since = w - 0.3 - (TURN_OF.get(i) ?? 0) * FLOWS;
+      const more = since > 0 && TURN_OF.has(i) ? ease.io(clamp((since % (OUT.length * FLOWS)) / FLIGHT)) : 0;
+      const going = fly > 0 && fly < 1 ? fly : more;
+      if (going > 0 && going < 1) {
+        const px = lerp(DOOR.x, x, going);
+        const py = lerp(DOOR.y, y, going) - 30 * Math.sin(Math.PI * going);
+        glow(c, px, py, 20, CHIP.hot, 0.9 * Math.sin(Math.PI * going));
+        c.strokeStyle = rgba(CHIP.pale, 0.3 * Math.sin(Math.PI * going));
         c.lineWidth = 1.2;
         stroke(c, DOOR.x, DOOR.y, px, py);
       }
@@ -237,15 +270,26 @@ export function paint59(c: Ctx, f: Frame) {
 const AT10 = { x: CX, y: 306, r: 214 };
 const ONE = DIES.reduce((best, d) => (Math.hypot(d.x - 15, d.y - 15) < Math.hypot(best.x - 15, best.y - 15) ? d : best), DIES[0]);
 
+/**
+ * While 5.10 waits, the one chip goes on waiting: the same slow, dim pulse it settled into,
+ * breathing a little deeper so it can be seen, about the level 6.1 finds it at.
+ */
+const wait510 = waiting();
+/** 6.1 cuts in on this wafer. The chip's light, as the cut finds it, is here for it to take. */
+export const chip510 = handover<number>();
+
 export function paint510(c: Ctx, f: Frame) {
   const { t } = f;
+  const w = wait510(f);
+  const deeper = settle(w, 2.5);
   const [S1, S2] = T510.cues;
   const shown = seg(t, 0.1, 1.2, ease.out);
   const gleam = seg(t, S1 + 0.3, S1 + 3.2, ease.io);
   // one chip: it glows, then dims, and waits
   const glows = seg(t, S2 + 0.2, S2 + 1.0, ease.out);
   const dims = seg(t, S2 + 2.0, S2 + 3.2, ease.io);
-  const power = glows * lerp(1, 0.3 + 0.08 * Math.sin(t * 1.6), dims);
+  const power = glows * lerp(1, lerp(0.3, 0.32, deeper) + lerp(0.08, 0.12, deeper) * Math.sin((t + w) * 1.6), dims);
+  chip510.leave(f, power);
   const k = AT10.r / WAFER.r;
 
   stage(c, f, { glow: 0.6 }, () => {
