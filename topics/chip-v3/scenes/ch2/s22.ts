@@ -11,7 +11,7 @@ import { ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, tag } from '../../../../src/engine/house';
 import { CHIP } from '../../look';
 import { CHAT } from '../../parts';
-import { figures, plan, serif, size, stage } from '../kit';
+import { figures, plan, serif, size, stage, waiting } from '../kit';
 import { pill } from '../symbols';
 
 export const T22 = plan('2.2', { lead: 0.3, tail: 1.3 });
@@ -31,6 +31,13 @@ const BX = 624;
 const rowY = (i: number) => 126 + i * 74;
 const SUM: [number, number] = [968, 318];
 const OUT: [number, number] = [1288, 318];
+/**
+ * While the shot waits, the work goes on: pair after pair flares, its product runs to the sum,
+ * and the sum hands on to the answer. The same sums, at an easy pace, round and round. Every
+ * light in a round comes from nothing and goes back to nothing, so no round has a start to see.
+ */
+const AGAIN = { from: 0.3, each: 0.5, flight: 1.05, hand: 3.75, period: 5.6 };
+const wait = waiting();
 
 export function paint22(c: Ctx, f: Frame) {
   const { t } = f;
@@ -48,6 +55,9 @@ export function paint22(c: Ctx, f: Frame) {
   const num = size(f, 38, 12);
   const melt = seg(t, 1.0, 2.2, ease.io);
   const others = seg(t, s2 + 0.1, s2 + 1.1, ease.out);
+  const w = wait(f);
+  /** Where the round that is going on now has got to, in seconds (less than 0: none yet). */
+  const round = w > AGAIN.from ? (w - AGAIN.from) % AGAIN.period : -1;
 
   stage(c, f, { glow: 0.55 }, () => {
     // the question, as it was asked: it drifts to the left and comes apart into numbers
@@ -70,7 +80,9 @@ export function paint22(c: Ctx, f: Frame) {
       if (born <= 0) return;
       // this pair's moment: both numbers flare, and their product leaves for the sum
       const d = done[pass] - i;
-      const hot = d < 0 ? 0 : d < 0.35 ? ease.out(d / 0.35) : Math.max(0, 1 - (d - 0.35) / 1.3);
+      const mine = round - i * AGAIN.each;
+      const again = round < 0 || mine < 0 ? 0 : 0.85 * (mine < 0.3 ? ease.out(mine / 0.3) : Math.max(0, 1 - (mine - 0.3) / 1.2));
+      const hot = Math.max(again, d < 0 ? 0 : d < 0.35 ? ease.out(d / 0.35) : Math.max(0, 1 - (d - 0.35) / 1.3));
       const used = pass === 1 || d > 0 ? 1 : 0;
       const ink = 0.62 + 0.38 * hot;
       const from = lerp(300, y, ease.out(born));
@@ -88,7 +100,7 @@ export function paint22(c: Ctx, f: Frame) {
         c.restore();
       }
       // the product: a light that runs to the sum
-      const go = seg(d, 0.25, 1.0 + (pass === 0 ? 0.25 : 0.9), ease.io);
+      const go = round < 0 ? seg(d, 0.25, 1.0 + (pass === 0 ? 0.25 : 0.9), ease.io) : seg(mine, 0.15, AGAIN.flight, ease.io);
       if (go > 0 && go < 1 && used) {
         const x = lerp(BX + 90, SUM[0] - 70, go);
         const py = lerp(y, SUM[1], ease.in(go));
@@ -102,7 +114,10 @@ export function paint22(c: Ctx, f: Frame) {
     const sumOn = seg(t, passes[0].from - 0.2, passes[0].from + 0.5, ease.out) * (1 - 0.0);
     if (sumOn > 0) {
       const dl = done[pass] - (pass === 0 ? 1.1 : 1.7);
-      const beat = dl > 0 && dl < 6.6 ? Math.max(0, 1 - (dl % 1) * 2.2) : 0;
+      // (in a round, it takes each product as it lands)
+      const since = round < 0 ? -1 : (round - AGAIN.flight) % AGAIN.each;
+      const taking = round >= AGAIN.flight && round < AGAIN.flight + 6 * AGAIN.each ? 0.8 * Math.max(0, 1 - since * 2.6) * seg(since, 0, 0.06) : 0;
+      const beat = Math.max(taking, dl > 0 && dl < 6.6 ? Math.max(0, 1 - (dl % 1) * 2.2) : 0);
       haze(c, SUM[0], SUM[1], 200, 130, CHIP.violet, sumOn * (0.14 + 0.2 * beat));
       const value = landed > 0 ? SUMS[pass][landed - 1] : 0;
       const fresh = pass === 1 && done[1] < 1.7 ? 1 - seg(t, passes[1].from - 0.5, passes[1].from - 0.15) : 1;
@@ -114,7 +129,9 @@ export function paint22(c: Ctx, f: Frame) {
     const first = seg(t, word[0], word[0] + 0.5, ease.back);
     const second = seg(t, word[1], word[1] + 0.4, ease.out);
     if (first > 0) {
-      const flash = (1 - seg(t, word[0], word[0] + 1.1)) + (second > 0 ? 1 - seg(t, word[1], word[1] + 1.0) : 0);
+      // (in a round, the answer takes what the sum hands it)
+      const handed = round < 0 ? 0 : 0.7 * seg(round, AGAIN.hand + 0.4, AGAIN.hand + 0.6, ease.out) * (1 - seg(round, AGAIN.hand + 0.6, AGAIN.hand + 1.7, ease.io));
+      const flash = (1 - seg(t, word[0], word[0] + 1.1)) + (second > 0 ? 1 - seg(t, word[1], word[1] + 1.0) : 0) + handed;
       haze(c, OUT[0], OUT[1], 240, 120, CHIP.violet, 0.16 + 0.3 * flash);
       c.save();
       c.translate(OUT[0], OUT[1]);
@@ -122,7 +139,7 @@ export function paint22(c: Ctx, f: Frame) {
       pill(c, second > 0.5 ? `${WORDS[0]} ${WORDS[1]}` : WORDS[0], fs, 'answer', Math.min(1, first * 1.5));
       c.restore();
       // the light that carries it from the sum
-      const carry = seg(t, word[0] - 0.4, word[0] + 0.1, ease.io);
+      const carry = round < 0 ? seg(t, word[0] - 0.4, word[0] + 0.1, ease.io) : seg(round, AGAIN.hand, AGAIN.hand + 0.55, ease.io);
       if (carry > 0 && carry < 1) glow(c, lerp(SUM[0] + 110, OUT[0] - 100, carry), SUM[1], 26, CHIP.hot, Math.sin(Math.PI * carry));
     }
   });

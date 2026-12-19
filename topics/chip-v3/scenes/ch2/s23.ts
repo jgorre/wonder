@@ -8,7 +8,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, hexMix, lerp, prng, rgba, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { figures, plan, stage } from '../kit';
+import { figures, plan, slowing, stage, waiting } from '../kit';
 
 export const T23 = plan('2.3', { lead: 0.3, tail: 1.6 });
 
@@ -41,9 +41,11 @@ const PAIRS = (() => {
 })();
 PAIRS[0] = '0.2 × 1.4';
 const LEVELS = 5;
+/** Batch after batch: the field goes on working for as long as the viewer stays, at half the pace (a calmer pulse to sit with). */
+const wait = waiting();
 
 export function paint23(c: Ctx, f: Frame) {
-  const { t } = f;
+  const t = f.t + slowing(wait(f), 0.5, 2.5);
   const T = T23;
   /** The pull back: over the second sentence, and done before the third is far in. */
   const back = seg(t, T.cues[1] - 0.25, T.cues[2] + 0.9, ease.io);

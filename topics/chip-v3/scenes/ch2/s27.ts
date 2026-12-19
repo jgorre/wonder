@@ -8,13 +8,19 @@ import { ease, lerp, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, streak } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
 import { chain, CHAIN } from '../ch1/s17';
-import { plan, stage } from '../kit';
+import { plan, stage, waiting } from '../kit';
 import { roll, sheet, SHEET } from '../symbols';
 import { SHEET_Y } from './s21';
 
 export const T27 = plan('2.7', { lead: 0.5, tail: 2.2 });
 /** When the roll reaches the second station. */
 export const LANDS_27 = T27.cues[1] + 2.9;
+/**
+ * While the shot waits, the station the roll went to goes on calling: its light swells and
+ * sinks, and each swell sends out the same soft ring of light the roll's landing did.
+ */
+const CALL = 4.2;
+const wait = waiting();
 
 export function paint27(c: Ctx, f: Frame) {
   const { t } = f;
@@ -25,12 +31,16 @@ export function paint27(c: Ctx, f: Frame) {
   const links = seg(t, s2 + 0.5, s2 + 1.6, ease.out);
   const fly = seg(t, s2 + 1.2, LANDS_27, ease.io);
   const landed = seg(t, LANDS_27 - 0.1, LANDS_27 + 0.5, ease.out);
+  const w = wait(f);
+  const call = (w / CALL) % 1;
+  // (it swells from where the shot left it, and comes back to exactly that)
+  const swell = w > 0 ? Math.sin(Math.PI * call) ** 2 : 0;
 
   stage(c, f, { glow: lerp(0.6, 0.95, landed) }, () => {
     if (links > 0) {
       c.save();
       c.globalAlpha = links;
-      const hot = landed * (0.55 + 0.45 * (1 - seg(t, LANDS_27 + 0.5, LANDS_27 + 1.8)));
+      const hot = landed * (0.55 + 0.45 * Math.max(swell * 0.9, 1 - seg(t, LANDS_27 + 0.5, LANDS_27 + 1.8)));
       chain(c, f, 1, () => 1, (i) => (i === 1 ? hot : 0), (i) => (i === 1 ? 1 : 0));
       c.restore();
     }
@@ -54,5 +64,9 @@ export function paint27(c: Ctx, f: Frame) {
       glow(c, x, y, 60, CHIP.violet, 0.4);
     }
     if (landed > 0 && landed < 1) glow(c, CHAIN.xs[1], CHAIN.y, 60 + 130 * landed, CHIP.pale, 0.6 * (1 - landed));
+    if (w > 0) {
+      const ring = seg(call, 0.36, 1, ease.out);
+      if (ring > 0 && ring < 1) glow(c, CHAIN.xs[1], CHAIN.y, 60 + 130 * ring, CHIP.pale, 0.34 * Math.sin(Math.PI * ring) ** 1.2 * (1 - ring) ** 0.5);
+    }
   });
 }

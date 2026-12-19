@@ -21,7 +21,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, streak, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { during, figures, hairline, plan, size, stage, stroke, WARM } from '../kit';
+import { during, figures, hairline, onward, plan, size, stage, stroke, WARM } from '../kit';
 import { nozzle } from './parts';
 import { dash, FLOW, FOCUS, NOZ } from './s45';
 
@@ -130,22 +130,6 @@ function flare(k: number, t: number) {
 /** How close the camera is at shot-time t (1 is the wide view): in to the focus, and out again. */
 const zoomAt = (t: number) => Math.exp(Math.log(CLOSE) * seg(t, IN[0], IN[1], ease.io) * (1 - seg(t, OUT[0], OUT[1], ease.io)));
 
-/**
- * A shot's own clock, running on after its timeline has ended (the stream does not stop while
- * the viewer sits with it). The timeline's time, plus however long the shot has been held at
- * its end. A frozen frame is the timeline's alone.
- */
-function onward() {
-  let held = -1;
-  return (f: Frame) => {
-    if (!f.live || f.t < f.duration - 0.001) {
-      held = -1;
-      return f.t;
-    }
-    if (held < 0) held = f.life;
-    return f.t + Math.max(0, f.life - held);
-  };
-}
 const clock46 = onward();
 const clock47 = onward();
 

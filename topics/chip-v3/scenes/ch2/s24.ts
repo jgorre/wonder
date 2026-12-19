@@ -10,7 +10,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { circle, clamp, ease, hexMix, lerp, prng, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, put, sprite, streak, tag } from '../../../../src/engine/house';
 import { CHIP } from '../../look';
-import { plan, size, stage } from '../kit';
+import { onward, plan, size, stage } from '../kit';
 
 export const T24 = plan('2.4', { lead: 0.3, tail: 1.6 });
 const TIMES = {
@@ -74,6 +74,11 @@ const CLERKS = (() => {
 const LEVELS = 5;
 /** The waves of work: which way they roll, how far apart the crests are, and how often one passes. */
 const WAVE = { dir: [0.94, 0.342], angle: Math.atan2(0.342, 0.94), length: 300, every: 1.5 };
+/**
+ * The shot's clock runs on while it waits: the geniuses go on working one at a time (and their
+ * ring goes on filling, a notch for each), and the army's waves go on rolling.
+ */
+const clock = onward();
 
 /** The ring of work round a group: `done` of it finished, 0..1, from the top, clockwise. */
 function job(c: Ctx, x: number, done: number, color: string, a: number) {
@@ -96,7 +101,8 @@ function job(c: Ctx, x: number, done: number, color: string, a: number) {
 }
 
 export function paint24(c: Ctx, f: Frame) {
-  const { t, k } = f;
+  const { k } = f;
+  const t = clock(f);
   const tf = t - TIMES.fire;
   /** How far the army has caught fire, as a whole. */
   const blaze = seg(tf, 0, 1.1, ease.out);

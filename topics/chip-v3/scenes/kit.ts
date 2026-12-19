@@ -71,6 +71,67 @@ export function shot(T: Plan, paint: Painter, o: { cut?: boolean; ownLoop?: bool
   };
 }
 
+// ---------------------------------------------------------------- the wait
+
+/**
+ * A shot's waiting clock: how long it has been held at its end, in seconds. 0 while its
+ * timeline runs, and in a frozen frame (so a photograph of the end is always the same one).
+ *
+ * A shot never ends on a frozen frame (BIBLE, Narration): while the viewer waits on the arrow,
+ * the shot's own action repeats or goes on. A painter reads this clock for what it does then.
+ * Whatever it drives must start from nothing at 0, so the wait begins exactly where the shot
+ * ended. One clock a shot: `const wait = waiting()` beside its painter.
+ */
+export function waiting() {
+  let held = -1;
+  return (f: Frame) => {
+    if (!f.live || f.t < f.duration - 0.001) {
+      held = -1;
+      return 0;
+    }
+    if (held < 0) held = f.life;
+    return Math.max(0, f.life - held);
+  };
+}
+/**
+ * A shot's own clock, running on after its timeline has ended: the timeline's time, plus
+ * however long the shot has been held at its end. For a picture whose motion is already a
+ * matter of time (waves that roll, a stream that runs), so that it simply does not stop.
+ */
+export function onward() {
+  const wait = waiting();
+  return (f: Frame) => f.t + wait(f);
+}
+/**
+ * A waiting loop, handed across a cut. If the next shot cuts in on this one's last frame, what
+ * the loop was doing when the viewer moved on must not vanish: the shot being left says where
+ * its loop is (`leave`, every live frame), and the shot after the cut asks (`take`) and lets
+ * it finish. `take` gives null if that shot was reached any other way.
+ */
+export function handover<T>() {
+  let left: { film: number; v: T | null } = { film: -1, v: null };
+  let entered: { origin: number; v: T | null } = { origin: NaN, v: null };
+  return {
+    leave(f: Frame, v: T) {
+      if (f.live) left = { film: f.film, v };
+    },
+    take(f: Frame): T | null {
+      if (!f.live) return null;
+      // (a shot's film clock and its own run together, so the gap between them tells one showing of it from the next)
+      const origin = f.film - f.life;
+      if (!(Math.abs(origin - entered.origin) < 0.01)) entered = { origin, v: f.life < 0.5 && Math.abs(origin - left.film) < 0.25 ? left.v : null };
+      return entered.v;
+    },
+  };
+}
+/**
+ * The wait, slowing: `w` seconds of waiting, as time that eases from full speed down to `rate`
+ * of it over about `over` seconds. For motion that should go on, but more calmly than it played.
+ */
+export const slowing = (w: number, rate: number, over = 2) => w - (1 - rate) * (w - over * (1 - Math.exp(-w / over)));
+/** 0 → 1 over the first `over` seconds of the wait: how a waiting loop comes in, from nothing. */
+export const settle = (w: number, over = 1.5) => ease.io(clamp(w / over));
+
 // ---------------------------------------------------------------- the frame
 
 /** The one air the whole film sits in (Chapter 1's), so a cut never moves an orb. */

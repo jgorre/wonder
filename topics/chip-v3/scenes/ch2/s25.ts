@@ -10,11 +10,25 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, rr, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, streak } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { hairline, plan, serif, size, stage } from '../kit';
+import { handover, hairline, plan, serif, size, stage, waiting } from '../kit';
 import { sheet, SHEET } from '../symbols';
 import { SHEET_Y } from './s21';
 
 export const T25 = plan('2.5', { lead: 0.3, tail: 1.4 });
+/**
+ * While the shot waits, the line of light that crossed the finished drawing goes on crossing
+ * it, slowly, one crossing after another. It comes from nothing at the left edge and goes to
+ * nothing at the right, so there is no moment at which it starts again.
+ */
+export const CROSSING = 4.4;
+const wait = waiting();
+/** How far across the line was when the viewer moved on: 2.6 cuts in on this sheet, and lets it finish. */
+export const crossing25 = handover<number>();
+/** The line of light on the sheet (drawn around the sheet's middle), `u` of the way across. */
+export function crossingLine(c: Ctx, u: number, a = 1) {
+  if (u <= 0 || u >= 1) return;
+  streak(c, -SHEET.w / 2 + SHEET.w * u, 0, 50, SHEET.h * 0.62, CHIP.pale, 0.3 * a * Math.sin(Math.PI * u));
+}
 
 /** The cluster: switches on a small grid, and the wires between them. Origin: its middle. */
 const COLS = 5;
@@ -125,6 +139,14 @@ export function paint25(c: Ctx, f: Frame) {
         // the finished drawing: a line of light crosses it once
         const sweep = seg(t, s4 + 0.1, s4 + 1.6, ease.io);
         if (sweep > 0 && sweep < 1) streak(c, CX - SHEET.w / 2 + SHEET.w * sweep, SHEET_Y, 50, SHEET.h * 0.62, CHIP.pale, 0.3 * Math.sin(Math.PI * sweep));
+        // and, while the shot waits, again and again
+        const w = wait(f);
+        const again = w > 0.2 ? ((w - 0.2) / CROSSING) % 1 : 0;
+        crossing25.leave(f, again);
+        c.save();
+        c.translate(CX, SHEET_Y);
+        crossingLine(c, again);
+        c.restore();
       }
     }
     // the clusters: one, then (as the camera pulls back) row upon row of them
