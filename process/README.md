@@ -43,7 +43,7 @@ Every writer and reviewer agent receives, and must read before working:
 4. topics/<slug>/00-question.md and 02-research.md (the only source of facts)
 5. Its own brief
 Fable (concept phase and production) reads BIBLE's "What every film should feel like" before anything else, every session.
-Writers (spine, script) also receive: the touch-moment kit list (below), Jordan's story-gate notes on any earlier draft, and the pilot style stills (docs/style-spike/v1/, docs/pilot/).
+Writers (spine, script) also receive: the touch-moment kit list (below) and Jordan's story-gate notes on any earlier draft.
 
 ## Who writes, who checks (decided 2026-12-13)
 Claude in the chat writes the spine and the script, because it holds the topic's energy and Jordan's notes most completely. Agents only check. They report; they never rewrite. Claude decides which fixes go in, so the topic keeps one voice.

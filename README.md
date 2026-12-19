@@ -104,12 +104,12 @@ A touch moment is optional and says so: the player shows one calm line under the
 
 A click on the scene never advances during a touch moment, so a missed drag cannot jump ahead. → and the next button always skip it. A guess is locked in with its button; once it is (`settled()` on the handle), the hint goes and a click on the scene advances again. Locking in is the viewer's last press on that shot: the answer is revealed, stays a moment beside the guess, and the film moves on to the next shot by itself (`advance` on the handle; **Continue** never lights in between).
 
-## The house style in the engine
+## Tools for produced shots
 
-Produced shots wear the house style ([`docs/art-direction.md`](docs/art-direction.md)); shots still waiting keep the animatic's plain look. A scene opts in with `ctx.look('house')`.
+The engine has shared tools for produced shots. They are not a look to copy: each topic's look comes from its concept phase, true to "What every film should feel like" in [`BIBLE.md`](BIBLE.md). A produced scene turns on the produced captions and controls with `ctx.look('house')` (the name is from the pilot); shots still waiting keep the animatic's plain look.
 
 - `src/engine/house.ts`: the drawing vocabulary (glow, haze, streak, spark, shade, the breathing camera, small-caps tags).
-- `src/engine/house.css`: the words, the chrome and the touch-moment kit in the house style. A topic supplies its palette as custom properties (`topics/ai-chip/look.css`) and its canvas colours and air in `look.ts`.
+- `src/engine/house.css`: the words, the chrome and the touch-moment kit, as produced shots show them. A topic supplies its palette as custom properties (`topics/ai-chip/look.css`) and its canvas colours and air in `look.ts`.
 - `frame.film` is a clock that runs on across every change of shot while the film is running, so drifting air, the camera and anything else alive do not jump at a join. `ctx.cut()` joins two shots on a matching picture; without it a shot dissolves in over the last one.
 - The air's large out-of-focus orbs come from `farOrbs()` in `src/engine/atmosphere.ts`: each drifts on a fixed path and fades to nothing before it reaches the frame's edge or the part of the picture kept clear, so one can never appear or vanish abruptly. A topic's `airAt` limits how fast the air's light may change while the film runs (`frame.live`), so it cannot jump at a join either. `npm run check:air` follows every orb through half an hour of film to prove it.
 - The pilot's dot-matrix world map (`topics/ai-chip/world.ts`) is made by `scripts/world-dots.ts` from Natural Earth's public-domain land outline.

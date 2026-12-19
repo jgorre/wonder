@@ -1,8 +1,10 @@
 # Script: volcanoes
 
+**Parked 2026-12-19. Before a restart, every Screen line must be rewritten as intent** (what the viewer must understand or feel in the shot), not drawing instructions. How it looks is the concept phase's job.
+
 Status: draft 1 by Claude (chat), 2026-12-19, for Jordan's gate. Built on the experiment's fact-checked claims. New since that fact-check, to verify: 1.2 "about a metre and a half a day" (USGS gives up to 1.5 m/day); 1.1 shaking starts in March (USGS: earthquakes from 16–20 March); 2.2 "nearly 3,000 kilometres" (1,800 miles); 4.4 "24 kilometres" (15 miles); 2.5 "like a drop of oil in water" (analogy).
 
-Format as the cattle drive: each numbered step is one shot. **Words** is the subtitle; each sentence is one beat. **Say** is how the narrator says it, where it differs. **Screen** is what moves, in the house style (docs/art-direction.md): symbols on a dark canvas, light carries the meaning, no realistic 3D.
+Format as the cattle drive: each numbered step is one shot. **Words** is the subtitle; each sentence is one beat. **Say** is how the narrator says it, where it differs. **Screen** still holds the rejected film's drawing instructions, to be rewritten (see above).
 
 ## Chapter 1: The mountain that fell
 

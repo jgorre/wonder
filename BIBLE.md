@@ -137,7 +137,7 @@ The pilot's Chapter 1 (ai-chip, tagged in git as `gold-standard-ch1`), the chip 
 ## Topic backlog
 - **Finished:** *how did a dozen riders walk 3,000 half-wild cattle 800 miles?* (`topics/cattle-drive/`), 2026-12-17. Parked: sound, licence, hosting, slow-machine performance.
 - **In progress:** *how the chip that powers AI gets made* (`topics/chip/`, script v3 checked; next: Jordan's story gate on its storyboard animatic; pilot Chapter 1 in `topics/ai-chip/`).
-- **Parked experiment:** *why do volcanoes erupt?* (branch `volcanoes`, unmerged). Fable ran it alone without gates and off the house style; not used.
+- **Parked:** *why do volcanoes erupt?* (`topics/volcanoes/`), parked 2026-12-19; text kept for a restart with a concept phase.
 - The wider chip trade: memory, everyday chips, assembly and testing (split off from ai-chip).
 - How a bank works (`topics/bank/`): steps 0–2 drafted 2026-12-12, step 0 awaiting Jordan's gate.
 - How a ranch operates (the economics of a ranch)
