@@ -214,7 +214,7 @@ export class Home {
   /** While the viewer is looking at the wall, make ready the scenes it may grow into, one at a time. */
   private prepare() {
     clearTimeout(this.warm);
-    const next = this.wall!.hung.find((q) => !q.a.soon && !this.whole.has(q.a.name));
+    const next = this.wall!.hung.find((q) => !this.whole.has(q.a.name));
     if (next)
       this.warm = window.setTimeout(() => {
         if (this.up && !this.flight) this.scene(next).paint(next.t, 0);

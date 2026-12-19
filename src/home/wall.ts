@@ -24,9 +24,6 @@ export interface Hung {
   v: number;
   speed: number;
   over: boolean;
-  /** A placeholder that has been asked: seconds it goes on saying "Coming soon", and how far its light has drawn back. */
-  saying: number;
-  back: number;
   /** How much light it gives asleep and awake. */
   gain: [number, number];
   /** Its scene's light at its last painting, against its usual (see Paint). */
@@ -37,12 +34,10 @@ export interface Stand { x: number; y: number; w: number; h: number; r: number; 
 /** A card that is off the wall, on its way into its film or back: where its light comes from meanwhile, and how much of the wall it has left behind. */
 export interface Away { q: Hung; lamp: Omit<Lamp, 'gain'>; swell: number; rest: number; dark: number }
 
-/** How long a placeholder says "Coming soon", in seconds. */
-const SAY = 2.4;
 /** How far the light stands out behind a card. */
 export const ledge = (v: number) => lerp(7, 13, v);
 /** Where the dark face under the words ends, and over how much of the card the scene comes up out of it. */
-export const edge = ({ a, v, back }: Hung): [number, number] => [lerp(0.36, 0.3, v) + a.dark + 0.16 * back, 0.3 + a.dark / 2];
+export const edge = ({ a, v }: Hung): [number, number] => [lerp(0.36, 0.3, v) + a.dark, 0.3 + a.dark / 2];
 /** The dark face: `x0` to `x1` is where the scene comes up out of it. */
 export function shade(c: CanvasRenderingContext2D, face: string, x0: number, x1: number) {
   const m = c.createLinearGradient(x0, 0, x1, 0);
@@ -63,7 +58,8 @@ export class Wall {
   private stage: HTMLElement;
   private cv: HTMLCanvasElement;
   private light: WallLight | null = null;
-  private status: HTMLElement;
+  /** The places no topic has taken yet: quiet, empty cards. Nothing to read, nothing to press. */
+  private empty: HTMLElement[];
   private age = 0;
   private frames = 0;
   private window = { w: 0, h: 0 };
@@ -82,9 +78,12 @@ export class Wall {
     this.stage = h('div', 'wall-stage', this.room);
     h('h1', 'wall-head', this.stage, 'iWonder');
     this.hung = this.plan.cards.map((a, i) => this.hang(a, i, pick));
+    this.empty = this.plan.empty.map(() => {
+      const e = h('span', 'empty', this.stage);
+      e.setAttribute('aria-hidden', 'true');
+      return e;
+    });
     h('p', 'wall-note', this.stage, 'Free. No ads. No accounts. Made to make you curious.');
-    this.status = h('div', 'wall-status', this.root);
-    this.status.setAttribute('role', 'status');
     try {
       this.light = new WallLight(this.cv, this.hung.map((q) => q.a.tile.ring));
     } catch (e) {
@@ -96,31 +95,24 @@ export class Wall {
 
   private hang(a: Card, i: number, pick: (slug: string) => void): Hung {
     const name = a.lines.replace(/\n/g, ' ');
-    const place = a.soon ? h('button', 'place', this.stage) : h('a', 'place', this.stage);
+    const place = h('a', 'place', this.stage);
     place.setAttribute('aria-label', name);
     place.style.setProperty('--lit', a.tile.lit);
     const card = h('span', 'card', place);
     card.style.background = a.tile.face;
     const cv = h('canvas', '', card);
-    const q: Hung = { i, a, place, card, c: cv.getContext('2d', { alpha: false })!, scene: null!, t: 0, v: 0, speed: 0, over: false, saying: 0, back: 0, gain: [0, 0], swell: 0 };
+    const q: Hung = { i, a, place, card, c: cv.getContext('2d', { alpha: false })!, scene: null!, t: 0, v: 0, speed: 0, over: false, gain: [0, 0], swell: 0 };
     place.addEventListener('pointerenter', () => (q.over = true));
     place.addEventListener('pointerleave', () => (q.over = place.matches(':focus-visible')));
     place.addEventListener('focus', () => place.matches(':focus-visible') && (q.over = true));
     place.addEventListener('blur', () => (q.over = place.matches(':hover')));
-    if (place instanceof HTMLAnchorElement) {
-      place.href = `#/${a.name}`;
-      place.addEventListener('click', (e) => {
-        // (a new tab, a new window: the browser's own business)
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        pick(a.name);
-      });
-    } else
-      place.addEventListener('click', () => {
-        q.saying = SAY;
-        this.status.textContent = '';
-        requestAnimationFrame(() => (this.status.textContent = `${name} Coming soon.`));
-      });
+    place.href = `#/${a.name}`;
+    place.addEventListener('click', (e) => {
+      // (a new tab, a new window: the browser's own business)
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      pick(a.name);
+    });
     return q;
   }
 
@@ -128,9 +120,7 @@ export class Wall {
   private write(q: Hung) {
     const { a, card } = q;
     card.querySelectorAll('.question').forEach((e) => e.remove());
-    const says = [ask(card, a.lines, { size: a.size, lit: a.tile.lit }, 'question')];
-    if (a.soon) says.push(ask(card, 'Coming\nsoon', { size: a.size, lit: a.tile.lit }, 'question question-soon'));
-    for (const e of says) e.style.left = `${a.pad}px`;
+    ask(card, a.lines, { size: a.size, lit: a.tile.lit }, 'question').style.left = `${a.pad}px`;
   }
 
   /** Fit the wall to the window. */
@@ -152,6 +142,7 @@ export class Wall {
     if (turned) {
       for (const [cls, [x, y]] of [['.wall-head', plan.head], ['.wall-note', plan.note]] as const) Object.assign(this.stage.querySelector<HTMLElement>(cls)!.style, { left: `${x}px`, top: `${y}px` });
     }
+    if (turned) plan.empty.forEach((a, i) => Object.assign(this.empty[i].style, { left: `${a.x}px`, top: `${a.y}px`, width: `${a.w}px`, height: `${a.h}px`, borderRadius: `${a.r}px` }));
     const k = s * Math.min(2, devicePixelRatio);
     for (const q of this.hung) {
       const a = (q.a = plan.cards[q.i]);
@@ -213,10 +204,6 @@ export class Wall {
       q.speed += (((q.over || q === away ? 1 : 0) - q.v) * 49 - q.speed * 14) * dt;
       q.v = clamp(q.v + q.speed * dt);
       if (!still) q.t += dt * (1 + 0.8 * q.v);
-      if (!q.a.soon) continue;
-      q.saying = Math.max(0, q.saying - dt);
-      q.back += ((q.saying > 0 ? 1 : 0) - q.back) * (1 - Math.exp(-dt / 0.28));
-      q.place.classList.toggle('soon', q.saying > 0);
     }
   }
 
@@ -225,11 +212,13 @@ export class Wall {
     const scroll = this.tall ? this.root.scrollTop : 0;
     const most = Math.max(...this.hung.map((q) => (q === away?.q ? 0 : q.v)));
     this.frames++;
+    // the cards come up one after another, and the empty places after them
+    const rise = (i: number) => seg(this.age, 0.15 + i * 0.16, 1.35 + i * 0.16, ease.sine);
+    this.empty.forEach((e, i) => (e.style.opacity = String(rise(this.hung.length + i) * rest)));
     const lamps = this.hung.map((q): Lamp => {
       const { a, v, i } = q;
-      // the cards come up one after another
-      const up = seg(this.age, 0.15 + i * 0.16, 1.35 + i * 0.16, ease.sine);
-      const bright = (swell: number) => lerp(...q.gain, v) * (1 + 0.45 * v) * (1 + swell) * (1 - 0.4 * q.back);
+      const up = rise(i);
+      const bright = (swell: number) => lerp(...q.gain, v) * (1 + 0.45 * v) * (1 + swell);
       const flown = q === away?.q;
       q.card.style.visibility = flown ? 'hidden' : '';
       if (flown) return { ...away!.lamp, gain: bright(away!.swell) * away!.dark };

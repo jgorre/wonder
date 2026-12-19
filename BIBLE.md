@@ -74,6 +74,7 @@ Learned while building the first animatic. These apply to every topic.
   - *Why fold back:* the film leaves the way it came. The viewer ends up looking at the question they arrived with, and can now answer it.
   - *Why "More questions":* it says what is there, and the aim is inspiration: one answer should leave you wanting the next question. No ratings, no sharing, no "you finished!".
   - *Why not the big arrow:* on this page it would lie across the sources' links, and it means "the film goes on", which is no longer true.
+- **Empty slots are quiet placeholder cards until real topics fill them** (2026-12-19): the same size and shape as a card, a faint dark face with the softest edge, and nothing on it. No question, no scene, no "coming soon", and nothing to click. The wall never shows a topic that does not exist.
 - Rejected: a navigable "living world" map, a powers-of-ten zoom, and a cold-open montage (impractical on repeat visits).
 
 **Quality.** Be vicious about quality. We have an engineer who can iterate endlessly, so "good enough" is never a reason to stop.

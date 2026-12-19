@@ -10,7 +10,7 @@ npx playwright install chromium   # once, for the screenshot loop and the checks
 npm run dev                       # then open the address it prints
 ```
 
-The address opens the homepage, the Question Wall (`src/home`): click a card and it grows into its film, with sound. A topic brings its card in `topics/<slug>/tile.ts`; the made-up cards are all in `src/home/placeholders.ts`. Topics without a card (`ai-chip`) are reached by their address, for example `#/ai-chip`.
+The address opens the homepage, the Question Wall (`src/home`): click a card and it grows into its film, with sound. A topic brings its card in `topics/<slug>/tile.ts` and is hung by its slug in `src/home/cards.ts`; places no topic has taken yet hang as quiet empty cards. Topics without a card (`ai-chip`) are reached by their address, for example `#/ai-chip`.
 
 A narrated topic opened by its address starts on a start screen: **Start** (with sound) or **Read instead** (no sound).
 
