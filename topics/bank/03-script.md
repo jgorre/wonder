@@ -1,0 +1,173 @@
+# Script: bank
+
+Status: draft 1, checked 2026-12-19: five checks run (checks/), fixes applied per checks/script-decisions.md. Chapter 1 taste test approved by Jordan. Next: storyboard animatic, then Jordan's story gate. Written from 01-spine.md (approved) and 00-02-groundwork.md.
+
+Format as the cattle drive: each numbered step is one shot. **Words** is the subtitle; each sentence is one beat. **Say** is how the narrator says it, where it differs. **Screen** says what the viewer must understand or feel in the shot (intent, not drawing instructions; the look comes from the concept phase).
+
+## Chapter 1: Your money isn't in the bank
+
+**1.1**
+Words: Your paycheck just landed in your bank account. You can see the number right there in your app. So where is that money, actually?
+Say: Your paycheck just landed in your bank account. You can see the number right there in your app. [curious] So where is that money, actually?
+Screen: The small, familiar moment of money arriving, and then the question hanging over it: where is it, physically?
+
+**1.2**
+Words: It isn't in a vault. Your bank doesn't keep a pile of cash with your name on it. What you have is a promise.
+Say: It isn't in a vault. Your bank doesn't keep a pile of cash with your name on it. [short pause] What you have is a promise.
+Screen: The expectation (a stack of your cash somewhere) dissolves. What's left is something far less solid.
+
+**1.3**
+Words: Every bank keeps a ledger: on one side, what it owns; on the other, what it owes. Your money sits on the side of what it owes. The number in your app is the bank promising to pay you that much, whenever you ask.
+Say: Every bank keeps a ledger: on one side, what it owns; [short pause] on the other, what it owes. Your money sits on the side of what it owes. The number in your app is the bank promising to pay you that much, whenever you ask.
+Screen: The central picture is born: the ledger with its two sides, and your balance landing on the "owes" side.
+
+**1.4**
+Words: Now picture all the money in a whole country: every account, every wallet. What share of it do you think is actual cash?
+Screen: Zoom out from one balance to all the money there is.
+
+**1.5** 🖐 *Guess-then-reveal (kit)*
+Words: Guess.
+Screen: A plain linear slider from 0% to 100%. The viewer drags and locks in.
+Label: 0% · 100%
+
+**1.6**
+Words: In Britain, for example, only about 3% of all money is cash you can hold. Everything else is just numbers in banks' ledgers.
+Say: In Britain, for example, only about three percent of all money is cash you can hold. [short pause] Everything else is just numbers in banks' ledgers.
+Screen: The reveal lands: a tiny sliver of physical money against everything else. The viewer's guess stays marked.
+Label: ≈ 3%
+
+**1.7**
+Words: Only that tiny sliver was ever printed. So where did all the rest come from?
+Say: Only that tiny sliver was ever printed. [curious] So where did all the rest come from?
+Screen: The question carries straight into Chapter 2.
+
+## Chapter 2: The loan that creates money
+
+**2.1**
+Words: Mostly, banks made it. And they make it every time they lend.
+Screen: The answer lands: the bank itself is the one writing the numbers.
+
+**2.2**
+Words: You might think a bank lends out the savings that other people have put in. That's not really how it works.
+Screen: The common picture (your savings handed on to a borrower) appears, and is set aside.
+
+**2.3**
+Words: When a bank lends you money, say for a car, it simply types that amount into your account. On the side of what it owns, it writes down your promise to pay it back. Both sides grow at once, and new money exists that didn't exist before.
+Say: When a bank lends you money, say for a car, it simply types that amount into your account. On the side of what it owns, it writes down your promise to pay it back. Both sides grow at once, [short pause] and new money exists that didn't exist before.
+Screen: The ledger from Chapter 1 grows on both sides at the same moment. The viewer should feel that money just appeared out of nowhere.
+
+**2.4** 🖐 *Scrubber (kit)*
+Words: Drag to follow one loan.
+Screen: The viewer drags through a loan's life: granted, spent, paid back. The ledger grows, then shrinks back.
+Label: LOAN · SPENT · REPAID
+
+**2.5**
+Words: When the loan is paid back, the opposite happens. Both sides shrink, and that much money disappears again.
+Say: When the loan is paid back, the opposite happens. Both sides shrink, [short pause] and that much money disappears again.
+Screen: The money that was created is gone. The ledger is back where it started.
+
+**2.6**
+Words: So can a bank create as much money as it likes? No. When you spend the loan at a shop that banks somewhere else, your bank has to pay the shop's bank with its own money at the central bank: the bank for banks. That money it can't create. Lend too much, or to people who can't repay, and it runs short.
+Say: So can a bank create as much money as it likes? [short pause] No. When you spend the loan at a shop that banks somewhere else, your bank has to pay the shop's bank with its own money at the central bank: the bank for banks. That money it can't create. Lend too much, or to people who can't repay, and it runs short.
+Screen: The limits on lending, felt as weight against the ledger growing.
+
+**2.7**
+Words: But that new money belongs to the borrower, not the bank. So how does a bank actually make a profit?
+Say: But that new money belongs to the borrower, not the bank. [curious] So how does a bank actually make a profit?
+Screen: The ledger, waiting for its next question.
+
+## Chapter 3: How a bank earns its living
+
+**3.1**
+Words: It starts with interest. Interest is the price of borrowing money: on top of what you borrowed, you pay back a little extra each year.
+Screen: Interest made simple and visible: what you borrowed, plus a little more.
+
+**3.2**
+Words: A bank pays a little interest on the money in its accounts, to keep it there, and charges its borrowers more. That gap is where most of its income comes from. Fees for cards and transfers add the rest.
+Screen: Two flows of interest side by side, one small and one larger. The difference between them is what the bank keeps.
+
+**3.3**
+Words: The gap is small, often just a few percent. But a few percent of enormous amounts adds up. In three months of 2026, American banks together made about 85 billion dollars in profit.
+Say: The gap is small, often just a few percent. But a few percent of enormous amounts adds up. [short pause] In three months of twenty twenty-six, American banks together made about eighty-five billion dollars in profit.
+Screen: A small gap, multiplied by something enormous, becomes something enormous.
+Label: ≈ $85 BILLION · 3 MONTHS
+
+**3.4**
+Words: But this way of earning money has a weak spot.
+Screen: Something in the picture is quietly off balance.
+
+## Chapter 4: Everyone at once
+
+**4.1**
+Words: The weak spot is time. You can take your money out whenever you like. But the bank's loans last for years: a home loan can run for 30.
+Say: The weak spot is time. You can take your money out whenever you like. But the bank's loans last for years: [short pause] a home loan can run for thirty.
+Screen: The mismatch: money that can leave at any second, against loans that take decades to come back.
+
+**4.2**
+Words: Normally, that's fine. On any given day, only a few people take their money out, and the bank keeps enough ready for them.
+Screen: A calm, ordinary day at the bank.
+
+**4.3**
+Words: What if everyone calls in their promise on the same day? The bank can't pay them all: most of what it owns is loans that won't be paid back for years.
+Screen: Everyone arrives at once, and the bank has nothing like enough.
+
+**4.4**
+Words: If people even believe their bank is in trouble, they rush to get their money out first. That rush alone can bring down a bank, even a healthy one. It's called a bank run.
+Say: If people even believe their bank is in trouble, they rush to get their money out first. That rush alone can bring down a bank, [short pause] even a healthy one. It's called a bank run.
+Screen: Fear spreading faster than anything else in the picture, and becoming true.
+Label: BANK RUN
+
+**4.5**
+Words: In 2023, it happened to Silicon Valley Bank in California. News of big losses spread quickly among its customers. In a single day, they tried to take out more than 40 billion dollars, with a few taps on their phones.
+Say: In twenty twenty-three, it happened to Silicon Valley Bank in California. News of big losses spread quickly among its customers. In a single day, they tried to take out more than forty billion dollars, [short pause] with a few taps on their phones.
+Screen: The speed of a modern run: no queues, just money draining away in hours.
+Label: SILICON VALLEY BANK · 2023 · $40 BILLION IN ONE DAY
+
+**4.6**
+Words: The next morning, the bank was shut down.
+Screen: Stillness after the rush.
+
+**4.7**
+Words: So if a bank can fall that fast, is the money in your account safe?
+Say: [curious] So if a bank can fall that fast, is the money in your account safe?
+Screen: Back to the viewer's own number, from Chapter 1.
+
+## Chapter 5: What holds it up
+
+**5.1**
+Words: Usually, yes, because of a few safety nets.
+Screen: The viewer's balance, and something appearing underneath it.
+
+**5.2**
+Words: The first is deposit insurance. If your bank fails, your money is guaranteed up to a limit: in the EU, 100,000 euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
+Say: The first is deposit insurance. If your bank fails, your money is guaranteed up to a limit: [short pause] in the EU, a hundred thousand euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
+Screen: A guarantee under the viewer's money, and the SVB story making sense in its light.
+Label: DEPOSIT INSURANCE
+
+**5.3**
+Words: The second is the owners' cushion. A bank's owners put in money of their own. When loans go bad, they lose theirs before any saver does.
+Screen: A cushion between losses and the savers' money.
+Label: CAPITAL
+
+**5.4**
+Words: The third is the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank can lend it what it needs.
+Screen: A larger bank standing behind the banks.
+Label: CENTRAL BANK
+
+**5.5**
+Words: Banks still fail. But in America, since the government began insuring deposits in the 1930s, nobody has lost a cent of their insured money.
+Say: Banks still fail. But in America, since the government began insuring deposits in the nineteen thirties, [short pause] nobody has lost a cent of their insured money.
+Screen: Decades of failures, and the insured money untouched through all of them.
+
+**5.6**
+Words: So the number in your app is a promise. It's backed by these safety nets, and by something simpler: trust. And those safety nets are what make that trust well placed.
+Say: So the number in your app is a promise. It's backed by these safety nets, and by something simpler: [short pause] trust. And those safety nets are what make that trust well placed.
+Screen: Back to the paycheck from 1.1, now understood.
+
+**5.7: Go deeper**
+- 📖 **Book: Anat Admati & Martin Hellwig, *The Bankers' New Clothes*** (https://press.princeton.edu/node/50505). The clearest plain-language case for why a bank's own cushion matters.
+- 🎬 **Video: Deutsche Bundesbank, *The Origin of Money, Part II: Book Money*** (https://www.bundesbank.de/en/service/school-service/animation-videos/the-origin-of-money-part-ii-book-money-860048). An animated film from Germany's central bank showing a loan creating money.
+- 📰 **Long read: Bank of England, *Money creation in the modern economy*** (https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy). The central bank's own explanation of Chapter 2.
+- 🕳️ **Rabbit hole: Patrick McKenzie, *Banking in very uncertain times*** (https://www.bitsaboutmoney.com/archive/banking-in-very-uncertain-times/). Written days after Silicon Valley Bank fell, by someone who spent years building payment systems alongside banks.
+
+*Last checked: December 2026 (fact-check 2026-12-19). The 3.3 profit figure is the FDIC's July–September 2026 quarter; update it if a newer quarter is out before release.*

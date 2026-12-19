@@ -56,3 +56,10 @@ Jordan's Chapter 4 notes so far (not a full review):
 - 4.8: it is unclear why the mirrors are needed. "We have a vacuum, we have mirrors. Why not skip the mirrors?" The script must make the need clear. (For the rewrite: the plasma throws light in every direction; something has to gather it, steer it onto the mask and shrink the pattern 4x. Normally lenses do that, but glass swallows this light, so curved mirrors do the lenses' job.)
 - 4.9: the "mirror as big as Germany" comparison may be cut.
 - Next: a full review of Chapters 4-7 with Jordan.
+
+## To look at later (waiting loops, added 2026-12-19)
+Every chip-v3 and cattle-drive shot now keeps its own animation going while the arrow waits. Worth Jordan's eye:
+- chip-v3 6.4 and 7.2: the "glow" is a haze painted over the chat; arguably something added rather than the scene's own motion.
+- chip-v3 4.10: crates appear out of thin air above the planes; the boldest loop.
+- chip-v3 1.6: the busiest loop (small dots flicking); easy to calm down.
+- chip-v3 5.2: older bug, not fixed: the middle layer starts already carved on the first pass. One-line fix.
