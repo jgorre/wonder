@@ -48,3 +48,11 @@ Production of the whole topic, all seven chapters, starts now, from 03-script-v3
 - Two Screen directions were read loosely, and are worth a look at the story gate:
   - 6.1 "idle, tapping their fingers": the clerks are points of light, so idleness is shown as a still field where one point or another stirs, and a few work for a moment when a sheet of paper arrives.
   - 6.2 "data pours into the clerks, who spring into action": the shot is the approved v1 picture of the towers, in which the chip as a whole lights up as the data arrives. The clerks are not drawn one by one there.
+
+## Paused 2026-12-19 (Jordan)
+The chip topic is paused while other topics move ahead. The script needs more work before Jordan is happy with it; it will be tackled in pieces. The produced art in topics/chip-v3 stays as it is.
+
+Jordan's Chapter 4 notes so far (not a full review):
+- 4.8: it is unclear why the mirrors are needed. "We have a vacuum, we have mirrors. Why not skip the mirrors?" The script must make the need clear. (For the rewrite: the plasma throws light in every direction; something has to gather it, steer it onto the mask and shrink the pattern 4x. Normally lenses do that, but glass swallows this light, so curved mirrors do the lenses' job.)
+- 4.9: the "mirror as big as Germany" comparison may be cut.
+- Next: a full review of Chapters 4-7 with Jordan.
