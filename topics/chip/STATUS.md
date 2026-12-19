@@ -12,7 +12,7 @@
 | 3 Script checks | ✅ story edit, cold read, fact-check, expert read, read-aloud (checks/); applied in drafts 2–3. Recheck at step 8: the expert-read additions (copper grooves, 193 nm 'tricks', HBM wide connection) and the publish-day items at the top of the script |
 | 4 Narrated animatic | ✅ 2026-12-13, of draft 3: all 36 shots as placeholders, Kokoro (am_michael) on every sentence, touch moments 1.4 / 3.2 / 4.1; about 13 min with narration. To rebuild from script v3 |
 | 5 Story gate | after the v3 animatic |
-| 6 Production | 🔄 started 2026-12-19, before the story gate is finished (Jordan's decision, below). The film is topics/chip-v3, `#/chip-v3/1.1`. Chapters 1 to 3: produced |
+| 6 Production | 🔄 started 2026-12-19, before the story gate is finished (Jordan's decision, below). The film is topics/chip-v3, `#/chip-v3/1.1`. Chapters 1 to 4: produced |
 | 7 Final narration | |
 | 8 Verify | |
 | 9 Ship | |
@@ -38,6 +38,7 @@ Production of the whole topic, all seven chapters, starts now, from 03-script-v3
 - Chapter 2 (2026-12-19): new art for all seven shots. 2.4 is the approved v1 motion test (docs/style-spike/v1) timed to the new words: warm lights for the geniuses, a lattice of points for the army, and a ring of the same job round each. The made-up numbers in 2.2, 2.3 and 2.5 are listed in checks/onscreen-facts.md.
 
 - Chapter 3 (2026-12-19): new art for all five shots. 3.3 is the hover moment from the engine kit over a painted periodic table. The wafer drawn in 3.4 is the one the later chapters use.
+- Chapter 4 (2026-12-19): new art for all twelve shots. 4.4 is the slider from the engine kit over a painted wave and wafer (436 nm to 13.5 nm, locking at the end). The dark in 4.5 lasts about 1.2 seconds. The flashes in 4.6 never come faster than 2.5 a second, and in 4.7 they settle into a steady glow instead of speeding up. One machine, in three parts, serves 4.10 to 4.12 and Chapter 5.
 
 ### Lines that could not be drawn as written
 - None so far.
