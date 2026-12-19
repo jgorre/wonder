@@ -7,9 +7,11 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, hexMix, rgba, rr, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, SANS } from '../../../../src/engine/house';
 import { CHIP } from '../../look';
-import { plan, size, stage } from '../kit';
+import { plan, settle, size, stage, waiting } from '../kit';
 
 export const T33 = plan('3.3', { lead: 0.4, tail: 1.0 });
+/** While the shot waits, an element that has been read does not go still: its light goes on, slow and low. */
+const wait = waiting();
 
 /** The table: 18 columns, its top-left corner, and the card the element's words appear in. */
 export const TABLE = { x: 92, y: 76, pitch: 47, cell: 41 };
@@ -68,6 +70,7 @@ export function paint33(c: Ctx, f: Frame, s: TableState) {
   s.level = s.level.map((v, i) => v + ((i === s.active ? 1 : 0) - v) * (1 - Math.exp(-dt * 16)));
   const si = cellAt(...LIT[0][1]);
   const fs = size(f, 18, 11);
+  const idle = settle(wait(f), 2);
 
   stage(c, f, { glow: 0.5 }, () => {
     haze(c, TABLE.x + 9 * TABLE.pitch, TABLE.y + 4.6 * TABLE.pitch, 560, 300, CHIP.blue, 0.07 * seg(t, 0.8, 2.2));
@@ -95,19 +98,22 @@ export function paint33(c: Ctx, f: Frame, s: TableState) {
       const cy = y + cell / 2;
       // one not yet looked at beckons; the one being read burns
       const beckon = seen ? 0 : 0.5 + 0.5 * Math.sin(f.film * 2.6 - n * 0.7);
+      // (one already read glows on, slower and lower than a beckoning one, so the table is never still)
+      const rest = seen ? idle * (1 - read) * (0.5 + 0.5 * Math.sin(f.film * 1.15 - n * 0.9)) : 0;
       const arrive = 1 - seg(on, 0.5, 1);
-      glow(c, cx, cy, 46 + 26 * read + 30 * arrive, CHIP.violet, on * (0.22 + 0.2 * beckon + 0.4 * read + 0.4 * arrive));
+      glow(c, cx, cy, 46 + 26 * read + 30 * arrive + 8 * rest, CHIP.violet, on * (0.22 + 0.2 * beckon + 0.3 * rest + 0.4 * read + 0.4 * arrive));
       c.save();
       c.translate(cx, cy);
       const grow = 1 + 0.1 * read + 0.12 * arrive;
       c.scale(grow, grow);
       rr(c, -cell / 2, -cell / 2, cell, cell, 5);
       const fill = c.createLinearGradient(0, -cell / 2, 0, cell / 2);
-      fill.addColorStop(0, rgba(hexMix(CHIP.hi, CHIP.hot, read), on));
-      fill.addColorStop(1, rgba(hexMix('#34329A', CHIP.pale, read), on));
+      const warm = Math.min(1, read + 0.28 * rest);
+      fill.addColorStop(0, rgba(hexMix(CHIP.hi, CHIP.hot, warm), on));
+      fill.addColorStop(1, rgba(hexMix('#34329A', CHIP.pale, warm), on));
       c.fillStyle = fill;
       c.fill();
-      c.strokeStyle = rgba(seen && read < 0.5 ? CHIP.line : CHIP.hot, on * (0.6 + 0.3 * beckon + 0.4 * read));
+      c.strokeStyle = rgba(seen && read < 0.5 ? CHIP.line : CHIP.hot, on * (0.6 + 0.3 * beckon + 0.4 * rest + 0.4 * read));
       c.lineWidth = 1.3;
       c.stroke();
       c.font = `600 ${fs}px ${SANS}`;

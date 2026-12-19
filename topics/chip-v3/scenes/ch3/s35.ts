@@ -8,7 +8,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, rr, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { figures, hairline, plan, serif, size, stage, stroke } from '../kit';
+import { figures, hairline, plan, serif, size, stage, stroke, waiting } from '../kit';
 import { FAB, fab, sheet, SHEET, wafer } from '../symbols';
 import { WAFER_AT } from './s34';
 
@@ -26,6 +26,14 @@ const ZOOM: [number, number] = [S2 + 4.1, S2 + 5.9];
 const FILL: [number, number] = [S2 + 6.2, S2 + 9.6];
 /** The glass the row is seen through, and how much it enlarges. */
 const LENS = { r: 94, by: 13 };
+/**
+ * While the shot waits, light goes on running along the row, from one edge of the hair to the
+ * other, as it did when the row was laid; under the glass the transistors brighten as it goes
+ * by. It rises from nothing at one edge and sinks to nothing at the other, so one crossing
+ * follows another with no start to see.
+ */
+const RUN = { from: 0.2, takes: 6.4, half: 120 };
+const wait = waiting();
 
 const TWINKLES = (() => {
   const rand = prng(35);
@@ -47,6 +55,10 @@ export function paint35(c: Ctx, f: Frame) {
   const bar = seg(t, ZOOM[1] - 0.5, ZOOM[1] + 0.3, ease.out);
   const fill = seg(t, FILL[0], FILL[1], ease.io);
   const home = seg(t, S3 + 0.2, S3 + 1.5, ease.io);
+  const w = wait(f);
+  /** How far along the row the light is (0 to 1), and how bright. */
+  const run = w > RUN.from ? ((w - RUN.from) / RUN.takes) % 1 : 0;
+  const shine = Math.sin(Math.PI * run) ** 0.8;
 
   stage(c, f, { glow: 0.6 }, () => {
     // ---- the factory, and what it has
@@ -171,6 +183,16 @@ export function paint35(c: Ctx, f: Frame) {
         c.fillStyle = laid;
         rr(c, x0 + 4, y - h / 2 + 16, wide - 8, h - 32, 2);
         c.fill();
+        if (shine > 0.003) {
+          // (while the shot waits) the light that runs along it
+          const lit = lerp(x0, x1, run);
+          const band = c.createLinearGradient(lit - RUN.half, 0, lit + RUN.half, 0);
+          band.addColorStop(0, rgba(CHIP.hot, 0));
+          band.addColorStop(0.5, rgba(CHIP.hot, 0.48 * shine));
+          band.addColorStop(1, rgba(CHIP.hot, 0));
+          c.fillStyle = band;
+          c.fill();
+        }
         c.restore();
       }
       // the glass: the same row, enlarged until one transistor can be told from the next
@@ -196,10 +218,12 @@ export function paint35(c: Ctx, f: Frame) {
           const on = clamp(laidTo - k);
           // (once the row is laid, one of them is picked out: something that small)
           const picked = home * (k === Math.floor(COUNT / 2) ? 1 : 0);
+          // (and, while the shot waits, the light running along the row goes by under the glass)
+          const passing = shine * Math.exp(-(((x0 + ((k + 0.5) / COUNT) * wide - lerp(x0, x1, run)) / RUN.half) ** 2));
           c.fillStyle = rgba(CHIP.line, 0.22);
           c.fillRect(x - 2.2, y - 40, 4.4, 80);
           if (on > 0) {
-            c.fillStyle = rgba(picked > 0 ? CHIP.hot : CHIP.pale, on * lerp(0.92, 0.5, home * (1 - picked)));
+            c.fillStyle = rgba(picked > 0 ? CHIP.hot : CHIP.pale, on * (lerp(0.92, 0.5, home * (1 - picked)) + 0.3 * passing * home * (1 - picked)));
             c.fillRect(x - 2.2, y - 40 * on, 4.4, 80 * on);
             if (picked > 0) glow(c, x, y, 34 + 8 * Math.sin(f.film * 3), CHIP.hot, 0.7 * picked);
           }

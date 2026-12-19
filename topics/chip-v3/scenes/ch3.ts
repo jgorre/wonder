@@ -19,6 +19,8 @@ export const ch3: Record<string, Scene> = {
     const touch = ctx.shot.touch;
     if (touch?.kind !== 'hover-inspect') return;
     ctx.look('house');
+    // (the lit elements beckon until each is read, and glow on, slow and low, once it has been)
+    ctx.ownLoop();
     const state = tableState(touch.items.map((item) => item.targets));
     ctx.paint((c, f) => paint33(c, f, state), { seconds: T33.seconds, ambient: true });
     T33.cues.forEach((at, i) => ctx.cue(i, at));
@@ -42,7 +44,7 @@ export const ch3: Record<string, Scene> = {
     ctx.touch(handle);
   },
   // A gleaming crystal cylinder forms, slices fall away as discs, one disc flips to face us like a mirror.
-  '3.4': shot(T34, paint34),
+  '3.4': shot(T34, paint34, { ownLoop: true }),
   // One hair's width drawn as a wide glowing bar. A row of fine ticks, one per switch, fills it from edge to edge.
-  '3.5': shot(T35, paint35, { cut: true }),
+  '3.5': shot(T35, paint35, { cut: true, ownLoop: true }),
 };
