@@ -7,7 +7,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, prng, rgba, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, put, rrect, sprite, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { hairline, plan, size, stage, stroke } from '../kit';
+import { hairline, onward, plan, size, stage, stroke } from '../kit';
 import { DIES, wafer, WAFER } from '../symbols';
 
 export const T61 = plan('6.1', { lead: 0.4, tail: 1.9 });
@@ -66,11 +66,22 @@ export function armyFace(c: Ctx, k: number, a: number) {
 }
 
 /** One sheet of paper on its way in: when it leaves, and where on the chip's left edge it lands. */
-const SHEETS = [0, 1, 2, 3, 4, 5].map((i) => ({ at: S2 + 1.2 + i * 1.35, y: [-60, 40, -110, 90, -10, 60][i] }));
+const LANDS_AT = [-60, 40, -110, 90, -10, 60];
+const EVERY = 1.35;
+const SHEETS = [0, 1, 2, 3, 4, 5].map((i) => ({ at: S2 + 1.2 + i * EVERY, y: LANDS_AT[i] }));
 const FLIGHT = 1.5;
+/**
+ * The shot's clock runs on while it waits: the army goes on idling (one clerk or another
+ * stirs), and the trickle goes on being a trickle. After the six sheets the shot is timed to,
+ * more follow at the same slow pace, each to its own corner; none of them before the shot's
+ * own time is up.
+ */
+const clock = onward();
+const MORE = Math.max(T61.seconds + 0.3, SHEETS[5].at + EVERY);
+const sheet = (i: number) => (i < SHEETS.length ? SHEETS[i] : { at: MORE + (i - SHEETS.length) * EVERY, y: LANDS_AT[i % LANDS_AT.length] });
 
 export function paint61(c: Ctx, f: Frame) {
-  const { t } = f;
+  const t = clock(f);
   const cut = seg(t, CUT[0], CUT[1]);
   const lift = seg(t, LIFT[0], LIFT[1], ease.io);
   const army = seg(t, LIFT[1] - 0.5, LIFT[1] + 0.4, ease.out);
@@ -128,7 +139,10 @@ export function paint61(c: Ctx, f: Frame) {
     c.setLineDash([3, 8]);
     stroke(c, 150, FACE.y, left - 14, FACE.y);
     c.setLineDash([]);
-    for (const sh of SHEETS) {
+    // (the newest sheet on its way, and the few before it that are still being worked on)
+    const newest = t < MORE ? SHEETS.length - 1 : SHEETS.length + Math.floor((t - MORE) / EVERY);
+    for (let n = newest < SHEETS.length ? 0 : newest - 3; n <= newest; n++) {
+      const sh = sheet(n);
       const p = seg(t, sh.at, sh.at + FLIGHT, ease.io);
       if (p <= 0) continue;
       if (p < 1) {

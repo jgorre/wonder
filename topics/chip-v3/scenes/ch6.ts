@@ -8,14 +8,15 @@ import { shot } from './kit';
 /** Chapter 6: Not just one chip */
 export const ch6: Record<string, Scene> = {
   // The wafer is diced; one chip lifts out. It becomes the clerk army, idle. A trickle of paper arrives.
-  '6.1': shot(T61, paint61, { cut: true }),
+  '6.1': shot(T61, paint61, { cut: true, ownLoop: true }),
   // Memory towers rise beside the chip, floor by floor. Data pours into the clerks.
-  '6.2': shot(T62, paint62),
+  '6.2': shot(T62, paint62, { ownLoop: true }),
   // The assembly locks onto a thin wiring layer, then a sturdier base. A long queue waits off to the side.
-  '6.3': shot(T63S, paint63, { cut: true }),
+  '6.3': shot(T63S, paint63, { cut: true, ownLoop: true }),
   // Touch moment (kit: zoom): the reverse of 1.3, driven by the viewer.
   '6.4': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     const state = zoomState();
     ctx.paint((c, f) => paint64(c, f, state), { seconds: T64.seconds, ambient: true });
     T64.cues.forEach((at, i) => ctx.cue(i, at));

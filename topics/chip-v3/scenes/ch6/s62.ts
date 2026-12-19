@@ -10,9 +10,9 @@
 import type { Frame } from '../../../../src/engine/canvas';
 import { LOW } from '../../../../src/engine/atmosphere';
 import { clamp, ease, lerp, rgba, seg, withAffine, zoomCamera, type Ctx, type Portal } from '../../../../src/engine/draw';
-import { glow, haze, put, tag } from '../../../../src/engine/house';
+import { camera, glow, haze, put, tag } from '../../../../src/engine/house';
 import { CHIP, CX, CY } from '../../look';
-import { during, figures, hairline, plan, serif, size, stage, stroke } from '../kit';
+import { during, figures, hairline, handover, onward, plan, serif, size, stage, stroke } from '../kit';
 import { paint11, T11 } from '../ch1/s11';
 import { diveAt } from '../ch1/s12';
 import { HALL, HOT_CHIP, HOT_RACK, HOT_TRAY, portal, PORTALS } from '../ch1/s13';
@@ -23,9 +23,18 @@ export const T62 = plan('6.2', { lead: 0.4, tail: 2.9 });
 export const T63S = plan('6.3', { lead: 0.4, tail: 2.0 });
 export const T64 = plan('6.4', { lead: 0.4, tail: 0.8 });
 
+/**
+ * 6.2's clock runs on while it waits: the data goes on pouring down the lanes into the chip.
+ * 6.3 cuts in on the same towers, so 6.2 says where its streams were when the viewer moved on
+ * and 6.3 carries them on from there: no particle jumps at the cut.
+ */
+const clock62 = onward();
+const streams = handover<number>();
+
 export function paint62(c: Ctx, f: Frame) {
   // (the test's sentence began at 0.2 on its clock; ours begins at 0.4)
-  const t = f.t - 0.2;
+  const t = clock62(f) - 0.2;
+  streams.leave(f, t);
   const fill = filled(t);
   stage(c, f, { intensity: lerp(LOW, 0.5, fill), glow: 0.25 + 0.75 * fill, rings: GROUND_RINGS, bloom: 0.45 }, () => diorama(c, f.k, t, f.life));
 }
@@ -89,9 +98,15 @@ const PACK = { g: 0.72, y: 385 };
 /** The queue: where its head stands, and the step from one waiting chip to the next. */
 const QUEUE = { x: 890, y: 500, dx: 72, dy: -41.6, n: 11, s: 0.27 };
 
+/** 6.3's clock runs on while it waits: the data goes on flowing, and the queue goes on shifting from foot to foot. */
+const clock63 = onward();
+
 export function paint63(c: Ctx, f: Frame) {
-  const { t } = f;
+  const t = clock63(f);
   const [S1, S2, S3, S4] = T63S.cues;
+  // (the towers' clock: carried on from 6.2 if the shot was reached by watching it, with the chip long since full)
+  const handed = streams.take(f);
+  const from = handed !== null && handed >= T63.fill[1] + 0.5 ? handed : T63.key;
   // the thin base shows itself; the sturdier one comes up and locks
   const wires = seg(t, S1 + 2.0, S1 + 2.9, ease.out);
   const sturdy = seg(t, S1 + 3.7, S1 + 4.6);
@@ -110,7 +125,7 @@ export function paint63(c: Ctx, f: Frame) {
     c.scale(g, g);
     c.translate(-CX, -DY);
     if (said > 0) glow(c, CX, DY - 30, 620, CHIP.violet, 0.4 * said);
-    diorama(c, f.k, T63.key + t, f.life, () => bases(c, wires, sturdy, lock));
+    diorama(c, f.k, from + t, f.life, () => bases(c, wires, sturdy, lock));
     c.restore();
 
     const thin = during(t, S1 + 2.2, S3 - 0.2, 0.5, 0.5);
@@ -146,6 +161,21 @@ const WAY: Portal[] = [...PORTALS, portal([CX, CY], [CX, PACK.y + (hy - DY) * PA
 /** The viewer's scale, as the kit's zoom counts it: 0 globe, 1 building, 2 rack, 3 server board, 4 package. */
 export const LEVELS = ['globe', 'building', 'rack', 'server board', 'package'];
 
+/**
+ * The chat, open, while a shot waits on it: the light it is made of swells and sinks round it,
+ * slowly. `u` is how far it has swelled, 0 to 1. Painted over the chat, through the same camera.
+ * (6.4 ends on the chat, and so does 7.2.)
+ */
+export function chatGlow(c: Ctx, f: Frame, u: number) {
+  if (u <= 0.003) return;
+  camera(c, f.film, () => {
+    haze(c, CX, CY + 6, 620, 290, CHIP.violet, 0.38 * u);
+    haze(c, CX, CY + 6, 420, 170, CHIP.blue, 0.16 * u);
+  });
+}
+/** How far the chat's glow has swelled, `w` seconds into a wait: from nothing, round and round. */
+export const chatBreath = (w: number) => (w > 0 ? 0.5 - 0.5 * Math.cos((2 * Math.PI * w) / 4.6) : 0);
+
 export interface ZoomState {
   z: number;
   shown: number;
@@ -168,6 +198,10 @@ export function paint64(c: Ctx, f: Frame, s: ZoomState) {
   if (since > 1.0) {
     const T = T11();
     paint11(c, { ...f, t: Math.min(T.fall - 0.1, T.ask + (since - 1.0)) });
+    // (and it does not stop there: once the answer is out, the chat glows on for as long as the viewer stays)
+    // (the replay holds from the answer's last letter to `T.fall - 0.1`, some two or three seconds: the glow begins within that hold)
+    const out = T.fall - 0.1 - T.ask - 2.5;
+    if (f.live) chatGlow(c, f, chatBreath(since - 1.0 - out));
     return;
   }
   // the viewer's scale to the camera's: the package is two pictures deep, and the hall lies between building and rack
