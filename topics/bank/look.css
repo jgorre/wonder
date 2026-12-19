@@ -1,0 +1,3 @@
+/* bank: the storyboard's plain look. White lines on dark grey; nothing here is a design decision. */
+.player[data-topic='bank'] { --bg: #26272a; --panel: #303135; --line: #a6a6a6; --ink: #f2f2f2; --dim: #6a6a6a; --faint: #3a3b3f; --accent: #f2f2f2; }
+.player[data-topic='bank'] .onward { --glow: 242, 242, 242; --halo: 200, 200, 200; --scrim: 38, 39, 42; }
