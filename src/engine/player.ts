@@ -182,14 +182,17 @@ function motionEnd(tl: gsap.core.Timeline): number {
 export type Turn = '' | 'playing' | 'open' | 'ready' | 'over';
 
 /**
- * The arrow: a ray of light that gathers out of nothing and ends in a wide, open head. Drawn
- * twice: a soft light, which is what breathes, and the bright line on it, which holds still.
+ * The arrow: one shape for every topic, drawn here and nowhere else; a topic only colours it
+ * (`--glow` and `--halo` in its look). A plain line arrow in one even weight with round ends: a
+ * straight ray that gathers out of nothing, and a right-angled head. No ornament, and nothing
+ * borrowed from any one topic. Drawn twice: a soft light, which is what breathes, and the bright
+ * line on it, which holds still.
  */
-const ARROW = '<path class="onward-ray" d="M4 120 C60 119.4 120 117.6 190 117 L190 123 C120 122.4 60 120.6 4 120 Z"/><path d="M110 22 C136 58 164 92 200 120 C164 148 136 182 110 218 C131 180 154 148 183 120 C154 92 131 60 110 22 Z"/>';
+const ARROW = '<path class="onward-ray" d="M6 120 H197"/><path d="M118 40 L198 120 L118 200"/>';
 const ONWARD =
   '<span class="onward-shade"></span><span class="onward-arrow"><span class="onward-glow"></span>' +
   `<svg class="onward-light" viewBox="0 0 208 240" aria-hidden="true">${ARROW}</svg>` +
-  `<svg class="onward-line" viewBox="0 0 208 240" aria-hidden="true"><defs><linearGradient id="onward-ray" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.75" stop-color="#fff"/></linearGradient></defs>${ARROW}</svg></span>`;
+  `<svg class="onward-line" viewBox="0 0 208 240" aria-hidden="true"><defs><linearGradient id="onward-ray" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="160" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>${ARROW}</svg></span>`;
 
 /** The way out: the Question Wall, very small, with one card lit, and what is there. */
 const WAY_OUT =

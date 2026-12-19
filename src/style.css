@@ -102,9 +102,12 @@ button { font: inherit; color: inherit; }
 .onward-arrow > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* Two lights that breathe by their opacity alone, so the browser paints each of them once. */
 .onward-glow { inset: calc(-70 * var(--u)) !important; width: auto !important; height: auto !important; background: radial-gradient(closest-side at 62% 50%, rgba(var(--halo), 0.5), rgba(var(--halo), 0.16) 48%, rgba(var(--halo), 0)); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
-.onward-light { fill: rgb(var(--glow)); stroke: rgb(var(--glow)); stroke-width: 7; stroke-linejoin: round; filter: blur(calc(9 * var(--u))); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
-.onward-line { fill: #fff; }
-.onward-line .onward-ray { fill: url(#onward-ray); }
+/* The shape is lines of one weight with round ends (player.ts draws it): the soft light is the topic's colour, and the
+   line is white with a little of that colour in it. */
+.onward-arrow svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.onward-light { stroke: rgb(var(--glow)); stroke-width: 13; filter: blur(calc(9 * var(--u))); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
+.onward-line { color: #fff; color: color-mix(in srgb, rgb(var(--glow)) 30%, #fff); stroke: currentColor; stroke-width: 6; }
+.onward-line .onward-ray { stroke: url(#onward-ray); }
 .onward-light .onward-ray { opacity: 0.4; }
 @keyframes onward { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
@@ -186,7 +189,8 @@ button { font: inherit; color: inherit; }
 /* Upright, the picture is small and the words are under it: the arrow stands in the corner below them, above the controls. */
 .player.portrait .onward { --margin: 0px; top: auto; bottom: 60px; width: 104px; height: 120px; }
 .portrait .onward-arrow { right: 18px; top: 22px; width: 62px; height: 72px; }
-.portrait .onward-light { filter: blur(6px); }
+.portrait .onward-light { filter: blur(6px); stroke-width: 15; }
+.portrait .onward-line { stroke-width: 8; }
 .portrait .gate { position: fixed; --u: 1px; gap: 28px; padding: 0 18px; background: rgba(14, 17, 22, 0.78); }
 .portrait .gate-title { font-size: 34px; }
 .portrait .gate-choices { flex-direction: column; gap: 14px; }
