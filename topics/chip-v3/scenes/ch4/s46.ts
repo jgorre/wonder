@@ -19,7 +19,7 @@ import { glow, haze, streak, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
 import { during, figures, hairline, plan, size, stage, stroke, WARM } from '../kit';
 import { nozzle } from './parts';
-import { FOCUS, NOZ } from './s45';
+import { dash, FLOW, FOCUS, NOZ } from './s45';
 
 export const T46 = plan('4.6', { lead: 0.4, room: [7.4, 3.2, 6.6], tail: 3.4 });
 export const T47 = plan('4.7', { lead: 0.5, tail: 4.6 });
@@ -28,10 +28,10 @@ const [, S2, S3, S4] = T46.cues;
 // ---------------------------------------------------------------- the stream, and time
 
 /** The stream: how far apart the drops are, and how large one is, in the wide view. */
-const GAP = 110;
-const R = 6.5;
+const GAP = FLOW.gap;
+const R = FLOW.r;
 /** How fast it runs (stage units a second): at its true-feeling pace, in slow motion, and "at speed". */
-const TRUE = 2400;
+const TRUE = FLOW.speed;
 const CRAWL = 9;
 /** At speed the drops are hit one after another: this far apart in time (2.2 a second; the flash limit is 3). */
 const BEAT = 0.45;
@@ -193,20 +193,6 @@ function drop(c: Ctx, x: number, y: number, r: number, o: { flat?: number; lit?:
     c.stroke();
   }
   c.restore();
-}
-
-/** A drop going too fast to be seen as one: a dash of light. */
-function dash(c: Ctx, x: number, y: number, r: number, len: number, a: number) {
-  if (a <= 0.003) return;
-  const tail = c.createLinearGradient(x - len, 0, x, 0);
-  tail.addColorStop(0, rgba(WARM.gold, 0));
-  tail.addColorStop(0.7, rgba(CHIP.pale, 0.55 * a));
-  tail.addColorStop(1, rgba(CHIP.hot, a));
-  c.strokeStyle = tail;
-  c.lineWidth = r * 1.5;
-  c.lineCap = 'round';
-  stroke(c, x - len, y, x, y);
-  glow(c, x, y, r * 3, WARM.gold, 0.35 * a);
 }
 
 // ---------------------------------------------------------------- the light
@@ -419,7 +405,8 @@ export function paint46(c: Ctx, f: Frame) {
       if (i >= 0 && t >= hitAt(i)) continue;
       const x = sx(wx);
       if (x < -200 || x > 1800) continue;
-      const a = clamp((wx - NOZ.x) / 24);
+      // (the drops that went by before the laser woke are lost in the glare, and do not come back)
+      const a = clamp((wx - NOZ.x) / 24) * (i < 0 ? 1 - seg(t, MAIN + 0.1, MAIN + 1.1) : 1);
       if (blur > 0) dash(c, x, y, R * z, len, a * blur);
       if (blur < 1) {
         // (at speed each drop is opened just before it arrives)

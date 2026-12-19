@@ -1,14 +1,15 @@
 /**
  * 4.5: the light nature keeps. The tight wave from 4.4, across the whole frame, with its
  * name. Then the same light coming down from the sky and dying in the air, long before the
- * ground. Then nothing: dark, for a beat. Then a nozzle, and a thin stream of drops.
+ * ground. Then nothing: dark, for a beat. Then a nozzle, and a thin stream: tin, going so fast
+ * that each drop is a dash of light (4.6 slows it down).
  */
 import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
-import { haze, tag } from '../../../../src/engine/house';
+import { glow, haze, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { figures, plan, serif, size, stage } from '../kit';
-import { nozzle, SHORT, tinDrop, wave } from './parts';
+import { figures, plan, serif, size, stage, stroke, WARM } from '../kit';
+import { nozzle, SHORT, wave } from './parts';
 
 export const T45 = plan('4.5', { lead: 0.4, tail: 1.6 });
 const [, S2, S3] = T45.cues;
@@ -16,19 +17,25 @@ const [, S2, S3] = T45.cues;
 /** The chamber: where the tin comes from, and where it is hit. */
 export const NOZ = { x: 230, y: 320 };
 export const FOCUS = { x: 800, y: 320 };
-/** The stream: how fast a drop flies across the picture, and how far apart they are in time. */
-export const STREAM = { speed: 420, every: 0.4, r: 9 };
+/** The stream at its true-feeling pace: how far apart the drops are, how large one is, how fast it runs. */
+export const FLOW = { gap: 110, r: 6.5, speed: 2400 };
 /** Dark, from the last of the sky going to the nozzle showing: under a second and a half. */
 const DARK: [number, number] = [S3 + 0.05, S3 + 1.2];
 export const STREAM_FROM = DARK[1] + 0.35;
 const GROUND = 532;
 
-/** The drops of a stream that has been running for `clock` seconds, as far as `upTo`. */
-export function drops(clock: number, upTo = 1700): number[] {
-  const out: number[] = [];
-  const first = Math.ceil((clock - (upTo - NOZ.x) / STREAM.speed) / STREAM.every);
-  for (let i = Math.max(0, first); i * STREAM.every <= clock; i++) out.push(NOZ.x + (clock - i * STREAM.every) * STREAM.speed);
-  return out;
+/** A drop going too fast to be seen as one: a dash of light, `len` long. */
+export function dash(c: Ctx, x: number, y: number, r: number, len: number, a: number) {
+  if (a <= 0.003) return;
+  const tail = c.createLinearGradient(x - len, 0, x, 0);
+  tail.addColorStop(0, rgba(WARM.gold, 0));
+  tail.addColorStop(0.7, rgba(CHIP.pale, 0.55 * a));
+  tail.addColorStop(1, rgba(CHIP.hot, a));
+  c.strokeStyle = tail;
+  c.lineWidth = r * 1.5;
+  c.lineCap = 'round';
+  stroke(c, x - len, y, x, y);
+  glow(c, x, y, r * 3, WARM.gold, 0.35 * a);
 }
 
 export function paint45(c: Ctx, f: Frame) {
@@ -94,7 +101,9 @@ export function paint45(c: Ctx, f: Frame) {
       c.translate(NOZ.x, NOZ.y);
       nozzle(c, lit);
       c.restore();
-      for (const x of drops(t - STREAM_FROM)) tinDrop(c, x, NOZ.y, STREAM.r, 0, 0, clamp((x - NOZ.x) / 30));
+      // the stream: its head crosses the dark in well under a second
+      const gone = Math.max(0, t - STREAM_FROM) * FLOW.speed;
+      for (let d = gone % FLOW.gap; d <= gone && d < 1500; d += FLOW.gap) dash(c, NOZ.x + d, NOZ.y, FLOW.r, FLOW.speed / 34, clamp(d / 24));
     }
   });
 }
