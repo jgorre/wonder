@@ -192,8 +192,8 @@ export interface SceneContext {
   cut(): void;
   /**
    * This shot keeps itself alive while it waits for the viewer (a herd that walks on, a loop of
-   * its final state), so the engine's idle breath leaves it alone. Every other shot breathes
-   * once its timeline has ended (IDLE in player.ts): a scene never freezes.
+   * its final state), so the engine should leave it alone. The engine adds no waiting motion of
+   * its own today; the mark is kept for when it does.
    */
   ownLoop(): void;
   /**
