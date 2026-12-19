@@ -20,6 +20,7 @@
     "spike:export": "tsx scripts/spike-export.ts",
     "hero:shots": "tsx scripts/hero-shots.ts",
     "v1:shots": "tsx scripts/v1-shots.ts",
+    "kit:shots": "tsx scripts/kit-shots.ts",
     "v1:motion": "tsx scripts/v1-motion.ts",
     "check:beats": "tsx scripts/check-beats.ts",
     "check:air": "tsx scripts/check-air.ts",

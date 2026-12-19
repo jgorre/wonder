@@ -57,6 +57,7 @@ Learned while building the first animatic. These apply to every topic.
 - **No harmful flashing.** Rapid flashes (e.g. the tin plasma) must stay below accessibility flash thresholds, and the experience respects the system's reduced-motion setting.
 - **Scripts stay machine-checkable.** Keep the `Words:` / `Screen:` format so the build can verify every on-screen word against the approved script.
 - **Phones:** every shot must be readable and navigable on a phone. Touch moments may be simplified there, but must never block progress.
+- **Start from the house kit.** New production starts from the house kit (docs/house-kit.md) where a block fits, and invents only what the topic's own signature shots need.
 - **Dependencies:** check the licence of anything that would matter if the project is ever open-sourced (GSAP has its own licence, not an open-source one).
 
 **The homepage** must inspire awe from the first second and foreshadow the experiences to come. Concept agreed 2026-12-12: **the Question Wall.**
@@ -140,6 +141,7 @@ Chapter 1 of ai-chip (art, pacing, narration) is the pilot and the **visual** go
 ---
 
 ## Changelog
+- 2026-12-19: the house kit (docs/house-kit.md, src/engine/house-kit, #/kit): what works in the pilot's Chapter 1, the chip film and the wall, as blocks that take a palette. New production starts from it (Production rules).
 - 2026-12-18: document cleanup. One house style for every topic (docs/art-direction.md); 3D only when a shot truly needs it; the pilot's Chapter 1 is the visual reference, the cattle drive the reference for story and process. Motion bar and calm camera moved into the production rules. The step table lives only in process/README.md; BIBLE's stale table removed (Fable no longer writes scripts; one narrator per kind of topic; checks only on request; on-screen-only facts allowed when listed and checked).
 - 2026-12-17: the real homepage is built (src/home): the wall, cards that grow into their films, and a way out at the end of a topic, which is on trial (Part 1, "The homepage").
 - 2026-12-17: Question Wall refined: cards with air, the question on the card, plain card questions (Part 1, "The homepage").
