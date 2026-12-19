@@ -88,7 +88,7 @@ button { font: inherit; color: inherit; }
 .nav:hover:not(:disabled) { border-color: var(--ink); }
 .nav:disabled { opacity: 0.25; cursor: default; }
 /* Whose turn it is (player.ts sets data-turn). 'ready': the shot is done and waiting for you, and
-   a large arrow of light comes up at the right-hand side of the screen and breathes, slowly; all
+   a large chevron of light comes up at the right-hand side of the screen and breathes, slowly; all
    of that side can be clicked. At any other time ('playing'; 'open', a touch moment in use; '', a
    frozen frame) there is no arrow. */
 .onward { --glow: 255, 194, 71; --halo: 255, 170, 60; --scrim: 14, 17, 22; --margin: max(0px, calc((100vw - 1600 * var(--u)) / 2)); --sill: max(0px, calc((100vh - 900 * var(--u)) / 2)); all: unset; position: absolute; z-index: 5; right: 0; top: 0; bottom: calc(var(--sill) + 60 * var(--u)); width: calc(var(--margin) + 230 * var(--u)); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; -webkit-tap-highlight-color: transparent; }
@@ -96,19 +96,18 @@ button { font: inherit; color: inherit; }
 /* (on a shot whose picture can be pointed at, it keeps to the arrow itself) */
 .player.has-touch .onward { width: calc(var(--margin) + 196 * var(--u)); }
 /* a little dark gathered at the edge, so that the light reads on a bright picture */
-.onward-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 42% at 100% calc(50% + 72 * var(--u)), rgba(var(--scrim), 0.62), rgba(var(--scrim), 0.34) 45%, rgba(var(--scrim), 0) 100%); }
-.onward-arrow { position: absolute; right: calc(var(--margin) + 40 * var(--u)); top: calc(50% - 18 * var(--u)); width: calc(156 * var(--u)); height: calc(180 * var(--u)); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.onward-shade { position: absolute; inset: 0 0 0 calc(-90 * var(--u)); pointer-events: none; background: radial-gradient(ellipse 100% 42% at 100% calc(50% + (var(--sill) + 60 * var(--u)) / 2), rgba(var(--scrim), 0.62), rgba(var(--scrim), 0.34) 45%, rgba(var(--scrim), 0) 100%); }
+/* (the side stops above the controls; the chevron is centred on the whole screen's height) */
+.onward-arrow { position: absolute; right: calc(var(--margin) + 85 * var(--u)); top: calc(50% + (var(--sill) + 60 * var(--u)) / 2 - 95 * var(--u)); width: calc(100 * var(--u)); height: calc(190 * var(--u)); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .onward:hover .onward-arrow, .onward:focus-visible .onward-arrow { transform: translateX(calc(10 * var(--u))); }
 .onward-arrow > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* Two lights that breathe by their opacity alone, so the browser paints each of them once. */
-.onward-glow { inset: calc(-70 * var(--u)) !important; width: auto !important; height: auto !important; background: radial-gradient(closest-side at 62% 50%, rgba(var(--halo), 0.5), rgba(var(--halo), 0.16) 48%, rgba(var(--halo), 0)); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
-/* The shape is lines of one weight with round ends (player.ts draws it): the soft light is the topic's colour, and the
+.onward-glow { inset: calc(-70 * var(--u)) !important; width: auto !important; height: auto !important; background: radial-gradient(closest-side, rgba(var(--halo), 0.5), rgba(var(--halo), 0.16) 48%, rgba(var(--halo), 0)); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
+/* The shape is two strokes of one weight with round ends (player.ts draws it): the soft light is the topic's colour, and the
    line is white with a little of that colour in it. */
 .onward-arrow svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.onward-light { stroke: rgb(var(--glow)); stroke-width: 13; filter: blur(calc(9 * var(--u))); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
-.onward-line { color: #fff; color: color-mix(in srgb, rgb(var(--glow)) 30%, #fff); stroke: currentColor; stroke-width: 6; }
-.onward-line .onward-ray { stroke: url(#onward-ray); }
-.onward-light .onward-ray { opacity: 0.4; }
+.onward-light { stroke: rgb(var(--glow)); stroke-width: 15; filter: blur(calc(9 * var(--u))); animation: onward 5.2s ease-in-out infinite; will-change: opacity; }
+.onward-line { color: #fff; color: color-mix(in srgb, rgb(var(--glow)) 30%, #fff); stroke: currentColor; stroke-width: 8; }
 @keyframes onward { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
 /* The way out, at the end of a film that came from the Question Wall: the wall, very small, in the film's own light,
@@ -188,8 +187,8 @@ button { font: inherit; color: inherit; }
 .portrait .shot-label-touch { display: none; }
 /* Upright, the picture is small and the words are under it: the arrow stands in the corner below them, above the controls. */
 .player.portrait .onward { --margin: 0px; top: auto; bottom: 60px; width: 104px; height: 120px; }
-.portrait .onward-arrow { right: 18px; top: 22px; width: 62px; height: 72px; }
-.portrait .onward-light { filter: blur(6px); stroke-width: 15; }
+.portrait .onward-arrow { right: 18px; top: 20px; width: 42px; height: 80px; }
+.portrait .onward-light { filter: blur(6px); stroke-width: 14; }
 .portrait .onward-line { stroke-width: 8; }
 .portrait .gate { position: fixed; --u: 1px; gap: 28px; padding: 0 18px; background: rgba(14, 17, 22, 0.78); }
 .portrait .gate-title { font-size: 34px; }

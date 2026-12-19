@@ -31,7 +31,7 @@ import { Narrator, type Clip, type Spoken } from './narrator';
  *    narrator is never cut off by the film and never talks over the next sentence. The words
  *    show while they are being said (C hides them); with the sound off (S, or "Read
  *    instead") the shot is exactly the captioned one.
- *  - A large arrow of light at the right-hand side of the screen says whose turn it is: it is
+ *  - A large chevron of light (the arrow) at the right-hand side of the screen says whose turn it is: it is
  *    not there while a shot plays, and comes up, calmly, once the shot is waiting for the
  *    viewer. All of that side of the screen then goes on when clicked. A narrated shot is
  *    waiting ARROW_AFTER_WORDS after its last word, whether or not its picture is still
@@ -183,16 +183,15 @@ export type Turn = '' | 'playing' | 'open' | 'ready' | 'over';
 
 /**
  * The arrow: one shape for every topic, drawn here and nowhere else; a topic only colours it
- * (`--glow` and `--halo` in its look). A plain line arrow in one even weight with round ends: a
- * straight ray that gathers out of nothing, and a right-angled head. No ornament, and nothing
- * borrowed from any one topic. Drawn twice: a soft light, which is what breathes, and the bright
- * line on it, which holds still.
+ * (`--glow` and `--halo` in its look). A plain chevron: two strokes in one even weight with round
+ * ends, and nothing more. Drawn twice: a soft light, which is what breathes, and the bright line
+ * on it, which holds still.
  */
-const ARROW = '<path class="onward-ray" d="M6 120 H197"/><path d="M118 40 L198 120 L118 200"/>';
+const ARROW = '<path d="M5 5 L95 95 L5 185"/>';
 const ONWARD =
   '<span class="onward-shade"></span><span class="onward-arrow"><span class="onward-glow"></span>' +
-  `<svg class="onward-light" viewBox="0 0 208 240" aria-hidden="true">${ARROW}</svg>` +
-  `<svg class="onward-line" viewBox="0 0 208 240" aria-hidden="true"><defs><linearGradient id="onward-ray" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="160" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>${ARROW}</svg></span>`;
+  `<svg class="onward-light" viewBox="0 0 100 190" aria-hidden="true">${ARROW}</svg>` +
+  `<svg class="onward-line" viewBox="0 0 100 190" aria-hidden="true">${ARROW}</svg></span>`;
 
 /** The way out: the Question Wall, very small, with one card lit, and what is there. */
 const WAY_OUT =
