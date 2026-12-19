@@ -4,6 +4,7 @@ import { content } from './content';
 import manifest from './voice/manifest.json';
 import { ch1 } from './scenes/ch1';
 import { ch2 } from './scenes/ch2';
+import { ch3 } from './scenes/ch3';
 
 /** The narrator's clips (Kokoro scratch voice, made by `npm run voice`). */
 const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
@@ -15,6 +16,6 @@ const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?
  */
 export const topic: Topic = {
   content,
-  scenes: { ...ch1, ...ch2 },
+  scenes: { ...ch1, ...ch2, ...ch3 },
   voice: clipsOf(manifest, clips),
 };
