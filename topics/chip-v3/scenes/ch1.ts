@@ -18,6 +18,7 @@ export const ch1: Record<string, Scene> = {
   '1.1': (ctx) => {
     const { paint, look } = ctx;
     look('house');
+    ctx.ownLoop();
     // Entered from its card on the Question Wall, the card's chip is still going back into the dark: it finishes behind the chat.
     const chip = ctx.reducedMotion ? null : fromCard();
     paint(chip ? (c, f) => paint11(c, f, chip) : paint11, { seconds: T11().seconds, ambient: true });
@@ -29,6 +30,7 @@ export const ch1: Record<string, Scene> = {
     const { paint, cut, look } = ctx;
     look('house');
     cut();
+    ctx.ownLoop();
     paint(paint12, { seconds: T12().seconds, ambient: true });
     say(ctx, T12());
   },
@@ -38,6 +40,7 @@ export const ch1: Record<string, Scene> = {
     const { paint, cut, look } = ctx;
     look('house');
     cut();
+    ctx.ownLoop();
     paint(paint13, { seconds: T13().seconds, ambient: true });
     say(ctx, T13());
   },
@@ -47,6 +50,8 @@ export const ch1: Record<string, Scene> = {
     const { paint, cut, look } = ctx;
     look('house');
     cut();
+    // (its switches flick on the film's clock: they never stop)
+    ctx.ownLoop();
     paint(paint14, { seconds: T14().seconds, ambient: true });
     say(ctx, T14());
   },
@@ -57,6 +62,8 @@ export const ch1: Record<string, Scene> = {
     if (shot.touch?.kind !== 'guess-reveal') return;
     ctx.look('house');
     ctx.cut();
+    // (the chip goes on switching on the film's clock, before the guess and after it)
+    ctx.ownLoop();
     const { min, max, answer, answerText } = shot.touch;
     const where = (n: number) => (n - min) / (max - min);
     const state: GuessState = { pos: 0.5, answer: where(answer), reveal: 0 };
@@ -111,6 +118,7 @@ export const ch1: Record<string, Scene> = {
   // The number counts up. Switches pour out of the chip and fill a world map, densely.
   '1.6': (ctx) => {
     ctx.look('house');
+    ctx.ownLoop();
     ctx.paint(paint16, { seconds: T16().seconds, ambient: true });
     say(ctx, T16());
     const guess = content.chapters[0].shots[4].touch;
@@ -121,6 +129,7 @@ export const ch1: Record<string, Scene> = {
   '1.7': (ctx) => {
     ctx.look('house');
     ctx.cut();
+    ctx.ownLoop();
     // where the markers are depends on the window: ask once per size, not once per frame
     let seen = '';
     let anchors: { x: number; y: number }[] = [];

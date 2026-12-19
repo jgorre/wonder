@@ -8,6 +8,7 @@ import { camera, rrect, streak } from '../../../../src/engine/house';
 import { LOW } from '../../../../src/engine/atmosphere';
 import { airAt, chapterAir, CHIP, CX, CY } from '../../look';
 import type { Beat } from '../../../../src/engine/captions';
+import { glow13, glowAt } from './s13';
 import { chip, CHIP_SIZE, switches, turned } from './symbols';
 import { script, timing } from './timing';
 
@@ -77,6 +78,9 @@ export function paint14(c: Ctx, f: Frame) {
   const alive = seg(t, T.alive, T.alive + 1.7);
   const lean = lerp(1, LEAN, seg(t, T.lean[0], T.lean[1], ease.io));
   const ask = seg(t, T.ask, T.ask + 1.4, ease.out);
+  // (1.3's chip, if its light was rising or falling when the viewer moved on: it settles under the first words)
+  const was = glow13.take(f);
+  const carried = was ? 1 + (glowAt(was + f.life) - 1) * (1 - seg(f.life, 0, 1.6, ease.io)) : 1;
   const air = chapterAir(11);
   const at = airAt(f, lerp(LOW, 0.42, ask), 1);
 
@@ -87,7 +91,7 @@ export function paint14(c: Ctx, f: Frame) {
     c.scale(lean, lean);
     turned(c, CHIP_SIZE, yaw, pitch, () => {
       // "How many?": for a moment they all work at once
-      liveChip(c, CHIP_SIZE, lean, f.film, { lit: 1 + 0.2 * Math.sin(Math.PI * ask), alive, busy: 0.5 + 0.4 * Math.sin(Math.PI * ask) });
+      liveChip(c, CHIP_SIZE, lean, f.film, { lit: (1 + 0.2 * Math.sin(Math.PI * ask)) * carried, alive, busy: 0.5 + 0.4 * Math.sin(Math.PI * ask) });
       // a glint crosses the lid as it turns
       const glint = Math.abs(yaw) / 0.52;
       if (glint > 0.01) {

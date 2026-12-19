@@ -12,7 +12,8 @@ import { camera, haze } from '../../../../src/engine/house';
 import { LOW } from '../../../../src/engine/atmosphere';
 import { airAt, chapterAir, CHIP, CX, CY } from '../../look';
 import type { Beat } from '../../../../src/engine/captions';
-import { GROUND, landed } from './s12';
+import { handover, settle, waiting } from '../kit';
+import { GROUND, landed, work12, working } from './s12';
 import { script, timing } from './timing';
 import { BUILDING, chip, CHIP_SIZE, RACK, rack, rackTrayY, ROWS, rows, rowsAt, slitX, TRAY, tray, trayChipX } from './symbols';
 
@@ -47,6 +48,17 @@ const BEATS: typeof FLOW = (() => {
   return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, legs: [[z, z + 2.7], [z + 2.7, z + 5.0], [z + 5.0, z + 7.0], [chip, chip + 2.5]], rests: true };
 })();
 export const T13 = () => timing(FLOW, BEATS);
+
+/**
+ * While the shot waits, the chip the camera came to rest on goes on working: the light inside
+ * it rises and falls, slowly, on the beat the chips on the board were working to. It starts
+ * from the chip at rest and grows from nothing.
+ */
+const wait = waiting();
+/** How long 1.3 had waited when the viewer moved on: 1.4 cuts in on this chip, and lets its light settle. */
+export const glow13 = handover<number>();
+/** How brightly the chip burns `w` seconds into the wait (1 is its resting glow). */
+export const glowAt = (w: number) => (w <= 0 ? 1 : 1 + 0.26 * settle(w, 2.2) * Math.sin(w * 1.7));
 
 /** Which small part of each picture the camera goes into. */
 export const SLIT = 12;
@@ -96,6 +108,11 @@ export function paint13(c: Ctx, f: Frame) {
   const T = T13();
   const t = f.reduced && f.t < (T.rests ? T.legs[0][0] : T.cues[1]) ? T.legs[0][1] : f.t;
   const z = zoomAt(t);
+  const w = wait(f);
+  glow13.leave(f, w);
+  // (1.2's wave of light, if the viewer moved on while the building was working: it dies away under the first words)
+  const was = work12.take(f);
+  const work = was ? working(was + f.life, settle(was, 1.6) * (1 - seg(f.life, 0, 1.1, ease.io))) : null;
   const { j, f: into, m } = zoomCamera(PORTALS, z);
   const air = chapterAir(11);
   const at = airAt(f, LOW, 0.95 - 0.2 * seg(z, 0.2, 1) + 0.25 * seg(z, 3.2, 4));
@@ -109,9 +126,10 @@ export function paint13(c: Ctx, f: Frame) {
         c,
         (i) => {
           const from = T.legs[0][0] + 0.45 * (1 - Math.min(1, Math.abs(i - SLIT) / 11));
-          return i === SLIT ? 1 : 1 - 0.9 * seg(t, from - 0.1, from + 0.5, ease.io);
+          return (i === SLIT ? 1 : 1 - 0.9 * seg(t, from - 0.1, from + 0.5, ease.io)) * (work ? work.lit(i) : 1);
         },
         a,
+        work && work.amount > 0 ? work.halo : undefined,
       ),
     (px) => {
       c.translate(...HALL);
@@ -131,7 +149,7 @@ export function paint13(c: Ctx, f: Frame) {
     },
     (px) => {
       c.translate(CX, CY);
-      chip(c, CHIP_SIZE, px, 1, 1);
+      chip(c, CHIP_SIZE, px, glowAt(w), 1);
     },
   ];
 

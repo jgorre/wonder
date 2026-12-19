@@ -11,7 +11,8 @@ import { LOW } from '../../../../src/engine/atmosphere';
 import { STATION_NAMES } from '../../parts';
 import { airAt, chapterAir, CHIP, CX, spark } from '../../look';
 import type { Beat } from '../../../../src/engine/captions';
-import { picture16, SLOT, T16 } from './s16';
+import { handover, waiting } from '../kit';
+import { picture16, roll16, rollAt, SLOT, T16 } from './s16';
 import { script, timing } from './timing';
 
 /** How long a station's light takes to fall into its chapter marker. */
@@ -61,6 +62,33 @@ export const CHAIN = { xs: XS, y: Y, r: R };
 const HOME = { x: CX, y: Y, size: 200 };
 /** When the running light reaches station `i`. */
 export const reach = (i: number) => lerp(T17().run[0], T17().run[1], i / (XS.length - 1));
+
+/**
+ * While the shot waits, the light goes on running the chain, from idea to answer, and each
+ * station burns up as it passes and settles back to its rest. The light comes out of nothing
+ * at the first station and goes to nothing at the last, so the next run is simply the next.
+ * (The lights in the chapter markers below stay where they fell.)
+ */
+const AGAIN = { from: 0.5, lead: 0.25, run: 2.6, period: 4.9, heat: 0.6 };
+const wait = waiting();
+/** How long 1.7 had waited when the viewer moved on: 2.1 cuts in on this chain, and the running light dies away there. */
+const run17 = handover<number>();
+/** The run going on `w` seconds into the wait: how far along the light is (0..1; outside that, none), and how far it has lit station `i`. */
+function again(w: number) {
+  const u = w > AGAIN.from ? (w - AGAIN.from) % AGAIN.period : -1;
+  const at = (i: number) => AGAIN.lead + (AGAIN.run * i) / (XS.length - 1);
+  return {
+    ran: u < 0 ? -1 : (u - AGAIN.lead) / AGAIN.run,
+    heat: (i: number) => (u < 0 ? 0 : seg(u, at(i) - 0.12, at(i) + 0.1) * (1 - seg(u, at(i) + 0.3, at(i) + 1.5))),
+    named: (i: number) => (u < 0 ? 0 : seg(u, at(i) - 0.1, at(i) + 0.05) * (1 - seg(u, at(i) + 0.25, at(i) + 0.42))),
+  };
+}
+/** The light that runs the chain, `ran` of the way along. */
+function runner(c: Ctx, ran: number, a = 1, from = XS[0], to = XS[4]) {
+  if (ran > 0 && ran < 1) spark(c, lerp(from, to, ran), Y, 0.55, a * Math.sin(Math.PI * ran) ** 0.4);
+}
+/** True while 1.7 itself is painting its chain (any other shot that paints it may be taking it over from 1.7). */
+let own = false;
 
 const hairline = (c: Ctx, a: number, w = 1.4) => {
   c.strokeStyle = rgba(CHIP.pale, a);
@@ -140,6 +168,10 @@ export const GLYPHS: ((c: Ctx) => void)[] = [
 export function chain(c: Ctx, f: Frame, out: number, open: (i: number) => number, heat: (i: number) => number, named: (i: number) => number = heat) {
   if (out <= 0) return;
   const x = (i: number) => lerp(CX, XS[i], out);
+  // (cut to from 1.7 while its light was running the chain again: here the run dies away, and does not vanish)
+  const was = own ? null : run17.take(f);
+  const dying = was ? 1 - seg(f.life, 0.05, 1.1, ease.io) : 0;
+  const more = dying > 0 ? again(was! + f.life) : null;
   // the chain itself: faint, and lost towards its ends
   const line = c.createLinearGradient(x(0) - 90, 0, x(4) + 90, 0);
   line.addColorStop(0, rgba(CHIP.line, 0));
@@ -161,7 +193,7 @@ export function chain(c: Ctx, f: Frame, out: number, open: (i: number) => number
   const oneAtATime = size > 30;
   XS.forEach((_, i) => {
     const o = open(i);
-    const h = heat(i);
+    const h = more ? Math.max(heat(i), Math.min(1, heat(i) + AGAIN.heat * more.heat(i) * dying)) : heat(i);
     const px = x(i);
     // the light it is made of
     haze(c, px, Y, R * 2.6, R * 2.6, CHIP.violet, (0.2 + 0.3 * h) * (0.4 + 0.6 * o));
@@ -198,6 +230,7 @@ export function chain(c: Ctx, f: Frame, out: number, open: (i: number) => number
       tag(c, name, px, Y + R + 34 + size * 0.4 + (stagger && i % 2 ? size * 1.5 : 0), h > 0.5 ? CHIP.ink : CHIP.pale, (0.7 + 0.3 * h) * g, 'center', size);
     }
   });
+  if (more) runner(c, more.ran, dying, x(0), x(4));
 }
 
 export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number }[]) {
@@ -210,6 +243,12 @@ export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number 
   const air = chapterAir(11);
   const at = airAt(f, lerp(0.5, LOW, seg(t, T.back[0] - 0.15, T.back[0] + 1.85, ease.io)), 1);
   const ran = seg(t, T.run[0], T.run[1]);
+  const w = wait(f);
+  run17.leave(f, w);
+  const more = again(w);
+  // (1.6's waves of work on the map, if the viewer moved on while they rolled: they die away as the map goes out)
+  const rolled = roll16.take(f);
+  const roll = rolled ? { ...rollAt(rolled + f.life), a: rollAt(rolled).a * (1 - seg(f.life, 0, 1.2, ease.io)) } : undefined;
 
   camera(c, f.film, () => {
     air.behind(c, at);
@@ -220,9 +259,11 @@ export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number 
         unrack: seg(t, T.back[0] - 0.1, T.back[0] + 0.75, ease.io),
         chipAt: [lerp(SLOT.x, HOME.x, back), lerp(SLOT.y, HOME.y, back), lerp(SLOT.size, HOME.size, back) * (1 - 0.86 * fold)],
         detail: lerp(0, 1, seg(back, 0.3, 1)) * (1 - fold),
+        roll,
       });
     }
     if (fold > 0) {
+      own = true;
       chain(
         c,
         f,
@@ -233,21 +274,24 @@ export function paint17(c: Ctx, f: Frame, anchors: () => { x: number; y: number 
           const mine = (T.turns[1] - T.turns[0]) / XS.length;
           const lit = Math.sin(Math.PI * seg(t, turn - 0.15, turn + mine + 0.25)) ** 2;
           const passed = seg(t, reach(i) - 0.12, reach(i) + 0.1) * (1 - 0.65 * seg(t, reach(i) + 0.3, reach(i) + 1.5));
-          return Math.max(lit * 0.9, passed);
+          return Math.max(lit * 0.9, passed + AGAIN.heat * more.heat(i));
         },
         (i) => {
           const turn = lerp(T.turns[0], T.turns[1], i / XS.length);
           const mine = (T.turns[1] - T.turns[0]) / XS.length;
           const lit = seg(t, turn, turn + 0.15) * (1 - seg(t, turn + mine - 0.1, turn + mine + 0.05));
           const passed = seg(t, reach(i) - 0.1, reach(i) + 0.05) * (1 - seg(t, reach(i) + 0.25, reach(i) + 0.42));
-          return Math.max(lit, passed);
+          return Math.max(lit, passed, more.named(i));
         },
       );
+      own = false;
       // the chip, at the moment it becomes five lights
       if (fold < 1.001 && split < 0.25) glow(c, CX, Y, 60, CHIP.hot, fold * (1 - seg(split, 0, 0.25)));
     }
     // "from idea to answer": a light runs the chain
     if (ran > 0 && ran < 1) spark(c, lerp(XS[0], XS[4], ran), Y, 0.55, Math.sin(Math.PI * ran) ** 0.4);
+    // and, while the shot waits, again
+    runner(c, more.ran);
     air.over(c, at);
   });
 

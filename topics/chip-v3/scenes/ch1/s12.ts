@@ -11,6 +11,8 @@ import { camera, glow, haze, rrect, streak } from '../../../../src/engine/house'
 import { LOW } from '../../../../src/engine/atmosphere';
 import { airAt, chapterAir, CHIP, CX, CY, spark } from '../../look';
 import type { Beat } from '../../../../src/engine/captions';
+import { handover, settle, waiting } from '../kit';
+import { PULSE, pulse11, pulseAt, ripple as pulseRing, SWELL } from './s11';
 import { building, BUILDING, slitX } from './symbols';
 import { script, timing } from './timing';
 
@@ -46,6 +48,37 @@ const BEATS: typeof FLOW = (() => {
 export const T12 = () => timing(FLOW, BEATS);
 /** How long the building takes to wake, once the light has gone in. */
 const WAKE = 1.9;
+
+/**
+ * While the shot waits, the building goes on working: the wave of light that woke it keeps
+ * leaving the middle and running out to both ends, slowly, one behind another. It comes in
+ * from nothing and has no first or last wave, so there is no start to see.
+ */
+const WORK = { every: 3.4, length: 13, dip: 0.3, halo: 0.3 };
+const wait = waiting();
+/** How long 1.2 had waited when the viewer moved on: 1.3 cuts in on this building, and lets the wave die away. */
+export const work12 = handover<number>();
+/** How far slit `i` is from the middle, in slits. */
+const far = (i: number) => Math.abs(i - (BUILDING.slits - 1) / 2);
+/**
+ * The building at work, `w` seconds into the wait, `amount` (0..1) of the way in: how bright
+ * each slit burns (to multiply its light by), and the halo the passing wave gives it.
+ */
+export function working(w: number, amount: number) {
+  const crest = (i: number) => (0.5 + 0.5 * Math.cos(2 * Math.PI * (far(i) / WORK.length - w / WORK.every))) ** 2;
+  return {
+    amount,
+    lit: (i: number) => 1 - WORK.dip * amount * (1 - crest(i)),
+    halo: (i: number) => WORK.halo * amount * crest(i),
+  };
+}
+/** The passing wave's light on each slit. Drawn around the building's own origin. */
+export function halos(c: Ctx, halo: (i: number) => number) {
+  for (let i = 0; i < BUILDING.slits; i++) {
+    const v = halo(i);
+    if (v > 0.003) glow(c, slitX(i), BUILDING.slitTop + BUILDING.slitH / 2, 84, CHIP.pale, v);
+  }
+}
 
 /** The globe when all of it is in view. */
 const G0 = { x: CX, y: CY + 15, r: 215 };
@@ -162,13 +195,20 @@ function phoneOutline(c: Ctx, w: number, h: number, r: number): number {
   return 2 * (w + h) - 8 * r + TAU * r;
 }
 
-/** The building on the ground, as the shot leaves it: every light on. 1.3 opens on exactly this. */
-export function landed(c: Ctx, lit: (i: number) => number = () => 1, a = 1) {
+/**
+ * The building on the ground, as the shot leaves it: every light on. 1.3 opens on exactly this.
+ * `halo` is the light of 1.2's waiting wave on each slit, for as long as 1.3 carries it.
+ */
+export function landed(c: Ctx, lit: (i: number) => number = () => 1, a = 1, halo?: (i: number) => number) {
   globe(c, GROUND, R_END, 0, 0, a);
   haze(c, GROUND[0], GROUND[1] - 30, 880, 150, CHIP.violet, 0.2 * a);
   c.save();
   c.translate(...GROUND);
   building(c, 1, lit, a);
+  if (halo) {
+    c.globalAlpha *= a;
+    halos(c, halo);
+  }
   c.restore();
 }
 
@@ -204,10 +244,16 @@ export function paint12(c: Ctx, f: Frame) {
   const dive = seg(t, T.dive[0], T.dive[1], ease.sine);
   // Found it. The camera arrives over a dark building with the light hanging in front of it.
   // A held breath; the light goes in; and the building wakes from that point outwards.
-  /** How far slit `i` is from the middle, in slits, and when the wave of light reaches it. */
-  const far = (i: number) => Math.abs(i - (BUILDING.slits - 1) / 2);
+  /** When the wave of light reaches slit `i`. */
   const reached = (i: number) => T.found + 0.04 + far(i) * 0.062;
-  const lit = (i: number) => seg(t, reached(i), reached(i) + 0.38, ease.out);
+  // (while the shot waits, the wave goes on leaving the middle)
+  const w = wait(f);
+  work12.leave(f, w);
+  const work = working(w, settle(w, 1.6));
+  const lit = (i: number) => seg(t, reached(i), reached(i) + 0.38, ease.out) * work.lit(i);
+  // (1.1's point of light, if it was in the middle of a pulse when the viewer moved on: the pulse finishes)
+  const was = pulse11.take(f);
+  const pulse = was && Math.floor((was + f.life) / PULSE) === Math.floor(was / PULSE) ? pulseAt(was + f.life) : pulseAt(0);
   /** The light goes in. */
   const enter = seg(t, T.found - 0.3, T.found, ease.in);
   /** The building has woken (0..1 over the whole of it), and the flash of the moment it starts. */
@@ -248,6 +294,7 @@ export function paint12(c: Ctx, f: Frame) {
             if (crest > 0.003) glow(c, slitX(i), BUILDING.slitTop + BUILDING.slitH / 2, 84, CHIP.pale, 0.42 * crest);
           }
         }
+        if (work.amount > 0) halos(c, work.halo);
         c.restore();
       }
     }
@@ -318,8 +365,10 @@ export function paint12(c: Ctx, f: Frame) {
       glow(c, x, y, 60 + 80 * ripple, CHIP.pale, 0.5 * (1 - ripple));
     }
     // far away it is small; over the building it hangs in front of the dark face, and goes in
-    const size = lerp(1, 0.5, back) * (1 + 0.5 * Math.sin(Math.PI * fly)) * lerp(1, 1.5, seg(dive, 0.5, 0.9)) * (1 - 0.8 * enter);
+    const size = lerp(1, 0.5, back) * (1 + 0.5 * Math.sin(Math.PI * fly)) * lerp(1, 1.5, seg(dive, 0.5, 0.9)) * (1 - 0.8 * enter) * (1 + SWELL * pulse.swell);
     const sy = y - 60 * seg(dive, 0.55, 0.98, ease.io);
+    // (only a ripple that had already left it: none starts here)
+    if (was && pulseAt(was).ring > 0) pulseRing(c, x, sy, pulse.ring, 1 - back);
     spark(c, x, sy, size, 1 - seg(t, T.found - 0.06, T.found + 0.1));
     // and where it went in: one flash, and the same ripple as when it landed, along the whole building
     if (flash > 0 && flash < 1) {

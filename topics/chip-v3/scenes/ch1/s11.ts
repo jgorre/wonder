@@ -9,6 +9,7 @@ import { LOW } from '../../../../src/engine/atmosphere';
 import { CHAT } from '../../parts';
 import { airAt, chapterAir, CHIP, CX, CY, spark } from '../../look';
 import type { Beat } from '../../../../src/engine/captions';
+import { handover, waiting } from '../kit';
 import { script, timing } from './timing';
 
 
@@ -40,6 +41,35 @@ const BEATS: typeof FLOW = (() => {
   return { seconds: b.now, cues: b.beats.map((s) => s.at), beats: b.beats, ask, think, type, fall };
 })();
 export const T11 = () => timing(FLOW, BEATS);
+
+/**
+ * While the shot waits, the point of light does again what it did when it was born: it swells
+ * and settles, and each time a ripple leaves it. The swell starts and ends at rest and the
+ * ripple fades to nothing, so one pulse follows another with no seam.
+ */
+export const PULSE = 3.8;
+const wait = waiting();
+/** How long 1.1 had waited when the viewer moved on: 1.2 cuts in on this point of light, and lets its pulse finish. */
+export const pulse11 = handover<number>();
+/** The pulse `w` seconds into the wait: how far the light has swelled (0..1), and how far its ripple has gone (0..1; 0 is none). */
+export function pulseAt(w: number) {
+  if (w <= 0) return { swell: 0, ring: 0 };
+  const u = (w / PULSE) % 1;
+  return { swell: Math.sin(Math.PI * u) ** 2, ring: seg(u, 0.4, 1, ease.out) };
+}
+/** How much larger the light is at the top of its swell. */
+export const SWELL = 0.28;
+/** The ripple that leaves it, `ring` of the way out. */
+export function ripple(c: Ctx, x: number, y: number, ring: number, a = 1) {
+  if (ring <= 0 || ring >= 1 || a <= 0.003) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.strokeStyle = rgba(CHIP.pale, 0.5 * a * seg(ring, 0, 0.06) * (1 - ring) ** 1.5);
+  c.lineWidth = 1.5;
+  circle(c, x, y, 24 + 300 * ring);
+  c.stroke();
+  c.restore();
+}
 
 interface Layout {
   fs: number;
@@ -229,7 +259,12 @@ export function paint11(c: Ctx, f: Frame, behind?: (c: Ctx, f: Frame) => void) {
         c.stroke();
         c.restore();
       }
-      spark(c, CX, CY, 1 + 1.1 * (1 - settle), born);
+      // and, while the shot waits, again and again
+      const w = wait(f);
+      pulse11.leave(f, w);
+      const again = pulseAt(w);
+      ripple(c, CX, CY, again.ring);
+      spark(c, CX, CY, (1 + 1.1 * (1 - settle)) * (1 + SWELL * again.swell), born);
     }
     air.over(c, at);
   });

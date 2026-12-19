@@ -13,6 +13,7 @@ import { h, prng, withCommas } from '../../../../src/engine/util';
 import { airAt, chapterAir, CHIP, CX } from '../../look';
 import { WORLD_COLS, WORLD_ROW_STEP, WORLD_ROWS } from '../../world';
 import type { Beat } from '../../../../src/engine/captions';
+import { handover, settle, waiting } from '../kit';
 import { liveChip } from './s14';
 import { script, timing } from './timing';
 import { GUESS, guessed, PERCH } from './s15';
@@ -65,6 +66,23 @@ const beats = (counted: boolean): typeof FLOW => {
 const BEATS = { counted: beats(true), known: beats(false) };
 export const T16 = () => timing(FLOW, guessed.revealed ? BEATS.known : BEATS.counted);
 
+/**
+ * While the shot waits, the switches on the map go on switching, and it shows: slow waves of
+ * work roll across the world the way the switches poured out over it. Between two crests the
+ * blaze sinks far enough for every point to be seen flicking on and off; on a crest it is
+ * white again. It comes in from nothing, and a wave has no first crest.
+ */
+const ROLL = { length: 560, every: 4.6, dip: 0.6 };
+const wait = waiting();
+/** How long 1.6 had waited when the viewer moved on: 1.7 cuts in on this map, and lets the waves die away. */
+export const roll16 = handover<number>();
+/** The waves at `w` seconds into the wait, `a` (0..1) of the way in. */
+export interface Roll {
+  a: number;
+  w: number;
+}
+export const rollAt = (w: number): Roll => ({ a: settle(w, 2.2), w });
+
 /** Where things rest once the chip has stepped aside. */
 const SIDE = { x: 222, y: 232, size: 150, number: 352, numberScale: 0.36 };
 const MAP = { x: 438, y: 76, w: 1100 };
@@ -100,13 +118,14 @@ export const MAP_MID: [number, number] = [MAP.x + MAP.w / 2, MAP.y + (WORLD_ROWS
  * The map of switches at shot time `t` (any time after the pour has ended draws it full).
  * `blaze` brightens every point; `drain` (0..1) takes them away again, far side first.
  */
-export function world(c: Ctx, t: number, film: number, blaze = 0, drain = 0) {
+export function world(c: Ctx, t: number, film: number, blaze = 0, drain = 0, roll?: Roll) {
   const T = T16();
   const P = DOTS.p;
   const side = STEP * 0.5;
   const paths = LEVELS.map(() => new Path2D());
   const span = T.pour[1] - T.pour[0] - FLIGHT;
   const die = SIDE.size * DIE;
+  const rolling = roll && roll.a > 0.003 ? roll : null;
   for (let i = 0; i < DOTS.n; i++) {
     const o = i * 7;
     const u = (t - T.pour[0] - P[o + 2] * span) / FLIGHT;
@@ -130,7 +149,9 @@ export function world(c: Ctx, t: number, film: number, blaze = 0, drain = 0) {
       // landed: flicking on and off on its own beat, like the switch it is
       const beat = 0.5 + 0.5 * Math.sin(film * P[o + 5] + P[o + 6]);
       const fresh = 1 - seg(u, 1, 1.6);
-      level = Math.min(3, Math.floor((0.25 + 0.5 * beat + fresh + blaze * 0.9) * 2.4));
+      // (while the shot waits: between two crests of the wave the blaze sinks, and the switch shows)
+      const trough = rolling ? rolling.a * (0.5 - 0.5 * Math.cos(6.2832 * ((x - MAP.x) / ROLL.length + (y - MAP.y) / (ROLL.length * 2.2) - rolling.w / ROLL.every))) : 0;
+      level = Math.min(3, Math.floor((0.25 + 0.5 * beat + fresh + blaze * (1 - ROLL.dip * trough) * 0.9) * 2.4));
     }
     paths[level].rect(x - size / 2, y - size / 2, size, size);
   }
@@ -152,7 +173,7 @@ export function chipRack(c: Ctx, shown: number, lit: number) {
 }
 
 /** The whole picture, for 1.6 and for the shot that opens on its last frame. */
-export function picture16(c: Ctx, f: Frame, t: number, o: { drain?: number; unrack?: number; chipAt?: [number, number, number]; detail?: number } = {}) {
+export function picture16(c: Ctx, f: Frame, t: number, o: { drain?: number; unrack?: number; chipAt?: [number, number, number]; detail?: number; roll?: Roll } = {}) {
   const T = T16();
   const aside = seg(t, T.aside[0], T.aside[1], ease.io);
   const racked = seg(t, T.rack[0], T.rack[1], ease.io) * (1 - (o.unrack ?? 0));
@@ -160,7 +181,7 @@ export function picture16(c: Ctx, f: Frame, t: number, o: { drain?: number; unra
   const pouring = seg(t, T.pour[0], T.pour[0] + 0.6) * (1 - seg(t, T.pour[1] - 0.8, T.pour[1]));
 
   if (blaze > 0) haze(c, MAP_MID[0], MAP_MID[1], 760, 360, CHIP.violet, 0.3 * blaze);
-  world(c, t, f.film, blaze, o.drain ?? 0);
+  world(c, t, f.film, blaze, o.drain ?? 0, o.roll);
   chipRack(c, seg(racked, 0.15, 0.8), seg(t, T.blaze[0], T.blaze[1]) * (1 - (o.unrack ?? 0)));
 
   // the chip: under its number, then aside, then one small light in the rack
@@ -194,7 +215,10 @@ export function paint16(c: Ctx, f: Frame) {
   const shown = arriving * (1 - seg(t, T.rack[0], T.rack[0] + 0.5));
   haze(c, lerp(CX, SIDE.x - 10, aside), lerp(GUESS.number, SIDE.number, aside), 620 * k, 150 * k, CHIP.violet, 0.5 * shown);
   camera(c, f.film, () => {
-    picture16(c, f, t);
+    // (while the shot waits, work rolls across the map)
+    const w = wait(f);
+    roll16.leave(f, w);
+    picture16(c, f, t, { roll: rollAt(w) });
     air.over(c, at);
   });
   air.grain(c, at);
