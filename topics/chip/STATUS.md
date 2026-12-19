@@ -12,7 +12,7 @@
 | 3 Script checks | ✅ story edit, cold read, fact-check, expert read, read-aloud (checks/); applied in drafts 2–3. Recheck at step 8: the expert-read additions (copper grooves, 193 nm 'tricks', HBM wide connection) and the publish-day items at the top of the script |
 | 4 Narrated animatic | ✅ 2026-12-13, of draft 3: all 36 shots as placeholders, Kokoro (am_michael) on every sentence, touch moments 1.4 / 3.2 / 4.1; about 13 min with narration. To rebuild from script v3 |
 | 5 Story gate | after the v3 animatic |
-| 6 Production | 🔄 started 2026-12-19, before the story gate is finished (Jordan's decision, below). The film is topics/chip-v3, `#/chip-v3/1.1`. Chapter 1: produced (the pilot's Chapter 1 art, fitted to script v3) |
+| 6 Production | 🔄 started 2026-12-19, before the story gate is finished (Jordan's decision, below). The film is topics/chip-v3, `#/chip-v3/1.1`. Chapters 1 and 2: produced |
 | 7 Final narration | |
 | 8 Verify | |
 | 9 Ship | |
@@ -34,6 +34,8 @@ Production of the whole topic, all seven chapters, starts now, from 03-script-v3
 
 ### Produced so far
 - Chapter 1 (2026-12-19): the pilot's Chapter 1 art, fitted to script v3: the chat's real answer, 1.3 with three sentences (the camera rests on the server board while several chips work together), the guess in 1.5 on a plain, even line from 1 billion to 750 billion, and 1.7 with four sentences.
+
+- Chapter 2 (2026-12-19): new art for all seven shots. 2.4 is the approved v1 motion test (docs/style-spike/v1) timed to the new words: warm lights for the geniuses, a lattice of points for the army, and a ring of the same job round each. The made-up numbers in 2.2, 2.3 and 2.5 are listed in checks/onscreen-facts.md.
 
 ### Lines that could not be drawn as written
 - None so far.

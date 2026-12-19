@@ -5,7 +5,7 @@ import { shuffled } from '../../../src/engine/util';
 import type { Scene } from '../../../src/engine/types';
 import { shrinkLight } from '../moments/shrink-light';
 import { CX, CY, GERMANY, hide, machine, mapPolygon, show, gone } from '../parts';
-import { blueprint } from './ch2';
+import { blueprint } from './ch2-animatic';
 
 /** A jumbo jet, very roughly, seen from above. */
 function plane(p: Element, cx: number, cy: number) {

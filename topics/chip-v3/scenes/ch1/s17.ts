@@ -56,6 +56,8 @@ export const STATIONS = [1, 2, 3, 4, 5];
 const XS = [320, 560, 800, 1040, 1280];
 const Y = 292;
 const R = 54;
+/** Where the chain sits, for the later shots that bring it back. */
+export const CHAIN = { xs: XS, y: Y, r: R };
 const HOME = { x: CX, y: Y, size: 200 };
 /** When the running light reaches station `i`. */
 export const reach = (i: number) => lerp(T17().run[0], T17().run[1], i / (XS.length - 1));
