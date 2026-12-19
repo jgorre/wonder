@@ -11,7 +11,7 @@ import { CHIP } from '../../look';
 import { figures, plan, serif, size, stage } from '../kit';
 import { wafer } from '../symbols';
 import { lightColour, LONG, printed, SHORT, VISIBLE_BELOW, wave } from './parts';
-import { patch, PATCH } from './s42';
+import { patch, PATCH, SHEEN, sheen, sheen42 } from './s42';
 
 export const T43 = plan('4.3', { lead: 0.4, tail: 1.6 });
 export const T44 = plan('4.4', { lead: 0.4, tail: 0.8 });
@@ -74,6 +74,9 @@ export function paint43(c: Ctx, f: Frame) {
       const s = lerp(1, 0.3, moved);
       c.scale(s, s);
       patch(c, f, { lit: 0, changed: 0, rinse: 1, a: 1 - seg(moved, 0.5, 1) });
+      // (4.2's sheen, if it was part-way across when the viewer moved on: it finishes its crossing, on the stencil as it goes)
+      const was = sheen42.take(f);
+      if (was) sheen(c, was + f.life / SHEEN, 1 - seg(moved, 0.5, 1));
       c.restore();
     }
     picture(c, f, LONG, {

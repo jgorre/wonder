@@ -8,7 +8,7 @@ import { clamp, ease, lerp, rgba, seg, TAU, type Ctx } from '../../../../src/eng
 import { glow, tag } from '../../../../src/engine/house';
 import { GERMANY } from '../../parts';
 import { CHIP, CX } from '../../look';
-import { hairline, plan, serif, size, stage, stroke } from '../kit';
+import { hairline, plan, serif, settle, size, stage, stroke, waiting } from '../kit';
 
 export const T49 = plan('4.9', { lead: 0.4, tail: 1.9 });
 const S2 = T49.cues[1];
@@ -18,9 +18,18 @@ const COVERS = 228;
 const CLOSE = { x: 1150, y: 292, r: 150 };
 const BUMP = { x: 574, y: 268 };
 const MARKED = S2 + 3.6;
+/**
+ * While the shot waits, the light goes on sliding across the mirror, as it has all along; and
+ * a second band of it comes in half a turn behind the first, so that there is always light
+ * crossing it (one band alone leaves the mirror bare for two seconds at a time).
+ */
+const wait = waiting();
 
-/** The mirror, seen from in front: a disc that is all reflection. `open` is how far it is turned to face us. */
-function disc(c: Ctx, x: number, y: number, r: number, open: number, film: number, a = 1, through = 0) {
+/**
+ * The mirror, seen from in front: a disc that is all reflection. `open` is how far it is turned
+ * to face us. `again`: how much there is of a second band of light, half a turn behind the first.
+ */
+function disc(c: Ctx, x: number, y: number, r: number, open: number, film: number, a = 1, through = 0, again = 0) {
   if (a <= 0.003 || r <= 0.5) return;
   const ry = r * open;
   c.save();
@@ -47,15 +56,18 @@ function disc(c: Ctx, x: number, y: number, r: number, open: number, film: numbe
   // the light sliding across it
   c.save();
   c.clip();
-  const sweep = ((film * 0.3) % 1.5) - 0.25;
-  const sx = x + lerp(-r * 1.3, r * 1.3, sweep);
-  const band = c.createLinearGradient(sx - r * 0.3, 0, sx + r * 0.3, 0);
-  band.addColorStop(0, rgba(CHIP.hot, 0));
-  band.addColorStop(0.5, rgba(CHIP.hot, 0.5 - 0.25 * through));
-  band.addColorStop(1, rgba(CHIP.hot, 0));
-  c.fillStyle = band;
   c.transform(1, 0, -0.5, 1, 0, 0);
-  c.fillRect(x - r * 3, y - r, r * 6, r * 2);
+  for (const [behind, much] of [[0, 1], [0.75, again]]) {
+    if (much <= 0.003) continue;
+    const sweep = ((film * 0.3 + behind) % 1.5) - 0.25;
+    const sx = x + lerp(-r * 1.3, r * 1.3, sweep);
+    const band = c.createLinearGradient(sx - r * 0.3, 0, sx + r * 0.3, 0);
+    band.addColorStop(0, rgba(CHIP.hot, 0));
+    band.addColorStop(0.5, rgba(CHIP.hot, (0.5 - 0.25 * through) * much));
+    band.addColorStop(1, rgba(CHIP.hot, 0));
+    c.fillStyle = band;
+    c.fillRect(x - r * 3, y - r, r * 6, r * 2);
+  }
   c.restore();
   // where the room's light sits on it, always
   c.save();
@@ -109,7 +121,7 @@ export function paint49(c: Ctx, f: Frame) {
   stage(c, f, { glow: 0.6 }, () => {
     germany(c, map);
     tag(c, 'Germany', MAP.x, MAP.y + 240, CHIP.pale, 0.8 * map * (1 - grow), 'center', fs);
-    disc(c, x, y, r, lerp(0.36, 1, turn), f.film, shown, 0.75 * turn);
+    disc(c, x, y, r, lerp(0.36, 1, turn), f.film, shown, 0.75 * turn, settle(wait(f), 1.5));
     // the country still shows through the mirror, faintly: its outline
     if (grow > 0) {
       c.save();

@@ -8,7 +8,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, rgba, rr, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, streak } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { during, hairline, plan, pulse, stage } from '../kit';
+import { during, hairline, handover, plan, pulse, stage, waiting } from '../kit';
 import { wafer } from '../symbols';
 import { motif, plate, PLATE, TRACKS } from './parts';
 
@@ -26,6 +26,20 @@ export const COAT = '#7A54E8';
 const CHANGED = '#DDF3FF';
 /** The close view of where the light landed. */
 export const PATCH = { x: CX, y: 318, w: 760, h: 400 };
+/**
+ * While the shot waits, the sheen that crossed the finished stencil goes on crossing it, one
+ * slow crossing after another. It comes from nothing at one edge and goes to nothing at the
+ * other, so there is no moment at which it starts again.
+ */
+export const SHEEN = 4.2;
+const wait = waiting();
+/** How far across the sheen was when the viewer moved on: 4.3 cuts in on this stencil, and lets it finish. */
+export const sheen42 = handover<number>();
+/** The sheen on the stencil, `u` of the way across (drawn in the close view's own space, about its middle). */
+export function sheen(c: Ctx, u: number, a = 1) {
+  if (u <= 0 || u >= 1) return;
+  streak(c, lerp(-0.6, 0.6, u) * PATCH.w, 0, 60, PATCH.h * 0.6, CHIP.pale, 0.42 * a * Math.sin(Math.PI * u) ** 2, 0.3);
+}
 
 /** The close view: the coating, the lines the light drew, the rinse, the stencil. */
 export function patch(c: Ctx, f: Frame, o: { lit: number; changed: number; rinse: number; a: number }) {
@@ -208,6 +222,14 @@ export function paint42(c: Ctx, f: Frame) {
       patch(c, f, { lit: 1 - lightOff, changed, rinse, a: seg(close, 0.25, 0.9) });
       c.restore();
       if (left > 0.003) streak(c, PATCH.x + lerp(-0.6, 0.6, seg(t, S3 + 5.3, S3 + 7.2)) * PATCH.w, PATCH.y, 60, PATCH.h * 0.6, CHIP.pale, 0.3 * left, 0.3);
+      // and, while the shot waits, again and again
+      const w = wait(f);
+      const again = w > 0.2 ? ((w - 0.2) / SHEEN) % 1 : 0;
+      sheen42.leave(f, again);
+      c.save();
+      c.translate(PATCH.x, PATCH.y);
+      sheen(c, again);
+      c.restore();
     }
   });
 }

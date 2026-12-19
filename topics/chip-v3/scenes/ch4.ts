@@ -13,9 +13,9 @@ import { shot } from './kit';
 /** Chapter 4: The machine */
 export const ch4: Record<string, Scene> = {
   // The blueprint separates into thin glowing sheets. One lifts out and hardens into a gleaming plate.
-  '4.1': shot(T41, paint41),
+  '4.1': shot(T41, paint41, { ownLoop: true }),
   // Coat, expose, rinse: the pattern stands in the coating.
-  '4.2': shot(T42, paint42),
+  '4.2': shot(T42, paint42, { ownLoop: true }),
   // A wide, lazy wave tries to print the pattern: the lines come out as soft blobs.
   '4.3': shot(T43, paint43, { cut: true, ownLoop: true }),
   // Bespoke touch moment: drag the light from 436 nm down to 13.5 nm.
@@ -63,19 +63,19 @@ export const ch4: Record<string, Scene> = {
     });
   },
   // Darkness, held for a beat (never longer than 1.5 seconds). A thin stream appears.
-  '4.5': shot(T45, paint45, { cut: true }),
+  '4.5': shot(T45, paint45, { cut: true, ownLoop: true }),
   // Slow motion: droplet, flatten, flash. Then speed it up.
   '4.6': shot(T46, paint46, { cut: true, ownLoop: true }),
   // The flashes blur into a single steady glow.
   '4.7': shot(T47, paint47, { cut: true, ownLoop: true }),
   // The glow zigzags between curved mirrors, strikes the mask, and lands on the coated wafer.
-  '4.8': shot(T48, paint48, { cut: true }),
+  '4.8': shot(T48, paint48, { cut: true, ownLoop: true }),
   // One mirror grows until it covers a map of Germany. A tiny marker shows the tallest bump.
-  '4.9': shot(T49, paint49),
+  '4.9': shot(T49, paint49, { ownLoop: true }),
   // Pull out to reveal the whole machine. It folds into crates that load into a line of aircraft.
-  '4.10': shot(T410, paint410),
+  '4.10': shot(T410, paint410, { ownLoop: true }),
   // The machine separates into three glowing parts that click back together.
-  '4.11': shot(T411, paint411, { cut: true }),
+  '4.11': shot(T411, paint411, { cut: true, ownLoop: true }),
   // A price tag swings onto the machine. A pile of money slides toward it.
-  '4.12': shot(T412, paint412),
+  '4.12': shot(T412, paint412, { ownLoop: true }),
 };

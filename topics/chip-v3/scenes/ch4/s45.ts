@@ -8,7 +8,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, haze, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { figures, plan, serif, size, stage, stroke, WARM } from '../kit';
+import { figures, onward, plan, serif, size, stage, stroke, WARM } from '../kit';
 import { nozzle, SHORT, wave } from './parts';
 
 export const T45 = plan('4.5', { lead: 0.4, tail: 1.6 });
@@ -23,6 +23,8 @@ export const FLOW = { gap: 110, r: 6.5, speed: 2400 };
 const DARK: [number, number] = [S3 + 0.05, S3 + 1.2];
 export const STREAM_FROM = DARK[1] + 0.35;
 const GROUND = 532;
+/** The stream's clock runs on while the shot waits: the tin keeps coming (and 4.6 cuts in on it still running). */
+const clock = onward();
 
 /** A drop going too fast to be seen as one: a dash of light, `len` long. */
 export function dash(c: Ctx, x: number, y: number, r: number, len: number, a: number) {
@@ -102,7 +104,7 @@ export function paint45(c: Ctx, f: Frame) {
       nozzle(c, lit);
       c.restore();
       // the stream: its head crosses the dark in well under a second
-      const gone = Math.max(0, t - STREAM_FROM) * FLOW.speed;
+      const gone = Math.max(0, clock(f) - STREAM_FROM) * FLOW.speed;
       for (let d = gone % FLOW.gap; d <= gone && d < 1500; d += FLOW.gap) dash(c, NOZ.x + d, NOZ.y, FLOW.r, FLOW.speed / 34, clamp(d / 24));
     }
   });

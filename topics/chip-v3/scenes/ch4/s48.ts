@@ -8,7 +8,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { clamp, ease, lerp, rgba, seg, TAU, type Ctx } from '../../../../src/engine/draw';
 import { glow, tag } from '../../../../src/engine/house';
 import { CHIP } from '../../look';
-import { during, hairline, plan, size, stage } from '../kit';
+import { during, hairline, plan, size, stage, waiting } from '../kit';
 import { wafer } from '../symbols';
 import { motif, plasma, plate } from './parts';
 import { COAT } from './s42';
@@ -37,6 +37,63 @@ const LENGTHS = WAY.slice(1).map(([x, y], i) => Math.hypot(x - WAY[i][0], y - WA
 const TOTAL = LENGTHS.reduce((a, b) => a + b, 0);
 /** When the head of the beam reaches point `i`. */
 export const reaches = (i: number) => LEAVES + ((LANDS - LEAVES) * LENGTHS.slice(0, i).reduce((a, b) => a + b, 0)) / TOTAL;
+
+/**
+ * While the shot waits, light keeps travelling the way: pulse after pulse leaves the source,
+ * goes from mirror to mirror, off the mask and down on to the wafer. Each comes out of the
+ * source's own glow and is gone into the wafer, so the next is simply the next. A mirror
+ * glints as one passes it; the wafer brightens as one lands.
+ */
+const TRAVEL = { speed: 430, apart: TOTAL / 3, len: 130 };
+const wait = waiting();
+/** How far along the way each point is. */
+const REACH = WAY.map((_, i) => LENGTHS.slice(0, i).reduce((a, b) => a + b, 0));
+/** The point `d` along the way. */
+function along(d: number): [number, number] {
+  let i = 0;
+  while (i < LENGTHS.length - 1 && d > REACH[i + 1]) i++;
+  const p = clamp((d - REACH[i]) / LENGTHS[i]);
+  return [lerp(WAY[i][0], WAY[i + 1][0], p), lerp(WAY[i][1], WAY[i + 1][1], p)];
+}
+/** Where the pulses on the way are, `w` seconds into the wait: how far along each has got. */
+function travelling(w: number): number[] {
+  const out: number[] = [];
+  for (let k = 0; k < 3; k++) {
+    const d = w * TRAVEL.speed - k * TRAVEL.apart;
+    if (d > 0) out.push(d % TOTAL);
+  }
+  return out;
+}
+/** How near a pulse is to the point `at` along the way: 1 on it, 0 well away. */
+const passing = (at: number, pulses: number[], reach = 80) => pulses.reduce((most, d) => Math.max(most, Math.exp(-(((d - at) / reach) ** 2))), 0);
+/** One pulse on the beam, its head `d` along the way: a length of brighter light with a tail. */
+function pulseOn(c: Ctx, d: number) {
+  const a = seg(d, 0, 110) * (1 - seg(d, TOTAL - 60, TOTAL));
+  if (a <= 0.003) return;
+  const N = 13;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  for (let j = 0; j < N; j++) {
+    const d0 = Math.max(0, d - TRAVEL.len * (1 - j / N));
+    const d1 = Math.max(0, d - TRAVEL.len * (1 - (j + 1) / N));
+    if (d1 <= d0) continue;
+    const fade = ((j + 1) / N) ** 2 * a;
+    const [x0, y0] = along(d0);
+    const [x1, y1] = along(d1);
+    for (const [lw, col, al] of [[9, CHIP.pale, 0.3], [3, '#FFFFFF', 0.9]] as [number, string, number][]) {
+      c.strokeStyle = rgba(col, al * fade);
+      c.lineWidth = lw;
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(x1, y1);
+      c.stroke();
+    }
+  }
+  c.restore();
+  const [hx, hy] = along(d);
+  glow(c, hx, hy, 40, CHIP.hot, 0.5 * a);
+}
 
 /** A curved mirror at point `i` of the way, turned to send the beam on. */
 export function mirror(c: Ctx, i: number, lit: number, a = 1, size = 1) {
@@ -123,6 +180,7 @@ export function paint48(c: Ctx, f: Frame) {
   const landed = seg(t, LANDS, LANDS + 0.5, ease.out);
   const drawn = seg(t, LANDS + 0.1, LANDS + 1.9, ease.io);
   const fs = size(f, 14, 10.5);
+  const pulses = travelling(wait(f));
 
   stage(c, f, { glow: lerp(0.9, 0.55, moved) }, () => {
     // the wafer, coated, waiting
@@ -154,7 +212,7 @@ export function paint48(c: Ctx, f: Frame) {
     plate(c, { a: mirrors, lit: 0.5 + 0.5 * seg(t, reaches(MASK) - 0.1, reaches(MASK) + 0.3), gleam: 0.4 });
     c.restore();
     tag(c, 'the mask', mx, my - 76, CHIP.pale, 0.75 * mirrors, 'center', fs);
-    for (const i of MIRRORS) mirror(c, i, during(t, reaches(i) - 0.05, reaches(i) + 0.9, 0.1, 0.7) * 0.6 + 0.4 * seg(t, reaches(i), reaches(i) + 0.2), mirrors);
+    for (const i of MIRRORS) mirror(c, i, during(t, reaches(i) - 0.05, reaches(i) + 0.9, 0.1, 0.7) * 0.6 + 0.4 * seg(t, reaches(i), reaches(i) + 0.2) + 0.55 * passing(REACH[i], pulses), mirrors);
 
     // the glass that would swallow it
     if (glass > 0) {
@@ -191,11 +249,14 @@ export function paint48(c: Ctx, f: Frame) {
     }
     // the beam
     beamAlong(c, at);
+    for (const d of pulses) pulseOn(c, d);
     if (landed > 0) {
-      glow(c, wx, wy + 26, 150, CHIP.violet, 0.45 * landed);
-      glow(c, wx, wy + 26, 46, CHIP.hot, 0.7 * landed * (1 - 0.5 * drawn));
+      // (the wafer takes each pulse as it lands)
+      const takes = passing(TOTAL, pulses, 110);
+      glow(c, wx, wy + 26, 150, CHIP.violet, (0.45 + 0.2 * takes) * landed);
+      glow(c, wx, wy + 26, 46, CHIP.hot, (0.7 * (1 - 0.5 * drawn) + 0.35 * takes) * landed);
     }
-    const off = during(t, reaches(MASK) - 0.05, reaches(MASK) + 0.8, 0.1, 0.6);
+    const off = Math.max(during(t, reaches(MASK) - 0.05, reaches(MASK) + 0.8, 0.1, 0.6), 0.6 * passing(REACH[MASK], pulses));
     if (off > 0) glow(c, mx, my, 120, CHIP.hot, 0.5 * off);
     // the source, in its chamber
     c.strokeStyle = rgba(CHIP.line, 0.5 * moved);

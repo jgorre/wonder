@@ -7,7 +7,7 @@ import type { Frame } from '../../../../src/engine/canvas';
 import { ease, lerp, rgba, rr, seg, type Ctx } from '../../../../src/engine/draw';
 import { glow, streak, tag } from '../../../../src/engine/house';
 import { CHIP, CX } from '../../look';
-import { plan, pulse, size, stage } from '../kit';
+import { plan, pulse, size, stage, waiting } from '../kit';
 import { sheet, SHEET } from '../symbols';
 import { motif, plate, PLATE } from './parts';
 
@@ -20,6 +20,13 @@ const GAP = 46;
 const LAYER = { w: SHEET.w * 0.6, h: SHEET.h * 0.6 };
 /** Where the mask ends up. */
 export const MASK_AT = { x: 1130, y: 300 };
+/**
+ * While the shot waits, the band of light that lay across the new mask goes on crossing its
+ * glass, slowly, again and again (and the layers beside it go on shimmering, as they did). The
+ * band is off the plate at both ends of a crossing, so one crossing runs into the next unseen.
+ */
+const GLEAM = 4.4;
+const wait = waiting();
 
 /** One layer: a thin sheet of light carrying its own lines. */
 function layer(c: Ctx, i: number, a: number, lit: number) {
@@ -51,6 +58,7 @@ export function paint41(c: Ctx, f: Frame) {
   const lift = seg(t, S3 + 2.1, S3 + 3.9, ease.io);
   const harden = seg(t, S3 + 3.9, S3 + 5.2, ease.io);
   const fs = size(f, 14, 10.5);
+  const w = wait(f);
 
   stage(c, f, { glow: 0.65 }, () => {
     const cx = lerp(CX, 520, aside);
@@ -99,7 +107,7 @@ export function paint41(c: Ctx, f: Frame) {
       c.scale(k, (k * (PLATE.h / LAYER.h)) / (PLATE.w / LAYER.w) + (1 - lift) * (k - (k * (PLATE.h / LAYER.h)) / (PLATE.w / LAYER.w)));
       layer(c, PICK, seg(split, 0.1, 0.5) * (1 - harden), 0.5 + 0.5 * lift);
       c.restore();
-      plate(c, { a: harden, hard: harden, lit: 0.6 + 0.4 * harden, gleam: seg(t, S3 + 4.6, S3 + 6.4, ease.io) });
+      plate(c, { a: harden, hard: harden, lit: 0.6 + 0.4 * harden, gleam: w > 0 ? (w / GLEAM) % 1 : seg(t, S3 + 4.6, S3 + 6.4, ease.io) });
       c.restore();
       const set = pulse(t, S3 + 4.6, S3 + 6.0);
       if (set > 0.003) glow(c, MASK_AT.x, MASK_AT.y, 300, CHIP.pale, 0.2 * set);
