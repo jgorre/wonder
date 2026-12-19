@@ -172,6 +172,30 @@ export function landed(c: Ctx, lit: (i: number) => number = () => 1, a = 1) {
   c.restore();
 }
 
+/**
+ * The globe and the building on it at one moment of the dive: 0 is the whole globe in view,
+ * 1 is landed (exactly `landed`). 6.4 runs the dive backwards, at the viewer's hand.
+ */
+export function diveAt(c: Ctx, dive: number, a = 1) {
+  const turn = ROUND * (1 - seg(dive, 0, 0.5, ease.io));
+  const hold: [number, number] = [lerp(LAND[0], GROUND[0], seg(dive, 0, 0.62, ease.io)), lerp(LAND[1], GROUND[1], seg(dive, 0, 0.62, ease.io))];
+  const r = G0.r * 1800 ** dive;
+  const near = seg(dive, 0.55, 1);
+  if (near > 0) haze(c, hold[0], hold[1] - 30, 880, 150, CHIP.violet, 0.2 * near * a);
+  globe(c, hold, r, turn, 1 - seg(dive, 0.05, 0.4), a);
+  const size = r / R_END;
+  if (size * BUILDING.w > 1.2) {
+    c.save();
+    c.translate(...hold);
+    c.rotate(turn);
+    c.scale(size, size);
+    building(c, size, () => 1, seg(size * BUILDING.w, 1.2, 14) * a);
+    c.restore();
+  }
+  // far out, the building is only a point of light on the globe's edge
+  glow(c, hold[0], hold[1], 26, CHIP.pale, 0.9 * (1 - seg(dive, 0.25, 0.6)) * a);
+}
+
 export function paint12(c: Ctx, f: Frame) {
   const { t } = f;
   const T = T12();

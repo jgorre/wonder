@@ -49,18 +49,18 @@ const BEATS: typeof FLOW = (() => {
 export const T13 = () => timing(FLOW, BEATS);
 
 /** Which small part of each picture the camera goes into. */
-const SLIT = 12;
-const HOT_RACK: [number, number] = [1, 8];
-const HOT_TRAY = 3;
-const HOT_CHIP = 1;
+export const SLIT = 12;
+export const HOT_RACK: [number, number] = [1, 8];
+export const HOT_TRAY = 3;
+export const HOT_CHIP = 1;
 
 /** A portal that puts the next picture's point `to` on this picture's point `at`, `times` smaller. */
-const portal = (at: [number, number], to: [number, number], times: number): Portal => ({ x: at[0] - to[0] / times, y: at[1] - to[1] / times, w: 1600 / times });
+export const portal = (at: [number, number], to: [number, number], times: number): Portal => ({ x: at[0] - to[0] / times, y: at[1] - to[1] / times, w: 1600 / times });
 
-const HALL: [number, number] = [CX, CY];
+export const HALL: [number, number] = [CX, CY];
 const [rackX, rackY] = rowsAt(...HOT_RACK);
 const TIMES = [16, RACK.w / ROWS.rack, TRAY.w / RACK.tray, CHIP_SIZE / TRAY.chip];
-const PORTALS: Portal[] = [
+export const PORTALS: Portal[] = [
   portal([GROUND[0] + slitX(SLIT), GROUND[1] + BUILDING.slitTop + BUILDING.slitH / 2], HALL, TIMES[0]),
   portal([HALL[0] + rackX, HALL[1] + rackY], [CX, CY - 5], TIMES[1]),
   portal([CX, CY - 5 + rackTrayY(HOT_TRAY)], [CX, CY], TIMES[2]),

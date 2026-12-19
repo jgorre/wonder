@@ -44,3 +44,9 @@ Every other number or name on screen is in the script's Words or its Screen line
 - 5.8: "Samsung", "TSMC". Key: "works" (green), "does not" (red). No numbers on screen. Samsung's wafer shows 20 green of 112 (under one in five, to match "one in five or fewer"); TSMC's shows 99 green of 112, a picture of "mostly green", not a reported figure.
 - 5.9: "TSMC" and "the most advanced AI chips". 60 chips are drawn; 57 light as coming from the factory and three stay dark, a picture of "nearly every", not a share.
 - 5.10: the wafer's 112 squares; one glows and dims.
+
+## Chapter 6
+- 6.1: the wafer's 112 squares again, cut along its grid. The chip's face is a lattice of about 2,700 points, a picture of "the army of clerks" (2.4), not a count. Six sheets of paper arrive one at a time, a picture of "a trickle". Label: "waiting" (the script's word).
+- 6.2: four towers of memory with 13, 9, 11 and 8 floors on a plate of wiring, the approved v1 motion test (docs/style-spike/v1). The number of towers and floors is a picture of "towers of memory … like floors of a building", not a figure for any real package. No text on screen.
+- 6.3: "a thin base of tiny wires" and "Packaging" (the script's words). "chips waiting to be packaged" with "2023" (the script's year). Eleven waiting chips are drawn, a picture of "a long queue", not a count.
+- 6.4: the slider's stops are named package, server board, rack, building, globe (the script's list). The pictures are Chapter 1's (1.2, 1.3), run backwards. The chat at the end is 1.1's, word for word. Hint: "Scroll or drag to zoom out".
