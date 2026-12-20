@@ -56,40 +56,40 @@
     "1.3": [
       {
         "file": "1.3-1.mp3",
-        "said": "Every bank keeps a ledger: on one side, what it owns; on the other, what it owes.",
-        "seconds": 4.974,
-        "bytes": 30240,
-        "sha": "18ed37b4079fd1fe"
+        "said": "The number in your app is your bank promising to pay you that much, whenever you ask.",
+        "seconds": 4.961,
+        "bytes": 30096,
+        "sha": "57857698d127905e"
       },
       {
         "file": "1.3-2.mp3",
-        "said": "Your money sits on the side of what it owes.",
-        "seconds": 2.465,
-        "bytes": 15120,
-        "sha": "ea2551e175d7f14b"
-      },
-      {
-        "file": "1.3-3.mp3",
-        "said": "The number in your app is the bank promising to pay you that much, whenever you ask.",
-        "seconds": 4.923,
-        "bytes": 29952,
-        "sha": "4f7b3b282bd21542"
+        "said": "To the bank, your money is something it owes you.",
+        "seconds": 2.663,
+        "bytes": 16272,
+        "sha": "75f108b5fe821b44"
       }
     ],
     "1.4": [
       {
         "file": "1.4-1.mp3",
-        "said": "Now picture all the money in a whole country: every account, every wallet.",
-        "seconds": 4.689,
-        "bytes": 28512,
-        "sha": "9babd2e44fd64b62"
+        "said": "Surely, somewhere, there's a big pile of real cash behind all those promises.",
+        "seconds": 5.163,
+        "bytes": 31392,
+        "sha": "235d4a483f037801"
       },
       {
         "file": "1.4-2.mp3",
-        "said": "What share of it do you think is actual cash?",
-        "seconds": 2.662,
-        "bytes": 16272,
-        "sha": "844d1edaf2a0914f"
+        "said": "Let's check.",
+        "seconds": 0.985,
+        "bytes": 6336,
+        "sha": "ef65f9a9c55387d0"
+      },
+      {
+        "file": "1.4-3.mp3",
+        "said": "Of all the money in a country, every account and every wallet, what share do you think is actual cash?",
+        "seconds": 6.522,
+        "bytes": 39456,
+        "sha": "713ddeec7c484058"
       }
     ],
     "1.5": [
@@ -111,10 +111,10 @@
       },
       {
         "file": "1.6-2.mp3",
-        "said": "Everything else is just numbers in banks' ledgers.",
-        "seconds": 3.38,
-        "bytes": 20592,
-        "sha": "7054d5025012db5e"
+        "said": "Everything else is just numbers in bank accounts.",
+        "seconds": 3.283,
+        "bytes": 20016,
+        "sha": "ee3a9452412cee63"
       }
     ],
     "1.7": [
@@ -127,26 +127,33 @@
       },
       {
         "file": "1.7-2.mp3",
-        "said": "So where did all the rest come from?",
-        "seconds": 1.816,
-        "bytes": 11232,
-        "sha": "def9d935f8f29083"
+        "said": "So where did all the rest of the money come from?",
+        "seconds": 2.495,
+        "bytes": 15264,
+        "sha": "45801edbd86df44d"
       }
     ],
     "2.1": [
       {
         "file": "2.1-1.mp3",
-        "said": "Mostly, banks made it.",
-        "seconds": 1.536,
-        "bytes": 9648,
-        "sha": "8f6bd53b9d5dd455"
+        "said": "It came from loans.",
+        "seconds": 1.35,
+        "bytes": 8496,
+        "sha": "b368cb5bcab8f7c3"
       },
       {
         "file": "2.1-2.mp3",
-        "said": "And they make it every time they lend.",
-        "seconds": 2.324,
-        "bytes": 14256,
-        "sha": "62ece22a1be5abd9"
+        "said": "Banks don't print money.",
+        "seconds": 1.434,
+        "bytes": 8928,
+        "sha": "5c5ff1deaa1089cb"
+      },
+      {
+        "file": "2.1-3.mp3",
+        "said": "They create it, by making a promise, every time they lend.",
+        "seconds": 3.631,
+        "bytes": 22176,
+        "sha": "bc81cd3d2c04486b"
       }
     ],
     "2.2": [
@@ -168,102 +175,139 @@
     "2.3": [
       {
         "file": "2.3-1.mp3",
-        "said": "When a bank lends you money, say for a car, it simply types that amount into your account.",
-        "seconds": 5.49,
-        "bytes": 33264,
-        "sha": "02e0a64fabddb08f"
+        "said": "Say you borrow ten thousand for a car.",
+        "seconds": 2.337,
+        "bytes": 14400,
+        "sha": "001d465aa643b990"
       },
       {
         "file": "2.3-2.mp3",
-        "said": "On the side of what it owns, it writes down your promise to pay it back.",
-        "seconds": 4.167,
-        "bytes": 25344,
-        "sha": "6068d509eabe52ef"
+        "said": "Two promises are made.",
+        "seconds": 1.497,
+        "bytes": 9360,
+        "sha": "e9df4a1ad52c9dc8"
       },
       {
         "file": "2.3-3.mp3",
-        "said": "Both sides grow at once, and new money exists that didn't exist before.",
-        "seconds": 4.743,
-        "bytes": 28800,
-        "sha": "7f3309616bde1673"
+        "said": "The bank promises you ten thousand: that's the new number in your app, and you can spend it.",
+        "seconds": 5.212,
+        "bytes": 31680,
+        "sha": "4db3f50a16ceed26"
+      },
+      {
+        "file": "2.3-4.mp3",
+        "said": "And you promise to pay the bank ten thousand back.",
+        "seconds": 2.695,
+        "bytes": 16560,
+        "sha": "f6abdcac7d2bd125"
       }
     ],
     "2.4": [
       {
         "file": "2.4-1.mp3",
-        "said": "Drag to follow one loan.",
-        "seconds": 1.72,
-        "bytes": 10656,
-        "sha": "9c67b8f4fc6c1825"
+        "said": "Only one of those promises is money: the one you can spend.",
+        "seconds": 3.754,
+        "bytes": 22896,
+        "sha": "321b239bab9a3da5"
+      },
+      {
+        "file": "2.4-2.mp3",
+        "said": "So ten thousand of new money now exists.",
+        "seconds": 2.728,
+        "bytes": 16704,
+        "sha": "5e53d49aaec06f05"
+      },
+      {
+        "file": "2.4-3.mp3",
+        "said": "Nobody printed it.",
+        "seconds": 1.326,
+        "bytes": 8352,
+        "sha": "9308f1f85a13494e"
+      },
+      {
+        "file": "2.4-4.mp3",
+        "said": "The bank simply typed it into your account.",
+        "seconds": 2.303,
+        "bytes": 14112,
+        "sha": "7b02e0a2aa477247"
       }
     ],
     "2.5": [
       {
         "file": "2.5-1.mp3",
-        "said": "When the loan is paid back, the opposite happens.",
-        "seconds": 2.883,
-        "bytes": 17712,
-        "sha": "d97dc03356ce95c4"
+        "said": "So can a bank type in as much as it likes?",
+        "seconds": 2.566,
+        "bytes": 15696,
+        "sha": "c710d5637aa778a2"
       },
       {
         "file": "2.5-2.mp3",
-        "said": "Both sides shrink, and that much money disappears again.",
-        "seconds": 3.703,
-        "bytes": 22608,
-        "sha": "a022fc29959d03b0"
-      }
-    ],
-    "2.6": [
-      {
-        "file": "2.6-1.mp3",
-        "said": "So can a bank create as much money as it likes?",
-        "seconds": 2.809,
-        "bytes": 17280,
-        "sha": "9a8754b67da34256"
-      },
-      {
-        "file": "2.6-2.mp3",
         "said": "No.",
         "seconds": 0.659,
         "bytes": 4320,
         "sha": "6fb3c4d88b5500bc"
       },
       {
-        "file": "2.6-3.mp3",
-        "said": "When you spend the loan at a shop that banks somewhere else, your bank has to pay the shop's bank with its own money at the central bank: the bank for banks.",
-        "seconds": 9.309,
-        "bytes": 56160,
-        "sha": "4398e2267055b521"
+        "file": "2.5-3.mp3",
+        "said": "Rules limit how much it can lend, and it only lends to people it expects to pay it back.",
+        "seconds": 5.666,
+        "bytes": 34416,
+        "sha": "3422dd64a809290a"
+      }
+    ],
+    "2.6": [
+      {
+        "file": "2.6-1.mp3",
+        "said": "You spend the ten thousand on the car.",
+        "seconds": 2.196,
+        "bytes": 13536,
+        "sha": "f9f4ec39c45adc98"
       },
       {
-        "file": "2.6-4.mp3",
-        "said": "That money it can't create.",
-        "seconds": 1.586,
-        "bytes": 9936,
-        "sha": "167c3bd50090c42e"
-      },
-      {
-        "file": "2.6-5.mp3",
-        "said": "Lend too much, or to people who can't repay, and it runs short.",
-        "seconds": 3.831,
-        "bytes": 23328,
-        "sha": "1a11c76066f8ac66"
+        "file": "2.6-2.mp3",
+        "said": "Now the seller has it, and it keeps moving around like any other money.",
+        "seconds": 4.17,
+        "bytes": 25344,
+        "sha": "25499e48c2291320"
       }
     ],
     "2.7": [
       {
         "file": "2.7-1.mp3",
-        "said": "But that new money belongs to the borrower, not the bank.",
-        "seconds": 3.543,
-        "bytes": 21600,
-        "sha": "fa7dad525656597b"
+        "said": "Over the years, you pay the bank back, plus a little extra, called interest.",
+        "seconds": 4.602,
+        "bytes": 27936,
+        "sha": "445d9e62debfc66b"
       },
       {
         "file": "2.7-2.mp3",
-        "said": "So how does a bank actually make a profit?",
-        "seconds": 2.393,
-        "bytes": 14688,
-        "sha": "eaeffa3179ebf7d6"
+        "said": "The ten thousand disappears again.",
+        "seconds": 2.181,
+        "bytes": 13392,
+        "sha": "d05636dc01607497"
+      },
+      {
+        "file": "2.7-3.mp3",
+        "said": "The extra stays with the bank.",
+        "seconds": 1.757,
+        "bytes": 10944,
+        "sha": "662fa2667f07f632"
+      }
+    ],
+    "2.8": [
+      {
+        "file": "2.8-1.mp3",
+        "said": "That little extra is what's in it for the bank.",
+        "seconds": 2.568,
+        "bytes": 15840,
+        "sha": "835f92edff539ceb"
+      },
+      {
+        "file": "2.8-2.mp3",
+        "said": "And it adds up to more than you'd think.",
+        "seconds": 2.242,
+        "bytes": 13824,
+        "sha": "afa44467d8987ac2"
       }
     ],
     "3.1": [
@@ -370,10 +414,10 @@
       },
       {
         "file": "4.2-2.mp3",
-        "said": "On any given day, only a few people take their money out, and the bank keeps enough ready for them.",
-        "seconds": 6.076,
-        "bytes": 36864,
-        "sha": "ec2d96dd4d42a8bf"
+        "said": "On any given day, only a few people take their money out, and the bank keeps enough real money ready for them: cash, and its own money at the central bank, the bank for banks.",
+        "seconds": 11.338,
+        "bytes": 68400,
+        "sha": "e3dc7c021bfded64"
       }
     ],
     "4.3": [

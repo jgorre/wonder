@@ -5,11 +5,12 @@
 | 0 Question | ✅ approved by Jordan 2026-12-19 (00-question.md) |
 | 1 Research | ✅ 00-02-groundwork.md (2026-12-12), re-checked by the script fact-check 2026-12-19 |
 | 1b Spine | ✅ approved by Jordan 2026-12-19 (01-spine.md) |
-| 2 Script | ✅ draft 1 (03-script.md), about 790 words; Chapter 1 taste test approved by Jordan |
-| 3 Checks | ✅ all five run 2026-12-19; fixes per checks/script-decisions.md |
-| 4 Storyboard animatic | ✅ built 2026-12-19: all 5 chapters, Kokoro scratch voice, both touch moments (1.5, 2.4). `npm run dev`, then #/bank/1.1 |
-| 5 Story gate | 🚦 waiting on Jordan: a full watch |
+| 2 Script | ✅ draft 2 (03-script.md), 2026-12-20: Chapters 1–2 rewritten after Jordan's story-gate notes, and 4.2 |
+| 3 Checks | ✅ all five run on draft 1, 2026-12-19; fixes per checks/script-decisions.md. Not re-run on draft 2 |
+| 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
+| 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 
 Notes from step 4:
-- The example amounts in the picture (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
-- The script's "Last checked" line also holds a production note, so the ending card shows only "Last checked: December 2026." `npm run check:script bank` will report that one difference until the note moves to its own line.
+- The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
+- Chapter 2 draws money one way only: the bank's promise turns solid white when it becomes money; your promise stays a dashed grey paper at the bank.
+- 3.4 still shows the two-sided ledger ("what it owns / what it owes"), which draft 2 no longer introduces in Chapter 1. Look at it with Chapter 3's opening (checks/script-decisions.md, Draft 2).

@@ -1,47 +1,56 @@
-import { clamp } from '../../../src/engine/draw';
-import { scrubber } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
-import { about, ask, bank, box, curve, env, fade, GREY, hatch, labels, ledger, lerp, line, LOAN, noise, person, plate, rise, seg, shop, shot, shotWith, stream, tile, txt, type Ctx } from '../parts';
+import { about, APP, arrow, ask, AT_BANK, bank, BANK, bankPromise, BG, box, car, clamp, cyc, env, fade, GREY, hatch, IN_APP, lerp, line, noise, person, phone, plate, press, ring, rise, seg, shot, stream, tile, txt, WHITE, YOU, yourPromise, type Ctx } from '../parts';
 
-/** The ledger as Chapter 2 finds it: everything already on it, the same height on both sides. */
-const BASE = [90, 70, 80];
-const base = () => BASE.map((h) => ({ h }));
-/** How tall the new loan stands on each side. */
-const NEW = 110;
+const soft = (v: number) => v * v * (3 - 2 * v);
 
-/** Small arrows rising beside the ledger (or sinking): both sides, at once. */
-function drift(c: Ctx, t: number, from: number, dir: 1 | -1, a = 1) {
-  stream(t, from, 0.9, 2, (u) => {
-    for (const x of [415, 1185]) {
-      const y = dir > 0 ? lerp(480, 230, u) : lerp(230, 480, u);
-      fade(c, env(u, 0.3) * a, () => {
-        line(c, x - 16, y + dir * 12, x, y - dir * 6, { lw: 4 });
-        line(c, x, y - dir * 6, x + 16, y + dir * 12, { lw: 4 });
-      });
-    }
+/** The one loan's stage: your bank on the left, your phone and you on the right. */
+function stage(c: Ctx, t: number, a = 1) {
+  bank(c, BANK.x, BANK.base, BANK.w, { a, name: 'your bank' });
+  fade(c, a, () => {
+    phone(c, APP.x, APP.y, APP.h, { blank: true });
+    txt(c, 'your account', APP.x, 165, 25, { col: GREY });
+    txt(c, '2,000', APP.x, 225, 36, { weight: 600 });
+    person(c, YOU.x, YOU.base + Math.sin(t * 1.1) * 2, YOU.s);
+    txt(c, 'you', YOU.x, YOU.base + 28, 22, { col: GREY });
   });
+}
+/** The two ways the promises went: the bank's to you, above; yours to the bank, below. */
+const toYou = (c: Ctx, t: number, a: number) => arrow(c, 560, 300, 800, 170, 1035, 285, t, { a });
+const toBank = (c: Ctx, t: number, a: number) => arrow(c, 1035, 455, 800, 560, 560, 475, t, { a, col: GREY });
+
+/** The interest, kept: a small striped pile beside the bank. `n` slabs of it. */
+const SLAB = { x: 620, w: 110, h: 5 };
+function extra(c: Ctx, t: number, n: number, cx = SLAB.x, base = BANK.base) {
+  hatch(c, cx - SLAB.w / 2, base - SLAB.h * n, SLAB.w, SLAB.h * n, t);
 }
 
 /** Chapter 2: The loan that creates money */
 export const ch2: Record<string, Scene> = {
-  // The bank itself makes it, every time it lends.
+  // Out of loans. Not from a press: from a promise, every time the bank lends.
   '2.1': shot((c, t, P) => {
-    const spots = [250, 1350, 470, 1130];
-    spots.forEach((x, i) => person(c, x, 540, 90, { a: rise(t, P.at(1, 0) + i * 0.12) }));
-    const one = (u: number, k: number) => {
-      const x = spots[k % 4];
-      const born = clamp(u / 0.22);
-      const go = seg(u, 0.26, 0.6, (v) => v * v * (3 - 2 * v));
-      const w = 110 * born;
-      const px = lerp(800, x, go);
-      const py = lerp(150, 400, go) - Math.sin(go * Math.PI) * 60;
-      hatch(c, px - w / 2, py - 32 * born, w, 64 * born, t, clamp((1 - u) / 0.15));
-    };
-    stream(t, P.at(1, 0), 1.35, 4.6, (u, k) => one(u, k + 1));
-    const first = rise(t, P.at(0, 0.35), 1);
-    const go = rise(t, P.at(1, 0), 1.4);
-    hatch(c, lerp(800, 250, go) - 55 * first, lerp(150, 400, go) - 32 * first, 110 * first, 64 * first, t, 1 - rise(t, P.at(1, 0) + 2.6, 0.6));
-    bank(c, 800, 540, 400, { a: rise(t, 0.2) });
+    const spots = [250, 1350, 480, 1120];
+    const word = rise(t, P.at(2, 0.05));
+    spots.forEach((x, i) => person(c, x, 560, 100, { a: rise(t, 0.3 + i * 0.12) }));
+    stream(t, P.at(0, 0.15), 1.35, 4.6, (u, k) => {
+      const go = seg(u, 0.12, 0.56, soft);
+      const x = lerp(800, spots[k % 4], go);
+      const y = lerp(300, 420, go) - Math.sin(go * Math.PI) * 70;
+      const lit = seg(u, 0.54, 0.64);
+      fade(c, clamp(u / 0.1) * clamp((1 - u) / 0.12), () => {
+        box(c, x - 68, y - 28, 136, 56, { fill: BG, r: 8 });
+        box(c, x - 68, y - 28, 136, 56, { fill: WHITE, lw: 0, r: 8, a: lit });
+        txt(c, 'a loan', x, y, 23, { a: 1 - word, col: lit > 0.5 ? BG : WHITE });
+        txt(c, 'a promise', x, y, 23, { a: word, col: lit > 0.5 ? BG : WHITE });
+      });
+    });
+    bank(c, 800, 560, 360, { a: rise(t, 0.1) });
+    // no press
+    fade(c, rise(t, P.at(1, 0)) * lerp(1, 0.45, word), () => {
+      press(c, 800, 140, t);
+      txt(c, 'printed', 800, 76, 23, { col: GREY });
+      const cut = rise(t, P.at(1, 0.4), 0.6);
+      if (cut > 0) line(c, 705, 200, lerp(705, 895, cut), lerp(200, 80, cut), { lw: 6 });
+    });
   }),
 
   // The common picture, savings handed on to a borrower, is set aside.
@@ -67,172 +76,208 @@ export const ch2: Record<string, Scene> = {
     if (cut > 0) line(c, 300, 520, lerp(300, 1300, cut), lerp(520, 120, cut), { lw: 7 });
   }),
 
-  // The amount is typed into your account, your promise is written on the other side, and both sides grow at once.
+  // Two promises, made at the same moment, going opposite ways. The bank's becomes the number in your app.
   '2.3': shot((c, t, P) => {
-    const typing = P.at(0, 0.62);
-    const n = Math.floor(clamp((t - typing) / 1.3) * (LOAN.length + 1));
-    const promise = rise(t, P.at(1, 0.35), 0.9);
-    const grow = rise(t, P.at(2, 0.05), 1.5);
-    const at = ledger(c, t, {
-      a: rise(t, 0.2),
-      own: [...base(), { h: NEW * grow, kind: 'new' }],
-      owe: [...base(), { h: NEW * grow, kind: 'new' }],
+    stage(c, t, rise(t, 0.1));
+    const want = rise(t, P.at(0, 0.45)) * (1 - rise(t, P.at(1, 0) - 0.3, 0.6));
+    fade(c, want, () => {
+      car(c, 800, 400, 300, 0);
+      ring(c, 800, 340, 190 + Math.sin(t * 1.5) * 5, { dash: [12, 12], col: GREY });
     });
-    const y = at.owe[2].y - NEW;
-    const [xl, xr] = [at.own[0].x, at.owe[0].x];
-    fade(c, 1 - grow, () => {
-      if (promise > 0) box(c, xl, y + 3, 320, NEW - 6, { dash: [10, 10], off: t * 16, col: GREY, a: promise });
-      box(c, xr, y + 3, 320, NEW - 6, { dash: [10, 10], off: t * 16, col: GREY, a: rise(t, P.at(0, 0.4)) });
-    });
-    plate(c, 'your promise to pay it back', xl + 160, y + NEW / 2, 22, promise);
-    fade(c, rise(t, P.at(0, 0.4)), () => {
-      plate(c, 'your account', xr + 160, y + 32, 20);
-      const str = n > 0 ? '+ ' + LOAN.slice(0, n - 1) : '+';
-      plate(c, str, xr + 160, y + 70, 30);
-      box(c, xr + 248, y + 56, 3, 28, { fill: '#f2f2f2', lw: 0, a: 0.5 + 0.5 * Math.sin(t * 5) });
-    });
-    txt(c, 'new money', xr + 400, y + NEW / 2, 30, { align: 'left', a: rise(t, P.at(2, 0.45)), weight: 650 });
-    drift(c, t, P.at(2, 0.1), 1);
+    const made = rise(t, P.at(1, 0.15), 0.9);
+    const give = rise(t, P.at(2, 0.25), 1.5);
+    const owe = rise(t, P.at(3, 0.2), 1.5);
+    toYou(c, t, made);
+    toBank(c, t, made);
+    plate(c, "the bank's promise to you", 800, 130, 26, rise(t, P.at(2, 0)));
+    plate(c, 'your promise to the bank', 800, 575, 26, rise(t, P.at(3, 0)));
+    // you can spend it: the number in the app glows
+    const spend = rise(t, P.at(2, 0.75));
+    bankPromise(c, lerp(800, IN_APP.x, give), lerp(245, IN_APP.y, give) - Math.sin(give * Math.PI) * 30, 0, { a: made });
+    box(c, IN_APP.x - 114, IN_APP.y - 51, 228, 102, { a: spend * (0.45 + 0.3 * Math.sin(t * 2)), r: 14 });
+    txt(c, 'you can spend it', APP.x, 415, 23, { a: spend });
+    yourPromise(c, lerp(800, AT_BANK.x, owe), lerp(455, AT_BANK.y, owe) + Math.sin(owe * Math.PI) * 25, t, { a: made });
   }),
 
-  // Touch moment: one loan's life. Granted, spent (the money moves to the shop's bank), repaid (it is gone).
-  '2.4': shotWith((ctx) => {
-      const names = labels(ctx.shot);
-      const stops = [0.22, 0.6, 1];
-      let p = 0;
-      ctx.touch(
-        scrubber(ctx, {
-          x: 300,
-          y: 520,
-          w: 1000,
-          ticks: names.map((label, i) => ({ at: stops[i], label })),
-          strings: { aria: "Drag through a loan's life" },
-          onChange: (v) => {
-            p = v;
-            ctx.repaint();
-          },
-        }),
-      );
-      const soft = (v: number) => v * v * (3 - 2 * v);
-      return (c, t) => {
-        const H = 76;
-        const W = 200;
-        const granted = seg(p, 0.02, 0.2, soft);
-        const spent = seg(p, 0.3, 0.56, soft);
-        const back = seg(p, 0.66, 0.84, soft);
-        const repaid = seg(p, 0.87, 0.99, soft);
-        const there = spent - back;
-        const live = granted * (1 - repaid);
-        const floor = 450;
-        const o = { col: W, gap: 30, base: floor, top: 130, size: 20, names: ['owns', 'owes'] as [string, string] };
-        txt(c, 'your bank', 470, 78, 28, { weight: 650 });
-        txt(c, "the shop's bank", 1130, 78, 28, { weight: 650 });
-        const A = ledger(c, t, { ...o, cx: 470, own: [{ h: 70 }], owe: [{ h: 70 + H }] });
-        const B = ledger(c, t, { ...o, cx: 1130, own: [{ h: 80 }], owe: [{ h: 80 }] });
-        // your promise stands on the bank's own money; when that is paid over, it comes down
-        const ownTop = A.own[0].y;
-        const px = A.own[0].x;
-        const py = ownTop - H * (1 - there) - H * live;
-        // the bank pays the shop's bank with money of its own, as the new money moves across
-        const arc = Math.sin(Math.PI * (spent < 1 ? spent : 1 - back)) * 46;
-        const move = (x0: number, y0: number, x1: number, y1: number) => [lerp(x0, x1, there), lerp(y0, y1, there) - arc] as const;
-        const [rx, ry] = move(px, ownTop - H, B.own[0].x, B.own[0].y - H);
-        box(c, rx, ry + 3, W, H - 6, { col: GREY, fill: '#26272a' });
-        txt(c, "bank's own money", rx + W / 2, ry + H / 2, 20, { col: GREY });
-        hatch(c, px, py + 3, W, H * live - 6, t);
-        plate(c, 'your promise', px + W / 2, py + (H * live) / 2, 20, clamp(live * 2 - 1));
-        const [mx, my] = move(A.owe[0].x, A.owe[0].y - H, B.owe[0].x, B.owe[0].y - H);
-        hatch(c, mx, my + H * (1 - live) + 3, W, H * live - 6, t);
-        plate(c, 'new money', mx + W / 2, my + H * (1 - live) + (H * live) / 2, 20, clamp(live * 2 - 1));
-        // before the loan, and after it: only the outlines, where the two blocks are not
-        fade(c, 1 - clamp(live * 3), () => {
-          for (const x of [px, A.owe[0].x]) box(c, x, A.owe[0].y - H + 3, W, H - 6, { dash: [10, 10], off: t * 16, col: GREY });
-        });
-        txt(c, 'gone', A.owe[0].x + W / 2, A.owe[0].y - H / 2, 22, { col: GREY, a: seg(repaid, 0.7, 1) });
-      };
-    }),
+  // Only the bank's promise is money. It lights up, once; yours stays a piece of paper.
+  '2.4': shot((c, t, P) => {
+    const lit = rise(t, P.at(0, 0.35), 0.9);
+    const born = rise(t, P.at(1, 0.25), 0.9);
+    const none = rise(t, P.at(2, 0)) * (1 - rise(t, P.at(3, 0) - 0.3, 0.5));
+    const type = P.at(3, 0.15);
+    const typed = rise(t, P.at(3, 0));
+    stage(c, t);
+    toYou(c, t, 1 - 0.65 * lit);
+    toBank(c, t, 1 - 0.65 * lit);
+    yourPromise(c, AT_BANK.x, AT_BANK.y, t);
+    plate(c, 'only a promise', BANK.x, 275, 26, lit);
+    // new money, out of nothing, in one place
+    stream(t, P.at(1, 0.25), 2.2, 2.2, (u) => box(c, IN_APP.x - 105 - 18 * u, IN_APP.y - 42 - 18 * u, 210 + 36 * u, 84 + 36 * u, { a: 0.7 * env(u, 0.25), r: 10 + 14 * u }));
+    bankPromise(c, IN_APP.x, IN_APP.y, lit);
+    txt(c, 'money', APP.x, 424, 28, { a: lit * (1 - born), weight: 650 });
+    txt(c, 'new money', APP.x, 424, 30, { a: born, weight: 700 });
+    // not printed...
+    fade(c, none, () => {
+      press(c, 800, 350, t);
+      txt(c, 'printed', 800, 284, 23, { col: GREY });
+      const cut = rise(t, P.at(2, 0.3), 0.5);
+      if (cut > 0) line(c, 705, 415, lerp(705, 895, cut), lerp(415, 285, cut), { lw: 6 });
+    });
+    // ...typed
+    fade(c, typed, () => {
+      const beat = Math.max(0, t - type) / 0.34;
+      for (let i = 0; i < 12; i++) {
+        const [col, row] = [i % 4, Math.floor(i / 4)];
+        // (one key after another, with a rest after every six)
+        const k = Math.floor(beat);
+        const down = t > type && k % 10 < 6 && Math.floor(noise(k) * 12) === i ? Math.sin((beat % 1) * Math.PI) : 0;
+        const [x, y] = [716 + col * 44, 292 + row * 44 + down * 4];
+        box(c, x, y, 36, 36, { r: 6, lw: 2 });
+        box(c, x, y, 36, 36, { r: 6, lw: 0, fill: WHITE, a: down * 0.6 });
+      }
+      txt(c, 'typed', 800, 264, 23, { col: GREY });
+      box(c, IN_APP.x + 86, IN_APP.y - 20, 3, 40, { fill: BG, lw: 0, a: 0.5 + 0.5 * Math.sin(t * 4) });
+    });
+  }),
 
-  // Paid back: both sides shrink, and that much money is gone.
+  // As much as it likes? No: the rules press down on the pile, and not everyone who asks is lent to.
   '2.5': shot((c, t, P) => {
-    const v = 1 - rise(t, P.at(1, 0.02), P.at(1, 0.8) - P.at(1, 0.02));
-    const at = ledger(c, t, {
-      a: rise(t, 0.1, 0.4),
-      own: [...base(), { h: NEW * v, kind: 'new', label: 'your promise to pay it back' }],
-      owe: [...base(), { h: NEW * v, kind: 'new', label: 'new money' }],
-    });
-    const y = at.owe[2].y - NEW;
-    drift(c, t, P.at(0, 0.5), -1, 1 - rise(t, P.at(1, 0.9), 1.2));
-    fade(c, rise(t, P.at(1, 0.1)), () => {
-      for (const r of [at.own[0], at.owe[0]]) box(c, r.x, y + 3, r.w, NEW - 6, { dash: [10, 10], off: t * 16, col: GREY });
-    });
-    txt(c, 'gone', at.owe[0].x + 160, y + NEW / 2, 30, { col: GREY, a: 1 - clamp(v * 4) });
-    stream(t, P.at(1, 0.3), 0.3, 3.2, (u, k) => {
-      const r = k % 2 ? at.own[0] : at.owe[0];
-      tile(c, r.x + noise(k) * r.w, y + NEW * 0.8 - 130 * u, 10 * (1 - u) + 3, env(u, 0.3) * 0.5);
-    });
-  }),
-
-  // What limits it: the bank must pay other banks with its own money at the central bank, and that it cannot make.
-  '2.6': shot((c, t, P) => {
-    const swap = rise(t, P.at(2, 0) - 0.5, 0.9);
-    // as much as it likes? the ledger climbs, until it is stopped
-    fade(c, 1 - swap, () => {
-      const stop = P.at(1, 0);
-      const up = 330 * seg(Math.min(t, stop), 0.5, stop, (v) => v * v);
-      const pile = (): { h: number; kind: 'new' }[] => Array.from({ length: 7 }, (_, i) => ({ h: clamp((up - i * 46) / 46) * 46, kind: 'new' }));
-      ledger(c, t, { a: rise(t, 0.1, 0.4), top: 90, own: [{ h: 110 }, ...pile()], owe: [{ h: 110 }, ...pile()] });
-      const no = rise(t, stop - 0.1, 0.35);
-      line(c, 800 - 480 * no, 122, 800 + 480 * no, 122, { lw: 9, a: no });
-    });
-    fade(c, swap, () => {
-      const start = P.at(2, 0.3);
-      const low = P.at(4, 0.1);
-      const run = rise(t, low, P.at(4, 1) - low + 0.4);
-      bank(c, 800, 236, 300);
-      txt(c, 'central bank: the bank for banks', 800, 32, 24, { weight: 650 });
-      bank(c, 290, 560, 240, { name: 'your bank' });
-      shop(c, 1400, 560, 120);
-      bank(c, 1180, 560, 240, { name: "the shop's bank" });
-      // the loan is spent: the new money goes across, below
-      const spend = rise(t, P.at(2, 0.15), 2.2);
-      hatch(c, lerp(430, 1000, spend), 470, 110, 60, t, rise(t, P.at(2, 0.05)) * (1 - rise(t, P.at(2, 0.15) + 2.4)));
-      stream(t, low, 1.3, 2.6, (u) => hatch(c, lerp(430, 1000, u), 478, 80, 44, t, env(u)));
-      // ...and the bank pays with its own money, above
-      const paid = rise(t, start + 0.4, 1.2);
-      const level = lerp(0.85 - 0.18 * paid, 0.1, run) + 0.025 * Math.sin(t * 2.2) * run;
-      const jar = (x: number, v: number, name: string) => {
-        box(c, x, 372 - 112 * v, 210, 112 * v, { fill: '#f2f2f2', lw: 0, a: 0.85 });
-        box(c, x, 254, 210, 120, { lw: 3 });
-        txt(c, name, x + 105, 398, 21, { col: GREY });
-      };
-      jar(540, level, "your bank's own money");
-      jar(850, 0.3 + 0.18 * paid + 0.35 * run + 0.025 * Math.sin(t * 2.2) * run, "the shop's bank's");
-      const hop = (u: number) => tile(c, lerp(645, 955, u), 330 - Math.sin(u * Math.PI) * 60, 26, env(u));
-      const u1 = seg(t, start, start + 1.6);
-      if (u1 > 0 && u1 < 1) hop(u1);
-      stream(t, low, 1.3, 1.6, hop);
-      // it cannot make more of that
-      fade(c, rise(t, P.at(3, 0.1)), () => {
-        txt(c, '+', 480, 310, 74, { weight: 600 });
-        line(c, 446, 348, 514, 280, { lw: 4 });
+    const no = P.at(1, 0);
+    const press1 = rise(t, no - 0.15, 0.7);
+    const floor = 560;
+    const bar = lerp(-70, 200, press1) + (Math.sin(t * 1.7) * 6 + 6) * press1;
+    const free = 620 * seg(t, 0.4, no, (v) => v * v);
+    const top = Math.max(floor - free, press1 > 0 ? bar + 56 : -60);
+    const h = floor - top;
+    const n = Math.max(1, Math.ceil(free / 44));
+    for (let i = 0; i < n; i++) {
+      const each = h / n;
+      box(c, 300, floor - (i + 1) * each + 2, 220, each - 4, { fill: WHITE, lw: 0, a: 0.72 + 0.18 * Math.sin(i * 0.7 - t * 2) });
+    }
+    line(c, 200, floor + 3, 620, floor + 3, { lw: 3 });
+    txt(c, 'new money', 410, floor + 30, 24, { col: GREY, a: rise(t, 0.4) });
+    box(c, 190, bar, 440, 56, { fill: BG, lw: 5, a: press1 });
+    txt(c, 'the rules', 410, bar + 29, 28, { a: rise(t, P.at(2, 0.05)), weight: 650 });
+    // who it lends to
+    const who = P.at(2, 0.35);
+    bank(c, 920, 520, 300, { a: rise(t, 0.2) });
+    fade(c, rise(t, who - 0.3), () => {
+      stream(t, who, 4.1, 7.4, (u, k) => {
+        const yes = k % 3 !== 1;
+        const come = seg(u, 0, 0.36, soft);
+        const leave = seg(u, 0.56, 1, soft);
+        const told = seg(u, 0.48, 0.54);
+        const x = lerp(lerp(1570, 1150, come), 1640, leave);
+        const y = 520 + 62 * seg(u, 0.54, 0.66, soft);
+        const step = Math.abs(Math.sin(u * 46)) * -3 * (u < 0.36 || u > 0.56 ? 1 : 0);
+        person(c, x, y + step, 110, { a: clamp(u / 0.05) * (yes ? 1 : lerp(1, 0.4, told)) });
+        if (u < 0.5) fade(c, seg(u, 0.32, 0.37) * (1 - told), () => ask(c, x, 375, 46, t));
+        if (yes) box(c, x - 36, y - 152, 72, 32, { fill: WHITE, lw: 0, a: told });
+        else fade(c, told * (1 - leave), () => {
+          line(c, x - 16, y - 152, x + 16, y - 120, { lw: 5 });
+          line(c, x + 16, y - 152, x - 16, y - 120, { lw: 5 });
+        });
       });
-      txt(c, 'runs short', 645, 322, 26, { a: run * (0.75 + 0.25 * Math.sin(t * 2.2)), weight: 650 });
+      txt(c, 'will they pay it back?', 1190, 270, 27, { a: rise(t, P.at(2, 0.55)) });
     });
   }),
 
-  // The new money is the borrower's. So where does the bank's profit come from?
-  '2.7': shot((c, t, P) => {
-    const go = rise(t, P.at(0, 0.25), 1.6);
-    bank(c, 470, 540, 380, { a: rise(t, 0.1) });
-    person(c, 1150, 540, 170, { a: rise(t, 0.2) });
-    const [x, y] = [lerp(470, 1150, go), lerp(250, 290, go) - Math.sin(go * Math.PI) * 90 + Math.sin(t * 1.1) * 5];
-    hatch(c, x - 110, y - 45, 220, 90, t, rise(t, 0.3));
-    plate(c, 'new money', x, y, 24, rise(t, 0.3));
-    const q = rise(t, P.at(1, 0.1), 0.8);
-    fade(c, q, () => {
-      box(c, 360, 130, 220, 130, { dash: [12, 12], off: t * 18, col: GREY });
-      ask(c, 470, 198, 100, t);
+  // The same 10,000 leaves your account for the seller, and then goes round like any other money.
+  '2.6': shot((c, t, P) => {
+    const pay = rise(t, P.at(0, 0.2), 1.8);
+    const drive = rise(t, P.at(0, 0.5), 2);
+    const on = rise(t, P.at(1, 0.3), 1);
+    // the way round: the seller first, then from hand to hand, and back again
+    const ring1: [number, number][] = [[1330, 560], [1180, 290], [800, 270], [420, 290], [620, 560], [980, 560]];
+    // all the other money, going round as well
+    if (on > 0)
+      stream(t, P.at(1, 0.4), 0.34, 2, (u, k) => {
+        const i = Math.floor(noise(k) * 6);
+        const [a, b] = [ring1[i], ring1[(i + 1 + Math.floor(noise(k + 50) * 5)) % 6]];
+        tile(c, lerp(a[0], b[0], u), lerp(a[1], b[1], u) - 70 - Math.sin(u * Math.PI) * 24, 11, env(u) * 0.45);
+      });
+    ring1.forEach(([x, y], i) => person(c, x, y + Math.sin(t * 1.2 + i * 1.7) * 2, 120, { a: i ? on : rise(t, 0.2) }));
+    txt(c, 'the seller', 1330, 588, 22, { col: GREY, a: rise(t, 0.2) });
+    // you, your phone and the car, until the money has moved on
+    fade(c, rise(t, 0.1) * (1 - on), () => {
+      person(c, 190, 560, 150);
+      txt(c, 'you', 190, 588, 22, { col: GREY });
+      phone(c, 420, 310, 440, { blank: true });
+      txt(c, 'your account', 420, 170, 23, { col: GREY });
+      txt(c, '2,000', 420, 225, 34, { weight: 600 });
+      box(c, 325, 285, 190, 78, { dash: [10, 10], off: t * 16, col: GREY, a: pay, r: 10 });
+      car(c, lerp(1060, 760, drive), 560, 270, -300 * drive);
     });
-    curve(c, 600, 480, 790, 520, 1040, 480, { dash: [8, 12], off: -t * 18, col: GREY, a: q });
+    const each = 2.3;
+    const gone = Math.max(0, t - P.at(1, 0.5)) / each;
+    const k = Math.floor(gone);
+    const hop = seg(gone - k, 0.35, 1, soft);
+    const [a, b] = [ring1[k % 6], ring1[(k + 1) % 6]];
+    const head = 152;
+    const x = pay < 1 ? lerp(420, 1330, pay) : lerp(a[0], b[0], hop);
+    const y = pay < 1 ? lerp(324, 560 - head, pay) - Math.sin(pay * Math.PI) * 130 : lerp(a[1], b[1], hop) - head - Math.sin(hop * Math.PI) * 30;
+    bankPromise(c, x, y, 1, { a: rise(t, 0.1), s: lerp(0.9, 0.72, pay) });
+  }),
+
+  // Paid back over the years: the 10,000 is gone, and so is your promise. The little extra stays.
+  '2.7': shot((c, t, P) => {
+    const N = 12;
+    const from = P.at(0, 0.15);
+    const until = P.at(1, 0.75);
+    const left = 1 - clamp((t - from) / (until - from));
+    const [w, h, x, floor] = [210, 200, 1170, 560];
+    const a = rise(t, 0.1);
+    bank(c, BANK.x, BANK.base, BANK.w, { a, name: 'your bank' });
+    person(c, YOU.x, YOU.base + Math.sin(t * 1.1) * 2, YOU.s, { a });
+    txt(c, 'you', YOU.x, YOU.base + 28, 22, { col: GREY, a });
+    yourPromise(c, AT_BANK.x, AT_BANK.y, t, { a: a * clamp(left * 1.6) });
+    // what is left of it
+    box(c, x - w / 2, floor - h, w, h, { dash: [10, 10], off: t * 16, col: GREY, a });
+    box(c, x - w / 2, floor - h * left, w, h * left, { fill: WHITE, lw: 0, a });
+    txt(c, '10,000', x, floor - h - 28, 34, { weight: 700, a: a * clamp(left * 4) });
+    txt(c, 'gone', x, floor - h / 2, 32, { col: GREY, a: rise(t, until - 0.2) });
+    // the payments: the loan's part dissolves on the way, the extra goes on to the bank
+    const every = (until - from) / N;
+    let kept = 0;
+    for (let k = 0; k < N; k++) {
+      const u = clamp((t - from - k * every) / 2.1);
+      if (u <= 0) continue;
+      if (u >= 1) kept++;
+      else {
+        const e = soft(u);
+        const px = lerp(1050, SLAB.x, e);
+        const py = lerp(440, floor - SLAB.h * k + 32, e) - Math.sin(e * Math.PI) * 70;
+        tile(c, px, py, 44 * (1 - 0.5 * seg(u, 0.35, 0.8)), clamp(u / 0.1) * (1 - seg(u, 0.35, 0.8)));
+        hatch(c, px - 24, py - 38, 48, 13, t, clamp(u / 0.1) * clamp((1 - u) / 0.08));
+      }
+    }
+    extra(c, t, kept);
+    const stays = rise(t, P.at(2, 0), 0.9);
+    txt(c, 'interest', SLAB.x, floor + 28, 25, { a: rise(t, P.at(0, 0.75)), weight: 650 });
+    box(c, SLAB.x - 70, floor - SLAB.h * N - 10, 140, SLAB.h * N + 18, { a: stays * (0.55 + 0.35 * Math.sin(t * 2)), lw: 3, r: 10 });
+    // the years going round, until it is all paid
+    fade(c, rise(t, from) * (1 - rise(t, until + 0.3)), () => {
+      ring(c, 800, 120, 38, { col: GREY });
+      const turn = cyc(t - from, 1.6) * Math.PI * 2 - Math.PI / 2;
+      line(c, 800, 120, 800 + Math.cos(turn) * 29, 120 + Math.sin(turn) * 29, { lw: 4 });
+      txt(c, 'over the years', 800, 184, 24, { col: GREY });
+    });
+  }),
+
+  // The small extra, with the bank. Beside it, the shape of how far it might go.
+  '2.8': shot((c, t, P) => {
+    const more = P.at(1, 0.15);
+    bank(c, BANK.x, BANK.base, BANK.w, { name: 'your bank' });
+    const x = SLAB.x;
+    box(c, x - 70, 560 - SLAB.h * 12 - 10, 140, SLAB.h * 12 + 18, { a: 0.55 + 0.35 * Math.sin(t * 2), lw: 3, r: 10 });
+    extra(c, t, 12);
+    txt(c, 'interest', x, 588, 25, { weight: 650 });
+    for (let i = 0; i < 5; i++) {
+      const u = rise(t, more + i * 0.32, 1.1);
+      const tall = (60 * 1.48 ** (i + 1) + Math.sin(t * 1.3 - i * 0.8) * 7) * u;
+      hatch(c, 735 + i * 140, 560 - tall, SLAB.w, tall, t, u * 0.5);
+    }
+    const along = rise(t, more, 2);
+    line(c, 715, 563, lerp(715, 1430, along), 563, { lw: 3, a: along > 0 ? 1 : 0 });
   }),
 };

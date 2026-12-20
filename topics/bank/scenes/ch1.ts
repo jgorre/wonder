@@ -1,6 +1,6 @@
 import { guessReveal } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
-import { about, ask, BALANCE, BG, box, curve, cyc, env, fade, field, FIELD, GREY, labels, ledger, lerp, line, noise, note, phone, plate, ring, rise, shot, shotWith, stream, TAU, tile, txt, WHITE, type Ctx } from '../parts';
+import { about, APP, arrow, ask, BALANCE, bank, BANK, BG, box, clamp, curve, cyc, env, fade, field, FIELD, GREY, labels, lerp, line, noise, note, person, phone, plate, press, ring, rise, shot, shotWith, stream, TAU, txt, type Ctx, WHITE, YOU } from '../parts';
 
 /** The viewer's own guess (1.5), kept marked in the shots after it. */
 let guess: number | null = null;
@@ -71,59 +71,70 @@ export const ch1: Record<string, Scene> = {
     );
   }),
 
-  // The central picture is born: the ledger, its two sides, and your balance on the side of what it owes.
+  // The central picture is born: the number in your app is a promise, from the bank to you.
   '1.3': shot((c, t, P) => {
-    const own = rise(t, P.at(0, 0.35), 1);
-    const owe = rise(t, P.at(0, 0.7), 1);
-    const you = rise(t, P.at(1, 0.15), 1.1);
-    const tell = rise(t, P.at(2, 0.05), 0.8);
-    const cx = 620;
-    const at = ledger(c, t, {
-      cx,
-      col: 290,
-      a: rise(t, 0.3),
-      heads: [own, owe],
-      own: [110, 90, 110, 70].map((h) => ({ h: h * own, a: own })),
-      owe: [100, 90, 90].map((h) => ({ h: h * owe, a: owe })),
+    const tie = rise(t, P.at(0, 0.3), 0.9);
+    const asks = P.at(0, 0.72);
+    const owes = rise(t, P.at(1, 0.3), 0.9);
+    const [x0, y0, qx, qy, x1, y1] = [560, 330, 800, 190, 1035, 290];
+    bank(c, BANK.x, BANK.base, BANK.w, { a: rise(t, 0.2), name: 'your bank' });
+    phone(c, APP.x, APP.y, APP.h, { a: rise(t, 0.1), glow: 0.5 + 0.35 * Math.sin(t * 2) });
+    person(c, YOU.x, YOU.base + Math.sin(t * 1.1) * 2, YOU.s, { a: rise(t, 0.3) });
+    txt(c, 'you', YOU.x, YOU.base + 28, 22, { col: GREY, a: rise(t, 0.3) });
+    fade(c, tie, () => {
+      arrow(c, x0, y0, qx, qy, x1, y1, t);
+      plate(c, 'a promise', 800, 190, 34);
     });
-    const top = at.owe[2].y;
-    const y = lerp(60, top - 97, you);
-    fade(c, rise(t, P.at(1, 0)), () => {
-      box(c, at.owe[0].x, y, 290, 94, { fill: WHITE });
-      txt(c, 'your money', cx + 165, y + 32, 24, { col: BG, weight: 600 });
-      txt(c, '2,000', cx + 165, y + 64, 28, { col: BG, weight: 700 });
+    // whenever you ask: you call, and it pays
+    stream(t, asks, 3.4, 3.2, (u) => {
+      const go = clamp(u / 0.45);
+      const back = clamp((u - 0.5) / 0.5);
+      if (u < 0.45) ring(c, lerp(1035, 560, go), 470, 12, { a: env(go), lw: 3 });
+      if (back > 0) note(c, lerp(560, 1035, back), 470, 70, { a: env(back) });
     });
-    fade(c, tell, () => {
-      phone(c, 1270, 330, 380, { glow: 0.5 + 0.3 * Math.sin(t * 2) });
-      curve(c, 940, y + 47, 1050, y + 20, 1150, 315, { dash: [8, 10], col: GREY, off: t * 20 });
-      plate(c, 'a promise', 1050, 190);
-    });
-    stream(t, P.at(2, 0.25), 1.5, 2.2, (u) => {
-      const v = 1 - u;
-      tile(c, v * v * 940 + 2 * v * u * 1050 + u * u * 1150, v * v * (y + 47) + 2 * v * u * (y + 20) + u * u * 315, 16, env(u));
+    fade(c, owes, () => {
+      box(c, BANK.x - 120, 410, 240, 92, { fill: WHITE, lw: 0, r: 6 });
+      box(c, BANK.x - 129, 401, 258, 110, { a: 0.45 + 0.3 * Math.sin(t * 2), r: 12 });
+      txt(c, 'owes you', BANK.x, 436, 23, { col: BG, weight: 600 });
+      txt(c, '2,000', BANK.x, 473, 34, { col: BG, weight: 700 });
     });
   }),
 
-  // From one balance out to all the money there is.
+  // From one promise to all of them, and the pile of cash that must surely stand behind. Then: let's check.
   '1.4': shot((c, t, P) => {
-    const out = rise(t, P.at(0, 0.1), P.at(0, 0.85) - P.at(0, 0.1));
-    const s = 15 ** (1 - out);
-    const [fx, fy] = [FIELD.x + 465, SMALL.y + 90];
-    const [x, y] = [lerp(800, fx, out), lerp(320, fy, out)];
-    const ask1 = rise(t, P.at(1, 0.1), 0.8);
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    c.translate(-fx, -fy);
-    field(c, SMALL.y, SMALL.h, (i, j) => (i === 46 && j === 4 ? 1 : 0.42 + 0.16 * Math.sin(i * 0.23 + j * 0.9 - t * 1.4)));
-    // money changing hands, all the time
-    stream(t, P.at(0, 0.5), 0.16, 1.5, (u, k) => {
-      const [x0, y0, x1, y1] = [noise(k) * 980, noise(k + 40) * 170, noise(k + 80) * 980, noise(k + 120) * 170].map((v, i) => v + (i % 2 ? SMALL.y + 5 : FIELD.x + 10));
-      tile(c, lerp(x0, x1, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * 40, 7, env(u));
+    const out = rise(t, 0.2, 1.8);
+    const doubt = rise(t, P.at(1, 0), 0.8);
+    const all = rise(t, P.at(2, 0.02), 1.4);
+    const ask1 = rise(t, P.at(2, 0.6), 0.8);
+    fade(c, 1 - all, () => {
+      // the pile, as everyone pictures it
+      const from = P.at(0, 0.3);
+      const dim = lerp(0.85, 0.28, doubt);
+      for (let row = 0; row < 9; row++)
+        for (let k = 0; k < 11 - row; k++) {
+          const i = row * 11 + k;
+          const u = rise(t, from + row * 0.2 + noise(i) * 0.25, 0.6);
+          note(c, 800 + (k - (10 - row) / 2) * 84, 372 - row * 34 - 40 * (1 - u) + Math.sin(t * 1.4 + k * 0.6 + row) * 2, 78, { a: u * dim });
+        }
+      ask(c, 800, 235, 190, t, doubt);
+      // every promise there is, in front of it
+      about(c, 800, 490, { s: lerp(3.2, 1, out) }, () => {
+        for (let i = 0; i < 27; i++) {
+          const [col, row] = [(i % 9) - 4, Math.floor(i / 9) - 1];
+          const mine = col === 0 && row === 0;
+          const [x, y] = [800 + col * 134, 490 + row * 56];
+          fade(c, mine ? 1 : out * (0.62 + 0.25 * Math.sin(t * 1.5 + col * 0.8 + row)), () => {
+            box(c, x - 60, y - 21, 120, 42, { dash: [7, 7], off: t * 12, fill: BG, r: 6, lw: 2 });
+            txt(c, 'a promise', x, y, 18);
+          });
+        }
+      });
     });
-    c.restore();
-    txt(c, '2,000', 800, 320, 34, { a: 1 - rise(t, P.at(0, 0.1), 0.5), col: BG, weight: 700 });
-    txt(c, 'all the money in a whole country', 800, 310, 26, { a: rise(t, P.at(0, 0.85)), col: GREY });
+    // all the money in the country, counted: cash and accounts together
+    fade(c, all, () => {
+      field(c, SMALL.y, SMALL.h, (i, j) => 0.42 + 0.16 * Math.sin(i * 0.23 + j * 0.9 - t * 1.4));
+      txt(c, 'all the money in a country', 800, 310, 26, { col: GREY });
+    });
     fade(c, ask1, () => {
       note(c, 730, 440, 130, { turn: Math.sin(t * 1.1) * 0.06 });
       ask(c, 880, 440, 110, t);
@@ -187,7 +198,7 @@ export const ch1: Record<string, Scene> = {
     txt(c, 'cash you can hold', 282, 322, 23, { a: lit, align: 'right', col: GREY });
     fade(c, lit, () => note(c, 235, 390, 84, { turn: Math.sin(t * 1.3) * 0.08 }));
     guessMark(c, y, h, grow);
-    plate(c, "numbers in banks' ledgers", 815, 300, 34, rest);
+    plate(c, 'numbers in bank accounts', 815, 300, 34, rest);
   }),
 
   // The sliver was printed. The rest: where did it come from?
@@ -196,11 +207,7 @@ export const ch1: Record<string, Scene> = {
     field(c, LARGE.y, LARGE.h, (i, j) => (i < 3 ? 1 : lerp(0.4 + 0.2 * Math.sin(i * 0.19 + j * 1.1 - t * 1.6), 0.07 + 0.3 * Math.max(0, Math.sin(noise(i * 9 + j) * TAU + t * 0.9)) ** 6, dark)));
     // the press, printing the sliver
     fade(c, rise(t, 0.3), () => {
-      box(c, 150, 170, 120, 80, { r: 8 });
-      for (const x of [185, 235]) {
-        ring(c, x, 210, 18);
-        line(c, x, 210, x + Math.cos(t * 2) * 18, 210 + Math.sin(t * 2) * 18);
-      }
+      press(c, 210, 210, t);
       txt(c, 'printed', 210, 145, 23, { col: GREY });
     });
     stream(t, 0.8, 1.1, 2, (u) => note(c, lerp(210, 315, Math.max(0, u * 1.6 - 0.6)), lerp(262, 400, Math.min(1, u * 1.5)), 46, { a: env(u) }));

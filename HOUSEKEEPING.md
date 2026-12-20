@@ -2,7 +2,7 @@
 
 Things we set aside that still need addressing. When Jordan says "housekeeping", we start from this list. Anything set aside during work gets added here; anything done gets removed.
 
-Last updated: 2026-12-19.
+Last updated: 2026-12-20.
 
 ## Chip (topics/chip, film in topics/chip-v3)
 - Script review of Chapters 4–7 with Jordan. Notes so far in topics/chip/STATUS.md: make clear why the mirrors are needed; maybe cut the "mirror as big as Germany".
@@ -15,6 +15,9 @@ Last updated: 2026-12-19.
 - Release check: npm run check:full and npm run check:flash, then Jordan's Safari playthrough.
 - 4.7 → 4.8: wait more than about 7 s on 4.7 and the mill has stopped; 4.8 opens with it running again.
 - 5.3: the riders ride out of the picture about a minute after the arrow; after that only the windmill turns.
+
+## Bank (topics/bank)
+- 3.4 still shows the two-sided ledger, which draft 2 no longer introduces. Redraw it when Chapter 3's opening is adjusted.
 
 ## Site and engine
 - Go deeper: decide the format and the bar for sources (proposal: 3–5 picks labelled Watch / Read / Listen / Explore, each tied to a moment in the film, with a stated quality bar).

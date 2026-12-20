@@ -315,14 +315,28 @@ export function bank(c: Ctx, cx: number, base: number, w: number, o: { a?: numbe
     if (o.name) txt(c, o.name, cx, base + 28, 22, { col: GREY });
   });
 }
-/** A shop: a box with an awning. */
-export function shop(c: Ctx, cx: number, base: number, w: number, a = 1) {
+/** A car, side on. `roll` is how far it has driven. */
+export function car(c: Ctx, cx: number, base: number, w: number, roll: number, a = 1) {
   fade(c, a, () => {
-    const h = w * 0.7;
-    box(c, cx - w * 0.42, base - h * 0.75, w * 0.84, h * 0.75);
-    box(c, cx - w / 2, base - h, w, h * 0.28, { fill: BG });
-    for (let i = 1; i < 5; i++) line(c, cx - w / 2 + (i * w) / 5, base - h, cx - w / 2 + (i * w) / 5, base - h * 0.72, { lw: 2 });
-    box(c, cx - w * 0.1, base - h * 0.45, w * 0.2, h * 0.45, { lw: 2 });
+    const r = w * 0.095;
+    box(c, cx - w * 0.28, base - w * 0.43, w * 0.52, w * 0.2, { fill: BG, lw: 3, r: 14 });
+    line(c, cx - w * 0.02, base - w * 0.43, cx - w * 0.02, base - w * 0.25, { lw: 2 });
+    box(c, cx - w / 2, base - w * 0.27, w, w * 0.18, { fill: BG, lw: 3, r: 12 });
+    for (const s of [-1, 1]) {
+      const x = cx + s * w * 0.29;
+      ring(c, x, base - r, r, { fill: BG, lw: 3 });
+      line(c, x - Math.cos(roll / r) * r, base - r - Math.sin(roll / r) * r, x + Math.cos(roll / r) * r, base - r + Math.sin(roll / r) * r, { lw: 2 });
+    }
+  });
+}
+/** A printing press: a box with two rollers turning. */
+export function press(c: Ctx, cx: number, cy: number, t: number, a = 1) {
+  fade(c, a, () => {
+    box(c, cx - 60, cy - 40, 120, 80, { r: 8, fill: BG });
+    for (const x of [cx - 25, cx + 25]) {
+      ring(c, x, cy, 18);
+      line(c, x, cy, x + Math.cos(t * 2) * 18, cy + Math.sin(t * 2) * 18);
+    }
   });
 }
 /** The viewer's phone, with the number in the app. */
@@ -362,6 +376,44 @@ export function net(c: Ctx, cx: number, y: number, half: number, t: number, o: {
     for (const s of [-1, 1]) line(c, cx + s * half, y - 14, cx + s * half, y + depth + 14, { lw: 3 });
   });
   return y + sag;
+}
+
+// ---------------------------------------------------------------- the two promises
+
+/** Where the bank, your phone and you stand, in 1.3 and all through Chapter 2's one loan. */
+export const BANK = { x: 330, base: 560, w: 400 };
+export const APP = { x: 1180, y: 320, h: 480 };
+export const YOU = { x: 1425, base: 560, s: 150 };
+/** Where each promise comes to rest: the bank's in your app, yours at the bank. */
+export const IN_APP = { x: APP.x, y: 335 };
+export const AT_BANK = { x: BANK.x, y: 456 };
+
+/** The bank's promise to you. `lit`: it is money, and it is the only thing here drawn solid. */
+export function bankPromise(c: Ctx, x: number, y: number, lit: number, o: { a?: number; s?: number; text?: string } = {}) {
+  const s = o.s ?? 1;
+  const str = o.text ?? LOAN;
+  fade(c, o.a ?? 1, () => {
+    box(c, x - 105 * s, y - 42 * s, 210 * s, 84 * s, { fill: BG, lw: 3, r: 10 });
+    box(c, x - 105 * s, y - 42 * s, 210 * s, 84 * s, { fill: WHITE, lw: 0, r: 10, a: lit });
+    txt(c, str, x, y, 38 * s, { weight: 700, a: 1 - lit });
+    txt(c, str, x, y, 38 * s, { weight: 700, a: lit, col: BG });
+  });
+}
+/** Your promise to the bank: a signed paper. Dashed and grey, always; it is never money. */
+export function yourPromise(c: Ctx, x: number, y: number, t: number, o: { a?: number; s?: number; text?: string } = {}) {
+  const s = o.s ?? 1;
+  fade(c, o.a ?? 1, () => {
+    box(c, x - 105 * s, y - 48 * s, 210 * s, 96 * s, { fill: BG, col: GREY, dash: [10, 9], off: t * 14, r: 2 });
+    txt(c, o.text ?? LOAN, x, y - 16 * s, 28 * s, { col: GREY });
+    txt(c, 'to pay back', x, y + 14 * s, 19 * s, { col: GREY });
+    line(c, x - 50 * s, y + 34 * s, x + 50 * s, y + 34 * s, { col: DIM, lw: 2 });
+  });
+}
+/** An arrow along a curve, its dashes marching the way it points. */
+export function arrow(c: Ctx, x0: number, y0: number, qx: number, qy: number, x1: number, y1: number, t: number, s: Style = {}) {
+  curve(c, x0, y0, qx, qy, x1, y1, { dash: [12, 12], off: t * 26, lw: 3, ...s });
+  const turn = Math.atan2(y1 - qy, x1 - qx);
+  for (const d of [-0.5, 0.5]) line(c, x1, y1, x1 - Math.cos(turn + d) * 20, y1 - Math.sin(turn + d) * 20, { a: s.a, col: s.col, lw: 3 });
 }
 
 // ---------------------------------------------------------------- the ledger
