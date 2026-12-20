@@ -1,6 +1,6 @@
 # Script: bank
 
-Status: draft 1, checked 2026-12-19: five checks run (checks/), fixes applied per checks/script-decisions.md. Chapter 1 taste test approved by Jordan. Next: storyboard animatic, then Jordan's story gate. Written from 01-spine.md (approved) and 00-02-groundwork.md.
+Status: draft 2 (Chapters 1–2 rewritten after Jordan's story gate notes, 2026-12-20; 4.2 now names the real money a bank keeps ready). Draft 1 checked 2026-12-19: five checks run (checks/), fixes applied per checks/script-decisions.md. Chapter 1 taste test approved by Jordan. Next: storyboard animatic, then Jordan's story gate. Written from 01-spine.md (approved) and 00-02-groundwork.md.
 
 Format as the cattle drive: each numbered step is one shot. **Words** is the subtitle; each sentence is one beat. **Say** is how the narrator says it, where it differs. **Screen** says what the viewer must understand or feel in the shot (intent, not drawing instructions; the look comes from the concept phase).
 
@@ -17,13 +17,13 @@ Say: It isn't in a vault. Your bank doesn't keep a pile of cash with your name o
 Screen: The expectation (a stack of your cash somewhere) dissolves. What's left is something far less solid.
 
 **1.3**
-Words: Every bank keeps a ledger: on one side, what it owns; on the other, what it owes. Your money sits on the side of what it owes. The number in your app is the bank promising to pay you that much, whenever you ask.
-Say: Every bank keeps a ledger: on one side, what it owns; [short pause] on the other, what it owes. Your money sits on the side of what it owes. The number in your app is the bank promising to pay you that much, whenever you ask.
-Screen: The central picture is born: the ledger with its two sides, and your balance landing on the "owes" side.
+Words: The number in your app is your bank promising to pay you that much, whenever you ask. To the bank, your money is something it owes you.
+Screen: The central picture is born: your balance as a promise from the bank to you.
 
 **1.4**
-Words: Now picture all the money in a whole country: every account, every wallet. What share of it do you think is actual cash?
-Screen: Zoom out from one balance to all the money there is.
+Words: Surely, somewhere, there's a big pile of real cash behind all those promises. Let's check. Of all the money in a country, every account and every wallet, what share do you think is actual cash?
+Say: Surely, somewhere, there's a big pile of real cash behind all those promises. Let's check. [curious] Of all the money in a country, every account and every wallet, what share do you think is actual cash?
+Screen: From one person's promise to all the promises in a country, and the belief that cash must stand behind them.
 
 **1.5** 🖐 *Guess-then-reveal (kit)*
 Words: Guess.
@@ -31,50 +31,53 @@ Screen: A plain linear slider from 0% to 100%. The viewer drags and locks in.
 Label: 0% · 100%
 
 **1.6**
-Words: In Britain, for example, only about 3% of all money is cash you can hold. Everything else is just numbers in banks' ledgers.
-Say: In Britain, for example, only about three percent of all money is cash you can hold. [short pause] Everything else is just numbers in banks' ledgers.
+Words: In Britain, for example, only about 3% of all money is cash you can hold. Everything else is just numbers in bank accounts.
+Say: In Britain, for example, only about three percent of all money is cash you can hold. [short pause] Everything else is just numbers in bank accounts.
 Screen: The reveal lands: a tiny sliver of physical money against everything else. The viewer's guess stays marked.
 Label: ≈ 3%
 
 **1.7**
-Words: Only that tiny sliver was ever printed. So where did all the rest come from?
-Say: Only that tiny sliver was ever printed. [curious] So where did all the rest come from?
+Words: Only that tiny sliver was ever printed. So where did all the rest of the money come from?
+Say: Only that tiny sliver was ever printed. [curious] So where did all the rest of the money come from?
 Screen: The question carries straight into Chapter 2.
 
 ## Chapter 2: The loan that creates money
 
 **2.1**
-Words: Mostly, banks made it. And they make it every time they lend.
-Screen: The answer lands: the bank itself is the one writing the numbers.
+Words: It came from loans. Banks don't print money. They create it, by making a promise, every time they lend.
+Screen: The answer lands: money is made by lending, not by a printing press.
 
 **2.2**
 Words: You might think a bank lends out the savings that other people have put in. That's not really how it works.
 Screen: The common picture (your savings handed on to a borrower) appears, and is set aside.
 
 **2.3**
-Words: When a bank lends you money, say for a car, it simply types that amount into your account. On the side of what it owns, it writes down your promise to pay it back. Both sides grow at once, and new money exists that didn't exist before.
-Say: When a bank lends you money, say for a car, it simply types that amount into your account. On the side of what it owns, it writes down your promise to pay it back. Both sides grow at once, [short pause] and new money exists that didn't exist before.
-Screen: The ledger from Chapter 1 grows on both sides at the same moment. The viewer should feel that money just appeared out of nowhere.
+Words: Say you borrow 10,000 for a car. Two promises are made. The bank promises you 10,000: that's the new number in your app, and you can spend it. And you promise to pay the bank 10,000 back.
+Say: Say you borrow ten thousand for a car. Two promises are made. The bank promises you ten thousand: that's the new number in your app, and you can spend it. [short pause] And you promise to pay the bank ten thousand back.
+Screen: Two promises, going in opposite directions, made at the same moment. The viewer must be able to tell them apart.
 
-**2.4** 🖐 *Scrubber (kit)*
-Words: Drag to follow one loan.
-Screen: The viewer drags through a loan's life: granted, spent, paid back. The ledger grows, then shrinks back.
-Label: LOAN · SPENT · REPAID
+**2.4**
+Words: Only one of those promises is money: the one you can spend. So 10,000 of new money now exists. Nobody printed it. The bank simply typed it into your account.
+Say: Only one of those promises is money: the one you can spend. So ten thousand of new money now exists. [short pause] Nobody printed it. The bank simply typed it into your account.
+Screen: One promise lights up as money; the other stays a promise. New money appears from nothing, once, not twice.
 
 **2.5**
-Words: When the loan is paid back, the opposite happens. Both sides shrink, and that much money disappears again.
-Say: When the loan is paid back, the opposite happens. Both sides shrink, [short pause] and that much money disappears again.
-Screen: The money that was created is gone. The ledger is back where it started.
+Words: So can a bank type in as much as it likes? No. Rules limit how much it can lend, and it only lends to people it expects to pay it back.
+Screen: The limits on lending, felt as weight against the money growing.
 
 **2.6**
-Words: So can a bank create as much money as it likes? No. When you spend the loan at a shop that banks somewhere else, your bank has to pay the shop's bank with its own money at the central bank: the bank for banks. That money it can't create. Lend too much, or to people who can't repay, and it runs short.
-Say: So can a bank create as much money as it likes? [short pause] No. When you spend the loan at a shop that banks somewhere else, your bank has to pay the shop's bank with its own money at the central bank: the bank for banks. That money it can't create. Lend too much, or to people who can't repay, and it runs short.
-Screen: The limits on lending, felt as weight against the ledger growing.
+Words: You spend the 10,000 on the car. Now the seller has it, and it keeps moving around like any other money.
+Say: You spend the ten thousand on the car. Now the seller has it, and it keeps moving around like any other money.
+Screen: The new money leaves you and joins all the other money in circulation.
 
 **2.7**
-Words: But that new money belongs to the borrower, not the bank. So how does a bank actually make a profit?
-Say: But that new money belongs to the borrower, not the bank. [curious] So how does a bank actually make a profit?
-Screen: The ledger, waiting for its next question.
+Words: Over the years, you pay the bank back, plus a little extra, called interest. The 10,000 disappears again. The extra stays with the bank.
+Say: Over the years, you pay the bank back, plus a little extra, called interest. The ten thousand disappears again. [short pause] The extra stays with the bank.
+Screen: Your promise is kept and the money it created vanishes; only the small extra remains, with the bank.
+
+**2.8**
+Words: That little extra is what's in it for the bank. And it adds up to more than you'd think.
+Screen: The small extra, waiting to be multiplied in Chapter 3.
 
 ## Chapter 3: How a bank earns its living
 
@@ -104,7 +107,7 @@ Say: The weak spot is time. You can take your money out whenever you like. But t
 Screen: The mismatch: money that can leave at any second, against loans that take decades to come back.
 
 **4.2**
-Words: Normally, that's fine. On any given day, only a few people take their money out, and the bank keeps enough ready for them.
+Words: Normally, that's fine. On any given day, only a few people take their money out, and the bank keeps enough real money ready for them: cash, and its own money at the central bank, the bank for banks.
 Screen: A calm, ordinary day at the bank.
 
 **4.3**
@@ -170,4 +173,6 @@ Screen: Back to the paycheck from 1.1, now understood.
 - 📰 **Long read: Bank of England, *Money creation in the modern economy*** (https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy). The central bank's own explanation of Chapter 2.
 - 🕳️ **Rabbit hole: Patrick McKenzie, *Banking in very uncertain times*** (https://www.bitsaboutmoney.com/archive/banking-in-very-uncertain-times/). Written days after Silicon Valley Bank fell, by someone who spent years building payment systems alongside banks.
 
-*Last checked: December 2026 (fact-check 2026-12-19). The 3.3 profit figure is the FDIC's July–September 2026 quarter; update it if a newer quarter is out before release.*
+*Last checked: December 2026.*
+
+Note (not shown on screen): fact-checked 2026-12-19. The 3.3 profit figure is the FDIC's July–September 2026 quarter; update it if a newer quarter is out before release.

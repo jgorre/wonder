@@ -32,3 +32,10 @@ After Chapter 2 ("banks create money when they lend"), Chapters 3–4 slipped ba
 - 4.5 "mostly tech companies" (story editor F7): not in the research; left out.
 - Cold reader's smaller wonderings (what a ledger is physically, who pays the insurance, what happened to SVB's customers): "could also mention", not wrong.
 - Scrubber note (expert): for whoever builds 2.4: at SPENT the money moves to the seller's bank; it disappears only at REPAID.
+
+## Draft 2 (2026-12-20, after Jordan's story-gate notes on Chapters 1–2)
+- Chapter 2 drops the two-sided ledger for two promises: the bank's promise to you (money you can spend) and yours to the bank. Only one is money, so 10,000 of new money exists, not 20,000 (Jordan's confusion at 2.3).
+- 2.4 is no longer a touch moment; 2.3–2.7 walk through one loan: borrow, spend, repay.
+- "The shop's bank" bridge removed from Chapter 2 (Jordan: unintroduced, overloaded). The "real money a bank must keep ready" idea moves to 4.2 (cash, and its own money at the central bank), where the run needs it.
+- 2.7 answers "what's in it for the bank?": the interest stays with the bank. Chapter 3's opening must be adjusted, since interest is now introduced in 2.7.
+- 1.3 rewritten in promise language (no two-sided ledger); 1.4 reworked to set up the guess as testing a belief. Jordan still finds 1.4 not fully right.

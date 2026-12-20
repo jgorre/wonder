@@ -1,0 +1,25 @@
+# Housekeeping
+
+Things we set aside that still need addressing. When Jordan says "housekeeping", we start from this list. Anything set aside during work gets added here; anything done gets removed.
+
+Last updated: 2026-12-19.
+
+## Chip (topics/chip, film in topics/chip-v3)
+- Script review of Chapters 4–7 with Jordan. Notes so far in topics/chip/STATUS.md: make clear why the mirrors are needed; maybe cut the "mirror as big as Germany".
+- Jordan to watch the waiting loops: 6.4 and 7.2 (a haze painted over the chat), 4.10 (crates appearing above the planes), 1.6 (the busiest loop).
+- Bug: in 5.2 the middle layer starts already carved on the first pass. One-line fix.
+- The 4.7 → 4.8 cut (from the new star into the old, smaller plasma).
+- Fact-check the new claims from the Chapters 1–2 review (listed in topics/chip/STATUS.md).
+
+## Cattle drive (topics/cattle-drive)
+- Release check: npm run check:full and npm run check:flash, then Jordan's Safari playthrough.
+- 4.7 → 4.8: wait more than about 7 s on 4.7 and the mill has stopped; 4.8 opens with it running again.
+- 5.3: the riders ride out of the picture about a minute after the arrow; after that only the windmill turns.
+
+## Site and engine
+- Go deeper: decide the format and the bar for sources (proposal: 3–5 picks labelled Watch / Read / Listen / Explore, each tied to a moment in the film, with a stated quality bar).
+- Homepage: the cattle drive card's herd walks too fast on hover.
+- Homepage: the phone layout (upright phones) was never designed.
+
+## Parked by choice (not housekeeping until Jordan unparks them)
+Sound, the ElevenLabs licence, hosting and deployment, performance on slow machines, the volcano topic.
