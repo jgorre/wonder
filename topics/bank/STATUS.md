@@ -9,6 +9,7 @@
 | 3 Checks | ✅ all five run on draft 1, 2026-12-19; fixes per checks/script-decisions.md. Not re-run on draft 2 |
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
+| 6a Concept phase | 🚦 waiting on Jordan: three directions, two stills each, in concepts/ (README.md there has the pick). No chapter is built until Jordan picks or mixes |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
