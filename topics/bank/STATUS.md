@@ -14,3 +14,5 @@ Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
 - Chapter 2 draws money one way only: the bank's promise turns solid white when it becomes money; your promise stays a dashed grey paper at the bank.
 - 3.4 still shows the two-sided ledger ("what it owns / what it owes"), which draft 2 no longer introduces in Chapter 1. Look at it with Chapter 3's opening (checks/script-decisions.md, Draft 2).
+
+2026-12-24, Jordan: the script is close enough; production starts now. The five checks are not re-run on this draft (Jordan's call).
