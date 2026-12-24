@@ -39,3 +39,7 @@ After Chapter 2 ("banks create money when they lend"), Chapters 3–4 slipped ba
 - "The shop's bank" bridge removed from Chapter 2 (Jordan: unintroduced, overloaded). The "real money a bank must keep ready" idea moves to 4.2 (cash, and its own money at the central bank), where the run needs it.
 - 2.7 answers "what's in it for the bank?": the interest stays with the bank. Chapter 3's opening must be adjusted, since interest is now introduced in 2.7.
 - 1.3 rewritten in promise language (no two-sided ledger); 1.4 reworked to set up the guess as testing a belief. Jordan still finds 1.4 not fully right.
+- 2026-12-24 (Jordan): line edits to 1.4, 2.3, 2.4; the old 2.5 (limits) removed and folded into the chapter's last shot, after the loan's whole life; Chapter 2 now has 7 shots.
+- 2026-12-24 (Jordan): 3.1 rewritten as a transition from 2.7 (banks also pay interest, to keep your money with them); 3.2 clarified (the difference between the two rates). 3.3 unchanged by Jordan's choice.
+- 2026-12-24 (Jordan): Chapter 4: 4.1 clarified (loans won't be paid back for years); old 4.2 (the money a bank keeps ready) cut as too complex: careful omission, the central-bank layer is left for Go deeper; 4.7 'really safe'. Chapter 4 now has 6 shots.
+- 2026-12-24 (Jordan): 5.3 reframed (the owners' money covers losses so the bank can keep its promises to you; no 'savers'); 5.6 new ending in Jordan's words (the paycheck, money born from loans, a web of promises).
