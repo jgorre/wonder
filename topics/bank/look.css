@@ -1,6 +1,3 @@
 /* bank: the storyboard's plain look. White lines on dark grey; nothing here is a design decision. */
 .player[data-topic='bank'] { --bg: #26272a; --panel: #303135; --line: #a6a6a6; --ink: #f2f2f2; --dim: #6a6a6a; --faint: #3a3b3f; --accent: #f2f2f2; }
 .player[data-topic='bank'] .onward { --glow: 242, 242, 242; --halo: 200, 200, 200; --scrim: 38, 39, 42; }
-
-/* The produced look (art.ts): how the player is dressed while a produced shot is up. Greens: dark paper, mint light. */
-.player[data-topic='bank'][data-look='house'] { --bg: #030a07; --panel: #0a1a13; --line: #84b8a0; --ink: #e9fff4; --dim: #2f5a48; --faint: #153126; --accent: #9dfad0; --glow: 157, 250, 208; --halo: 40, 190, 130; --scrim: 3, 10, 7; }
