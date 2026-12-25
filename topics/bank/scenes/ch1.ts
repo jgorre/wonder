@@ -1,7 +1,7 @@
 import { layer, rgba, rr } from '../../../src/engine/draw';
 import { guessReveal } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
-import { about, ask, BALANCE, bank, bend, between, C, clamp, cyc, env, fade, figure, floor, glass, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, rise, seen, shade, slab, stream, TAU, text, thread, TILE, tileAt, vault, type Ctx, type View } from '../light';
+import { about, ask, BALANCE, bank, bend, between, C, clamp, cyc, env, fade, figure, floor, glass, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, rise, seen, shade, slab, stream, TAU, text, thread, tileAt, vault, type Ctx, type View } from '../light';
 
 /** The floor things stand on, in the shots that have one. */
 const FLOOR = 548;
@@ -90,15 +90,15 @@ const account = (c: Ctx, x: number, y: number, s: number, a: number) => {
   if (a <= 0.004) return;
   c.save();
   c.globalAlpha *= a * lerp(0.6, 1, (s - 0.62) / 0.5);
-  haze(c, x, y, 40 * s, 46 * s, C.jade, 0.18);
+  haze(c, x, y, 40 * s, 46 * s, C.jade, 0.34);
   rr(c, x - 11 * s, y - 20 * s, 22 * s, 40 * s, 5 * s);
   c.fillStyle = '#082218';
   c.fill();
   c.lineWidth = 1.5;
-  c.strokeStyle = rgba(C.mint, 0.6);
+  c.strokeStyle = rgba(C.mint, 0.85);
   c.stroke();
   rr(c, x - 6 * s, y - 5 * s, 12 * s, 4 * s, 2 * s);
-  c.fillStyle = C.mint;
+  c.fillStyle = C.white;
   c.fill();
   c.restore();
 };
@@ -112,7 +112,7 @@ const alive = (i: number, j: number, t: number) => {
 /** The cash stands in its own light: three columns in a hundred. */
 const sliver = (c: Ctx, view: View, tall: number, a: number) => {
   const [x, y] = seen(view, 0.015, 0.5, tall * 0.5);
-  haze(c, x, y, 90, (view.near - view.far) * 0.5 + tall * 0.9, C.jade, 0.2 * a);
+  haze(c, x, y, 90, (view.near - view.far) * 0.5 + tall * 0.9, C.jade, 0.4 * a);
 };
 
 /** Where the viewer's guess fell: a hairline across the glass, and its name beyond the far edge. */
@@ -124,8 +124,8 @@ const guessMark = (c: Ctx, view: View, a: number) => {
   c.globalAlpha *= a;
   c.lineWidth = 1.6;
   const g = c.createLinearGradient(0, y1 - 26, 0, y0);
-  g.addColorStop(0, rgba(C.mint, 0.9));
-  g.addColorStop(1, rgba(C.mint, 0.4));
+  g.addColorStop(0, rgba(C.white, 0.95));
+  g.addColorStop(1, rgba(C.pale, 0.5));
   c.strokeStyle = g;
   c.beginPath();
   c.moveTo(x0, y0);
@@ -166,7 +166,7 @@ export const ch1: Record<string, Scene> = {
     const py = lerp(-50, ny, fall);
     const gone = rise(t, land - 0.12, 0.4);
     fade(c, rise(t, 0.3, 0.3) * (1 - gone), () => {
-      haze(c, X, py - 70, 34, 150, C.jade, 0.18 * (1 - fall));
+      haze(c, X, py - 70, 34, 150, C.jade, 0.3 * (1 - fall));
       about(c, X, py, { s: 1 - 0.3 * gone }, () => {
         slab(c, X - 84, py - 26, 168, 52, { r: 26 });
         text(c, 'paycheck', X, py + 1, 24, { col: '#063A29', weight: 620 });
@@ -177,14 +177,14 @@ export const ch1: Record<string, Scene> = {
     if (ring > 0 && ring < 1) {
       c.save();
       c.globalCompositeOperation = 'lighter';
-      c.globalAlpha = (1 - ring) ** 2 * 0.3;
+      c.globalAlpha = (1 - ring) ** 2 * 0.5;
       c.strokeStyle = C.mint;
       c.lineWidth = 2 + 10 * (1 - ring);
       c.beginPath();
       c.arc(X, ny, 40 + 330 * (1 - (1 - ring) ** 3), 0, TAU);
       c.stroke();
       c.restore();
-      glow(c, X, ny, 260, C.jade, 0.16 * (1 - ring) ** 3);
+      glow(c, X, ny, 260, C.mint, 0.3 * (1 - ring) ** 3);
     }
   }),
 
@@ -217,7 +217,7 @@ export const ch1: Record<string, Scene> = {
       c.fillStyle = '#062018';
       c.fill();
       c.lineWidth = 1.6;
-      c.strokeStyle = rgba(C.mint, 0.65);
+      c.strokeStyle = rgba(C.mint, 0.8);
       c.stroke();
       text(c, 'your name', x, y + 1, 23, { col: C.pale });
     });
@@ -253,7 +253,7 @@ export const ch1: Record<string, Scene> = {
     const owes = rise(t, P.at(1, 0.3), 0.9);
     const m = (k: number) => lerp(LEFT[k], HELD[k], open) + (k === 3 ? Math.sin(t * 0.8) * 5 : 0);
     const things = (g: Ctx) => {
-      bank(g, BANK.x, FLOOR, BANK.w, { a: rise(t, 0.25, 1.1), on: 0.88 - 0.28 * owes });
+      bank(g, BANK.x, FLOOR, BANK.w, { a: rise(t, 0.25, 1.1), on: 0.86 - 0.42 * owes });
       phone(g, APP.x, APP.y, APP.h, { a: rise(t, 0.35, 1.1), shine: 0.5 + 0.4 * Math.sin(t * 1.7) });
     };
     floor(c, FLOOR);
@@ -270,11 +270,11 @@ export const ch1: Record<string, Scene> = {
       const back = clamp((u - 0.48) / 0.52);
       if (go < 1) {
         const x = lerp(x1, x0, go * go * (3 - 2 * go));
-        glow(c, x, y, 34, C.jade, 0.4 * env(go));
+        glow(c, x, y, 34, C.mint, 0.6 * env(go));
         c.save();
         c.globalAlpha = env(go);
         c.lineWidth = 2.4;
-        c.strokeStyle = C.mint;
+        c.strokeStyle = C.pale;
         c.beginPath();
         c.arc(x, y, 11, 0, TAU);
         c.stroke();
@@ -308,7 +308,7 @@ export const ch1: Record<string, Scene> = {
       const scene = (g: Ctx, mirrored = false) => {
         // the pile, as everyone pictures it: not quite there
         if (!mirrored)
-          layer(g, lerp(0.5, 0.26, doubt) * (1 - all), (h) => {
+          layer(g, lerp(0.62, 0.3, doubt) * (1 - all), (h) => {
             for (const [k, n] of heap.entries()) {
               const u = rise(t, P.at(0, 0.3) + n.row * 0.24 + noise(k) * 0.25, 0.7);
               note(h, f, n.x, n.y - 34 * (1 - u) + Math.sin(t * 1.2 + k * 0.7) * 1.5, 90, { a: u });
@@ -318,12 +318,11 @@ export const ch1: Record<string, Scene> = {
         g.globalAlpha *= 1 - all;
         for (const [i, p] of accounts.entries()) {
           const out = rise(t, 0.25 + p.order * 0.2, 1.3);
-          // (they leave from all along the roof: thirty threads from one point would burn white there)
-          const path = bend(HUB.x + p.side * lerp(8, 70, noise(i * 5 + 7)), top - 2, HUB.x + (p.x - HUB.x) * 0.38, Math.min(top, p.y) - 150, p.x - p.side * 12 * p.s, p.y);
-          thread(g, path, t + i * 0.9, { a: 0.55 * lerp(0.55, 1, (p.s - 0.62) / 0.5), to: out, fine: 0.55, beads: 1, flow: 0.2 });
+          const path = bend(HUB.x + p.side * 30, top - 2, HUB.x + (p.x - HUB.x) * 0.38, Math.min(top, p.y) - 150, p.x - p.side * 12 * p.s, p.y);
+          thread(g, path, t + i * 0.9, { a: 0.75 * lerp(0.55, 1, (p.s - 0.62) / 0.5), to: out, fine: 0.55, beads: 1, flow: 0.2 });
           account(g, p.x, p.y, p.s, rise(t, 0.9 + p.order * 0.2, 0.7));
         }
-        bank(g, HUB.x, FLOOR, HUB.w, { a: rise(t, 0.1, 0.8), on: 0.85 });
+        bank(g, HUB.x, FLOOR, HUB.w, { a: rise(t, 0.1, 0.8) });
         g.restore();
       };
       floor(c, FLOOR, 800, 1 - all);
@@ -346,7 +345,7 @@ export const ch1: Record<string, Scene> = {
           const q = tileAt(SMALL, i, j);
           const sx = from.x + (noise(n + 100) - 0.5) * 70;
           const sy = from.y + (noise(n + 200) - 0.5) * 30 - Math.sin(Math.PI * E) * (noise(n + 300) - 0.3) * 70;
-          c.globalAlpha = clamp(e / 0.2) * clamp(swell(i, j, t) * 0.8) * TILE;
+          c.globalAlpha = clamp(e / 0.2) * clamp(swell(i, j, t)) * 0.92;
           c.beginPath();
           for (let k = 0; k < 4; k++) {
             const [hx, hy] = [(k === 1 || k === 2 ? 3 : -3) + sx, (k < 2 ? 3 : -3) + sy];
@@ -431,7 +430,7 @@ export const ch1: Record<string, Scene> = {
     glass(c, view);
     sliver(c, view, tall, 1);
     plane(c, view, (i, j) => lerp(swell(i, j, t) * 0.8, alive(i, j, t), rest), (i) => (i < 3 ? tall : 0));
-    figure(c, '≈ 3%', 184, 292, 68, { a: lit3, glow: 0.5 });
+    figure(c, '≈ 3%', 184, 292, 68, { a: lit3, glow: 0.8 });
     label(c, 'cash you can hold', 184, 346, lit3);
     fade(c, lit3, () => note(c, f, 184, 418, 104, { turn: Math.sin(t * 1.2) * 0.07 }));
     guessMark(c, view, grow);

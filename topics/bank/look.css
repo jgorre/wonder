@@ -2,19 +2,8 @@
 .player[data-topic='bank'] { --bg: #26272a; --panel: #303135; --line: #a6a6a6; --ink: #f2f2f2; --dim: #6a6a6a; --faint: #3a3b3f; --accent: #f2f2f2; }
 .player[data-topic='bank'] .onward { --glow: 242, 242, 242; --halo: 200, 200, 200; --scrim: 38, 39, 42; }
 
-/* bank: the produced film's palette (topics/bank/light.ts), for the house style's words, chrome and kit: one green, from the dark of the room to the mint of a light. */
+/* bank: the produced film's palette (topics/bank/light.ts), for the house style's words, chrome and kit: one green, from the dark of the room to the white heart of a light. */
 .player[data-topic='bank'][data-look='house'] { --bg: #020a07; --ink: #effcf5; --line: #7fb89e; --dim: #245c47; --faint: #123327; --panel: #06180f; --accent: #7df2bf; --glow: 125, 242, 191; --halo: 31, 191, 131; --scrim: 2, 10, 7; }
 .player[data-topic='bank'][data-look='house'] .onward { --glow: 125, 242, 191; --halo: 31, 191, 131; --scrim: 2, 10, 7; }
 /* Numbers and words inside the picture are the sans-serif (BIBLE, "The look"); only the subtitles are serif. */
 .player[data-topic='bank'][data-look='house'] .kit-guess-readout.has-guess, .player[data-topic='bank'][data-look='house'] .kit-guess-answer { font-family: var(--sans); font-weight: 540; letter-spacing: -0.01em; }
-/* The kit is as bright as the picture and no brighter (light.ts, "How bright"): its light is mint, never white, and its halos are small. Only the subtitles are near white. */
-.player[data-topic='bank'][data-look='house'] .kit-slider-fill { background: linear-gradient(to right, rgba(var(--glow), 0), rgba(var(--glow), 0.7)); box-shadow: 0 0 8px rgba(var(--glow), 0.25); }
-.player[data-topic='bank'][data-look='house'] .kit-slider:not(.locked) .kit-slider-handle { background: radial-gradient(circle, rgb(var(--glow)) 0, rgb(var(--glow)) 26%, rgba(var(--glow), 0.55) 46%, rgba(var(--glow), 0) 72%); box-shadow: 0 0 10px 2px rgba(var(--glow), 0.35), 0 0 30px 8px rgba(var(--halo), 0.3); }
-.player[data-topic='bank'][data-look='house'] .kit-slider:not(.locked):not(.dragging) .kit-slider-handle { animation-name: bank-invite; }
-@keyframes bank-invite { 50% { box-shadow: 0 0 14px 3px rgba(var(--glow), 0.5), 0 0 44px 14px rgba(var(--halo), 0.4); } }
-.player[data-topic='bank'][data-look='house'] .kit-slider-mark.answer { background: linear-gradient(to bottom, rgba(var(--glow), 0), rgb(var(--glow)) 45%, rgb(var(--glow)) 88%, rgba(var(--glow), 0)); box-shadow: 0 0 10px 1px rgba(var(--glow), 0.4), 0 0 30px 6px rgba(var(--halo), 0.35); }
-.player[data-topic='bank'][data-look='house'] .kit-guess-readout.has-guess { color: rgb(var(--glow)); text-shadow: 0 0 18px rgba(var(--halo), 0.4); }
-.player[data-topic='bank'][data-look='house'] .kit-guess-answer { color: rgb(var(--glow)); text-shadow: 0 0 14px rgba(var(--glow), 0.2), 0 0 48px rgba(var(--halo), 0.4); }
-.player[data-topic='bank'][data-look='house'] .kit-guess .kit-button:not(:disabled) { border: 1.5px solid rgba(var(--glow), 0.7); background: linear-gradient(to bottom, rgba(var(--glow), 0.2), rgba(var(--halo), 0.2)); color: #a9e6cb; box-shadow: 0 0 0 1px rgba(var(--glow), 0.12), 0 0 22px 2px rgba(var(--halo), 0.4); animation-name: bank-lock; }
-.player[data-topic='bank'][data-look='house'] .kit-guess .kit-button:hover:not(:disabled) { background: linear-gradient(to bottom, rgba(var(--glow), 0.32), rgba(var(--halo), 0.3)); box-shadow: 0 0 0 1px rgba(var(--glow), 0.2), 0 0 28px 3px rgba(var(--halo), 0.55); }
-@keyframes bank-lock { 50% { box-shadow: 0 0 0 1px rgba(var(--glow), 0.2), 0 0 28px 4px rgba(var(--halo), 0.55); } }
