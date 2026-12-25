@@ -19,6 +19,7 @@ Last updated: 2026-12-25.
 
 ## Bank (topics/bank)
 - 1.5: the guess's wall of standing cash could be brighter (Jordan, 2026-12-25).
+- The storyboard's parts (topics/bank/parts.ts) and the storyboard's two rules at the top of topics/bank/look.css are no longer used by any scene: remove them once the produced chapters are approved.
 
 ## Site and engine
 - Frame rate felt off at points in the bank film's Chapter 1 (Jordan, 2026-12-25). A cause was found the same day: the engine's bloom (atmosphere.ts) running on two pictures at once, while one shot dissolves into the next, dropped every other frame for about a quarter of a second at each shot change. The Chapter 1 produced on 2026-12-25 works around it in topics/bank/light.ts (a lighter bloom that comes up just after the dissolve) and passes `npm run check:perf -- bank 1.x` on every shot with no dropped frames (1.9 to 3.6 ms a frame against the 6 ms budget). Still to do: Jordan's own watch for smoothness on his machine.

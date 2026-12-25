@@ -1,7 +1,7 @@
 # On-screen facts: bank
 
 Anything shown in the picture that is not in the script. None of it is a claim about the world.
-Shot numbers follow the current script (03-script.md). Chapters 1 to 4 are produced; Chapter 5 is the storyboard animatic.
+Shot numbers follow the current script (03-script.md). All five chapters are produced.
 
 | Where | On screen | What it is |
 |---|---|---|
@@ -21,3 +21,5 @@ Chapter 2's labels, likewise: loans, printed, savings, a bank, a borrower, your 
 Chapter 3's labels, likewise: borrowers, your bank, interest, your account, you, another bank, accounts, loans, pays, charges, the difference, fees, cards, transfers, the gap. In 3.2 and 3.3 the two bars ("pays", "charges") show only that one is small and the other larger, as the script says; their heights are not a rate, and the bar of fees is not an amount. In 3.1 the interest is thin bars of light with no amount. In 3.3 the glass plane is the same picture of all the money as in Chapter 1, standing for "enormous amounts"; the specks rising from it are not counted.
 
 Chapter 4's labels, likewise: you, your account, whenever you like, a home loan, 30 years, cash, empty, loans, not paid back for years, shut down, your bank; BANK RUN, SILICON VALLEY BANK · 2023 and $40 BILLION IN ONE DAY are the script's labels. In 4.1 the thirty marks along the home loan's thread are the script's 30 years, and the clock shows no time of day. The crowds (30 phones in 4.2, 54 in 4.3, 12 in 4.4), the five banknotes of cash in 4.2 and the four homes are drawn for the story, not counted. In 4.4 the bank's light draining from the top down is not a measured level.
+
+Chapter 5's labels, likewise: your account, your bank, your money, guaranteed, the limit, in the EU: 100,000 euros, Silicon Valley Bank, above the limit, savers' money, owners' money, owners, bad loan, you, the bank for banks, a healthy bank, lends, insured money, since the 1930s, paycheck, a promise; DEPOSIT INSURANCE, CAPITAL and CENTRAL BANK are the script's labels. In 5.2 the bars are accounts drawn for the story: the ones at "your bank" all stand under the limit, and Silicon Valley Bank's stand mostly above it, as the script says; their heights are not amounts and the share above the line is not to scale. In 5.3 the sizes of the two layers and the number of bad loans are not amounts. In 5.5 the row of banks and the ones that go dark are not a count of real failures, and the marks under them are not dated years. In 5.6 the web's lights and threads are not counted.

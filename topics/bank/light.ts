@@ -16,6 +16,8 @@ import { cached, circle, clamp, hexMix, lerp, offscreen, rgba, rr, TAU, W, type 
 import { glow, haze, put, SANS, shade, sprite } from '../../src/engine/house';
 import type { Scene, SceneContext } from '../../src/engine/types';
 import { pace, running, type Pace } from './clock';
+// (the film's palette for the words, the chrome and the kit; the storyboard's parts used to load it)
+import './look.css';
 
 export { cyc, env, noise, rise, stream, type Pace } from './clock';
 export { clamp, glow, haze, lerp, shade, TAU, type Ctx };
@@ -924,4 +926,73 @@ export function ring(c: Ctx, x: number, y: number, r: number, a: number, lw = 2)
   c.arc(x, y, r, 0, TAU);
   c.stroke();
   c.restore();
+}
+
+/**
+ * A safety net: woven of threads of light, slung from side to side, sagging in the middle and
+ * never quite still. `y` is where it is hung; it returns how low its middle hangs.
+ */
+export function net(c: Ctx, cx: number, y: number, w: number, t: number, o: { a?: number; sag?: number; depth?: number; n?: number } = {}): number {
+  const a = o.a ?? 1;
+  const sag = o.sag ?? 30;
+  if (a <= 0.004) return y + sag;
+  const depth = o.depth ?? 22;
+  const N = o.n ?? 16;
+  const R = 4;
+  const at = (i: number, j: number): [number, number] => {
+    const [u, v] = [i / N, j / R];
+    const hang = 4 * u * (1 - u);
+    return [cx + (u - 0.5) * w * (0.92 + 0.08 * v), y + (v - 0.5) * depth * (0.35 + 0.65 * hang) + sag * hang * (0.86 + 0.14 * v) + Math.sin(t * 1.1 + u * 5 + v * 2) * 1.8 * hang];
+  };
+  const weave = () => {
+    c.beginPath();
+    for (let s = -R; s <= N; s++)
+      for (const dir of [1, -1]) {
+        let pen = false;
+        for (let j = 0; j <= R; j++) {
+          const i = dir > 0 ? s + j : s + R - j;
+          if (i < 0 || i > N) {
+            pen = false;
+            continue;
+          }
+          const [x, yy] = at(i, j);
+          if (pen) c.lineTo(x, yy);
+          else c.moveTo(x, yy);
+          pen = true;
+        }
+      }
+  };
+  const rim = (j: number) => {
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const [x, yy] = at(i, j);
+      if (i) c.lineTo(x, yy);
+      else c.moveTo(x, yy);
+    }
+    c.stroke();
+  };
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineJoin = 'round';
+  for (const [lw, col, k] of [[6, C.jade, 0.1], [1.3, C.mint, 0.62]] as const) {
+    c.lineWidth = lw;
+    c.strokeStyle = col;
+    c.globalAlpha = clamp(a * k);
+    weave();
+    c.stroke();
+  }
+  c.strokeStyle = C.mint;
+  c.lineWidth = 1.4;
+  c.globalAlpha = clamp(a * 0.5);
+  rim(0);
+  c.strokeStyle = C.pale;
+  c.lineWidth = 2;
+  c.globalAlpha = clamp(a * 0.9);
+  rim(R);
+  c.restore();
+  for (const i of [0, N]) {
+    const [x, yy] = at(i, R / 2);
+    glow(c, x, yy, 16, C.mint, 0.7 * a);
+  }
+  return y + sag;
 }
