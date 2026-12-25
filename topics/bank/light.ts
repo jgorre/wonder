@@ -548,7 +548,7 @@ export const numberOn = (cy: number, h: number) => cy - h * 0.05;
  * Your bank: a hall of pillars of light, between a step and a beam. `base` is the floor; it is
  * 0.8 w tall.
  */
-export function bank(c: Ctx, cx: number, base: number, w: number, o: { a?: number; on?: number } = {}) {
+export function bank(c: Ctx, cx: number, base: number, w: number, o: { a?: number; on?: number; weak?: number } = {}) {
   const a = o.a ?? 1;
   if (a <= 0.004) return;
   const on = o.on ?? 1;
@@ -560,7 +560,8 @@ export function bank(c: Ctx, cx: number, base: number, w: number, o: { a?: numbe
   // the pillars further in: thinner, dimmer
   for (let i = 0; i < 3; i++) pillar(c, cx - w * 0.24 + i * w * 0.24 - w * 0.022, top + h * 0.13, w * 0.044, h * 0.75, { on: on * 0.34 });
   // the four in front
-  for (let i = 0; i < 4; i++) pillar(c, cx - w * 0.36 + i * w * 0.24 - w * 0.04, top + h * 0.12, w * 0.08, h * 0.79, { on });
+  // (`weak`: one of them is not steady)
+  for (let i = 0; i < 4; i++) pillar(c, cx - w * 0.36 + i * w * 0.24 - w * 0.04, top + h * 0.12, w * 0.08, h * 0.79, { on: i === 2 ? on * (1 - (o.weak ?? 0)) : on });
   // the beam they carry, and the step they stand on
   slab(c, cx - w * 0.46, top + h * 0.045, w * 0.92, h * 0.075, { r: 3, on, air: 0.6 });
   slab(c, cx - w * 0.5, top, w, h * 0.045, { r: 3, on, air: 0.4 });
@@ -855,5 +856,29 @@ export function car(c: Ctx, cx: number, base: number, w: number, roll: number, o
     }
     c.stroke();
   }
+  c.restore();
+}
+
+/** The interest the bank has kept: a few thin bars of light on its roof. `n` of them (the last may be part-way there). */
+export function kept(c: Ctx, cx: number, roof: number, n: number, t: number, lift = 0) {
+  if (n <= 0.01) return;
+  haze(c, cx, roof - n * 3.2, 92, 26 + n * 4, C.jade, (0.24 + 0.2 * lift * (0.6 + 0.4 * Math.sin(t * 1.9))) * clamp(n));
+  for (let k = 0; k < Math.ceil(n); k++) slab(c, cx - 46, roof - (k + 1) * 6.4, 92, 4.8, { r: 2, a: clamp(n - k), air: 0 });
+}
+
+/** Light with no body, standing as a bar: an amount to compare with another. `hot`: it is the part that matters. */
+export function bar(c: Ctx, x: number, y: number, w: number, h: number, o: { a?: number; hot?: number } = {}) {
+  const a = o.a ?? 1;
+  if (a <= 0.004 || h <= 0.5) return;
+  const hot = clamp(o.hot ?? 0.5);
+  c.save();
+  c.globalAlpha *= clamp(a);
+  haze(c, x + w / 2, y + h / 2, w * 1.3, h / 2 + 34, C.jade, lerp(0.12, 0.4, hot));
+  const g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, hexMix('#2E9E76', C.lit, hot));
+  g.addColorStop(1, hexMix('#17684C', '#3FCB95', hot));
+  c.fillStyle = g;
+  rr(c, x, y, w, h, 3);
+  c.fill();
   c.restore();
 }

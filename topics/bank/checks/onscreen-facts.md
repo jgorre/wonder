@@ -1,11 +1,11 @@
 # On-screen facts: bank
 
 Anything shown in the picture that is not in the script. None of it is a claim about the world.
-Shot numbers follow the current script (03-script.md). Chapters 1 and 2 are produced; Chapters 3 to 5 are the storyboard animatic.
+Shot numbers follow the current script (03-script.md). Chapters 1 to 3 are produced; Chapters 4 and 5 are the storyboard animatic.
 
 | Where | On screen | What it is |
 |---|---|---|
-| 1.1, 1.3, 4.6, 5.1, 5.6 | "2,000" in the app | Made-up example balance, no currency |
+| 1.1, 1.3, 3.1, 4.6, 5.1, 5.6 | "2,000" in the app | Made-up example balance, no currency |
 | 1.3 | "owes you 2,000" on the bank | The same made-up balance, seen from the bank's side |
 | 2.3, 2.4, 2.5, 2.6 | "2,000" in the app, above the loan | The same made-up balance, before the loan |
 | 2.3, 2.4, 2.5 | "10,000" in the app (the bank's promise: the money) and "to pay back 10,000" at the bank (your promise: never money) | The script's own example loan, no currency. Only the first ever lights up as money, so the new money is there once |
@@ -17,3 +17,5 @@ All other numbers and names (≈ 3%, 30 years, 100,000 euros, $85 billion, $40 b
 Chapter 1's labels are short names for what is drawn, in the script's own words: paycheck, your account, your name, a promise, your bank, you, owes you, all the money in a country, cash you can hold, numbers in bank accounts, printed, your guess. The small phones in 1.4 show a dash, not a number; the question marks in 1.1, 1.4 and 1.7 are the narrator's questions.
 
 Chapter 2's labels, likewise: loans, printed, savings, a bank, a borrower, your bank, you, your account, account, the seller, the bank's promise to you, your promise to the bank, you can spend it, to pay back, + interest, new money, only a promise, typed, the new money, gone, interest, over the years, the rules, will they pay it back?
+
+Chapter 3's labels, likewise: borrowers, your bank, interest, your account, you, another bank, accounts, loans, pays, charges, the difference, fees, cards, transfers, the gap. In 3.2 and 3.3 the two bars ("pays", "charges") show only that one is small and the other larger, as the script says; their heights are not a rate, and the bar of fees is not an amount. In 3.1 the interest is thin bars of light with no amount. In 3.3 the glass plane is the same picture of all the money as in Chapter 1, standing for "enormous amounts"; the specks rising from it are not counted.

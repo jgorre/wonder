@@ -1,6 +1,6 @@
 import { hexMix, layer } from '../../../src/engine/draw';
 import type { Scene } from '../../../src/engine/types';
-import { account, ask, bank, bend, C, car, clamp, cyc, env, fade, figure, floor, FLOOR, glass, glow, haze, label, LARGE, lerp, lit, LOAN, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, plate, REST, rise, seen, shade, slab, soft, stream, TALL, TAU, text, thread, type Ctx } from '../light';
+import { account, ask, bank, bend, C, car, clamp, cyc, env, fade, figure, floor, FLOOR, glass, glow, haze, kept, label, LARGE, lerp, lit, LOAN, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, plate, REST, rise, seen, shade, slab, soft, stream, TALL, TAU, text, thread, type Ctx } from '../light';
 
 // ---------------------------------------------------------------- 2.1: where the rest came from
 
@@ -71,13 +71,6 @@ function sum(c: Ctx, x: number, y: number, a: number, size = 28) {
   glow(c, x, y, 26, C.mint, 0.9 * a);
   glow(c, x, y, 9, C.white, a);
   figure(c, LOAN, x, y - size * 1.25, size, { a });
-}
-
-/** The interest the bank has kept: a few thin bars of light on its roof. `n` of them (the last may be part-way there). */
-function kept(c: Ctx, cx: number, roof: number, n: number, t: number, lift = 0) {
-  if (n <= 0.01) return;
-  haze(c, cx, roof - n * 3.2, 92, 26 + n * 4, C.jade, (0.24 + 0.2 * lift * (0.6 + 0.4 * Math.sin(t * 1.9))) * clamp(n));
-  for (let k = 0; k < Math.ceil(n); k++) slab(c, cx - 46, roof - (k + 1) * 6.4, 92, 4.8, { r: 2, a: clamp(n - k), air: 0 });
 }
 
 // ---------------------------------------------------------------- 2.5: it moves on

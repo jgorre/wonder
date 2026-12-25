@@ -10,7 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapter 2 produced 2026-12-25, waiting on Jordan's watch. Chapters 3–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 and 3 produced 2026-12-25, waiting on Jordan's watch. Chapters 4–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -34,3 +34,11 @@ Notes from step 7, Chapter 2 (2026-12-25):
 - 2.7: the bank's promises go out over the top to four borrowers as the stack of new money grows; "the rules" come down on the stack; then the borrowers' promises come back underneath, and one is not kept.
 - The person figure and the printing press of the storyboard are not drawn: people are phones, and "nobody printed it" is a banknote that fades into specks.
 - Checked: typecheck and build; the screenshot loop on every shot; motion strips of 2.1 and 2.6; `npm run check:perf -- bank 2.x` on every shot (no dropped frames, 1.8 to 2.6 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+Notes from step 7, Chapter 3 (2026-12-25):
+- Interest is the same thin bars of light as in 2.6, wherever it lands: on the bank's roof (what it charges) and in your app (the little it pays you). What a borrower pays travels as large beads on the deeper thread; what the bank pays out, as small beads on the bright one.
+- 3.1 follows the script's Screen line (the storyboard drew something older): borrowers' interest comes in, a little goes out along the bank's promise to you, and a thread that begins to reach for the bank next door fades again.
+- 3.2: the two flows are measured as two bars of light above the bank; the part of "charges" that stands above "pays" is the difference. Fees (a card, a transfer between two accounts) add a small bar on top.
+- 3.3: the two bars shrink away and Chapter 1's glass plane comes up as "enormous amounts"; a speck rises from every part of it for as long as the shot waits, and they gather into the figure.
+- 3.4: the two-sided ledger is gone (the script no longer introduces one). The bank of 3.2 tips a little off true and one of its pillars loses its steadiness, slowly, nothing near a flash.
+- Checked: typecheck and build; the screenshot loop on every shot; a motion strip of 3.3; `npm run check:perf -- bank 3.x` on every shot (no dropped frames, 2.0 to 3.3 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
