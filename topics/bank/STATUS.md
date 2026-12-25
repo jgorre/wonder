@@ -71,3 +71,8 @@ Words and pace, Chapters 2 to 5 (2026-12-25, after BIBLE's new sentence: the nar
   - 2.5: the payment, the car and the money going round all take about half as long again.
   - 2.6: the strip of "the new money", "gone" and the ring of "over the years" are not drawn any more. Five payments, not twelve, about two in the air at once.
   - 2.7: the stack of new money and the weight on it leave before the borrowers' promises come back, so the picture holds one idea at a time.
+- Chapter 3. Words left: "your account" in the app, "pays" and "charges" under the two bars (a bar cannot say what it measures), and the script's own label in 3.3 (3 MONTHS, ≈ $85 BILLION). Gone: borrowers, your bank, interest (twice), you, another bank, accounts, loans, the difference, the gap, fees, cards, transfers.
+  - 3.1: the interest the bank pays you sets off half as often and travels more slowly; the thread that reaches for the other bank takes longer to come and go.
+  - 3.2: the light on every thread runs at about half its speed; the bars rise more slowly; the bracket marks the difference with no word; the fees arrive half as often.
+  - 3.3: fewer specks (300, not 420), rising at a little over half the speed; the figure comes up more slowly.
+  - 3.4: no words; the tilt and the unsteady pillar come on more slowly.
