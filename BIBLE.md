@@ -34,7 +34,9 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 - Avoid what code does poorly: expressive characters, faces, hands, painterly illustration. Any people are kept very simple or abstract. **Systems, objects, places and scale are the stars.**
 - Claude Code works with a **screenshot loop** from day one: render, look, critique, fix. Nothing is judged from code alone.
 
-**The look:** the chip film (topics/chip-v3) is the visual reference. Every topic looks like it, in its own colour scheme. A topic veers from it only when the topic truly calls for it (as the cattle drive does).
+**The look.** Production takes the storyboard animatic and makes it gorgeous: free and creative, each film finding its own visuals. Dark and atmospheric. Simple and elegant, beautiful and engaging, and always in service of the idea and its wonder, with nothing on screen fighting for attention.
+
+Each topic's colour scheme is decided at the question gate and written in its 00-question.md.
 
 **Device.** Laptop first: a wide canvas, pointer and keyboard (arrow keys advance). Mobile must stay readable and work, but nothing is designed around it.
 
@@ -144,6 +146,7 @@ Jordan picks the topics. Updated 2026-12-19.
 ---
 
 ## Changelog
+- 2026-12-25 (Jordan): the look is now three sentences (Part 1, "The look"); the chip film is no longer the visual reference.
 - 2026-12-25 (Jordan): all art rules scrapped. The chip film is the visual reference; topics change the colour scheme and veer only when the topic calls for it.
 - 2026-12-19: the house-style rules and the house kit are replaced by 'What every film should feel like' and a concept phase that is never skipped; Screen lines describe intent; the volcano is parked again.
 - 2026-12-19: the house kit (docs/house-kit.md, src/engine/house-kit, #/kit): what works in the pilot's Chapter 1, the chip film and the wall, as blocks that take a palette. New production starts from it (Production rules).

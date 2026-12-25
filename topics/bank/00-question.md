@@ -9,3 +9,4 @@ Status: approved by Jordan, 2026-12-19. Research: 00-02-groundwork.md (2026-12-1
 **Central picture:** the bank's ledger: two sides that must balance. Your deposit is the bank's promise to you; a loan creates new money on both sides at once; a run is everyone calling in their promises on the same day.
 **Scope:** all five chapters: what your balance is; loans create money; how banks earn; bank runs (the dramatic peak); the safety nets. Commercial banks only; the central bank only as the bank for banks. Out: investment banking, crypto, monetary policy in detail.
 **Length:** cattle-sized, about 6–8 minutes.
+**Colour scheme:** green.

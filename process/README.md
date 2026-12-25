@@ -15,7 +15,7 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 | 3 | Script checks | Chat | five fresh agents (Opus), in parallel; Claude decides which fixes go in and logs why | brief-story-editor.md, brief-cold-reader.md, brief-fact-check.md, brief-expert-read.md, brief-read-aloud.md | checks/*.md, checks/*-decisions.md | |
 | 4 | Storyboard animatic | Claude Code (Opus) | storyboard-grade: plain shapes, Kokoro scratch voice | prompt from chat | playable topic | 🚦 Jordan (story gate, a full watch) |
 | 5 | Story fixes | Both | Claude rewrites from Jordan's notes; all five checks re-run for big changes, a light check (fact + read-aloud) for small ones; animatic rebuilt; repeat until the gate passes | | updated script + animatic; checks/story-gate-N.md | 🚦 Jordan |
-| 6 | Production | Claude Code (Fable) | chapter by chapter, looking like the chip film (topics/chip-v3) in the topic's own colour scheme; Jordan watches each live | prompt from chat | finished chapters | 🚦 Jordan, per chapter |
+| 6 | Production | Claude Code (Fable) | chapter by chapter from the storyboard animatic, per BIBLE's "The look"; Jordan watches each live | prompt from chat | finished chapters | 🚦 Jordan, per chapter |
 | 7 | Narrator and narration | Jordan (ElevenLabs website) + Claude Code (Opus) | audition voices on one passage; record one take per chapter from the script's spoken text; Opus cuts and swaps them in | prompt from chat | narration clips | 🚦 Jordan, a full watch |
 | 8 | Verify | Both | final fact-check of the script (chat) and of on-screen-only facts (checks/onscreen-facts.md, written by Fable); the release check once the topic is locally finished (see "When checks run") | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
 | 9 | Ship and retro | Both | | | BIBLE.md updates | |
@@ -38,7 +38,7 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 Every writer and reviewer agent receives, and must read before working:
 1. process/soul.md (the standard)
 2. BIBLE.md Part 1 (the covenant)
-3. The chip film (topics/chip-v3), the visual reference
+3. BIBLE.md, "The look" (in Part 1)
 4. topics/<slug>/00-question.md and 02-research.md (the only source of facts)
 5. Its own brief
 Writers (spine, script) also receive: the touch-moment kit list (below) and Jordan's story-gate notes on any earlier draft.
@@ -57,7 +57,7 @@ Why: the Fable-written draft 3 of topics/chip was more correct but lost the ener
 Learned from cattle-drive Chapter 1: Fable, given the polished animatic as a "starting point", made a prettier animatic instead of imagining. So:
 1. **Animatics are storyboard-grade.** Flat shapes, labels, simple motion: enough to judge the story, deliberately plain so nobody polishes them into production. Cheaper and faster too.
 2. **A storyboard-grade animatic stays in place** as the placeholder for chapters not yet produced (plain 2D shapes, white lines on a dark grey background, like chip-v3's): too plain to anchor production. Only a polished animatic, one that could anchor, is archived (a branch and a tag; nothing deleted) and replaced. A blank canvas is never the intended look of an unproduced chapter.
-3. **Production looks like the chip film** (topics/chip-v3), in the topic's own colour scheme, unless the topic truly calls for something else.
+3. **Production starts from the storyboard animatic** and follows BIBLE's "The look".
 4. **Fable never opens the archive** (branch, tags, git history) or other topics' placeholder scenes.
 5. **Motion bar.** No flipping between a few drawn frames; no gliding or snapping turns. Animals walk with a real gait, riders and objects turn on smooth eased paths, steady 60 fps. Fable checks his own motion by capturing a couple of seconds of frames and looking at them.
 6. **Calm camera.** The camera is a patient narrator, not an action cam: slow eased moves, no whip-pans or sudden reframes between shots; when the subject changes, prefer a gentle drift or a cut over a fast travel (Jordan, cattle-drive Chapter 2).

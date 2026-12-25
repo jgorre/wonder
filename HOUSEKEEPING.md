@@ -10,6 +10,7 @@ Last updated: 2026-12-20.
 - Bug: in 5.2 the middle layer starts already carved on the first pass. One-line fix.
 - The 4.7 → 4.8 cut (from the new star into the old, smaller plasma).
 - Fact-check the new claims from the Chapters 1–2 review (listed in topics/chip/STATUS.md).
+- npm run check fails: chip-v3 shot 1.7 has a Say line identical to its Words (drop the Say line).
 
 ## Cattle drive (topics/cattle-drive)
 - Release check: npm run check:full and npm run check:flash, then Jordan's Safari playthrough.
