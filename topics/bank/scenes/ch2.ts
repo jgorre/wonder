@@ -1,6 +1,6 @@
 import { hexMix, layer } from '../../../src/engine/draw';
 import type { Scene } from '../../../src/engine/types';
-import { account, ask, bank, bend, C, car, clamp, cyc, env, fade, figure, floor, FLOOR, glass, glow, haze, kept, label, LARGE, lerp, lit, LOAN, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, plate, REST, rise, seen, shade, slab, soft, stream, TALL, TAU, text, thread, type Ctx } from '../light';
+import { account, ask, bank, bend, C, car, clamp, env, fade, figure, floor, FLOOR, glass, glow, haze, kept, label, LARGE, lerp, lit, LOAN, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, plate, REST, rise, seen, shade, slab, soft, stream, TALL, TAU, text, thread, type Ctx } from '../light';
 
 // ---------------------------------------------------------------- 2.1: where the rest came from
 
@@ -105,11 +105,10 @@ const BROKEN = 2;
 /** Chapter 2: The loan that creates money */
 export const ch2: Record<string, Scene> = {
   // The glass of 1.7, mostly dark. The answer: a bank, and from it thread after thread. Where each
-  // promise lands, money lights up in the glass. The printed sliver is as small as it was.
+  // promise lands, money lights up in the glass.
   '2.1': lit(
-    (c, t, P, f) => {
+    (c, t, P) => {
       const came = rise(t, 0.35, 0.9);
-      const aside = rise(t, P.at(1, 0), 0.9);
       const start = P.at(0, 0.45) + 0.7;
       /** Seconds since a patch's loan landed (negative: it is on its way), and how lit that leaves it. */
       const since = (p: number) => {
@@ -131,15 +130,6 @@ export const ch2: Record<string, Scene> = {
         },
         (i) => (i < 3 ? TALL.large : 0),
       );
-      // the printed sliver, still being printed: no more of it than before
-      fade(c, lerp(1, 0.5, aside), () => {
-        label(c, 'printed', 184, 300, 1, { size: 26, col: C.pale });
-        stream(t, -2, 1.2, 2.6, (u, k) => {
-          const E = soft(u);
-          const [x, y] = seen(LARGE, 0.015, 0.15 + (k % 4) * 0.22, TALL.large);
-          note(c, f, lerp(184, x, E), lerp(372, y, E) - Math.sin(Math.PI * E) * 70, lerp(104, 24, E), { a: env(u, 0.18), turn: (1 - E) * 0.12 * Math.sin(k * 2.1) });
-        });
-      });
       // the question of 1.7, answered
       fade(c, 1 - rise(t, 0.2, 0.9), () => {
         const [, y] = seen(LARGE, 0.5, 0.42);
@@ -218,7 +208,7 @@ export const ch2: Record<string, Scene> = {
   }),
 
   // One loan. A car you want; then two promises, made at the same moment and going opposite ways.
-  // The bank's arrives as the new number in your app. Yours is written down at the bank.
+  // The bank's arrives as the new number in your app: new money. Yours is written down at the bank.
   '2.3': lit((c, t, P, f) => {
     const wish = rise(t, P.at(0, 0.42), 0.9) * (1 - rise(t, P.at(1, 0) - 0.45, 0.7));
     const made = P.at(1, 0.08);
@@ -230,7 +220,7 @@ export const ch2: Record<string, Scene> = {
     const interest = rise(t, P.at(3, 0.7), 0.8);
     const things = (g: Ctx) => {
       bank(g, BANK.x, FLOOR, BANK.w, { a: rise(t, 0.2, 1), on: 0.74 });
-      app(g, APP, t, { a: rise(t, 0.3, 1), loan: rise(t, lands, 0.7), money: 0, under: [['you can spend it', spend]] });
+      app(g, APP, t, { a: rise(t, 0.3, 1), loan: rise(t, lands, 0.7), money: 0, under: [['new money', spend]] });
     };
     floor(c, FLOOR);
     mirror(c, f, FLOOR, things, 0.2);
@@ -273,12 +263,10 @@ export const ch2: Record<string, Scene> = {
   }),
 
   // Only the bank's promise is money: the number in your app lights up, once. Yours stays a
-  // promise. Nobody printed it: it was typed.
+  // promise. The one thing that comes up between the two: it was typed.
   '2.4': lit((c, t, P, f) => {
     const born = P.at(0, 0.12);
     const money = rise(t, born, 1);
-    const none = P.at(1, 0);
-    const gone = rise(t, P.at(1, 0.55), 0.9);
     const typed = rise(t, P.at(2, 0), 0.7);
     const type0 = P.at(2, 0.12);
     // (one key after another, with a rest after every six)
@@ -287,7 +275,7 @@ export const ch2: Record<string, Scene> = {
     const down = key < 0 ? 0 : Math.sin((beat % 1) * Math.PI);
     const things = (g: Ctx) => {
       bank(g, BANK.x, FLOOR, BANK.w, { on: 0.74 });
-      app(g, APP, t, { loan: 1, money, under: [['you can spend it', 1 - rise(t, born, 0.5)], ['new money', rise(t, born + 0.5, 0.7)]], caret: typed });
+      app(g, APP, t, { loan: 1, money, under: [['new money', 1]], caret: typed });
     };
     floor(c, FLOOR);
     mirror(c, f, FLOOR, things, 0.2);
@@ -296,9 +284,6 @@ export const ch2: Record<string, Scene> = {
     label(c, 'you', APP.x, FLOOR + 36, 1, { size: 24, col: C.pale });
     thread(c, TO_YOU, t, { a: 1, beads: 4, flow: 0.13, fine: 1.25 });
     thread(c, TO_BANK, t, { a: lerp(1, 0.6, money), beads: 4, flow: 0.13, fine: 1.1, tone: 0.75 });
-    label(c, "the bank's promise to you", 748, 212, 1, { size: 28, col: C.pale });
-    label(c, 'your promise to the bank', 806, 464, 1 - rise(t, born + 0.4, 0.6), { size: 28, col: C.pale });
-    label(c, 'only a promise', 806, 464, rise(t, born + 1, 0.7), { size: 28, col: C.soft });
     plate(c, OWED.x, OWED.y, 224, 108, { edge: 0.5 + 0.2 * Math.sin(t * 1.7) });
     label(c, 'to pay back', OWED.x, OWED.y - 24, 1, { size: 21 });
     figure(c, LOAN, OWED.x, OWED.y + 16, 44, { col: C.mint });
@@ -319,20 +304,8 @@ export const ch2: Record<string, Scene> = {
       c.restore();
       glow(c, APP.x, ny, 240, C.mint, 0.3 * (1 - ring) ** 3);
     }
-    // nobody printed it: a note that never was
-    const [mx, my] = [790, 366];
-    fade(c, rise(t, none, 0.5) * (1 - gone), () => {
-      note(c, f, mx, my + 8, 170, { a: 0.5, turn: Math.sin(t * 1.1) * 0.03 });
-      label(c, 'printed', mx, my - 62, 1, { size: 22 });
-    });
-    motes(c);
-    for (let i = 0; i < 70; i++) {
-      const n = (k: number) => noise(i * 11 + k);
-      const u = clamp((t - P.at(1, 0.5) - n(1) * 0.7) / (1.5 + n(2)));
-      if (u > 0 && u < 1) mote(c, mx + (n(3) - 0.5) * 160 + Math.sin(u * 4 + i) * 18, my + 8 + (n(4) - 0.5) * 80 - u * (60 + n(5) * 120), 2.4 + n(6) * 3.4, env(u, 0.2) * 0.9);
-    }
-    c.restore();
     // it was typed
+    const [mx, my] = [790, 366];
     fade(c, typed, () => {
       for (let i = 0; i < 12; i++) {
         const [col, row] = [i % 4, Math.floor(i / 4)];
@@ -387,8 +360,9 @@ export const ch2: Record<string, Scene> = {
     sum(c, x, y, rise(t, P.at(0, 0.2), 0.4), lerp(34, 26, rise(t, on, 1)));
   }),
 
-  // Paid back over the years. Each payment keeps a little of your promise; the money the loan made
-  // goes out, piece by piece, until none is left. The little extra stays, on the bank's roof.
+  // Paid back. Each payment keeps a little of your promise; the money the loan made goes out, piece
+  // by piece, and its strip of glass goes with the last of it. What the shot rests on is the little
+  // extra, on the bank's roof.
   '2.6': lit((c, t, P, f) => {
     const N = 12;
     const from = P.at(0, 0.12);
@@ -409,13 +383,12 @@ export const ch2: Record<string, Scene> = {
     label(c, 'you', APP.x, FLOOR + 36, a, { size: 24, col: C.pale });
     // your promise, and what is left of it
     thread(c, TO_BANK, t, { a: a * there, beads: 3, flow: 0.13, fine: lerp(0.5, 1.1, there), tone: 0.75 });
-    label(c, 'your promise to the bank', 806, 464, a * there, { size: 28, col: C.pale });
     plate(c, OWED.x, OWED.y, 224, 108, { a: a * there, edge: 0.5 + 0.2 * Math.sin(t * 1.7) });
     label(c, 'to pay back', OWED.x, OWED.y - 24, a * there, { size: 21 });
     figure(c, (Math.round(left * 100) * 100).toLocaleString('en-US'), OWED.x, OWED.y + 16, 44, { a: a * there, col: C.mint });
     // the money the loan made: ten pieces of light in a strip of glass, going out
     const STRIP = { x: 520, y: 118, w: 560, h: 60 };
-    fade(c, a, () => {
+    fade(c, a * (1 - rise(t, until + 0.3, 1.1)), () => {
       haze(c, 800, STRIP.y + STRIP.h / 2, 360, 80, C.deep, 0.45);
       plate(c, 800, STRIP.y + STRIP.h / 2, STRIP.w + 20, STRIP.h + 20, { r: 12, edge: 0.3 });
       for (let i = 0; i < 10; i++) {
@@ -429,7 +402,6 @@ export const ch2: Record<string, Scene> = {
         c.restore();
       }
       label(c, 'the new money', 800, STRIP.y - 30, clamp(left * 6), { size: 24, col: C.pale });
-      label(c, 'gone', 800, STRIP.y + STRIP.h / 2 + 1, rise(t, until + 0.1, 0.8), { size: 30, col: C.pale });
     });
     // the payments
     let extra = 0;
@@ -460,22 +432,6 @@ export const ch2: Record<string, Scene> = {
     }
     kept(c, BANK.x, ROOF, extra, t, stays);
     label(c, 'interest', BANK.x, ROOF - N * 6.4 - 30, rise(t, P.at(0, 0.72), 0.8), { size: 24, col: C.pale });
-    // the years going round, until it is all paid
-    fade(c, rise(t, from - 0.3, 0.8) * (1 - rise(t, until + 0.4, 0.9)), () => {
-      const [x, y, r] = [800, 318, 36];
-      c.save();
-      c.lineWidth = 1.6;
-      c.strokeStyle = C.jade;
-      c.globalAlpha *= 0.55;
-      c.beginPath();
-      c.arc(x, y, r, 0, TAU);
-      c.stroke();
-      c.restore();
-      const turn = cyc(t - from, 1.7) * TAU - TAU / 4;
-      glow(c, x + Math.cos(turn) * r, y + Math.sin(turn) * r, 22, C.mint, 0.9);
-      glow(c, x + Math.cos(turn) * r, y + Math.sin(turn) * r, 7, C.white, 1);
-      label(c, 'over the years', x, y + r + 30, 1, { size: 22 });
-    });
   }),
 
   // As much as it likes? New money piles up, loan after loan. No: the rules come down on it, and a

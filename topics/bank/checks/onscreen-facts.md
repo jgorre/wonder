@@ -16,7 +16,7 @@ All other numbers and names (≈ 3%, 30 years, 100,000 euros, $85 billion, $40 b
 
 Chapter 1's labels are short names for what is drawn, in the script's own words: paycheck, your account, your name, a promise, your bank, you, owes you, all the money in a country, cash you can hold, numbers in bank accounts, printed, your guess. The small phones in 1.4 show a dash, not a number; the question marks in 1.1, 1.4 and 1.7 are the narrator's questions.
 
-Chapter 2's labels, likewise: loans, printed, savings, a bank, a borrower, your bank, you, your account, account, the seller, the bank's promise to you, your promise to the bank, you can spend it, to pay back, + interest, new money, only a promise, typed, the new money, gone, interest, over the years, the rules, will they pay it back?
+Chapter 2's labels, likewise: loans, savings, a bank, a borrower, your bank, you, your account, account, the seller, the bank's promise to you, your promise to the bank, to pay back, + interest, new money, typed, the new money, interest, the rules, will they pay it back?
 
 Chapter 3's labels, likewise: borrowers, your bank, interest, your account, you, another bank, accounts, loans, pays, charges, the difference, fees, cards, transfers, the gap. In 3.2 and 3.3 the two bars ("pays", "charges") show only that one is small and the other larger, as the script says; their heights are not a rate, and the bar of fees is not an amount. In 3.1 the interest is thin bars of light with no amount. In 3.3 the glass plane is the same picture of all the money as in Chapter 1, standing for "enormous amounts"; the specks rising from it are not counted.
 
