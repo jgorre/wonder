@@ -10,7 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 Chapter 1 produced 2026-12-25 (the fourth version; the three before it were taken out the same day), waiting on Jordan's watch. Chapters 2–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapter 2 produced 2026-12-25, waiting on Jordan's watch. Chapters 3–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -25,3 +25,12 @@ Notes from step 7, Chapter 1 (2026-12-25):
 - The person figure of the storyboard is not drawn: "you" is the phone.
 - Checked: typecheck and build; the screenshot loop on every shot; motion read frame by frame on the 1.2 dissolve and the 1.4 assembly; `npm run check:perf -- bank 1.x` on every shot (no dropped frames, 1.9 to 3.6 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
 - 2026-12-25, the glare taken out of Chapter 1 (mildly; the look is kept). The cause was the bloom, which was added on top of bodies that were already bright and turned them white: it is now screened, so its glow in the dark air is the same but it no longer piles up on a lit body. With it: lit bodies top out at a pale mint and not white (C.lit), numbers are pale with a smaller glow (C.number, and the guess's answer in look.css), a large question mark is mint, a large stand of cash in the guess is dimmer than the sliver, and the threads in 1.4 are faint where they all leave the bank's roof. Measured on 52 stills: the worst frame's near-white area went from about 12,000 pixels to about 1,300 (of 1,040,000 above the subtitles). Checked: typecheck, build, the screenshot loop, 1.4 played live. Subtitles and the rest of the kit unchanged.
+
+Notes from step 7, Chapter 2 (2026-12-25):
+- It continues Chapter 1's vocabulary and adds one thing: a promise that is never money (yours, to pay the bank back) is a deeper green thread, underneath; the bank's promise to you is the bright one, over the top. Money that is only a number is light with no body: it lights up in the glass (2.1), in your app (2.4), and travels as a point of light with its amount (2.5).
+- 2.1 opens on 1.7's dark glass: each thread from the bank lands and lights a patch of it; a patch goes dark again after a while and is lit by a new loan, so the waiting loop never fills up or empties.
+- 2.2: the common picture (savers' cash handed on to a borrower) is not struck through; the cash stops and the picture loses its light.
+- 2.6: the interest is thin bars of light on the bank's roof, the same in 2.7. The money the loan made is ten pieces of light in a strip of glass, going out one by one as "to pay back" counts down.
+- 2.7: the bank's promises go out over the top to four borrowers as the stack of new money grows; "the rules" come down on the stack; then the borrowers' promises come back underneath, and one is not kept.
+- The person figure and the printing press of the storyboard are not drawn: people are phones, and "nobody printed it" is a banknote that fades into specks.
+- Checked: typecheck and build; the screenshot loop on every shot; motion strips of 2.1 and 2.6; `npm run check:perf -- bank 2.x` on every shot (no dropped frames, 1.8 to 2.6 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.

@@ -406,13 +406,15 @@ export function thread(
   c: Ctx,
   path: Path,
   t: number,
-  o: { a?: number; from?: number; to?: number; flow?: number; beads?: number; fine?: number; lost?: boolean; root?: number } = {},
+  o: { a?: number; from?: number; to?: number; flow?: number; beads?: number; fine?: number; lost?: boolean; root?: number; tone?: number; bead?: number } = {},
 ) {
   const a = o.a ?? 1;
   const from = clamp(o.from ?? 0);
   const to = clamp(o.to ?? 1);
   if (a <= 0.004 || to - from <= 0.002) return;
   const fine = o.fine ?? 1;
+  // (a deeper thread, for a promise that is never money: stepped, so its glows are few sprites)
+  const tone = Math.round(clamp(o.tone ?? 0) * 4) / 4;
   const N = 44;
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -421,7 +423,7 @@ export function thread(
   // it is lost towards its far end when it leads off into the dark
   const at = (i: number) => (o.lost ? (1 - lerp(from, to, i / N)) ** 0.9 : 1);
   const [r0, r1] = o.root ? [path(0), path(o.root)] : [];
-  for (const [lw, col, k] of [[11 * fine, C.jade, 0.1], [4.4 * fine, C.mint, 0.3], [1.5 * fine, C.pale, 0.95]] as const) {
+  for (const [lw, col, k] of [[11 * fine, hexMix(C.jade, C.deep, tone), 0.1], [4.4 * fine, hexMix(C.mint, C.jade, tone), 0.3], [1.5 * fine, hexMix(C.pale, C.mint, tone), 0.95]] as const) {
     c.lineWidth = lw;
     c.strokeStyle = col;
     if (r0 && r1) {
@@ -454,8 +456,9 @@ export function thread(
     if (u < from || u > to) continue;
     const [x, y] = path(u);
     const edge = clamp((u - from) / 0.08) * clamp((to - u) / 0.08) * (o.lost ? (1 - u) ** 1.2 : 1);
-    glow(c, x, y, 26 * fine, C.mint, 0.75 * a * edge);
-    glow(c, x, y, 9 * fine, C.white, a * edge);
+    const size = fine * (o.bead ?? 1);
+    glow(c, x, y, 26 * size, hexMix(C.mint, C.jade, tone * 0.6), 0.75 * a * edge);
+    glow(c, x, y, 9 * size, hexMix(C.white, C.pale, tone), a * edge);
   }
 }
 
@@ -482,7 +485,7 @@ export function motes(c: Ctx) {
 // ---------------------------------------------------------------- the things
 
 /** Your phone: a slab of dark glass, lit from within by the number in your app. */
-export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number; wake?: number; amount?: number; shine?: number } = {}) {
+export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number; wake?: number; amount?: number; shine?: number; bare?: boolean } = {}) {
   const a = o.a ?? 1;
   if (a <= 0.004) return;
   const wake = clamp(o.wake ?? 1);
@@ -525,13 +528,15 @@ export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number
   rr(c, cx - w * 0.09, y + h * 0.045, w * 0.18, 5, 2.5);
   c.fillStyle = rgba(C.mint, 0.35);
   c.fill();
-  // the app
-  label(c, 'your account', cx, cy - h * 0.2, lerp(0.35, 0.95, wake), { size: Math.max(14, h * 0.05) });
-  figure(c, Math.round(o.amount ?? BALANCE).toLocaleString('en-US'), cx, ny, h * 0.14, { a: lerp(0.3, 1, wake), glow: wake * (0.65 + 0.35 * (o.shine ?? 0)) });
-  for (let i = 0; i < 2; i++) {
-    rr(c, cx - w * 0.3, cy + h * (0.16 + i * 0.075), w * (i ? 0.36 : 0.6), 6, 3);
-    c.fillStyle = rgba(C.mint, 0.1 + 0.06 * wake);
-    c.fill();
+  // the app (`bare`: the shot writes its own)
+  if (!o.bare) {
+    label(c, 'your account', cx, cy - h * 0.2, lerp(0.35, 0.95, wake), { size: Math.max(14, h * 0.05) });
+    figure(c, Math.round(o.amount ?? BALANCE).toLocaleString('en-US'), cx, ny, h * 0.14, { a: lerp(0.3, 1, wake), glow: wake * (0.65 + 0.35 * (o.shine ?? 0)) });
+    for (let i = 0; i < 2; i++) {
+      rr(c, cx - w * 0.3, cy + h * (0.16 + i * 0.075), w * (i ? 0.36 : 0.6), 6, 3);
+      c.fillStyle = rgba(C.mint, 0.1 + 0.06 * wake);
+      c.fill();
+    }
   }
   c.restore();
 }
@@ -746,5 +751,109 @@ export function plane(c: Ctx, view: View, on: (i: number, j: number) => number, 
       c.fillStyle = hexMix(j % 2 ? '#A0EFCB' : '#8DE4BC', j % 2 ? '#62CFA0' : '#58C395', many);
       c.fill(tops);
     }
+  c.restore();
+}
+
+// ---------------------------------------------------------------- shared by the chapters after the first
+
+/** The floor things stand on, in the shots that have one. */
+export const FLOOR = 548;
+/** How the glass of all the money is seen: further off (1.4, 1.5), and close (1.6, 1.7, 2.1). */
+export const SMALL: View = { near: 262, far: 122, pinch: 0.86 };
+export const LARGE: View = { near: 474, far: 232, pinch: 0.82 };
+/** How tall cash stands, in each. */
+export const TALL = { small: 44, large: 92 };
+/** The middle of everything that is not cash. */
+export const REST = PLANE.x + PLANE.w * 0.515;
+/** The script's own example loan (checks/onscreen-facts.md). */
+export const LOAN = '10,000';
+export const soft = (v: number) => v * v * (3 - 2 * v);
+
+/** Someone's account: a small phone, lit. `on` 0: its light is out. */
+export function account(c: Ctx, x: number, y: number, s: number, a = 1, on = 1) {
+  if (a <= 0.004) return;
+  c.save();
+  c.globalAlpha *= clamp(a);
+  haze(c, x, y, 40 * s, 46 * s, C.jade, 0.34 * on);
+  rr(c, x - 11 * s, y - 20 * s, 22 * s, 40 * s, 5 * s);
+  c.fillStyle = '#082218';
+  c.fill();
+  c.lineWidth = Math.max(1.5, s * 1.1);
+  c.strokeStyle = rgba(C.mint, lerp(0.3, 0.85, on));
+  c.stroke();
+  rr(c, x - 6 * s, y - 5 * s, 12 * s, 4 * s, 2 * s);
+  c.fillStyle = hexMix('#1D5A44', C.white, on);
+  c.fill();
+  c.restore();
+}
+
+/** A plate of dark glass with a lit edge, for a few words that belong to a thing. */
+export function plate(c: Ctx, x: number, y: number, w: number, h: number, o: { a?: number; edge?: number; r?: number } = {}) {
+  fade(c, o.a ?? 1, () => {
+    shade(c, x, y, w * 0.85, h, C.night, 0.8);
+    rr(c, x - w / 2, y - h / 2, w, h, o.r ?? 16);
+    c.fillStyle = '#06201A';
+    c.fill();
+    c.lineWidth = 1.8;
+    c.strokeStyle = rgba(C.mint, o.edge ?? 0.6);
+    c.stroke();
+  });
+}
+
+/** A car of solid light, side on. `base` is the floor; `roll` is how far it has driven. */
+export function car(c: Ctx, cx: number, base: number, w: number, roll: number, o: { a?: number; on?: number } = {}) {
+  const a = o.a ?? 1;
+  if (a <= 0.004) return;
+  const on = clamp(o.on ?? 1);
+  const r = w * 0.095;
+  c.save();
+  c.globalAlpha *= clamp(a);
+  haze(c, cx, base - w * 0.2, w * 0.78, w * 0.4, C.jade, 0.26 * on);
+  // the cabin, and its windows of dark glass
+  const cabin = (k: number) => {
+    const y0 = base - w * 0.25;
+    const top = y0 - w * 0.2 * k;
+    c.beginPath();
+    c.moveTo(cx - w * (0.05 + 0.27 * k), y0);
+    c.bezierCurveTo(cx - w * (0.05 + 0.2 * k), top + w * 0.02, cx - w * (0.05 + 0.15 * k), top, cx - w * (0.05 + 0.06 * k), top);
+    c.lineTo(cx + w * (-0.05 + 0.16 * k), top);
+    c.bezierCurveTo(cx + w * (-0.05 + 0.26 * k), top, cx + w * (-0.05 + 0.32 * k), top + w * 0.08, cx + w * (-0.05 + 0.4 * k), y0);
+    c.closePath();
+  };
+  cabin(1);
+  c.fillStyle = face(c, base - w * 0.45, w * 0.22, on * 0.72);
+  c.fill();
+  cabin(0.74);
+  c.fillStyle = '#062019';
+  c.fill();
+  c.fillStyle = face(c, base - w * 0.45, w * 0.22, on * 0.72);
+  c.fillRect(cx - w * 0.035, base - w * 0.42, w * 0.022, w * 0.17);
+  // the body
+  rr(c, cx - w / 2, base - w * 0.27, w, w * 0.17, w * 0.06);
+  c.fillStyle = face(c, base - w * 0.27, w * 0.17, on);
+  c.fill();
+  c.fillStyle = rgba(C.white, lerp(0.16, 0.85, on));
+  c.fillRect(cx - w * 0.44, base - w * 0.27 + 0.6, w * 0.88, 1.6);
+  // the wheels
+  for (const s of [-1, 1]) {
+    const x = cx + s * w * 0.29;
+    circle(c, x, base - r, r * 1.18);
+    c.fillStyle = C.night;
+    c.fill();
+    circle(c, x, base - r, r);
+    c.fillStyle = '#062019';
+    c.fill();
+    c.lineWidth = w * 0.014;
+    c.strokeStyle = hexMix(C.deep, C.mint, on);
+    c.stroke();
+    c.lineWidth = w * 0.008;
+    c.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const turn = roll / r + (i * TAU) / 6;
+      c.moveTo(x - Math.cos(turn) * r * 0.8, base - r - Math.sin(turn) * r * 0.8);
+      c.lineTo(x + Math.cos(turn) * r * 0.8, base - r + Math.sin(turn) * r * 0.8);
+    }
+    c.stroke();
+  }
   c.restore();
 }

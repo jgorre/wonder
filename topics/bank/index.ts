@@ -12,9 +12,9 @@ import { ch5 } from './scenes/ch5';
 const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
 
 /**
- * bank: Chapter 1 is produced (light.ts: solid light and threads of light in a dark green
- * night). Chapters 2 to 5 are still the storyboard animatic (parts.ts: plain white lines on
- * dark grey), numbered to the current script, as placeholders until each is produced. Both
+ * bank: Chapters 1 and 2 are produced (light.ts: solid light and threads of light in a dark
+ * green night). Chapters 3 to 5 are still the storyboard animatic (parts.ts: plain white lines
+ * on dark grey), numbered to the current script, as placeholders until each is produced. Both
  * keep time with clock.ts. The ending card (5.7) is the engine's. It has no card on the
  * Question Wall yet, so it is reached by its address: #/bank/1.1
  */
