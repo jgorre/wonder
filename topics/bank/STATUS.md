@@ -30,9 +30,9 @@ Notes from step 7, Chapter 2 (2026-12-25):
 - It continues Chapter 1's vocabulary and adds one thing: a promise that is never money (yours, to pay the bank back) is a deeper green thread, underneath; the bank's promise to you is the bright one, over the top. Money that is only a number is light with no body: it lights up in the glass (2.1), in your app (2.4), and travels as a point of light with its amount (2.5).
 - 2.1 opens on 1.7's dark glass: each thread from the bank lands and lights a patch of it; a patch goes dark again after a while and is lit by a new loan, so the waiting loop never fills up or empties.
 - 2.2: the common picture (savers' cash handed on to a borrower) is not struck through; the cash stops and the picture loses its light.
-- 2.6: the interest is thin bars of light on the bank's roof, the same in 2.7. The money the loan made is ten pieces of light in a strip of glass, going out one by one as "to pay back" counts down.
-- 2.7: the bank's promises go out over the top to four borrowers as the stack of new money grows; "the rules" come down on the stack; then the borrowers' promises come back underneath, and one is not kept.
-- The person figure and the printing press of the storyboard are not drawn: people are phones, and "nobody printed it" is a banknote that fades into specks.
+- 2.6: the interest is thin bars of light on the bank's roof, the same in 2.7. Five payments come along your promise; each one's light comes apart as it arrives (the money is gone) and the number at the bank steps down from 10,000 to 0.
+- 2.7: the bank's promises go out over the top to four borrowers as the stack of new money grows; a weight (the rules) comes down on the stack; the stack and the weight then leave the picture, the borrowers' promises come back underneath, and one is not kept.
+- The person figure and the printing press of the storyboard are not drawn: people are phones, and "nobody printed it" is left to the narrator (Jordan, 2026-12-25).
 - Checked: typecheck and build; the screenshot loop on every shot; motion strips of 2.1 and 2.6; `npm run check:perf -- bank 2.x` on every shot (no dropped frames, 1.8 to 2.6 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
 
 Notes from step 7, Chapter 3 (2026-12-25):
@@ -61,3 +61,13 @@ Notes from step 7, Chapter 5 (2026-12-25):
 - 5.6: the paycheck lands on the phone as in 1.1 and the number is named "a promise". Then a slow pull back: the phone becomes one light among many, and threads are made, carry their light, and go again for as long as the shot waits. The web thins out above the subtitles. The storyboard's nets and the word "trust" are not in the script's Screen line and are not drawn.
 - The words' and the chrome's green (look.css) used to be loaded by the storyboard's parts.ts; with no storyboard scene left, light.ts loads it.
 - Checked: typecheck and build; the screenshot loop on every shot; motion strips of 5.2 and 5.6; `npm run check:perf -- bank 5.x` on every shot (1.3 to 2.2 ms a frame against the 6 ms budget; 5.4 dropped 11 frames in its first run and none in three more, 5.1 one frame in one run of two). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+Words and pace, Chapters 2 to 5 (2026-12-25, after BIBLE's new sentence: the narrator does the explaining; words on screen are rare). Chapter 1 is untouched. The script, the words and the voice are unchanged; only the pictures changed. Checked for each chapter: typecheck and build, the screenshot loop on every shot, one shot played live. Not run: `npm run check`, check:perf, the narrated playthrough, the walkthroughs.
+- Chapter 2. Words left: "your account" in the app, and the two promises' names ("the bank's promise to you", "your promise to the bank"), because the picture cannot tell the two threads apart without them. Gone: loans, savings, a bank, a borrower, your bank, you, the seller, account, you can spend it, new money, to pay back, + interest, only a promise, printed (2.4), typed, the new money, gone, interest, over the years, the rules, will they pay it back?
+  - 2.1: 1.7's "printed", its notes and its question mark leave in the first second. The glass is lit in larger patches by fewer threads, each slower (about four in the air at once, where there were ten or more).
+  - 2.2: the cash is already on its way when the shot opens, slower and fewer; set aside, it slows to a stop where it is and its light leaves it.
+  - 2.3: the two threads take twice as long to be drawn; what you owe is a number on a plate at the bank, with no words.
+  - 2.4 (Jordan's notes): no "printed" and no vanishing banknote; no "only a promise"; "your promise to the bank" leaves as the money is born, and "the bank's promise to you" leaves as the keys come up. The keys are pressed more slowly.
+  - 2.5: the payment, the car and the money going round all take about half as long again.
+  - 2.6: the strip of "the new money", "gone" and the ring of "over the years" are not drawn any more. Five payments, not twelve, about two in the air at once.
+  - 2.7: the stack of new money and the weight on it leave before the borrowers' promises come back, so the picture holds one idea at a time.
