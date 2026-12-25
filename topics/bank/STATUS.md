@@ -10,7 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 to 5 produced 2026-12-25 and brought in line with "words on screen are rare" the same day (notes at the end), waiting on Jordan's watch. No storyboard scenes are left. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 to 5 produced 2026-12-25, waiting on Jordan's watch. No storyboard scenes are left. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -49,14 +49,14 @@ Notes from step 7, Chapter 4 (2026-12-25):
 - 4.2: every phone calls at once; five banknotes pay the five nearest and the cash is "empty"; the rest keep calling for as long as the shot waits. The loans are four homes at the ends of slow threads.
 - 4.3: the bank is fully lit until the rush: one ring of fear crosses the field much faster than anything else moves, each phone it passes begins to shake and tap, light pours out along their promises, and the bank goes dim and tips.
 - 4.4: the news is rings from the bank; each phone wakes as it arrives; then taps, and the bank's light drains from the top down. "$40 BILLION" is the figure, "IN ONE DAY" beneath it.
-- 4.5: the unlit bank, morning coming up slowly along the floor, dust. 4.6: Chapter 1's phone and its number; its promise now trails off towards a dim bank.
+- 4.5: the unlit bank, a plate that says "shut down", morning coming up slowly along the floor, dust. 4.6: Chapter 1's phone and its number; its promise now trails off towards a dim bank.
 - Checked: typecheck and build; the screenshot loop on every shot; motion strips of 4.2 and 4.3; `npm run check:perf -- bank 4.x` on every shot (no dropped frames, 1.7 to 2.4 ms a frame; 4.4 showed one hitch in one run of three, as 2.1 did). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
 
 Notes from step 7, Chapter 5 (2026-12-25):
 - One new thing: a safety net is woven of threads of light (light.ts, `net`), so a guarantee is made of the same stuff as a promise. It hangs under your number in 5.1, catches the accounts in 5.2 and carries the insured money in 5.5.
 - 5.2: the accounts at a bank are bars of light. The bank's light goes out, the bars settle into the net and stay lit; the limit is a dashed line of light. Silicon Valley Bank's bars stand mostly above it, dimmer there, and that part drifts away for as long as the shot waits. The limit sits low so that most of Silicon Valley Bank's money is above it; the share is not to scale.
 - 5.3: the savers' money is solid; the owners' money on top of it is a soft, see-through cushion that gives when an unlit "bad loan" lands on it. The loans keep coming while the shot waits; the cushion wears down a little and then holds.
-- 5.4 reads left to right: the central bank (larger, a little dimmer, further back), a thick thread, the healthy bank, and banknotes going out to the people who are calling.
+- 5.4 reads left to right: the central bank (larger, a little dimmer, further back), a thick thread marked "lends", the healthy bank, and banknotes going out to the people who are calling.
 - 5.5: banks pass slowly, the years marked under them; now and then one goes dark and tips. The insured money under them never changes.
 - 5.6: the paycheck lands on the phone as in 1.1 and the number is named "a promise". Then a slow pull back: the phone becomes one light among many, and threads are made, carry their light, and go again for as long as the shot waits. The web thins out above the subtitles. The storyboard's nets and the word "trust" are not in the script's Screen line and are not drawn.
 - The words' and the chrome's green (look.css) used to be loaded by the storyboard's parts.ts; with no storyboard scene left, light.ts loads it.
@@ -83,10 +83,3 @@ Words and pace, Chapters 2 to 5 (2026-12-25, after BIBLE's new sentence: the nar
   - 4.4: the name and the year leave before the figure comes, in the same place. News, taps and draining light all at about half their old rate.
   - 4.5: the "shut down" plate is gone: the unlit bank and the morning say it.
   - 4.6: no "your bank"; the question mark stays, as in Chapter 1.
-- Chapter 5. Words left: "your account" in the app; the script's three labels (DEPOSIT INSURANCE, CAPITAL, CENTRAL BANK), each up while the narrator names it and gone before the picture gets to work; "Silicon Valley Bank" under its accounts in 5.2 (a picture cannot say a name); "savers' money" and "owners' money" in 5.3 (two layers that look alike); and in 5.6 the two echoes of Chapter 1, "paycheck" and "a promise" (the one thing the narrator leaves unsaid). Gone: your bank, guaranteed, your money, the limit, in the EU: 100,000 euros, above the limit, you, owners, bad loan, the bank for banks, a healthy bank, lends, insured money, since the 1930s.
-  - 5.1: the three nets come up one after another, more slowly.
-  - 5.2: the bank fails, the accounts settle and the picture moves aside for Silicon Valley Bank over about half as long again; half as many specks leave above the line, more slowly.
-  - 5.3: a bad loan lands every 3.6 seconds (it was 2.3); the owners' money arrives at half the rate.
-  - 5.4: the calls, the lending and the banknotes going out all at about half their old rate.
-  - 5.5: the banks pass at 34 units a second (it was 54); the insured money is a plain bar in its net.
-  - 5.6: the pull back takes 7.5 seconds (it was 5) and the last widening 6 (it was 4).

@@ -2,12 +2,8 @@ import { rr } from '../../../src/engine/draw';
 import type { Scene } from '../../../src/engine/types';
 import { about, account, bank, bar, bend, C, clamp, env, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, net, noise, note, numberOn, phone, ring, rise, slab, soft, stream, text, thread, type Ctx } from '../light';
 
-/**
- * The name of a safety net, as the script labels it. It comes up as the narrator names the net
- * (`from`), and has left by the time the picture gets to work (`until`).
- */
-const named = (c: Ctx, str: string, t: number, from: number, until: number) =>
-  text(c, str, 140, 78, 30, { a: rise(t, from, 1.2) * (1 - rise(t, until, 1.4)), col: C.pale, track: 0.2, weight: 600, align: 'left' });
+/** The name of a safety net, as the script labels it. */
+const named = (c: Ctx, str: string, a: number) => text(c, str, 140, 78, 30, { a, col: C.pale, track: 0.2, weight: 600, align: 'left' });
 
 // ---------------------------------------------------------------- 5.2: up to a limit
 
@@ -68,48 +64,50 @@ export const ch5: Record<string, Scene> = {
     const [X, Y, HH] = [800, 208, 330];
     const bob = Math.sin(t * 1.1) * 5;
     for (let i = 0; i < 3; i++) {
-      const a = rise(t, P.at(0, 0.3) + i * 0.9, 1.6);
+      const a = rise(t, P.at(0, 0.38) + i * 0.5, 1);
       net(c, X, 414 + i * 54 + 46 * (1 - a), 340 + i * 92, t + i * 2.3, { a: a * (1 - i * 0.14), sag: 30, depth: 24 + i * 4, n: 14 + i * 4 });
     }
-    about(c, X, Y, { dy: bob }, () => phone(c, X, Y, HH, { a: rise(t, 0.1, 1.2), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
+    about(c, X, Y, { dy: bob }, () => phone(c, X, Y, HH, { a: rise(t, 0.1, 0.9), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
   }),
 
   // Deposit insurance. Your bank's light goes out; what is in its accounts is caught, and stays
-  // lit, up to a limit: a line. At Silicon Valley Bank nearly all of it stood above that line. The
-  // net's name (the script's) leaves once it is said; the only other words are the other bank's name.
+  // lit, up to a limit. At Silicon Valley Bank nearly all of it stood above that line.
   '5.2': litWith((ctx) => {
     const name = (ctx.shot.label ?? '').split(' · ')[0];
     return (c, t, P) => {
-      const a = rise(t, 0.1, 1.2);
-      const held = rise(t, P.at(0, 0.3), 1.6);
-      const fail = rise(t, P.at(1, 0.06), 2.2);
-      const drop = soft(clamp((t - P.at(1, 0.12)) / 1.6));
-      const limit = rise(t, P.at(1, 0.45), 1.6);
-      const calm = rise(t, P.at(2, 0.1), 1.4);
-      const svb = rise(t, P.at(3, 0.02), 1.6);
+      const a = rise(t, 0.1, 0.9);
+      const held = rise(t, P.at(0, 0.3), 1.1);
+      const fail = rise(t, P.at(1, 0.06), 1.4);
+      const drop = soft(clamp((t - P.at(1, 0.1)) / 0.9));
+      const limit = rise(t, P.at(1, 0.45), 1);
+      const calm = rise(t, P.at(2, 0.1), 1);
+      const svb = rise(t, P.at(3, 0.02), 1.1);
       const run = P.at(3, 0.6);
-      named(c, name, t, P.at(0, 0.35), P.at(1, 0.3));
+      named(c, name, rise(t, P.at(0, 0.35), 0.9));
       // (it all stands in the middle until Silicon Valley Bank needs the room)
       c.save();
-      c.translate(310 * (1 - rise(t, P.at(3, 0) - 1.6, 2.6)), 0);
+      c.translate(310 * (1 - rise(t, P.at(3, 0) - 0.9, 1.6)), 0);
       // your bank, and what is in its accounts
       about(c, HERE.x - HERE.w / 2, BASE, { turn: -0.1 * fail, dy: 10 * fail }, () => bank(c, HERE.x, BASE, HERE.w, { a, on: lerp(1, 0.12, fail) }));
+      label(c, 'your bank', HERE.x, BASE + 40, a, { size: 24, col: C.pale });
       fade(c, a * (1 - drop) * 0.4, () => {
         c.fillStyle = C.mint;
         c.fillRect(336, BASE, 424, 1.4);
       });
       net(c, 548, BASE + 12, 470, t, { a: held, sag: 30 + 8 * drop, depth: 24, n: 18 });
+      label(c, 'guaranteed', 548, BASE + 96, rise(t, P.at(1, 0.3), 0.9), { size: 24, col: C.pale });
       yours.forEach((b, i) => {
-        const h = b.h * rise(t, 0.2 + i * 0.1, 1.3);
+        const h = b.h * rise(t, 0.2 + i * 0.07, 0.9);
         const y = BASE + drop * (9 + 9 * Math.sin((i / 7) * Math.PI)) + Math.sin(t * 1.1 + i) * 1.2 * drop;
         bar(c, b.x, y - h, b.w, h, { hot: i === YOU ? 0.95 : 0.4 + 0.16 * calm * Math.sin(t * 1.2 + i) });
       });
+      label(c, 'your money', yours[YOU].x + 17, BASE - yours[YOU].h - 22, a * rise(t, 0.8, 0.8), { size: 20, col: C.pale });
       // the limit
       fade(c, limit, () => {
         c.save();
         c.globalCompositeOperation = 'lighter';
         c.setLineDash([14, 12]);
-        c.lineDashOffset = -t * 5;
+        c.lineDashOffset = -t * 10;
         c.strokeStyle = C.mint;
         c.lineWidth = 2;
         c.beginPath();
@@ -117,22 +115,25 @@ export const ch5: Record<string, Scene> = {
         c.lineTo(lerp(760, 1440, svb), LIMIT);
         c.stroke();
         c.restore();
+        label(c, 'the limit', 338, LIMIT - 24, 1, { size: 24, col: C.pale, align: 'left' });
+        label(c, 'in the EU: 100,000 euros', 760, LIMIT - 24, 1, { size: 22, align: 'right' });
       });
       c.restore();
       // Silicon Valley Bank: nearly all of it above the line
       fade(c, svb, () => {
         net(c, 1171, BASE + 12, 480, t + 3, { sag: 30, depth: 24, n: 18 });
         theirs.forEach((b, i) => {
-          const h = b.h * rise(t, P.at(3, 0.05) + i * 0.12, 1.7);
+          const h = b.h * rise(t, P.at(3, 0.05) + i * 0.08, 1.1);
           const low = Math.min(h, BASE - LIMIT - 2);
           bar(c, b.x, BASE + 9 - low, b.w, low, { hot: 0.45 });
-          if (h > low + 4) bar(c, b.x, BASE - h, b.w, h - low - 9, { hot: 0.1, a: 0.6 + 0.14 * Math.sin(t * 1.9 + i * 1.7) * rise(t, run, 1.6) });
+          if (h > low + 4) bar(c, b.x, BASE - h, b.w, h - low - 9, { hot: 0.1, a: 0.6 + 0.16 * Math.sin(t * 3.1 + i * 1.7) * rise(t, run, 1) });
         });
         label(c, 'Silicon Valley Bank', 1171, BASE + 96, 1, { size: 24, col: C.pale });
+        label(c, 'above the limit', 948, 196, rise(t, P.at(3, 0.35), 0.9), { size: 24, col: C.pale, align: 'right' });
       });
       // every reason to run
       motes(c);
-      stream(t, run, 0.15, 2.8, (u, k) => {
+      stream(t, run, 0.07, 1.7, (u, k) => {
         const b = theirs[k % theirs.length];
         const y0 = LIMIT - 12 - noise(k * 3) * (b.h - (BASE - LIMIT) - 20);
         mote(c, b.x + b.w / 2 + soft(u) * (150 + noise(k + 50) * 180), y0 - u * 46 * (noise(k + 9) - 0.2), 9, env(u, 0.15));
@@ -142,25 +143,25 @@ export const ch5: Record<string, Scene> = {
   }),
 
   // Capital. The savers' money, and on top of it the owners' own. A loan goes bad: it lands on
-  // the owners' money, which gives, and the savers' money under it is not touched. Two layers that
-  // look alike need their two names; nothing else is written once the net's own name has left.
+  // the owners' money, which gives, and the savers' money under it is not touched.
   '5.3': litWith((ctx) => {
     const name = (ctx.shot.label ?? '').split(' · ')[0];
     return (c, t, P) => {
-      const a = rise(t, 0.15, 1.2);
-      const put = rise(t, P.at(1, 0.1), 2.4);
+      const a = rise(t, 0.15, 0.9);
+      const put = rise(t, P.at(1, 0.1), 1.6);
       const hits = P.at(2, 0.04);
-      const every = 3.6;
+      const every = 2.3;
       let squash = 0;
       stream(t, hits, every, every, (u) => (squash = Math.max(squash, Math.sin(clamp((u - 0.42) / 0.5) * Math.PI) * 15)));
-      const worn = 34 * rise(t, hits + 1.4, 11);
+      const worn = 34 * rise(t, hits + 0.9, 7);
       const h = Math.max(0, (122 - worn) * put - squash);
       const top = SAVED.y - 8 - h;
-      const you = rise(t, P.at(2, 0.6), 1.4);
-      named(c, name, t, P.at(0, 0.5), P.at(1, 0.5));
+      const you = rise(t, P.at(2, 0.6), 1);
+      named(c, name, rise(t, P.at(0, 0.5), 0.9));
       // the savers' money, and the promise it stands behind
-      thread(c, KEPT, t, { a: you, to: rise(t, P.at(2, 0.6), 2), beads: 2, flow: 0.11 });
+      thread(c, KEPT, t, { a: you, to: rise(t, P.at(2, 0.6), 1.3), beads: 2, flow: 0.2 });
       account(c, 250, 380, 2.6, you);
+      label(c, 'you', 250, 304, you, { size: 22, col: C.pale });
       fade(c, a, () => {
         slab(c, SAVED.x, SAVED.y, SAVED.w, SAVED.h, { r: 10, on: 0.7, air: 0.7 });
         text(c, "savers' money", SAVED.x + SAVED.w / 2, SAVED.y + SAVED.h / 2 + 1, 30, { col: '#063A29', weight: 620 });
@@ -197,10 +198,11 @@ export const ch5: Record<string, Scene> = {
         label(c, "owners' money", 800, top + h / 2 + 1, clamp((h - 40) / 30), { size: 27, col: C.pale });
       });
       // the owners put it in
-      owners.forEach((o, i) => account(c, o.x, o.y, 1.9, rise(t, P.at(1, 0) + i * 0.2, 1.1)));
+      owners.forEach((o, i) => account(c, o.x, o.y, 1.9, rise(t, P.at(1, 0) + i * 0.12, 0.8)));
+      label(c, 'owners', owners[1].x, owners[1].y + 62, rise(t, P.at(1, 0.05), 0.8), { size: 22, col: C.pale });
       motes(c);
-      stream(t, P.at(1, 0.1), 0.2, 2.2, (u, k) => {
-        if (k * 0.2 + P.at(1, 0.1) > hits - 2.2) return;
+      stream(t, P.at(1, 0.1), 0.1, 1.2, (u, k) => {
+        if (k * 0.1 + P.at(1, 0.1) > hits - 1.2) return;
         const o = owners[k % 3];
         const [x, y] = bend(o.x - 24, o.y, 1160, 300 + noise(k) * 40, 1080 - noise(k + 5) * 200, top + h / 2)(soft(u));
         mote(c, x, y, 10, env(u, 0.15));
@@ -211,55 +213,60 @@ export const ch5: Record<string, Scene> = {
         const x = 610 + ((k * 170) % 390);
         const fell = Math.min(1, (u / 0.42) ** 2);
         const y = lerp(-50, top - 27, fell) + 10 * clamp((u - 0.42) / 0.4);
-        fade(c, 1 - clamp((u - 0.5) / 0.36), () => slab(c, x - 66, y - 27, 132, 54, { r: 8, on: 0.07, air: 0 }));
+        fade(c, 1 - clamp((u - 0.5) / 0.36), () => {
+          slab(c, x - 66, y - 27, 132, 54, { r: 8, on: 0.07, air: 0 });
+          label(c, 'bad loan', x, y + 1, 1, { size: 22 });
+        });
       });
     };
   }),
 
   // The central bank: a larger bank behind the bank. People ask for their money faster than a
-  // sound bank can pay; the central bank lends it what it needs, and it pays. Its name (the
-  // script's) is the only thing written.
+  // sound bank can pay; the central bank lends it what it needs, and it pays.
   '5.4': litWith((ctx) => {
     const name = (ctx.shot.label ?? '').split(' · ')[0];
     return (c, t, P, f) => {
-      const big = rise(t, P.at(0, 0.15), 1.6);
+      const big = rise(t, P.at(0, 0.15), 1.1);
       const asks = P.at(1, 0.05);
       const lend = P.at(1, 0.52);
-      const lent = rise(t, lend, 2.2);
-      const pays = lend + 2.4;
+      const lent = rise(t, lend, 1.4);
+      const pays = lend + 1.6;
       const things = (g: Ctx) => {
         bank(g, CENTRAL.x, FLOOR, CENTRAL.w, { a: big, on: 0.62 });
-        bank(g, ONE.x, FLOOR, ONE.w, { a: rise(t, 0.1, 1.2) });
+        bank(g, ONE.x, FLOOR, ONE.w, { a: rise(t, 0.1, 0.9) });
       };
       floor(c, FLOOR);
       mirror(c, f, FLOOR, things, 0.2);
       // what it lends
-      thread(c, LEND, t, { a: lent, to: lent, fine: 1.5, beads: 3, flow: 0.13, bead: 1.6 });
+      thread(c, LEND, t, { a: lent, to: lent, fine: 1.5, beads: 3, flow: 0.24, bead: 1.6 });
       // the bank's promises, and the people calling them in
       askers.forEach((p, i) => {
-        const here = rise(t, asks - 0.3 + i * 0.18, 1.1);
-        const eased = rise(t, pays + 1.6 + i * 0.5, 1.8);
+        const here = rise(t, asks - 0.3 + i * 0.1, 0.8);
+        const eased = rise(t, pays + 1 + i * 0.3, 1.2);
         thread(c, p.path, t, { a: here * 0.6, to: here, beads: 0, fine: 0.6, root: 0.3 });
         account(c, p.x, p.y, 1.8, here);
-        stream(t, asks + noise(i) * 1.8, lerp(2.4, 4.4, eased) + noise(i + 7) * 0.8, 1.9, (u) => ring(c, p.x, p.y, 20 + 30 * u, (1 - u) * lerp(0.6, 0.3, eased), 1.8));
+        stream(t, asks + noise(i) * 0.8, lerp(1.2, 2.6, eased) + noise(i + 7) * 0.4, 1.1, (u) => ring(c, p.x, p.y, 20 + 30 * u, (1 - u) * lerp(0.7, 0.3, eased), 1.8));
       });
       things(c);
       // and it pays
-      stream(t, pays, 1.2, 2.6, (u, k) => {
+      stream(t, pays, 0.5, 1.5, (u, k) => {
         const p = askers[(k * 5) % askers.length];
         const [x, y] = p.path(soft(u));
         note(c, f, x, y, lerp(62, 44, u), { a: env(u, 0.14), turn: (noise(k) - 0.5) * 0.3 });
       });
-      named(c, name, t, P.at(0, 0.4), P.at(1, 0.3));
+      named(c, name, rise(t, P.at(0, 0.4), 0.9));
+      label(c, 'the bank for banks', CENTRAL.x, FLOOR + 36, rise(t, P.at(0, 0.62), 0.9), { size: 24, col: C.pale });
+      label(c, 'a healthy bank', ONE.x, FLOOR + 36, rise(t, P.at(1, 0.05), 0.9), { size: 24, col: C.pale });
+      label(c, 'lends', 690, 172, rise(t, lend + 0.5, 0.9), { size: 26, col: C.pale });
     };
   }),
 
   // The years go by. Bank after bank; now and then one goes dark. Under them all, the insured
-  // money, held in its net, and not once broken. No words.
+  // money, held, and not once broken.
   '5.5': lit((c, t, P) => {
-    const a = rise(t, 0.1, 1.2);
-    const steady = rise(t, P.at(1, 0.08), 2.6);
-    const [speed, step, row] = [34, 214, 304];
+    const a = rise(t, 0.1, 0.9);
+    const steady = rise(t, P.at(1, 0.08), 1.8);
+    const [speed, step, row] = [54, 214, 304];
     const run = t * speed + 400;
     // the years
     fade(c, a * 0.5, () => {
@@ -287,26 +294,27 @@ export const ch5: Record<string, Scene> = {
     net(c, 800, 494, 1400, t, { a: steady, sag: 34, depth: 30, n: 40 });
     fade(c, steady, () => {
       slab(c, 120, 410, 1360 * soft(steady), 68, { r: 10, on: 0.66, air: 0.6 });
+      text(c, 'insured money', 800, 445, 30, { col: '#063A29', weight: 620, a: rise(t, P.at(1, 0.08) + 1.2, 0.8) });
     });
+    label(c, 'since the 1930s', 140, 96, rise(t, P.at(1, 0.48), 0.9), { size: 30, col: C.pale, align: 'left' });
   }),
 
-  // The paycheck from 1.1 lands again, and now the number is known for what it is: the one word
-  // the narrator leaves unsaid. Then out, slowly, a long way: every light is money, every thread a
-  // promise, made, kept, and gone again.
+  // The paycheck from 1.1 lands again, and now the number is known for what it is. Then out, a
+  // long way: every light is money, every thread a promise, made, kept, and gone again.
   '5.6': lit((c, t, P, f) => {
     const [X, Y, HH] = [800, 296, 452];
     const ny = numberOn(Y, HH);
     const land = P.at(0, 0.3);
-    const is = rise(t, P.at(0, 0.72), 1.2);
+    const is = rise(t, P.at(0, 0.72), 0.9);
     const out = P.at(1, 0) - 0.3;
-    const pull = soft(clamp((t - out) / 7.5));
-    const wide = rise(t, P.at(2, 0) - 0.4, 6);
+    const pull = soft(clamp((t - out) / 5));
+    const wide = rise(t, P.at(2, 0) - 0.4, 4);
     const zoom = lerp(3.4, 1, 0.62 * pull + 0.38 * wide);
     const at = (i: number): [number, number] => [HUB[0] + (web.nodes[i][0] - HUB[0]) * zoom, HUB[1] + (web.nodes[i][1] - HUB[1]) * zoom];
-    const small = lerp(1, 0.16, soft(clamp((t - out) / 4.8)));
+    const small = lerp(1, 0.16, soft(clamp((t - out) / 3.2)));
     const here = (g: Ctx) =>
-      about(g, HUB[0], HUB[1], { s: small }, () => phone(g, X, Y, HH, { a: rise(t, 0.1, 0.9) * (1 - rise(t, out + 3.3, 1.3)), wake: lerp(0.1, 1, rise(t, land - 0.15, 0.7)), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
-    fade(c, 1 - rise(t, out, 2), () => {
+      about(g, HUB[0], HUB[1], { s: small }, () => phone(g, X, Y, HH, { a: rise(t, 0.1, 0.9) * (1 - rise(t, out + 2.2, 0.9)), wake: lerp(0.1, 1, rise(t, land - 0.15, 0.7)), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
+    fade(c, 1 - rise(t, out, 1.4), () => {
       floor(c, FLOOR);
       mirror(c, f, FLOOR, here, 0.34);
     });
@@ -352,7 +360,7 @@ export const ch5: Record<string, Scene> = {
     c.restore();
     // you, in the middle of it
     here(c);
-    account(c, HUB[0], HUB[1], 2.2, rise(t, out + 3.2, 1.4));
+    account(c, HUB[0], HUB[1], 2.2, rise(t, out + 2.1, 1));
     // the paycheck, on its way down
     const fall = rise(t, 0.35, land - 0.3);
     const py = lerp(-50, ny, fall);
@@ -366,6 +374,6 @@ export const ch5: Record<string, Scene> = {
     });
     const ringed = clamp((t - land + 0.05) / 1.6);
     if (ringed > 0 && ringed < 1) ring(c, X, ny, 40 + 330 * (1 - (1 - ringed) ** 3), (1 - ringed) ** 2 * 0.5, 2 + 10 * (1 - ringed));
-    label(c, 'a promise', X, ny + 66, is * (1 - rise(t, out - 0.4, 1.2)), { size: 26, col: C.pale });
+    label(c, 'a promise', X, ny + 66, is * (1 - rise(t, out, 0.8)), { size: 26, col: C.pale });
   }),
 };
