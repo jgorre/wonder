@@ -21,6 +21,8 @@ Last updated: 2026-12-20.
 - 3.4 still shows the two-sided ledger, which draft 2 no longer introduces. Redraw it when Chapter 3's opening is adjusted.
 
 ## Site and engine
+- Frame rate felt off at points in the bank film's Chapter 1 (Jordan, 2026-12-25). The Chapter 1 produced on 2026-12-25 passes `npm run check:perf -- bank 1.x` on every shot (about 1.5 to 3.5 ms a frame against the 6 ms budget). Still to do: Jordan's own watch for smoothness on his machine.
+- Phones: arriving straight at a shot shows the chapter card over the "Turn your phone sideways" hint (seen at #/bank/1.5 on a portrait phone).
 - Go deeper: decide the format and the bar for sources (proposal: 3–5 picks labelled Watch / Read / Listen / Explore, each tied to a moment in the film, with a stated quality bar).
 - Homepage: the cattle drive card's herd walks too fast on hover.
 - Homepage: the phone layout (upright phones) was never designed.

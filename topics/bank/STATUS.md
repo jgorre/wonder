@@ -10,7 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 not started: Chapter 1's three produced versions were all taken out 2026-12-25. All 5 chapters are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| 7 Production | 🚧 Chapter 1 produced 2026-12-25 (scenes/ch1.ts, drawn with light.ts: money is light on a green night; solid light is cash you can hold, hollow light is a promise). Waiting on Jordan's watch. Its three earlier produced versions were all taken out 2026-12-25. Chapters 2–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
