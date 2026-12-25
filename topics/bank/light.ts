@@ -7,6 +7,10 @@
  *   solid light     cash, and whatever holds it: slabs with weight, hard edges, a reflection.
  *   a thread        a promise: a filament with no body at all, only light travelling along it.
  *
+ * How bright: this is light in a dark room, and it must be easy on the eye. Nothing is white.
+ * The brightest thing in a frame is a thin stroke of mint (a number, an edge, a thread); a body
+ * with any area to it is a mid green, well below that. `LEVEL` below holds the few dials.
+ *
  * Words and symbols in the picture are the clean sans-serif; the subtitles keep their serif.
  * Everything is a pure function of the shot's clock (./clock.ts).
  */
@@ -20,18 +24,29 @@ import { pace, running, type Pace } from './clock';
 export { cyc, env, noise, rise, stream, type Pace } from './clock';
 export { clamp, glow, haze, lerp, shade, TAU, type Ctx };
 
-/** The palette: one green, from the dark of the room to the white heart of a light. */
+/** The palette: one green, from the dark of the room to the mint of a light. There is no white. */
 export const C = {
   night: '#020A07',
   night2: '#04130E',
   glass: '#0A261C',
   deep: '#0B5A40',
   jade: '#1FBF83',
+  /** The brightest a light gets: numbers, edges, the core of a thread. Thin strokes only. */
   mint: '#7DF2BF',
-  pale: '#D9FFED',
-  white: '#FFFFFF',
+  /** Words that must be read at once. */
+  pale: '#A9E6CB',
   /** Small words in the picture. */
   soft: '#9BDDBD',
+  /** A lit body, from the top of its face to the bottom. */
+  body: ['#56C296', '#2A8F69', '#125741'],
+};
+
+/** How bright the film's light is: the dials everything is drawn through. */
+const LEVEL = {
+  /** How far bright things bleed into the air. */
+  bloom: 0.2,
+  /** The glow in the air round a lit thing, against what its drawing asks for. */
+  air: 0.55,
 };
 
 /** The made-up example balance, the same all through (checks/onscreen-facts.md). */
@@ -129,7 +144,7 @@ export function litWith(make: (ctx: SceneContext) => Draw, room: Room = {}): Sce
     const clock = running(seconds);
     const air = atmosphere(ROOM, { seed: room.seed ?? 5, light: room.light ?? [800, 300], intensity: 0.55, reach: 820, bloom: 0, grain: 0.035 });
     const bloom = bloomer();
-    const strength = room.bloom ?? 0.4;
+    const strength = room.bloom ?? LEVEL.bloom;
     ctx.ownLoop();
     ctx.paint(
       (c, f) => {
@@ -250,7 +265,7 @@ export const label = (c: Ctx, str: string, x: number, y: number, a = 1, o: Type 
 
 /**
  * A number, each digit in a place of its own width, so it does not shiver as it counts. It is
- * light itself: a white heart, and its glow in the air.
+ * light itself: mint, and a little of its glow in the air.
  */
 export function figure(c: Ctx, str: string, x: number, y: number, size: number, o: { a?: number; col?: string; weight?: number; glow?: number } = {}) {
   const a = o.a ?? 1;
@@ -264,7 +279,7 @@ export function figure(c: Ctx, str: string, x: number, y: number, size: number, 
   const wide = [...str].map((ch) => (/\d/.test(ch) ? digit : c.measureText(ch).width));
   const all = wide.reduce((n, w) => n + w, 0);
   if (o.glow) haze(c, x, y, all * 0.8 + size * 0.5, size * 1.25, C.jade, 0.5 * o.glow);
-  c.fillStyle = o.col ?? C.white;
+  c.fillStyle = o.col ?? C.mint;
   let at = x - all / 2;
   [...str].forEach((ch, i) => {
     c.fillText(ch, at + wide[i] / 2, y);
@@ -272,12 +287,12 @@ export function figure(c: Ctx, str: string, x: number, y: number, size: number, 
   });
   c.restore();
 }
-/** A question mark of light that floats a little. */
+/** A question mark of light that floats a little. (The larger it is, the more area it has, and the lower its light.) */
 export function ask(c: Ctx, x: number, y: number, size: number, t: number, a = 1) {
   if (a <= 0.004) return;
   const dy = Math.sin(t * 1.3 + x * 0.01) * size * 0.05;
-  glow(c, x, y + dy, size * 0.95, C.jade, 0.32 * a);
-  text(c, '?', x, y + dy, size, { a, weight: 520, col: C.pale });
+  glow(c, x, y + dy, size * 0.95, C.jade, 0.32 * LEVEL.air * a);
+  text(c, '?', x, y + dy, size, { a, weight: 520, col: hexMix(C.mint, C.body[0], clamp((size - 60) / 130)) });
 }
 
 // ---------------------------------------------------------------- solid light
@@ -285,9 +300,9 @@ export function ask(c: Ctx, x: number, y: number, size: number, t: number, a = 1
 /** How a body's light falls across it, top to bottom, at a brightness 0 (unlit glass) to 1. */
 const face = (c: Ctx, y: number, h: number, on: number) => {
   const g = c.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, hexMix('#1A4A39', '#E6FFF4', on));
-  g.addColorStop(0.45, hexMix('#0F3327', C.mint, on));
-  g.addColorStop(1, hexMix('#081E17', '#25B37D', on));
+  g.addColorStop(0, hexMix('#1A4A39', C.body[0], on));
+  g.addColorStop(0.45, hexMix('#0F3327', C.body[1], on));
+  g.addColorStop(1, hexMix('#081E17', C.body[2], on));
   return g;
 };
 
@@ -305,13 +320,13 @@ export function slab(c: Ctx, x: number, y: number, w: number, h: number, o: { r?
   const air = (o.air ?? 1) * on;
   if (air > 0.01) {
     const pad = 22 + Math.min(w, h) * 0.8;
-    haze(c, x + w / 2, y + h / 2, w / 2 + pad, h / 2 + pad, C.jade, 0.3 * air);
+    haze(c, x + w / 2, y + h / 2, w / 2 + pad, h / 2 + pad, C.jade, 0.3 * LEVEL.air * air);
   }
   rr(c, x, y, w, h, r);
   c.fillStyle = face(c, y, h, on);
   c.fill();
   // the top edge catches the light
-  c.fillStyle = rgba(C.white, lerp(0.16, 0.9, on));
+  c.fillStyle = rgba(C.mint, lerp(0.14, 0.75, on));
   c.fillRect(x + r, y + 0.6, w - 2 * r, Math.min(1.6, h * 0.3));
   c.restore();
 }
@@ -323,12 +338,12 @@ export function pillar(c: Ctx, x: number, y: number, w: number, h: number, o: { 
   const on = clamp(o.on ?? 1);
   c.save();
   c.globalAlpha *= clamp(a);
-  haze(c, x + w / 2, y + h / 2, w * 1.7 + 20, h * 0.62, C.jade, 0.2 * on);
+  haze(c, x + w / 2, y + h / 2, w * 1.7 + 20, h * 0.62, C.jade, 0.2 * LEVEL.air * on);
   const g = c.createLinearGradient(x, 0, x + w, 0);
-  g.addColorStop(0, hexMix('#0F3327', '#3FCB95', on));
-  g.addColorStop(0.3, hexMix('#1A4A39', '#EAFFF6', on));
-  g.addColorStop(0.62, hexMix('#0F3327', C.mint, on));
-  g.addColorStop(1, hexMix('#081E17', '#178A60', on));
+  g.addColorStop(0, hexMix('#0F3327', C.body[1], on));
+  g.addColorStop(0.3, hexMix('#1A4A39', '#62C79C', on));
+  g.addColorStop(0.62, hexMix('#0F3327', C.body[1], on));
+  g.addColorStop(1, hexMix('#081E17', C.body[2], on));
   c.fillStyle = g;
   rr(c, x, y, w, h, 2);
   c.fill();
@@ -347,24 +362,24 @@ export function note(c: Ctx, f: { k: number }, x: number, y: number, w: number, 
   const a = o.a ?? 1;
   if (a <= 0.004 || w <= 0.5) return;
   // (painted once, 200 wide, at the sharpness the largest one on screen needs)
-  const s = sprite('bank-note', Math.max(0.6, Math.min(2, f.k)), NOTE, (g) => {
+  const s = sprite('bank-note-2', Math.max(0.6, Math.min(2, f.k)), NOTE, (g) => {
     shade(g, 0, 12, 128, 72, C.night, 0.75);
-    haze(g, 0, 0, 148, 96, C.jade, 0.42);
+    haze(g, 0, 0, 148, 96, C.jade, 0.42 * LEVEL.air);
     rr(g, -100, -50, 200, 100, 9);
     g.fillStyle = face(g, -50, 100, 1);
     g.fill();
     // the seal, and the line of the print round it
     g.lineWidth = 2;
-    g.strokeStyle = rgba(C.deep, 0.36);
+    g.strokeStyle = rgba('#063A29', 0.4);
     rr(g, -88, -38, 176, 76, 4);
     g.stroke();
     circle(g, 0, 0, 24);
-    g.fillStyle = rgba(C.deep, 0.5);
+    g.fillStyle = rgba('#063A29', 0.5);
     g.fill();
-    g.strokeStyle = rgba(C.white, 0.55);
+    g.strokeStyle = rgba(C.mint, 0.5);
     g.lineWidth = 1.6;
     g.stroke();
-    g.fillStyle = rgba(C.white, 0.92);
+    g.fillStyle = rgba(C.mint, 0.75);
     g.fillRect(-91, -49.2, 182, 2);
   });
   c.save();
@@ -408,7 +423,7 @@ export function thread(
   for (let i = 0; i <= N; i++) pts.push(path(lerp(from, to, i / N)));
   // it is lost towards its far end when it leads off into the dark
   const at = (i: number) => (o.lost ? (1 - lerp(from, to, i / N)) ** 0.9 : 1);
-  for (const [lw, col, k] of [[11 * fine, C.jade, 0.1], [4.4 * fine, C.mint, 0.3], [1.5 * fine, C.pale, 0.95]] as const) {
+  for (const [lw, col, k] of [[11 * fine, C.jade, 0.06], [4.4 * fine, C.jade, 0.22], [1.5 * fine, C.mint, 0.8]] as const) {
     c.lineWidth = lw;
     c.strokeStyle = col;
     if (!o.lost) {
@@ -435,18 +450,18 @@ export function thread(
     if (u < from || u > to) continue;
     const [x, y] = path(u);
     const edge = clamp((u - from) / 0.08) * clamp((to - u) / 0.08) * (o.lost ? (1 - u) ** 1.2 : 1);
-    glow(c, x, y, 26 * fine, C.mint, 0.75 * a * edge);
-    glow(c, x, y, 9 * fine, C.white, a * edge);
+    glow(c, x, y, 22 * fine, C.jade, 0.45 * a * edge);
+    glow(c, x, y, 7 * fine, C.mint, 0.4 * a * edge);
   }
 }
 
 /** A mote: one speck of light adrift. Call between `motes(c)` and `c.restore()`. */
 export function mote(c: Ctx, x: number, y: number, r: number, a: number) {
   if (a <= 0.004) return;
-  const dot = cached('bank-mote', () => {
+  const dot = cached('bank-mote-2', () => {
     const [cv, g] = offscreen(48, 48);
     const grad = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-    for (const [stop, alpha, col] of [[0, 1, C.white], [0.12, 0.9, C.pale], [0.3, 0.42, C.mint], [0.6, 0.1, C.jade], [1, 0, C.jade]] as const) grad.addColorStop(stop, rgba(col, alpha));
+    for (const [stop, alpha, col] of [[0, 0.85, C.mint], [0.14, 0.6, C.mint], [0.32, 0.24, C.jade], [0.62, 0.06, C.jade], [1, 0, C.jade]] as const) grad.addColorStop(stop, rgba(col, alpha));
     g.fillStyle = grad;
     g.fillRect(0, 0, 48, 48);
     return cv;
@@ -474,7 +489,7 @@ export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number
   c.save();
   c.globalAlpha *= clamp(a);
   // its light in the air
-  haze(c, cx, cy, w * 1.5, h * 0.82, C.jade, 0.2 * wake);
+  haze(c, cx, cy, w * 1.5, h * 0.82, C.jade, 0.2 * LEVEL.air * wake);
   // the slab has a thickness: its far edge, a little behind
   rr(c, x + 7, y + 5, w, h, r);
   c.fillStyle = '#03100C';
@@ -493,14 +508,14 @@ export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number
   // lit from within
   c.save();
   c.clip();
-  haze(c, cx, ny, w * 0.95, h * 0.36, C.jade, (0.34 + 0.2 * (o.shine ?? 0)) * wake);
+  haze(c, cx, ny, w * 0.95, h * 0.36, C.jade, (0.13 + 0.07 * (o.shine ?? 0)) * wake);
   c.restore();
   // its edge catches the light
   const rim = c.createLinearGradient(0, y, 0, y + h);
-  rim.addColorStop(0, rgba(C.pale, lerp(0.5, 0.95, wake)));
-  rim.addColorStop(0.5, rgba(C.mint, lerp(0.25, 0.55, wake)));
-  rim.addColorStop(1, rgba(C.jade, 0.3));
-  c.lineWidth = 2.2;
+  rim.addColorStop(0, rgba(C.mint, lerp(0.3, 0.6, wake)));
+  rim.addColorStop(0.5, rgba(C.mint, lerp(0.16, 0.3, wake)));
+  rim.addColorStop(1, rgba(C.jade, 0.24));
+  c.lineWidth = 1.8;
   c.strokeStyle = rim;
   c.stroke();
   rr(c, cx - w * 0.09, y + h * 0.045, w * 0.18, 5, 2.5);
@@ -508,7 +523,7 @@ export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number
   c.fill();
   // the app
   label(c, 'your account', cx, cy - h * 0.2, lerp(0.35, 0.95, wake), { size: Math.max(14, h * 0.05) });
-  figure(c, Math.round(o.amount ?? BALANCE).toLocaleString('en-US'), cx, ny, h * 0.14, { a: lerp(0.3, 1, wake), glow: wake * (0.7 + 0.5 * (o.shine ?? 0)) });
+  figure(c, Math.round(o.amount ?? BALANCE).toLocaleString('en-US'), cx, ny, h * 0.14, { a: lerp(0.3, 1, wake), glow: wake * (0.42 + 0.16 * (o.shine ?? 0)) });
   for (let i = 0; i < 2; i++) {
     rr(c, cx - w * 0.3, cy + h * (0.16 + i * 0.075), w * (i ? 0.36 : 0.6), 6, 3);
     c.fillStyle = rgba(C.mint, 0.1 + 0.06 * wake);
@@ -532,7 +547,7 @@ export function bank(c: Ctx, cx: number, base: number, w: number, o: { a?: numbe
   const top = base - h;
   c.save();
   c.globalAlpha *= clamp(a);
-  haze(c, cx, base - h * 0.5, w * 0.95, h * 0.9, C.deep, 0.5 * on);
+  haze(c, cx, base - h * 0.5, w * 0.95, h * 0.9, C.deep, 0.4 * on);
   // the pillars further in: thinner, dimmer
   for (let i = 0; i < 3; i++) pillar(c, cx - w * 0.24 + i * w * 0.24 - w * 0.022, top + h * 0.13, w * 0.044, h * 0.75, { on: on * 0.34 });
   // the four in front
@@ -550,16 +565,16 @@ export function vault(c: Ctx, cx: number, cy: number, R: number, turn: number, a
   if (a <= 0.004) return;
   c.save();
   c.globalAlpha *= clamp(a);
-  haze(c, cx, cy, R * 1.7, R * 1.7, C.deep, 0.6);
-  haze(c, cx, cy, R * 1.25, R * 1.25, C.jade, 0.16);
+  haze(c, cx, cy, R * 1.7, R * 1.7, C.deep, 0.45);
+  haze(c, cx, cy, R * 1.25, R * 1.25, C.jade, 0.16 * LEVEL.air);
   // the ring
   c.beginPath();
   c.arc(cx, cy, R, 0, TAU);
   c.arc(cx, cy, R * 0.8, 0, TAU, true);
-  c.fillStyle = face(c, cy - R, R * 2, 1);
+  c.fillStyle = face(c, cy - R, R * 2, 0.9);
   c.fill('evenodd');
   c.lineWidth = 2;
-  c.strokeStyle = rgba(C.white, 0.85);
+  c.strokeStyle = rgba(C.mint, 0.7);
   c.beginPath();
   c.arc(cx, cy, R - 1, TAU * 0.56, TAU * 0.94);
   c.stroke();
@@ -575,7 +590,7 @@ export function vault(c: Ctx, cx: number, cy: number, R: number, turn: number, a
   circle(c, cx, cy, R * 0.62);
   c.stroke();
   // the wheel
-  glow(c, cx, cy, R * 0.7, C.jade, 0.22);
+  glow(c, cx, cy, R * 0.7, C.jade, 0.22 * LEVEL.air);
   c.save();
   c.translate(cx, cy);
   c.rotate(turn);
@@ -587,7 +602,7 @@ export function vault(c: Ctx, cx: number, cy: number, R: number, turn: number, a
   }
   c.restore();
   c.lineWidth = R * 0.05;
-  c.strokeStyle = C.mint;
+  c.strokeStyle = C.body[0];
   circle(c, cx, cy, R * 0.4);
   c.stroke();
   circle(c, cx, cy, R * 0.12);
@@ -640,7 +655,7 @@ export function glass(c: Ctx, view: View, a = 1) {
   const [dx, dy] = seen(view, -m, 1.04);
   c.save();
   c.globalAlpha *= clamp(a);
-  haze(c, 800, ay + 26, 640, 64, C.deep, 0.5);
+  haze(c, 800, ay + 26, 640, 64, C.deep, 0.38);
   c.beginPath();
   c.moveTo(ax, ay);
   c.lineTo(bx, by);
@@ -658,7 +673,7 @@ export function glass(c: Ctx, view: View, a = 1) {
   // its thickness: the near edge, catching the light
   const edge = c.createLinearGradient(ax, 0, bx, 0);
   edge.addColorStop(0, rgba(C.mint, 0.15));
-  edge.addColorStop(0.5, rgba(C.pale, 0.7));
+  edge.addColorStop(0.5, rgba(C.mint, 0.55));
   edge.addColorStop(1, rgba(C.mint, 0.15));
   c.fillStyle = '#0B3527';
   c.fillRect(ax, ay, bx - ax, 7);
@@ -668,6 +683,8 @@ export function glass(c: Ctx, view: View, a = 1) {
 }
 
 const SHADES = 9;
+/** How bright a tile of light in the glass is at its brightest. */
+export const TILE = 0.8;
 /**
  * The money on the glass. `on(i, j)` is how brightly tile (i, j) shines, 0..1; `tall(i)` is how
  * far column i stands up as cash, in stage units (0: it is only light).
@@ -676,7 +693,14 @@ export function plane(c: Ctx, view: View, on: (i: number, j: number) => number, 
   const { cols, rows } = PLANE;
   const heights: number[] = [];
   let highest = 0;
-  for (let i = 0; i < cols; i++) highest = Math.max(highest, (heights[i] = Math.max(0, tall(i))));
+  let standing = 0;
+  for (let i = 0; i < cols; i++) {
+    highest = Math.max(highest, (heights[i] = Math.max(0, tall(i))));
+    standing += clamp(heights[i] / 20);
+  }
+  // (a guess can stand half the plane up: the more of it stands, the lower its light, so a large
+  // area of cash is never as bright as the sliver)
+  const many = clamp((standing - 3) / 30);
   // light in the glass: tiles of the same brightness are filled together
   const flat = Array.from({ length: SHADES }, () => new Path2D());
   for (let i = 0; i < cols; i++) {
@@ -690,7 +714,7 @@ export function plane(c: Ctx, view: View, on: (i: number, j: number) => number, 
   const base = c.globalAlpha;
   c.fillStyle = C.mint;
   flat.forEach((p, b) => {
-    c.globalAlpha = base * ((b + 1) / SHADES) * 0.92;
+    c.globalAlpha = base * ((b + 1) / SHADES) * TILE;
     c.fill(p);
   });
   c.globalAlpha = base;
@@ -712,12 +736,12 @@ export function plane(c: Ctx, view: View, on: (i: number, j: number) => number, 
         quad(tops, q, h * s0, h * s1);
       }
       const g = c.createLinearGradient(0, y0 - highest * s0, 0, y0);
-      g.addColorStop(0, '#9DF5CE');
-      g.addColorStop(0.5, '#3FCB95');
-      g.addColorStop(1, '#0F6E4E');
+      g.addColorStop(0, '#2F9A72');
+      g.addColorStop(0.5, '#1B7253');
+      g.addColorStop(1, '#0C4935');
       c.fillStyle = g;
       c.fill(fronts);
-      c.fillStyle = j % 2 ? '#BFF7DE' : '#A6EECF';
+      c.fillStyle = hexMix(j % 2 ? '#4FB98D' : '#47AD83', j % 2 ? '#3A9470' : '#348967', many);
       c.fill(tops);
     }
   c.restore();
