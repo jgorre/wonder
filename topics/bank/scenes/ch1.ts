@@ -319,7 +319,7 @@ export const ch1: Record<string, Scene> = {
         for (const [i, p] of accounts.entries()) {
           const out = rise(t, 0.25 + p.order * 0.2, 1.3);
           const path = bend(HUB.x + p.side * 30, top - 2, HUB.x + (p.x - HUB.x) * 0.38, Math.min(top, p.y) - 150, p.x - p.side * 12 * p.s, p.y);
-          thread(g, path, t + i * 0.9, { a: 0.75 * lerp(0.55, 1, (p.s - 0.62) / 0.5), to: out, fine: 0.55, beads: 1, flow: 0.2 });
+          thread(g, path, t + i * 0.9, { a: 0.75 * lerp(0.55, 1, (p.s - 0.62) / 0.5), to: out, fine: 0.55, beads: 1, flow: 0.2, root: 0.2 });
           account(g, p.x, p.y, p.s, rise(t, 0.9 + p.order * 0.2, 0.7));
         }
         bank(g, HUB.x, FLOOR, HUB.w, { a: rise(t, 0.1, 0.8) });

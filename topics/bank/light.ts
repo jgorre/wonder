@@ -30,6 +30,13 @@ export const C = {
   mint: '#7DF2BF',
   pale: '#D9FFED',
   white: '#FFFFFF',
+  /**
+   * The lightest a lit body gets, and the light of a large number: mint with a little more light
+   * in it. Never white: a body has area, the bloom adds to it, and white over an area glares.
+   */
+  lit: '#A4F4D0',
+  /** A number: pale, a step down from white, because its glow is added to it. */
+  number: '#CBFCE4',
   /** Small words in the picture. */
   soft: '#9BDDBD',
 };
@@ -104,9 +111,11 @@ function bloomer() {
       g.imageSmoothingQuality = 'high';
       g.drawImage(mips[i + 1], 0, 0, mips[i].width, mips[i].height);
     }
+    // (screened, not added: in the dark air round a light it is the same glow, but it does not pile
+    // up on a body that is already bright and turn it white, which glares)
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'lighter';
+    c.globalCompositeOperation = 'screen';
     c.imageSmoothingQuality = 'high';
     c.globalAlpha = Math.min(1, strength);
     c.drawImage(mips[1], 0, 0, src.width, src.height);
@@ -250,7 +259,7 @@ export const label = (c: Ctx, str: string, x: number, y: number, a = 1, o: Type 
 
 /**
  * A number, each digit in a place of its own width, so it does not shiver as it counts. It is
- * light itself: a white heart, and its glow in the air.
+ * light itself: a pale heart, and its glow in the air.
  */
 export function figure(c: Ctx, str: string, x: number, y: number, size: number, o: { a?: number; col?: string; weight?: number; glow?: number } = {}) {
   const a = o.a ?? 1;
@@ -263,8 +272,8 @@ export function figure(c: Ctx, str: string, x: number, y: number, size: number, 
   const digit = c.measureText('0').width;
   const wide = [...str].map((ch) => (/\d/.test(ch) ? digit : c.measureText(ch).width));
   const all = wide.reduce((n, w) => n + w, 0);
-  if (o.glow) haze(c, x, y, all * 0.8 + size * 0.5, size * 1.25, C.jade, 0.5 * o.glow);
-  c.fillStyle = o.col ?? C.white;
+  if (o.glow) haze(c, x, y, all * 0.8 + size * 0.5, size * 1.25, C.jade, 0.4 * o.glow);
+  c.fillStyle = o.col ?? C.number;
   let at = x - all / 2;
   [...str].forEach((ch, i) => {
     c.fillText(ch, at + wide[i] / 2, y);
@@ -272,12 +281,12 @@ export function figure(c: Ctx, str: string, x: number, y: number, size: number, 
   });
   c.restore();
 }
-/** A question mark of light that floats a little. */
+/** A question mark of light that floats a little. (A large one has area, so it is mint and not pale.) */
 export function ask(c: Ctx, x: number, y: number, size: number, t: number, a = 1) {
   if (a <= 0.004) return;
   const dy = Math.sin(t * 1.3 + x * 0.01) * size * 0.05;
   glow(c, x, y + dy, size * 0.95, C.jade, 0.32 * a);
-  text(c, '?', x, y + dy, size, { a, weight: 520, col: C.pale });
+  text(c, '?', x, y + dy, size, { a, weight: 520, col: hexMix(C.pale, C.mint, clamp((size - 70) / 110)) });
 }
 
 // ---------------------------------------------------------------- solid light
@@ -285,8 +294,8 @@ export function ask(c: Ctx, x: number, y: number, size: number, t: number, a = 1
 /** How a body's light falls across it, top to bottom, at a brightness 0 (unlit glass) to 1. */
 const face = (c: Ctx, y: number, h: number, on: number) => {
   const g = c.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, hexMix('#1A4A39', '#E6FFF4', on));
-  g.addColorStop(0.45, hexMix('#0F3327', C.mint, on));
+  g.addColorStop(0, hexMix('#1A4A39', C.lit, on));
+  g.addColorStop(0.45, hexMix('#0F3327', '#62E0AA', on));
   g.addColorStop(1, hexMix('#081E17', '#25B37D', on));
   return g;
 };
@@ -326,8 +335,8 @@ export function pillar(c: Ctx, x: number, y: number, w: number, h: number, o: { 
   haze(c, x + w / 2, y + h / 2, w * 1.7 + 20, h * 0.62, C.jade, 0.2 * on);
   const g = c.createLinearGradient(x, 0, x + w, 0);
   g.addColorStop(0, hexMix('#0F3327', '#3FCB95', on));
-  g.addColorStop(0.3, hexMix('#1A4A39', '#EAFFF6', on));
-  g.addColorStop(0.62, hexMix('#0F3327', C.mint, on));
+  g.addColorStop(0.3, hexMix('#1A4A39', C.lit, on));
+  g.addColorStop(0.62, hexMix('#0F3327', '#62E0AA', on));
   g.addColorStop(1, hexMix('#081E17', '#178A60', on));
   c.fillStyle = g;
   rr(c, x, y, w, h, 2);
@@ -389,12 +398,15 @@ export const bend = (ax: number, ay: number, qx: number, qy: number, bx: number,
 /**
  * A thread of light: a promise. It has no body, only a bright core and its glow, and light
  * travelling along it the way the promise points. `from`..`to` is how much of it is there.
+ * `root` is for many threads that leave one place: each is faint there and comes up to its full
+ * light that far along (0..1), so that where they all lie on top of each other they do not add up
+ * to white.
  */
 export function thread(
   c: Ctx,
   path: Path,
   t: number,
-  o: { a?: number; from?: number; to?: number; flow?: number; beads?: number; fine?: number; lost?: boolean } = {},
+  o: { a?: number; from?: number; to?: number; flow?: number; beads?: number; fine?: number; lost?: boolean; root?: number } = {},
 ) {
   const a = o.a ?? 1;
   const from = clamp(o.from ?? 0);
@@ -408,9 +420,16 @@ export function thread(
   for (let i = 0; i <= N; i++) pts.push(path(lerp(from, to, i / N)));
   // it is lost towards its far end when it leads off into the dark
   const at = (i: number) => (o.lost ? (1 - lerp(from, to, i / N)) ** 0.9 : 1);
+  const [r0, r1] = o.root ? [path(0), path(o.root)] : [];
   for (const [lw, col, k] of [[11 * fine, C.jade, 0.1], [4.4 * fine, C.mint, 0.3], [1.5 * fine, C.pale, 0.95]] as const) {
     c.lineWidth = lw;
     c.strokeStyle = col;
+    if (r0 && r1) {
+      const g = c.createLinearGradient(r0[0], r0[1], r1[0], r1[1]);
+      g.addColorStop(0, rgba(col, 0.22));
+      g.addColorStop(1, rgba(col, 1));
+      c.strokeStyle = g;
+    }
     if (!o.lost) {
       c.globalAlpha = clamp(a * k);
       c.beginPath();
@@ -493,7 +512,7 @@ export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number
   // lit from within
   c.save();
   c.clip();
-  haze(c, cx, ny, w * 0.95, h * 0.36, C.jade, (0.34 + 0.2 * (o.shine ?? 0)) * wake);
+  haze(c, cx, ny, w * 0.95, h * 0.36, C.jade, (0.28 + 0.12 * (o.shine ?? 0)) * wake);
   c.restore();
   // its edge catches the light
   const rim = c.createLinearGradient(0, y, 0, y + h);
@@ -508,7 +527,7 @@ export function phone(c: Ctx, cx: number, cy: number, h: number, o: { a?: number
   c.fill();
   // the app
   label(c, 'your account', cx, cy - h * 0.2, lerp(0.35, 0.95, wake), { size: Math.max(14, h * 0.05) });
-  figure(c, Math.round(o.amount ?? BALANCE).toLocaleString('en-US'), cx, ny, h * 0.14, { a: lerp(0.3, 1, wake), glow: wake * (0.7 + 0.5 * (o.shine ?? 0)) });
+  figure(c, Math.round(o.amount ?? BALANCE).toLocaleString('en-US'), cx, ny, h * 0.14, { a: lerp(0.3, 1, wake), glow: wake * (0.65 + 0.35 * (o.shine ?? 0)) });
   for (let i = 0; i < 2; i++) {
     rr(c, cx - w * 0.3, cy + h * (0.16 + i * 0.075), w * (i ? 0.36 : 0.6), 6, 3);
     c.fillStyle = rgba(C.mint, 0.1 + 0.06 * wake);
@@ -676,7 +695,14 @@ export function plane(c: Ctx, view: View, on: (i: number, j: number) => number, 
   const { cols, rows } = PLANE;
   const heights: number[] = [];
   let highest = 0;
-  for (let i = 0; i < cols; i++) highest = Math.max(highest, (heights[i] = Math.max(0, tall(i))));
+  let standing = 0;
+  for (let i = 0; i < cols; i++) {
+    highest = Math.max(highest, (heights[i] = Math.max(0, tall(i))));
+    standing += clamp(heights[i] / 20);
+  }
+  // (a guess can stand half the plane up, and that much lit area glares: the more of it stands,
+  // the lower its light)
+  const many = clamp((standing - 3) / 22);
   // light in the glass: tiles of the same brightness are filled together
   const flat = Array.from({ length: SHADES }, () => new Path2D());
   for (let i = 0; i < cols; i++) {
@@ -712,12 +738,12 @@ export function plane(c: Ctx, view: View, on: (i: number, j: number) => number, 
         quad(tops, q, h * s0, h * s1);
       }
       const g = c.createLinearGradient(0, y0 - highest * s0, 0, y0);
-      g.addColorStop(0, '#9DF5CE');
-      g.addColorStop(0.5, '#3FCB95');
+      g.addColorStop(0, hexMix('#82E8BB', '#4FC897', many));
+      g.addColorStop(0.5, hexMix('#3FCB95', '#2CA577', many));
       g.addColorStop(1, '#0F6E4E');
       c.fillStyle = g;
       c.fill(fronts);
-      c.fillStyle = j % 2 ? '#BFF7DE' : '#A6EECF';
+      c.fillStyle = hexMix(j % 2 ? '#A0EFCB' : '#8DE4BC', j % 2 ? '#62CFA0' : '#58C395', many);
       c.fill(tops);
     }
   c.restore();

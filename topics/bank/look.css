@@ -7,3 +7,5 @@
 .player[data-topic='bank'][data-look='house'] .onward { --glow: 125, 242, 191; --halo: 31, 191, 131; --scrim: 2, 10, 7; }
 /* Numbers and words inside the picture are the sans-serif (BIBLE, "The look"); only the subtitles are serif. */
 .player[data-topic='bank'][data-look='house'] .kit-guess-readout.has-guess, .player[data-topic='bank'][data-look='house'] .kit-guess-answer { font-family: var(--sans); font-weight: 540; letter-spacing: -0.01em; }
+/* The answer is a large number with its glow added to it: pale, not white, and a smaller glow, so it does not glare (light.ts, C.number). */
+.player[data-topic='bank'][data-look='house'] .kit-guess-answer { color: #cbfce4; text-shadow: 0 0 16px rgba(var(--glow), 0.45), 0 0 56px rgba(var(--halo), 0.55), 0 0 120px rgba(var(--halo), 0.3); }
