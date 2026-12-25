@@ -34,7 +34,7 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 - Avoid what code does poorly: expressive characters, faces, hands, painterly illustration. Any people are kept very simple or abstract. **Systems, objects, places and scale are the stars.**
 - Claude Code works with a **screenshot loop** from day one: render, look, critique, fix. Nothing is judged from code alone.
 
-**The look.** Uncompromising quality: every film should look absolutely amazing, engaging and mind-blowingly satisfying to watch, visuals people remember. Production takes the storyboard animatic and makes it gorgeous: free and creative, each film finding its own visuals. Dark and atmospheric. Simple and elegant, always in service of the idea and its wonder, with nothing on screen fighting for attention. Everything is drawn in light: clean, glowing shapes with almost no detail, never rendered props, textures or stock icons. The storyboard animatic says what happens in each shot, not how it looks. Words and symbols on screen use the clean sans-serif, never the italic serif.
+**The look.** Uncompromising quality: every film should look absolutely amazing, engaging and mind-blowingly satisfying to watch, visuals people remember. Production takes the storyboard animatic and makes it gorgeous: free and creative, each film finding its own visuals. Dark and atmospheric. Simple and elegant, always in service of the idea and its wonder, with nothing on screen fighting for attention. Things are made of light: simple, clean shapes that still have substance, glow and depth, never cluttered props, textures or stock icons. The storyboard animatic says what happens in each shot, not how it looks. Words and symbols drawn inside the picture use the clean sans-serif; the subtitles keep their serif.
 
 Each topic's colour scheme is decided at the question gate and written in its 00-question.md.
 
@@ -146,6 +146,7 @@ Jordan picks the topics. Updated 2026-12-19.
 ---
 
 ## Changelog
+- 2026-12-25 (Jordan): the look: things are made of light with substance, glow and depth (not bare outlines); the sans-serif is for words inside the picture, the subtitles keep their serif.
 - 2026-12-25 (Jordan): the look is now three sentences (Part 1, "The look"); the chip film is no longer the visual reference.
 - 2026-12-25 (Jordan): all art rules scrapped. The chip film is the visual reference; topics change the colour scheme and veer only when the topic calls for it.
 - 2026-12-19: the house-style rules and the house kit are replaced by 'What every film should feel like' and a concept phase that is never skipped; Screen lines describe intent; the volcano is parked again.
