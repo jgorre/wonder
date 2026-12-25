@@ -10,6 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look is the chip film (topics/chip-v3) in green |
+| 7 Production | 🚧 Chapter 1 produced 2026-12-25 in the chip film's style, in green; waiting on Jordan before Chapter 2. Chapters 2–5 are still the storyboard animatic, renumbered to the script. Words and Kokoro voice synced to 03-script.md the same day. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.

@@ -3,7 +3,7 @@ import { about, ask, bank, box, clamp, cyc, DIM, env, fade, GREY, labels, lerp, 
 
 const soft = (v: number) => v * v * (3 - 2 * v);
 
-/** Chapter 4: Everyone at once */
+/** Chapter 4: Everyone at once (the storyboard, renumbered to the script; a placeholder until the chapter is produced) */
 export const ch4: Record<string, Scene> = {
   // Money that can leave at any second, against loans that take decades to come back.
   '4.1': shot((c, t, P) => {
@@ -34,37 +34,8 @@ export const ch4: Record<string, Scene> = {
     });
   }),
 
-  // An ordinary day: a few come, and there is enough ready.
-  '4.2': shot((c, t, P) => {
-    const N = 12;
-    const home = (i: number) => 140 + i * 120;
-    const out = new Set<number>();
-    const visits: [number, number][] = [];
-    stream(t, P.at(1, 0.1), 2.6, 6.5, (u, k) => {
-      const i = (k * 5 + 2) % N;
-      if (u < 1) {
-        out.add(i);
-        visits.push([i, u]);
-      }
-    });
-    const a = rise(t, 0.2);
-    bank(c, 800, 330, 380, { a });
-    fade(c, a, () => {
-      const level = 5;
-      for (let i = 0; i < level; i++) note(c, 1110 + (i % 2) * 8, 310 - i * 24, 84);
-      txt(c, 'kept ready', 1114, 352, 22, { col: GREY });
-    });
-    for (let i = 0; i < N; i++) if (!out.has(i)) person(c, home(i), 560 + Math.sin(t * 0.9 + i * 2) * 2.5, 86, { a });
-    for (const [i, u] of visits) {
-      const go = u < 0.45 ? soft(u / 0.45) : 1 - soft(clamp((u - 0.55) / 0.45));
-      const [x, y] = [lerp(home(i), 800, go), lerp(560, 430, go)];
-      person(c, x, y + Math.abs(Math.sin(u * 50)) * -3 * (go > 0.02 && go < 0.98 ? 1 : 0), 86, { lit: 0.9 * clamp(go * 5) });
-      if (u > 0.5) note(c, x + 46, y - 50, 44, { a: clamp((1 - u) / 0.1) });
-    }
-  }),
-
   // Everyone on the same day. What is ready is gone at once; the rest is loans.
-  '4.3': shot((c, t, P) => {
+  '4.2': shot((c, t, P) => {
     const come = P.at(0, 0.25);
     const empty = P.at(1, 0.1);
     bank(c, 760, 400, 320, { a: rise(t, 0.1) });
@@ -96,7 +67,7 @@ export const ch4: Record<string, Scene> = {
   }),
 
   // Fear spreads faster than anything, and makes itself true.
-  '4.4': shotWith((ctx) => {
+  '4.3': shotWith((ctx) => {
       const [name] = labels(ctx.shot);
       return (c, t, P) => {
         const from = P.at(0, 0.2);
@@ -121,7 +92,7 @@ export const ch4: Record<string, Scene> = {
     }),
 
   // A modern run: no queues, only taps on phones, and the money draining away.
-  '4.5': shotWith((ctx) => {
+  '4.4': shotWith((ctx) => {
       const [name, year, sum] = labels(ctx.shot);
       const phones = [0, 1, 2, 3, 4, 5].flatMap((i) => [-1, 1].map((s) => [800 + s * (330 + (i % 3) * 130), 260 + Math.floor(i / 3) * 210] as const));
       return (c, t, P) => {
@@ -152,7 +123,7 @@ export const ch4: Record<string, Scene> = {
     }),
 
   // The next morning. Still.
-  '4.6': shot((c, t) => {
+  '4.5': shot((c, t) => {
     const up = 1 - Math.exp(-t / 9);
     c.save();
     c.beginPath();
@@ -178,7 +149,7 @@ export const ch4: Record<string, Scene> = {
   }),
 
   // Back to your own number. Is it safe?
-  '4.7': shot((c, t, P) => {
+  '4.6': shot((c, t, P) => {
     const open = rise(t, P.at(0, 0.15), 1.6);
     const gap = 250 * open;
     for (const s of [-1, 1]) {

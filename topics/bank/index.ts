@@ -12,8 +12,10 @@ import { ch5 } from './scenes/ch5';
 const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
 
 /**
- * bank: the storyboard animatic (flow step 4). Plain 2D shapes, white lines on dark grey: enough
- * to judge the story, deliberately plain. The ending card (5.7) is the engine's. It has no card
+ * bank: in production. Chapter 1 is produced in the chip film's style, in green (look.ts,
+ * scenes/kit.ts, scenes/symbols.ts, scenes/ch1/). Chapters 2 to 5 are still the storyboard
+ * animatic (parts.ts: plain white lines on dark grey), renumbered to the current script, as
+ * placeholders until each is produced. The ending card (5.7) is the engine's. It has no card
  * on the Question Wall yet, so it is reached by its address: #/bank/1.1
  */
 export const topic: Topic = {

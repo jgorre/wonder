@@ -72,10 +72,10 @@
     "1.4": [
       {
         "file": "1.4-1.mp3",
-        "said": "Surely, somewhere, there's a big pile of real cash behind all those promises.",
-        "seconds": 5.163,
-        "bytes": 31392,
-        "sha": "235d4a483f037801"
+        "said": "But surely, somewhere, there's a big pile of real cash behind all those promises.",
+        "seconds": 5.486,
+        "bytes": 33264,
+        "sha": "cced23e8461c93ef"
       },
       {
         "file": "1.4-2.mp3",
@@ -196,36 +196,29 @@
       },
       {
         "file": "2.3-4.mp3",
-        "said": "And you promise to pay the bank ten thousand back.",
-        "seconds": 2.695,
-        "bytes": 16560,
-        "sha": "f6abdcac7d2bd125"
+        "said": "And you promise to pay the bank ten thousand back, almost always with interest.",
+        "seconds": 4.84,
+        "bytes": 29376,
+        "sha": "447c8a9ea9340363"
       }
     ],
     "2.4": [
       {
         "file": "2.4-1.mp3",
-        "said": "Only one of those promises is money: the one you can spend.",
-        "seconds": 3.754,
-        "bytes": 22896,
-        "sha": "321b239bab9a3da5"
+        "said": "So ten thousand dollars of new money now exists.",
+        "seconds": 3.116,
+        "bytes": 19008,
+        "sha": "bce0f4c88b1efecb"
       },
       {
         "file": "2.4-2.mp3",
-        "said": "So ten thousand of new money now exists.",
-        "seconds": 2.728,
-        "bytes": 16704,
-        "sha": "5e53d49aaec06f05"
-      },
-      {
-        "file": "2.4-3.mp3",
         "said": "Nobody printed it.",
         "seconds": 1.326,
         "bytes": 8352,
         "sha": "9308f1f85a13494e"
       },
       {
-        "file": "2.4-4.mp3",
+        "file": "2.4-3.mp3",
         "said": "The bank simply typed it into your account.",
         "seconds": 2.303,
         "bytes": 14112,
@@ -235,111 +228,102 @@
     "2.5": [
       {
         "file": "2.5-1.mp3",
-        "said": "So can a bank type in as much as it likes?",
-        "seconds": 2.566,
-        "bytes": 15696,
-        "sha": "c710d5637aa778a2"
-      },
-      {
-        "file": "2.5-2.mp3",
-        "said": "No.",
-        "seconds": 0.659,
-        "bytes": 4320,
-        "sha": "6fb3c4d88b5500bc"
-      },
-      {
-        "file": "2.5-3.mp3",
-        "said": "Rules limit how much it can lend, and it only lends to people it expects to pay it back.",
-        "seconds": 5.666,
-        "bytes": 34416,
-        "sha": "3422dd64a809290a"
-      }
-    ],
-    "2.6": [
-      {
-        "file": "2.6-1.mp3",
         "said": "You spend the ten thousand on the car.",
         "seconds": 2.196,
         "bytes": 13536,
         "sha": "f9f4ec39c45adc98"
       },
       {
-        "file": "2.6-2.mp3",
+        "file": "2.5-2.mp3",
         "said": "Now the seller has it, and it keeps moving around like any other money.",
         "seconds": 4.17,
         "bytes": 25344,
         "sha": "25499e48c2291320"
       }
     ],
-    "2.7": [
+    "2.6": [
       {
-        "file": "2.7-1.mp3",
-        "said": "Over the years, you pay the bank back, plus a little extra, called interest.",
-        "seconds": 4.602,
-        "bytes": 27936,
-        "sha": "445d9e62debfc66b"
+        "file": "2.6-1.mp3",
+        "said": "Over the years, you pay the bank back, plus the interest: a little extra on top.",
+        "seconds": 5.052,
+        "bytes": 30672,
+        "sha": "d079d311fe1318d3"
       },
       {
-        "file": "2.7-2.mp3",
+        "file": "2.6-2.mp3",
         "said": "The ten thousand disappears again.",
         "seconds": 2.181,
         "bytes": 13392,
         "sha": "d05636dc01607497"
       },
       {
-        "file": "2.7-3.mp3",
+        "file": "2.6-3.mp3",
         "said": "The extra stays with the bank.",
         "seconds": 1.757,
         "bytes": 10944,
         "sha": "662fa2667f07f632"
       }
     ],
-    "2.8": [
+    "2.7": [
       {
-        "file": "2.8-1.mp3",
-        "said": "That little extra is what's in it for the bank.",
-        "seconds": 2.568,
-        "bytes": 15840,
-        "sha": "835f92edff539ceb"
+        "file": "2.7-1.mp3",
+        "said": "So could a bank type new money into existence as much as it likes, and lend it all out?",
+        "seconds": 5.293,
+        "bytes": 32112,
+        "sha": "98386b45ef97fc9f"
       },
       {
-        "file": "2.8-2.mp3",
-        "said": "And it adds up to more than you'd think.",
-        "seconds": 2.242,
-        "bytes": 13824,
-        "sha": "afa44467d8987ac2"
+        "file": "2.7-2.mp3",
+        "said": "No.",
+        "seconds": 0.659,
+        "bytes": 4320,
+        "sha": "6fb3c4d88b5500bc"
+      },
+      {
+        "file": "2.7-3.mp3",
+        "said": "Rules limit how much it can lend, and a loan only pays off if the borrower actually pays it back.",
+        "seconds": 6.606,
+        "bytes": 40032,
+        "sha": "7177acbc25c17240"
+      },
+      {
+        "file": "2.7-4.mp3",
+        "said": "But when they do, that little extra that they earn in interest adds up to more than you'd think.",
+        "seconds": 5.624,
+        "bytes": 34128,
+        "sha": "066e26a186f3242a"
       }
     ],
     "3.1": [
       {
         "file": "3.1-1.mp3",
-        "said": "It starts with interest.",
-        "seconds": 1.476,
-        "bytes": 9216,
-        "sha": "762baa80a7af896e"
+        "said": "But banks don't only charge interest.",
+        "seconds": 2.199,
+        "bytes": 13536,
+        "sha": "88f7a2153c6d833c"
       },
       {
         "file": "3.1-2.mp3",
-        "said": "Interest is the price of borrowing money: on top of what you borrowed, you pay back a little extra each year.",
-        "seconds": 7.098,
-        "bytes": 42912,
-        "sha": "a5a578179eda4fc5"
+        "said": "They pay it too: a little, on the money in your account, so you keep your money with them instead of moving it to another bank.",
+        "seconds": 7.382,
+        "bytes": 44640,
+        "sha": "db70ab302487b7e0"
       }
     ],
     "3.2": [
       {
         "file": "3.2-1.mp3",
-        "said": "A bank pays a little interest on the money in its accounts, to keep it there, and charges its borrowers more.",
-        "seconds": 6.934,
-        "bytes": 41904,
-        "sha": "9435cca287d36454"
+        "said": "So a bank pays a little interest on the money in people's accounts, and charges more interest on its loans.",
+        "seconds": 6.661,
+        "bytes": 40320,
+        "sha": "a36bbf59d9cbce7f"
       },
       {
         "file": "3.2-2.mp3",
-        "said": "That gap is where most of its income comes from.",
-        "seconds": 2.803,
-        "bytes": 17136,
-        "sha": "41ac549edc0b3bb1"
+        "said": "The difference between the two is how banks make most of their money.",
+        "seconds": 3.951,
+        "bytes": 24048,
+        "sha": "2c91166caebb6f90"
       },
       {
         "file": "3.2-3.mp3",
@@ -391,113 +375,97 @@
       },
       {
         "file": "4.1-2.mp3",
-        "said": "You can take your money out whenever you like.",
-        "seconds": 2.697,
-        "bytes": 16560,
-        "sha": "debabb72ebb3a470"
+        "said": "You can take all your money out whenever you like.",
+        "seconds": 2.949,
+        "bytes": 18000,
+        "sha": "c0e26c143895cbcc"
       },
       {
         "file": "4.1-3.mp3",
-        "said": "But the bank's loans last for years: a home loan can run for thirty.",
-        "seconds": 4.539,
-        "bytes": 27648,
-        "sha": "2c8350c15de041a6"
+        "said": "But the loans the bank has made won't be paid back for years: a home loan can take thirty.",
+        "seconds": 5.622,
+        "bytes": 34128,
+        "sha": "23dcfb9229060ded"
       }
     ],
     "4.2": [
       {
         "file": "4.2-1.mp3",
-        "said": "Normally, that's fine.",
-        "seconds": 1.421,
-        "bytes": 8928,
-        "sha": "09d04f8ae3bbefdd"
-      },
-      {
-        "file": "4.2-2.mp3",
-        "said": "On any given day, only a few people take their money out, and the bank keeps enough real money ready for them: cash, and its own money at the central bank, the bank for banks.",
-        "seconds": 11.338,
-        "bytes": 68400,
-        "sha": "e3dc7c021bfded64"
-      }
-    ],
-    "4.3": [
-      {
-        "file": "4.3-1.mp3",
         "said": "What if everyone calls in their promise on the same day?",
         "seconds": 3.24,
         "bytes": 19872,
         "sha": "da42360bf18701ae"
       },
       {
-        "file": "4.3-2.mp3",
+        "file": "4.2-2.mp3",
         "said": "The bank can't pay them all: most of what it owns is loans that won't be paid back for years.",
         "seconds": 5.618,
         "bytes": 34128,
         "sha": "92500e4331d93d39"
       }
     ],
-    "4.4": [
+    "4.3": [
       {
-        "file": "4.4-1.mp3",
+        "file": "4.3-1.mp3",
         "said": "If people even believe their bank is in trouble, they rush to get their money out first.",
         "seconds": 5.277,
         "bytes": 31968,
         "sha": "403362fc703a8256"
       },
       {
-        "file": "4.4-2.mp3",
+        "file": "4.3-2.mp3",
         "said": "That rush alone can bring down a bank, even a healthy one.",
         "seconds": 3.708,
         "bytes": 22608,
         "sha": "e7229070b1d1fb7b"
       },
       {
-        "file": "4.4-3.mp3",
+        "file": "4.3-3.mp3",
         "said": "It's called a bank run.",
         "seconds": 1.42,
         "bytes": 8928,
         "sha": "ac439e1f3220d4e9"
       }
     ],
-    "4.5": [
+    "4.4": [
       {
-        "file": "4.5-1.mp3",
+        "file": "4.4-1.mp3",
         "said": "In twenty twenty-three, it happened to Silicon Valley Bank in California.",
         "seconds": 4.611,
         "bytes": 28080,
         "sha": "eba59820477c89a2"
       },
       {
-        "file": "4.5-2.mp3",
+        "file": "4.4-2.mp3",
         "said": "News of big losses spread quickly among its customers.",
         "seconds": 3.418,
         "bytes": 20880,
         "sha": "ba956ca2ee40829b"
       },
       {
-        "file": "4.5-3.mp3",
+        "file": "4.4-3.mp3",
         "said": "In a single day, they tried to take out more than forty billion dollars, with a few taps on their phones.",
         "seconds": 6.541,
         "bytes": 39600,
         "sha": "3f081a65cf69f1ee"
       }
     ],
-    "4.6": [
+    "4.5": [
       {
-        "file": "4.6-1.mp3",
+        "file": "4.5-1.mp3",
         "said": "The next morning, the bank was shut down.",
         "seconds": 2.327,
         "bytes": 14256,
         "sha": "2b8b144b586d1cd0"
       }
     ],
-    "4.7": [
+    "4.6": [
       {
-        "file": "4.7-1.mp3",
-        "said": "So if a bank can fall that fast, is the money in your account safe?",
-        "seconds": 4.225,
-        "bytes": 25776,
-        "sha": "ae8c3ccaab20ec5c"
+        "file": "4.6-1.mp3",
+        "said": "So if a bank can fall that fast, is the money in your account really safe?",
+        "seconds": 4.651,
+        "bytes": 28224,
+        "sha": "b0f55708fe16447d"
       }
     ],
     "5.1": [
@@ -556,10 +524,10 @@
       },
       {
         "file": "5.3-3.mp3",
-        "said": "When loans go bad, they lose theirs before any saver does.",
-        "seconds": 3.988,
-        "bytes": 24336,
-        "sha": "c7150b1dcfa53c53"
+        "said": "When loans go bad, the owners' money covers the loss, so the bank can still keep its promises to you.",
+        "seconds": 6.566,
+        "bytes": 39744,
+        "sha": "02dd7a379ea41284"
       }
     ],
     "5.4": [
@@ -597,24 +565,24 @@
     "5.6": [
       {
         "file": "5.6-1.mp3",
-        "said": "So the number in your app is a promise.",
-        "seconds": 2.244,
-        "bytes": 13824,
-        "sha": "ea01e81f9ece68ef"
+        "said": "So the next time your paycheck lands, remember what that number really is.",
+        "seconds": 4.549,
+        "bytes": 27648,
+        "sha": "e34b4f94399a890f"
       },
       {
         "file": "5.6-2.mp3",
-        "said": "It's backed by these safety nets, and by something simpler: trust.",
-        "seconds": 4.025,
-        "bytes": 24480,
-        "sha": "8042a6ed970e7ef0"
+        "said": "Most of the money in the world started as someone's loan, and disappears again when it's paid back.",
+        "seconds": 5.853,
+        "bytes": 35424,
+        "sha": "8a67eb3799425e69"
       },
       {
         "file": "5.6-3.mp3",
-        "said": "And those safety nets are what make that trust well placed.",
-        "seconds": 3.464,
-        "bytes": 21168,
-        "sha": "6e63d0b423586135"
+        "said": "All of it together is a vast web of promises, made and kept, every single day.",
+        "seconds": 5.331,
+        "bytes": 32400,
+        "sha": "e7f400f2f6cadeb6"
       }
     ]
   },

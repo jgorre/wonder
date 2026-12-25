@@ -24,7 +24,7 @@ function extra(c: Ctx, t: number, n: number, cx = SLAB.x, base = BANK.base) {
   hatch(c, cx - SLAB.w / 2, base - SLAB.h * n, SLAB.w, SLAB.h * n, t);
 }
 
-/** Chapter 2: The loan that creates money */
+/** Chapter 2: The loan that creates money (the storyboard, renumbered to the script; a placeholder until the chapter is produced) */
 export const ch2: Record<string, Scene> = {
   // Out of loans. Not from a press: from a promise, every time the bank lends.
   '2.1': shot((c, t, P) => {
@@ -101,18 +101,18 @@ export const ch2: Record<string, Scene> = {
 
   // Only the bank's promise is money. It lights up, once; yours stays a piece of paper.
   '2.4': shot((c, t, P) => {
-    const lit = rise(t, P.at(0, 0.35), 0.9);
-    const born = rise(t, P.at(1, 0.25), 0.9);
-    const none = rise(t, P.at(2, 0)) * (1 - rise(t, P.at(3, 0) - 0.3, 0.5));
-    const type = P.at(3, 0.15);
-    const typed = rise(t, P.at(3, 0));
+    const lit = rise(t, P.at(0, 0.1), 0.9);
+    const born = rise(t, P.at(0, 0.5), 0.9);
+    const none = rise(t, P.at(1, 0)) * (1 - rise(t, P.at(2, 0) - 0.3, 0.5));
+    const type = P.at(2, 0.15);
+    const typed = rise(t, P.at(2, 0));
     stage(c, t);
     toYou(c, t, 1 - 0.65 * lit);
     toBank(c, t, 1 - 0.65 * lit);
     yourPromise(c, AT_BANK.x, AT_BANK.y, t);
     plate(c, 'only a promise', BANK.x, 275, 26, lit);
     // new money, out of nothing, in one place
-    stream(t, P.at(1, 0.25), 2.2, 2.2, (u) => box(c, IN_APP.x - 105 - 18 * u, IN_APP.y - 42 - 18 * u, 210 + 36 * u, 84 + 36 * u, { a: 0.7 * env(u, 0.25), r: 10 + 14 * u }));
+    stream(t, P.at(0, 0.5), 2.2, 2.2, (u) => box(c, IN_APP.x - 105 - 18 * u, IN_APP.y - 42 - 18 * u, 210 + 36 * u, 84 + 36 * u, { a: 0.7 * env(u, 0.25), r: 10 + 14 * u }));
     bankPromise(c, IN_APP.x, IN_APP.y, lit);
     txt(c, 'money', APP.x, 424, 28, { a: lit * (1 - born), weight: 650 });
     txt(c, 'new money', APP.x, 424, 30, { a: born, weight: 700 });
@@ -120,7 +120,7 @@ export const ch2: Record<string, Scene> = {
     fade(c, none, () => {
       press(c, 800, 350, t);
       txt(c, 'printed', 800, 284, 23, { col: GREY });
-      const cut = rise(t, P.at(2, 0.3), 0.5);
+      const cut = rise(t, P.at(1, 0.3), 0.5);
       if (cut > 0) line(c, 705, 415, lerp(705, 895, cut), lerp(415, 285, cut), { lw: 6 });
     });
     // ...typed
@@ -141,7 +141,7 @@ export const ch2: Record<string, Scene> = {
   }),
 
   // As much as it likes? No: the rules press down on the pile, and not everyone who asks is lent to.
-  '2.5': shot((c, t, P) => {
+  '2.7': shot((c, t, P) => {
     const no = P.at(1, 0);
     const press1 = rise(t, no - 0.15, 0.7);
     const floor = 560;
@@ -183,7 +183,7 @@ export const ch2: Record<string, Scene> = {
   }),
 
   // The same 10,000 leaves your account for the seller, and then goes round like any other money.
-  '2.6': shot((c, t, P) => {
+  '2.5': shot((c, t, P) => {
     const pay = rise(t, P.at(0, 0.2), 1.8);
     const drive = rise(t, P.at(0, 0.5), 2);
     const on = rise(t, P.at(1, 0.3), 1);
@@ -220,7 +220,7 @@ export const ch2: Record<string, Scene> = {
   }),
 
   // Paid back over the years: the 10,000 is gone, and so is your promise. The little extra stays.
-  '2.7': shot((c, t, P) => {
+  '2.6': shot((c, t, P) => {
     const N = 12;
     const from = P.at(0, 0.15);
     const until = P.at(1, 0.75);
@@ -264,20 +264,4 @@ export const ch2: Record<string, Scene> = {
     });
   }),
 
-  // The small extra, with the bank. Beside it, the shape of how far it might go.
-  '2.8': shot((c, t, P) => {
-    const more = P.at(1, 0.15);
-    bank(c, BANK.x, BANK.base, BANK.w, { name: 'your bank' });
-    const x = SLAB.x;
-    box(c, x - 70, 560 - SLAB.h * 12 - 10, 140, SLAB.h * 12 + 18, { a: 0.55 + 0.35 * Math.sin(t * 2), lw: 3, r: 10 });
-    extra(c, t, 12);
-    txt(c, 'interest', x, 588, 25, { weight: 650 });
-    for (let i = 0; i < 5; i++) {
-      const u = rise(t, more + i * 0.32, 1.1);
-      const tall = (60 * 1.48 ** (i + 1) + Math.sin(t * 1.3 - i * 0.8) * 7) * u;
-      hatch(c, 735 + i * 140, 560 - tall, SLAB.w, tall, t, u * 0.5);
-    }
-    const along = rise(t, more, 2);
-    line(c, 715, 563, lerp(715, 1430, along), 563, { lw: 3, a: along > 0 ? 1 : 0 });
-  }),
 };
