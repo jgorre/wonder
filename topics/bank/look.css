@@ -1,3 +1,6 @@
-/* bank: the storyboard's plain look. White lines on dark grey; nothing here is a design decision. */
+/* bank: the storyboard's plain look, for the chapters not yet produced. White lines on dark grey; nothing here is a design decision. */
 .player[data-topic='bank'] { --bg: #26272a; --panel: #303135; --line: #a6a6a6; --ink: #f2f2f2; --dim: #6a6a6a; --faint: #3a3b3f; --accent: #f2f2f2; }
 .player[data-topic='bank'] .onward { --glow: 242, 242, 242; --halo: 200, 200, 200; --scrim: 38, 39, 42; }
+/* bank, produced (look.ts): an emerald night. The palette for the words, the chrome and the kit (src/engine/house.css). */
+.player[data-topic='bank'][data-look='house'] { --bg: #010504; --ink: #e9fff5; --line: #78b09b; --dim: #2c5446; --faint: #123024; --panel: #04160f; --accent: #8dffd5; --glow: 141, 255, 213; --halo: 22, 170, 122; --scrim: 1, 7, 5; }
+.player[data-topic='bank'][data-look='house'] .onward { --glow: 141, 255, 213; --halo: 22, 170, 122; --scrim: 1, 7, 5; }
