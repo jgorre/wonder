@@ -12,7 +12,8 @@ import { ch5 } from './scenes/ch5';
 const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
 
 /**
- * bank: all five chapters are the storyboard animatic (parts.ts: plain white lines on dark
+ * bank: Chapter 1 is produced (art.ts: the film's own look, a banknote come alive in greens).
+ * Chapters 2 to 5 are still the storyboard animatic (parts.ts: plain white lines on dark
  * grey), numbered to the current script, as placeholders until each is produced. The ending
  * card (5.7) is the engine's. It has no card on the Question Wall yet, so it is reached by its
  * address: #/bank/1.1
