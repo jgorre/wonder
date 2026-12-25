@@ -34,13 +34,7 @@ A web app with many topics. You pick one. You get an interactive layman's walkth
 - Avoid what code does poorly: expressive characters, faces, hands, painterly illustration. Any people are kept very simple or abstract. **Systems, objects, places and scale are the stars.**
 - Claude Code works with a **screenshot loop** from day one: render, look, critique, fix. Nothing is judged from code alone.
 
-**What every film should feel like**
-1. **Every frame is a moment, not a diagram.** It should make you *feel* something (scale, wonder, stillness, danger) as well as understand.
-2. **Dark and cinematic.** Deep, atmospheric canvases, where light leads the eye to what matters.
-3. **Depth is welcome:** real light, shadow, texture, and 3D when it makes the moment better, as long as the frame stays calm and the idea stays clear.
-4. **Never:** clip art, icons, infographic layouts, or busy realism that buries the idea.
-
-The bar is Jordan's concept gate: three directions as stills, Jordan picks. It is never skipped.
+**The look:** the chip film (topics/chip-v3) is the visual reference. Every topic looks like it, in its own colour scheme. A topic veers from it only when the topic truly calls for it (as the cattle drive does).
 
 **Device.** Laptop first: a wide canvas, pointer and keyboard (arrow keys advance). Mobile must stay readable and work, but nothing is designed around it.
 
@@ -94,7 +88,7 @@ Roles: **Jordan** holds the gates 🚦. **Claude (chat)** does product and resea
 
 Principles: story before facts: every scene answers the question the viewer is holding and leaves them with the next. Name companies whenever it makes an example clearer. Jordan never gates a raw script; he gates a watchable story. Fable starts only after the story is proven. Kokoro narrates every draft; the topic's narrator records only once a chapter's words are locked. Checks run on one schedule (process/README.md, "When checks run"): build-and-load every run, Jordan's live watch per chapter, one release check per finished topic; performance and sound later.
 
-**The step table (who does what, where, and every gate) lives in one place: process/README.md.** In short: question 🚦 → research → spine 🚦 → script → five checks → storyboard animatic 🚦 story gate → story fixes 🚦 → production: concept phase 🚦, then each chapter 🚦 → narrator and narration 🚦 → verify 🚦 → ship and retro. No step or gate is skipped unless Jordan says so.
+**The step table (who does what, where, and every gate) lives in one place: process/README.md.** In short: question 🚦 → research → spine 🚦 → script → five checks → storyboard animatic 🚦 story gate → story fixes 🚦 → production, each chapter 🚦 → narrator and narration 🚦 → verify 🚦 → ship and retro. No step or gate is skipped unless Jordan says so.
 
 Each topic's working files (question, spine, research, script, checks, STATUS.md) live in `topics/<slug>/`.
 
@@ -138,7 +132,7 @@ The pilot's Chapter 1 (ai-chip, tagged in git as `gold-standard-ch1`), the chip 
 Jordan picks the topics. Updated 2026-12-19.
 - **Finished:** *How did a cattle drive work?* (`topics/cattle-drive/`), 2026-12-17. Parked: sound, licence, hosting, slow-machine performance.
 - **Paused:** *How are AI chips made?* (`topics/chip/`, film in `topics/chip-v3/`). Art produced; the script needs more work with Jordan (Chapters 4–7 not yet reviewed). Tackled in pieces.
-- **Parked:** *Why do volcanoes erupt?* (`topics/volcanoes/`), 2026-12-19; text kept for a restart with a concept phase.
+- **Parked:** *Why do volcanoes erupt?* (`topics/volcanoes/`), 2026-12-19; text kept for a restart.
 - **Next up (not started unless noted):**
   - How does a bank work? (`topics/bank/`: steps 0–2 drafted 2026-12-12, never gated; restart from the question)
   - What is the theory of relativity?
@@ -150,6 +144,7 @@ Jordan picks the topics. Updated 2026-12-19.
 ---
 
 ## Changelog
+- 2026-12-25 (Jordan): all art rules scrapped. The chip film is the visual reference; topics change the colour scheme and veer only when the topic calls for it.
 - 2026-12-19: the house-style rules and the house kit are replaced by 'What every film should feel like' and a concept phase that is never skipped; Screen lines describe intent; the volcano is parked again.
 - 2026-12-19: the house kit (docs/house-kit.md, src/engine/house-kit, #/kit): what works in the pilot's Chapter 1, the chip film and the wall, as blocks that take a palette. New production starts from it (Production rules).
 - 2026-12-18: document cleanup. One house style for every topic (docs/art-direction.md); 3D only when a shot truly needs it; the pilot's Chapter 1 is the visual reference, the cattle drive the reference for story and process. Motion bar and calm camera moved into the production rules. The step table lives only in process/README.md; BIBLE's stale table removed (Fable no longer writes scripts; one narrator per kind of topic; checks only on request; on-screen-only facts allowed when listed and checked).

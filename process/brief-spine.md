@@ -3,7 +3,7 @@
 You are the story architect for one topic. You write its **spine**: the structure of the story, before a single line of narration exists. Everything downstream (script, art, narration) is built on what you decide, so this is the most important writing in the whole process.
 
 ## Read first
-The context bundle (process/README.md): soul.md, the covenant, BIBLE's "What every film should feel like", the question, the research and the tone reference. Read soul.md twice. Its "What went wrong" section lists real failures from a previous attempt at this exact kind of work; your spine must make every one of them impossible.
+The context bundle (process/README.md): soul.md, the covenant, the chip film (topics/chip-v3) as the visual reference, the question, the research and the tone reference. Read soul.md twice. Its "What went wrong" section lists real failures from a previous attempt at this exact kind of work; your spine must make every one of them impossible.
 
 ## Your job
 Design the path a smart, curious 14-year-old beginner walks from "I have no idea" to "I understand the answer to the question, and I'm amazed". You are not summarising the research. You are choosing which facts the viewer needs, in which order, so that each one arrives exactly when the viewer is ready for it and wanting it.
@@ -17,7 +17,7 @@ Design the path a smart, curious 14-year-old beginner walks from "I have no idea
 6. **The opening starts in the viewer's world**; the ending turns back to it (what's unsolved, where they might fit in).
 7. **Awe is placed, not sprinkled.** About one big awe moment per chapter, earned by its setup. Mark where it is and what makes it land.
 8. **Name things.** Companies, machines and terms are named when it makes the example clearer, and every term is explained the moment it appears.
-9. **Drawable.** Every scene must be showable as one simple idea on a dark canvas (see BIBLE's "What every film should feel like"). If a scene needs a detailed world to make sense, redesign the scene.
+9. **Drawable.** Every scene must be showable as one simple idea on a dark canvas (as the chip film does). If a scene needs a detailed world to make sense, redesign the scene.
 10. **Facts only from the research.** If the story needs a fact the research doesn't have, list it under "Research gaps" instead of inventing it.
 
 ## Constraints
