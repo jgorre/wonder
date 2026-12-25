@@ -76,3 +76,10 @@ Words and pace, Chapters 2 to 5 (2026-12-25, after BIBLE's new sentence: the nar
   - 3.2: the light on every thread runs at about half its speed; the bars rise more slowly; the bracket marks the difference with no word; the fees arrive half as often.
   - 3.3: fewer specks (300, not 420), rising at a little over half the speed; the figure comes up more slowly.
   - 3.4: no words; the tilt and the unsteady pillar come on more slowly.
+- Chapter 4. Words left: "your account" in the app, and the script's own labels (BANK RUN; SILICON VALLEY BANK · 2023; $40 BILLION, IN ONE DAY). Gone: you, whenever you like, a home loan, 30 years, cash, empty, loans, not paid back for years, shut down, your bank.
+  - 4.1: the light on your promise still runs much faster than the home loan's, but at a little over half its old speed; the thirty marks come up over twice the time.
+  - 4.2: each phone calls about half as often; the five banknotes go out more slowly; where the cash stood is an empty outline, with no word.
+  - 4.3: the fear is still the fastest thing in the picture, but everything is slower round it: it crosses at 330 units a second (it was 460), the phones tremble more gently, each taps about half as often, and half as many specks of light leave at once.
+  - 4.4: the name and the year leave before the figure comes, in the same place. News, taps and draining light all at about half their old rate.
+  - 4.5: the "shut down" plate is gone: the unlit bank and the morning say it.
+  - 4.6: no "your bank"; the question mark stays, as in Chapter 1.
