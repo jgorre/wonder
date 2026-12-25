@@ -2,7 +2,7 @@
 
 Things we set aside that still need addressing. When Jordan says "housekeeping", we start from this list. Anything set aside during work gets added here; anything done gets removed.
 
-Last updated: 2026-12-20.
+Last updated: 2026-12-25.
 
 ## Chip (topics/chip, film in topics/chip-v3)
 - Script review of Chapters 4–7 with Jordan. Notes so far in topics/chip/STATUS.md: make clear why the mirrors are needed; maybe cut the "mirror as big as Germany".
@@ -21,7 +21,8 @@ Last updated: 2026-12-20.
 - 3.4 still shows the two-sided ledger, which draft 2 no longer introduces. Redraw it when Chapter 3's opening is adjusted.
 
 ## Site and engine
-- Frame rate felt off at points in the bank film's Chapter 1 (Jordan, 2026-12-25). The Chapter 1 produced on 2026-12-25 passes `npm run check:perf -- bank 1.x` on every shot (about 1.5 to 3.5 ms a frame against the 6 ms budget). Still to do: Jordan's own watch for smoothness on his machine.
+- Frame rate felt off at points in the bank film's Chapter 1 (Jordan, 2026-12-25). A cause was found the same day: the engine's bloom (atmosphere.ts) running on two pictures at once, while one shot dissolves into the next, dropped every other frame for about a quarter of a second at each shot change. The Chapter 1 produced on 2026-12-25 works around it in topics/bank/light.ts (a lighter bloom that comes up just after the dissolve) and passes `npm run check:perf -- bank 1.x` on every shot with no dropped frames (1.9 to 3.6 ms a frame against the 6 ms budget). Still to do: Jordan's own watch for smoothness on his machine.
+- Move that fix into the engine: other films that use the atmosphere's bloom probably drop frames at shot changes too (not measured).
 - Phones: arriving straight at a shot shows the chapter card over the "Turn your phone sideways" hint (seen at #/bank/1.5 on a portrait phone).
 - Go deeper: decide the format and the bar for sources (proposal: 3–5 picks labelled Watch / Read / Listen / Explore, each tied to a moment in the film, with a stated quality bar).
 - Homepage: the cattle drive card's herd walks too fast on hover.

@@ -1,3 +1,9 @@
-/* bank: the storyboard's plain look. White lines on dark grey; nothing here is a design decision. */
+/* bank: the storyboard's plain look, for the chapters not yet produced. White lines on dark grey; nothing here is a design decision. */
 .player[data-topic='bank'] { --bg: #26272a; --panel: #303135; --line: #a6a6a6; --ink: #f2f2f2; --dim: #6a6a6a; --faint: #3a3b3f; --accent: #f2f2f2; }
 .player[data-topic='bank'] .onward { --glow: 242, 242, 242; --halo: 200, 200, 200; --scrim: 38, 39, 42; }
+
+/* bank: the produced film's palette (topics/bank/light.ts), for the house style's words, chrome and kit: one green, from the dark of the room to the white heart of a light. */
+.player[data-topic='bank'][data-look='house'] { --bg: #020a07; --ink: #effcf5; --line: #7fb89e; --dim: #245c47; --faint: #123327; --panel: #06180f; --accent: #7df2bf; --glow: 125, 242, 191; --halo: 31, 191, 131; --scrim: 2, 10, 7; }
+.player[data-topic='bank'][data-look='house'] .onward { --glow: 125, 242, 191; --halo: 31, 191, 131; --scrim: 2, 10, 7; }
+/* Numbers and words inside the picture are the sans-serif (BIBLE, "The look"); only the subtitles are serif. */
+.player[data-topic='bank'][data-look='house'] .kit-guess-readout.has-guess, .player[data-topic='bank'][data-look='house'] .kit-guess-answer { font-family: var(--sans); font-weight: 540; letter-spacing: -0.01em; }

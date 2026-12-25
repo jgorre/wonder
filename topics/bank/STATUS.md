@@ -10,7 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 not started: Chapter 1's three produced versions were all taken out 2026-12-25. All 5 chapters are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| 7 Production | 🚧 Chapter 1 produced 2026-12-25 (the fourth version; the three before it were taken out the same day), waiting on Jordan's watch. Chapters 2–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -18,3 +18,9 @@ Notes from step 4:
 - 3.4 still shows the two-sided ledger ("what it owns / what it owes"), which draft 2 no longer introduces in Chapter 1. Look at it with Chapter 3's opening (checks/script-decisions.md, Draft 2).
 
 2026-12-24, Jordan: the script is close enough; production starts now. The five checks are not re-run on this draft (Jordan's call).
+
+Notes from step 7, Chapter 1 (2026-12-25):
+- The vocabulary (topics/bank/light.ts): things you can hold are solid light (a lit face, a bright top edge, a glow, a reflection on the floor). A promise is a thread of light with beads travelling along it: it has no body. Motes carry one shape into the next (1.2).
+- 1.4 to 1.7: all the money in a country is a plane of dark glass, 100 columns across, so each column is 1%. Money that is only a number is a tile of light in the glass. Cash stands up out of it as blocks: 3 columns of 100, to scale. In the guess (1.5) the money stands up as cash as far as the viewer's guess, then all but the sliver sinks back.
+- The person figure of the storyboard is not drawn: "you" is the phone.
+- Checked: typecheck and build; the screenshot loop on every shot; motion read frame by frame on the 1.2 dissolve and the 1.4 assembly; `npm run check:perf -- bank 1.x` on every shot (no dropped frames, 1.9 to 3.6 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
