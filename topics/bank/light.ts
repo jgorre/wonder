@@ -929,70 +929,75 @@ export function ring(c: Ctx, x: number, y: number, r: number, a: number, lw = 2)
 }
 
 /**
- * A safety net: woven of threads of light, slung from side to side, sagging in the middle and
- * never quite still. `y` is where it is hung; it returns how low its middle hangs.
+ * A promise made to everyone at once: a curtain of fine threads of light, standing behind what it
+ * backs. It rises from the floor `base` to its rim `top`, and no higher: the rim is its limit.
+ * `lit` 0: it waits; 1: it holds. `dash` 1: the rim is drawn as a limit, in marching dashes.
  */
-export function net(c: Ctx, cx: number, y: number, w: number, t: number, o: { a?: number; sag?: number; depth?: number; n?: number } = {}): number {
+export function curtain(c: Ctx, x0: number, x1: number, top: number, base: number, t: number, o: { a?: number; lit?: number; dash?: number } = {}) {
   const a = o.a ?? 1;
-  const sag = o.sag ?? 30;
-  if (a <= 0.004) return y + sag;
-  const depth = o.depth ?? 22;
-  const N = o.n ?? 16;
-  const R = 4;
-  const at = (i: number, j: number): [number, number] => {
-    const [u, v] = [i / N, j / R];
-    const hang = 4 * u * (1 - u);
-    return [cx + (u - 0.5) * w * (0.92 + 0.08 * v), y + (v - 0.5) * depth * (0.35 + 0.65 * hang) + sag * hang * (0.86 + 0.14 * v) + Math.sin(t * 1.1 + u * 5 + v * 2) * 1.8 * hang];
-  };
-  const weave = () => {
-    c.beginPath();
-    for (let s = -R; s <= N; s++)
-      for (const dir of [1, -1]) {
-        let pen = false;
-        for (let j = 0; j <= R; j++) {
-          const i = dir > 0 ? s + j : s + R - j;
-          if (i < 0 || i > N) {
-            pen = false;
-            continue;
-          }
-          const [x, yy] = at(i, j);
-          if (pen) c.lineTo(x, yy);
-          else c.moveTo(x, yy);
-          pen = true;
-        }
-      }
-  };
-  const rim = (j: number) => {
-    c.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const [x, yy] = at(i, j);
-      if (i) c.lineTo(x, yy);
-      else c.moveTo(x, yy);
-    }
-    c.stroke();
-  };
+  if (a <= 0.004) return;
+  const hot = clamp(o.lit ?? 0.5);
+  const dash = clamp(o.dash ?? 0);
+  const SHADES = 6;
+  const STEP = 9;
+  // (it is lost towards its ends, so it has no edge)
+  const edge = (x: number) => soft(clamp((x - x0) / 190)) * soft(clamp((x1 - x) / 190));
   c.save();
+  c.globalAlpha *= clamp(a);
+  const base0 = c.globalAlpha;
+  haze(c, (x0 + x1) / 2, lerp(top, base, 0.45), (x1 - x0) * 0.46, (base - top) * 0.95, C.deep, lerp(0.3, 0.6, hot));
   c.globalCompositeOperation = 'lighter';
-  c.lineJoin = 'round';
-  for (const [lw, col, k] of [[6, C.jade, 0.1], [1.3, C.mint, 0.62]] as const) {
+  // the threads: each a little brighter or fainter than the next, and never quite still
+  const fine = Array.from({ length: SHADES }, () => new Path2D());
+  for (let i = 0, x = x0; x <= x1; x += STEP, i++) {
+    const shimmer = 0.5 + 0.5 * Math.sin(i * 0.43 + t * 0.5) * Math.sin(i * 0.131 - t * 0.23 + 1);
+    const k = edge(x) * lerp(0.22, 1, shimmer);
+    const b = Math.round(k * SHADES) - 1;
+    if (b < 0) continue;
+    fine[b].moveTo(x, top + 1);
+    fine[b].lineTo(x, base);
+  }
+  const fall = (col: string, k: number) => {
+    const g = c.createLinearGradient(0, top, 0, base);
+    g.addColorStop(0, rgba(col, k));
+    g.addColorStop(0.7, rgba(col, k * 0.42));
+    g.addColorStop(1, rgba(col, k * 0.12));
+    return g;
+  };
+  for (const [lw, col, k] of [[STEP, C.jade, lerp(0.1, 0.2, hot)], [1.1, C.mint, lerp(0.3, 0.62, hot)]] as const) {
     c.lineWidth = lw;
-    c.strokeStyle = col;
-    c.globalAlpha = clamp(a * k);
-    weave();
+    c.lineCap = 'butt';
+    c.strokeStyle = fall(col, 1);
+    fine.forEach((p, b) => {
+      c.globalAlpha = base0 * k * ((b + 1) / SHADES);
+      c.stroke(p);
+    });
+  }
+  // the rim
+  const along = (col: string) => {
+    const g = c.createLinearGradient(x0, 0, x1, 0);
+    for (const [stop, k] of [[0, 0], [0.14, 1], [0.86, 1], [1, 0]] as const) g.addColorStop(stop, rgba(col, k));
+    return g;
+  };
+  const rim = (k: number) => {
+    c.globalAlpha = base0 * k;
+    c.beginPath();
+    c.moveTo(x0, top);
+    c.lineTo(x1, top);
     c.stroke();
+  };
+  c.lineCap = 'round';
+  c.strokeStyle = along(C.jade);
+  c.lineWidth = 8;
+  rim(lerp(0.12, 0.24, hot));
+  c.strokeStyle = along(C.pale);
+  c.lineWidth = 1.8;
+  rim(lerp(0.4, 0.9, hot) * (1 - dash));
+  if (dash > 0.004) {
+    c.setLineDash([14, 12]);
+    c.lineDashOffset = -t * 10;
+    c.lineWidth = 2.2;
+    rim(0.95 * dash);
   }
-  c.strokeStyle = C.mint;
-  c.lineWidth = 1.4;
-  c.globalAlpha = clamp(a * 0.5);
-  rim(0);
-  c.strokeStyle = C.pale;
-  c.lineWidth = 2;
-  c.globalAlpha = clamp(a * 0.9);
-  rim(R);
   c.restore();
-  for (const i of [0, N]) {
-    const [x, yy] = at(i, R / 2);
-    glow(c, x, yy, 16, C.mint, 0.7 * a);
-  }
-  return y + sag;
 }

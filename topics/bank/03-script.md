@@ -128,39 +128,34 @@ Words: So if a bank can fall that fast, is the money in your account really safe
 Say: [curious] So if a bank can fall that fast, is the money in your account really safe?
 Screen: Back to the viewer's own number, from Chapter 1.
 
-## Chapter 5: What holds it up
+## Chapter 5: Promises behind promises
 
 **5.1**
-Words: Usually, yes, because of a few safety nets.
-Screen: The viewer's balance, and something appearing underneath it.
+Words: Usually, yes. Because your bank's promise doesn't stand alone. Behind it, there are more promises.
+Screen: Your bank's promise to you, alone; then something waiting behind it.
 
 **5.2**
-Words: The first is deposit insurance. If your bank fails, your money is guaranteed up to a limit: in the EU, 100,000 euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
-Say: The first is deposit insurance. If your bank fails, your money is guaranteed up to a limit: [short pause] in the EU, a hundred thousand euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
-Screen: A guarantee under the viewer's money, and the SVB story making sense in its light.
+Words: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in the EU, 100,000 euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
+Say: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: [short pause] in the EU, a hundred thousand euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
+Screen: A second promise stands behind the bank's, covering you up to a limit; the SVB story making sense in its light.
 Label: DEPOSIT INSURANCE
 
 **5.3**
-Words: The second is the owners' cushion. A bank's owners put in money of their own. When loans go bad, the owners' money covers the loss, so the bank can still keep its promises to you.
-Screen: A cushion between losses and the savers' money.
-Label: CAPITAL
-
-**5.4**
-Words: The third is the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank can lend it what it needs.
-Screen: A larger bank standing behind the banks.
+Words: And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it what it needs.
+Screen: The last and widest layer, behind every bank at once.
 Label: CENTRAL BANK
 
-**5.5**
+**5.4**
 Words: Banks still fail. But in America, since the government began insuring deposits in the 1930s, nobody has lost a cent of their insured money.
 Say: Banks still fail. But in America, since the government began insuring deposits in the nineteen thirties, [short pause] nobody has lost a cent of their insured money.
-Screen: Decades of failures, and the insured money untouched through all of them.
+Screen: The layers holding, decade after decade: failures, and the insured money untouched through all of them.
 
-**5.6**
-Words: So the next time your paycheck lands, remember what that number really is. Most of the money in the world started as someone's loan, and disappears again when it's paid back. All of it together is a vast web of promises, made and kept, every single day.
-Say: So the next time your paycheck lands, remember what that number really is. Most of the money in the world started as someone's loan, and disappears again when it's paid back. [short pause] All of it together is a vast web of promises, made and kept, every single day.
-Screen: Back to the paycheck from 1.1, now understood; then out to all the money in the world as a web of promises.
+**5.5**
+Words: So the next time your paycheck lands, remember what that number really is: your bank's promise, with more promises standing behind it. Most of the money in the world started as someone's loan, and disappears again when it's paid back. All of it together is a vast web of promises, made and kept, every single day.
+Say: So the next time your paycheck lands, remember what that number really is: [short pause] your bank's promise, with more promises standing behind it. Most of the money in the world started as someone's loan, and disappears again when it's paid back. [short pause] All of it together is a vast web of promises, made and kept, every single day.
+Screen: Back to the paycheck from 1.1, the promises stacked behind it; then out to all the money in the world as a web of promises.
 
-**5.7: Go deeper**
+**5.6: Go deeper**
 - 📖 **Book: Anat Admati & Martin Hellwig, *The Bankers' New Clothes*** (https://press.princeton.edu/node/50505). The clearest plain-language case for why a bank's own cushion matters.
 - 🎬 **Video: Deutsche Bundesbank, *The Origin of Money, Part II: Book Money*** (https://www.bundesbank.de/en/service/school-service/animation-videos/the-origin-of-money-part-ii-book-money-860048). An animated film from Germany's central bank showing a loan creating money.
 - 📰 **Long read: Bank of England, *Money creation in the modern economy*** (https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy). The central bank's own explanation of Chapter 2.

@@ -1,39 +1,95 @@
-import { rr } from '../../../src/engine/draw';
+import { put, sprite } from '../../../src/engine/house';
 import type { Scene } from '../../../src/engine/types';
-import { about, account, bank, bar, bend, C, clamp, env, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, net, noise, note, numberOn, phone, ring, rise, slab, soft, stream, text, thread, type Ctx } from '../light';
+import { about, account, ask, bank, bar, bend, C, clamp, curtain, env, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, noise, numberOn, phone, pillar, ring, rise, slab, soft, stream, text, thread, type Ctx, type Path } from '../light';
 
-/** The name of a safety net, as the script labels it. */
-const named = (c: Ctx, str: string, a: number) => text(c, str, 140, 78, 30, { a, col: C.pale, track: 0.2, weight: 600, align: 'left' });
+/**
+ * Chapter 5 is one picture, built up from the front to the back:
+ *   in front      you, your bank, and its promise to you (the picture 4.6 left)
+ *   behind that   deposit insurance: a curtain of threads of light, as high as its limit
+ *   behind all    the central bank: a hall wider than the picture, behind every bank at once
+ */
+
+/** The name of a layer, as the script labels it. */
+const named = (c: Ctx, str: string, a: number) => text(c, str, 96, 66, 30, { a, col: C.pale, track: 0.2, weight: 600, align: 'left' });
+
+// ---------------------------------------------------------------- in front: you and your bank (as 4.6 left them)
+
+const [X, Y, HH] = [640, 296, 452];
+const NY = numberOn(Y, HH);
+const EDGE = X + HH * 0.25 + 4;
+const BANK = { x: 1296, w: 200 };
+const ROOF = FLOOR - 166;
+/** Your bank's promise to you. */
+const mine = (bob: number): Path => bend(BANK.x, ROOF, 1010, 70, EDGE, NY + bob);
+const SAID = [1010, 238] as const;
+
+// ---------------------------------------------------------------- behind it: deposit insurance
+
+/** The curtain's rim: the limit. */
+const LIMIT = FLOOR - 150;
+const veil = (c: Ctx, t: number, o: { a?: number; lit?: number; dash?: number }) => curtain(c, 40, 1560, LIMIT, FLOOR, t, o);
+/** Its promise to you: a thread of its own, from the curtain, on the other side of you from your bank's. */
+const second = (bob: number): Path => bend(176, LIMIT, 318, 96, 2 * X - EDGE, NY - 24 + bob);
+
+// ---------------------------------------------------------------- behind everything: the central bank
+
+const HALL = { x: 800, w: 1840, top: 122, base: FLOOR - 4, xs: [-120, 110, 340, 570, 800, 1030, 1260, 1490, 1720], pw: 58 };
+/**
+ * The bank for banks: a hall of pillars of light, far back, and wider than the picture. Its
+ * pillars are lost towards the floor, as something a long way off is. `on`: how brightly it is lit.
+ */
+function hall(c: Ctx, f: { k: number }, a: number, on: number) {
+  if (a <= 0.004) return;
+  const { x, w, top, base, xs, pw } = HALL;
+  const [y, h] = [top + 60, base - top - 60];
+  // (one pillar, painted once: its light, and the dark it is lost in)
+  const one = sprite('bank-hall-pillar', Math.max(0.6, Math.min(2, f.k)), [-pw * 1.5, 0, pw * 3, h], (g) => {
+    pillar(g, -pw / 2, 0, pw, h, { on: 0.62 });
+    g.globalCompositeOperation = 'destination-in';
+    const lost = g.createLinearGradient(0, 0, 0, h);
+    lost.addColorStop(0, 'rgba(0,0,0,1)');
+    lost.addColorStop(0.45, 'rgba(0,0,0,0.6)');
+    lost.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lost;
+    g.fillRect(-pw * 1.5, 0, pw * 3, h);
+  });
+  c.save();
+  c.globalAlpha *= clamp(a);
+  haze(c, x, lerp(top, base, 0.3), w * 0.46, (base - top) * 0.6, C.deep, 0.8 * on);
+  fade(c, on / 0.46, () => {
+    for (const px of xs) {
+      c.save();
+      c.translate(px, y);
+      put(c, one);
+      c.restore();
+    }
+  });
+  slab(c, x - w * 0.48, top + 30, w * 0.96, 30, { r: 3, on, air: 0.4 });
+  slab(c, x - w / 2, top, w, 30, { r: 3, on, air: 0.3 });
+  c.restore();
+}
+const UNDER = HALL.top + 58;
 
 // ---------------------------------------------------------------- 5.2: up to a limit
 
-const BASE = 500;
-const LIMIT = 390;
-const HERE = { x: 216, w: 176 };
-const yours = [40, 66, 28, 56, 84, 72, 34, 60].map((h, i) => ({ h, x: 356 + i * 50, w: 34 }));
-const YOU = 3;
-const theirs = [412, 356, 420, 388, 348, 410, 372].map((h, i) => ({ h, x: 972 + i * 60, w: 38 }));
+const most = [52, 88, 36, 70, 112, 96, 44, 80, 124, 60, 102, 48].map((h, i) => ({ h, x: 236 + i * 48, w: 32 }));
+const theirs = [412, 356, 426, 388, 348, 410, 372].map((h, i) => ({ h, x: 1056 + i * 60, w: 38 }));
 
-// ---------------------------------------------------------------- 5.3: the cushion
+// ---------------------------------------------------------------- 5.3: behind every bank at once
 
-const SAVED = { x: 470, y: 446, w: 660, h: 96 };
-const owners = [0, 1, 2].map((i) => ({ x: 1290 + i * 72, y: 292 }));
-const KEPT = bend(SAVED.x, SAVED.y + SAVED.h / 2, 330, 540, 250, 424);
-
-// ---------------------------------------------------------------- 5.4: the bank for banks
-
-const CENTRAL = { x: 356, w: 420 };
-const ONE = { x: 912, w: 190 };
-const ONE_ROOF = FLOOR - ONE.w * 0.8 - 4;
-const LEND = bend(CENTRAL.x + CENTRAL.w * 0.44, FLOOR - CENTRAL.w * 0.8 - 4, 700, 110, ONE.x, ONE_ROOF);
-const askers = [0, 1, 2, 3, 4, 5].map((i) => {
-  const [x, y] = [1200 + (i % 2) * 150 + Math.floor(i / 2) * 36, 196 + Math.floor(i / 2) * 136 + (i % 2) * 40];
-  return { x, y, path: bend(ONE.x + ONE.w / 2 + 8, 440, lerp(ONE.x, x, 0.5), y - 60, x - 30, y) };
+const ROW = { xs: [200, 480, 800, 1120, 1400], w: 150 };
+const ROOFS = FLOOR - ROW.w * 0.8 - 4;
+/** What the central bank stands ready with: a thread to every bank, all from one place. */
+const ready = ROW.xs.map((x) => bend(HALL.x, UNDER, lerp(HALL.x, x, 0.72), UNDER + 4, x, ROOFS));
+const ONE = 2;
+const askers = ([[664, 300], [640, 452], [936, 300], [960, 452]] as const).map(([x, y]) => {
+  const side = x < 800 ? -1 : 1;
+  return { x, y, path: bend(800 + side * 52, ROOFS, 800 + side * 96, y - 78, x - side * 26, y) };
 });
 
-// ---------------------------------------------------------------- 5.6: the web
+// ---------------------------------------------------------------- 5.5: the web
 
-const HUB: [number, number] = [800, 300];
+const HUB: [number, number] = [X, 300];
 const web = (() => {
   const nodes: [number, number][] = [HUB];
   for (let row = 0; row < 7; row++)
@@ -57,269 +113,224 @@ const web = (() => {
   return { nodes, edges };
 })();
 
-/** Chapter 5: What holds it up */
+/** Chapter 5: Promises behind promises */
 export const ch5: Record<string, Scene> = {
-  // Your number again, and under it a net, and another, and another.
-  '5.1': lit((c, t, P) => {
-    const [X, Y, HH] = [800, 208, 330];
+  // 4.6's picture, answered. Your bank's light steadies and its promise to you is whole again:
+  // one thread, alone. Then, behind it, something else comes up out of the dark, and waits.
+  '5.1': lit((c, t, P, f) => {
     const bob = Math.sin(t * 1.1) * 5;
-    for (let i = 0; i < 3; i++) {
-      const a = rise(t, P.at(0, 0.38) + i * 0.5, 1);
-      net(c, X, 414 + i * 54 + 46 * (1 - a), 340 + i * 92, t + i * 2.3, { a: a * (1 - i * 0.14), sag: 30, depth: 24 + i * 4, n: 14 + i * 4 });
-    }
-    about(c, X, Y, { dy: bob }, () => phone(c, X, Y, HH, { a: rise(t, 0.1, 0.9), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
+    const yes = rise(t, P.at(0, 0.1), 1.6);
+    const whole = rise(t, P.at(0, 0.6), 1.5);
+    const more = P.at(2, 0);
+    const shine = lerp(0.5 + 0.3 * Math.sin(t * 1.9) + 0.2 * Math.sin(t * 3.1 + 1), 0.55 + 0.35 * Math.sin(t * 1.7), yes);
+    const things = (g: Ctx) => {
+      about(g, X, Y, { dy: bob }, () => phone(g, X, Y, HH, { shine }));
+      bank(g, BANK.x, FLOOR, BANK.w, { on: lerp(0.34, 1, yes), weak: (0.5 + 0.3 * Math.sin(t * 2.3)) * (1 - yes) });
+    };
+    hall(c, f, 0.7 * rise(t, more + 1, 2.4), 0.24);
+    veil(c, t, { a: 0.62 * rise(t, more + 0.1, 2), lit: 0.3 });
+    floor(c, FLOOR);
+    mirror(c, f, FLOOR, things, 0.3);
+    thread(c, second(bob), t, { a: 0.5 * rise(t, more + 0.5, 1.4), to: rise(t, more + 0.5, 2.2), fine: 0.8, beads: 2, flow: 0.1, root: 0.3 });
+    // (as 4.6 left it: trailing off towards a bank it could not be sure of)
+    thread(c, bend(EDGE, NY + bob, 1010, 70, BANK.x, ROOF), t, { a: 0.9 * (1 - whole), beads: 2, flow: 0.2, lost: true });
+    thread(c, mine(bob), t, { a: whole, to: lerp(0.4, 1, whole), beads: 3, flow: 0.18 });
+    things(c);
+    label(c, 'your bank', BANK.x, FLOOR + 36, 1, { size: 24, col: C.pale });
+    label(c, "your bank's promise", SAID[0], SAID[1], rise(t, P.at(1, 0.2), 0.9), { size: 24, col: C.pale });
+    ask(c, 1010, 318, 150, t, 1 - rise(t, P.at(0, 0) - 0.2, 0.9));
   }),
 
-  // Deposit insurance. Your bank's light goes out; what is in its accounts is caught, and stays
-  // lit, up to a limit. At Silicon Valley Bank nearly all of it stood above that line.
+  // Deposit insurance. The curtain behind your bank is a promise too, with a thread of its own
+  // to you. Your bank's light goes out and its promise with it; the one behind still pays. It
+  // stands only so high: most people's money is under its rim, and nearly all of Silicon Valley
+  // Bank's stood above it.
   '5.2': litWith((ctx) => {
     const name = (ctx.shot.label ?? '').split(' · ')[0];
-    return (c, t, P) => {
-      const a = rise(t, 0.1, 0.9);
-      const held = rise(t, P.at(0, 0.3), 1.1);
-      const fail = rise(t, P.at(1, 0.06), 1.4);
-      const drop = soft(clamp((t - P.at(1, 0.1)) / 0.9));
-      const limit = rise(t, P.at(1, 0.45), 1);
-      const calm = rise(t, P.at(2, 0.1), 1);
-      const svb = rise(t, P.at(3, 0.02), 1.1);
-      const run = P.at(3, 0.6);
-      named(c, name, rise(t, P.at(0, 0.35), 0.9));
-      // (it all stands in the middle until Silicon Valley Bank needs the room)
-      c.save();
-      c.translate(310 * (1 - rise(t, P.at(3, 0) - 0.9, 1.6)), 0);
-      // your bank, and what is in its accounts
-      about(c, HERE.x - HERE.w / 2, BASE, { turn: -0.1 * fail, dy: 10 * fail }, () => bank(c, HERE.x, BASE, HERE.w, { a, on: lerp(1, 0.12, fail) }));
-      label(c, 'your bank', HERE.x, BASE + 40, a, { size: 24, col: C.pale });
-      fade(c, a * (1 - drop) * 0.4, () => {
-        c.fillStyle = C.mint;
-        c.fillRect(336, BASE, 424, 1.4);
-      });
-      net(c, 548, BASE + 12, 470, t, { a: held, sag: 30 + 8 * drop, depth: 24, n: 18 });
-      label(c, 'guaranteed', 548, BASE + 96, rise(t, P.at(1, 0.3), 0.9), { size: 24, col: C.pale });
-      yours.forEach((b, i) => {
-        const h = b.h * rise(t, 0.2 + i * 0.07, 0.9);
-        const y = BASE + drop * (9 + 9 * Math.sin((i / 7) * Math.PI)) + Math.sin(t * 1.1 + i) * 1.2 * drop;
-        bar(c, b.x, y - h, b.w, h, { hot: i === YOU ? 0.95 : 0.4 + 0.16 * calm * Math.sin(t * 1.2 + i) });
-      });
-      label(c, 'your money', yours[YOU].x + 17, BASE - yours[YOU].h - 22, a * rise(t, 0.8, 0.8), { size: 20, col: C.pale });
-      // the limit
-      fade(c, limit, () => {
-        c.save();
-        c.globalCompositeOperation = 'lighter';
-        c.setLineDash([14, 12]);
-        c.lineDashOffset = -t * 10;
-        c.strokeStyle = C.mint;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(336, LIMIT);
-        c.lineTo(lerp(760, 1440, svb), LIMIT);
-        c.stroke();
-        c.restore();
-        label(c, 'the limit', 338, LIMIT - 24, 1, { size: 24, col: C.pale, align: 'left' });
-        label(c, 'in the EU: 100,000 euros', 760, LIMIT - 24, 1, { size: 22, align: 'right' });
-      });
-      c.restore();
-      // Silicon Valley Bank: nearly all of it above the line
-      fade(c, svb, () => {
-        net(c, 1171, BASE + 12, 480, t + 3, { sag: 30, depth: 24, n: 18 });
-        theirs.forEach((b, i) => {
-          const h = b.h * rise(t, P.at(3, 0.05) + i * 0.08, 1.1);
-          const low = Math.min(h, BASE - LIMIT - 2);
-          bar(c, b.x, BASE + 9 - low, b.w, low, { hot: 0.45 });
-          if (h > low + 4) bar(c, b.x, BASE - h, b.w, h - low - 9, { hot: 0.1, a: 0.6 + 0.16 * Math.sin(t * 3.1 + i * 1.7) * rise(t, run, 1) });
+    return (c, t, P, f) => {
+      const bob = Math.sin(t * 1.1) * 5;
+      const first = rise(t, P.at(0, 0.02), 1.5);
+      const fail = rise(t, P.at(0, 0.3), 1.4);
+      const pays = P.at(0, 0.47);
+      const back = rise(t, pays, 1.2);
+      const limit = rise(t, P.at(0, 0.7), 1);
+      const turn = P.at(1, 0) - 0.9;
+      const here = 1 - rise(t, turn, 1);
+      const svb = P.at(2, 0.02);
+      const run = P.at(2, 0.6);
+      const things = (g: Ctx) => {
+        fade(g, here, () => {
+          about(g, X, Y, { dy: bob }, () => phone(g, X, Y, HH, { wake: lerp(1, 0.45, fail * (1 - back)), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
+          about(g, BANK.x - BANK.w / 2, FLOOR, { turn: -0.1 * fail, dy: 10 * fail }, () => bank(g, BANK.x, FLOOR, BANK.w, { on: lerp(1, 0.1, fail) }));
         });
-        label(c, 'Silicon Valley Bank', 1171, BASE + 96, 1, { size: 24, col: C.pale });
-        label(c, 'above the limit', 948, 196, rise(t, P.at(3, 0.35), 0.9), { size: 24, col: C.pale, align: 'right' });
+        // most people's money: all of it under the rim
+        most.forEach((b, i) => {
+          const h = b.h * rise(t, turn + 0.7 + i * 0.07, 1);
+          bar(g, b.x, FLOOR - h, b.w, h, { hot: 0.5 + 0.1 * Math.sin(t * 1.2 + i) });
+        });
+        // Silicon Valley Bank's: nearly all of it above
+        theirs.forEach((b, i) => {
+          const h = b.h * rise(t, svb + i * 0.09, 1.2);
+          const low = Math.min(h, FLOOR - LIMIT - 3);
+          bar(g, b.x, FLOOR - low, b.w, low, { hot: 0.5 });
+          if (h > low + 8) bar(g, b.x, FLOOR - h, b.w, h - low - 6, { hot: 0.08, a: 0.62 + 0.14 * Math.sin(t * 3.1 + i * 1.7) * rise(t, run, 1) });
+        });
+      };
+      hall(c, f, 0.7 * (1 - rise(t, 0.1, 1.3)), 0.24);
+      veil(c, t, { a: lerp(0.62, 1, first), lit: lerp(lerp(0.3, 0.55, first), 1, back), dash: limit });
+      floor(c, FLOOR);
+      mirror(c, f, FLOOR, things, 0.3);
+      // (a thread sets its own opacity, so it is told when to go)
+      fade(c, here, () => {
+        thread(c, second(bob), t, { a: here * lerp(lerp(0.5, 0.75, first), 1, back), fine: lerp(0.8, 1.25, back), beads: 2, flow: lerp(0.1, 0.24, back), bead: lerp(1, 1.5, back), root: 0.3 });
+        thread(c, mine(bob), t, { a: here * (1 - fail), beads: 3, flow: 0.18 });
       });
+      things(c);
+      fade(c, here, () => {
+        label(c, 'your bank', BANK.x, FLOOR + 36, 1, { size: 24, col: C.pale });
+        label(c, "your bank's promise", SAID[0], SAID[1], 1 - rise(t, P.at(0, 0.3) - 0.5, 0.7), { size: 24, col: C.pale });
+        // it pays: the number in your app is still there
+        const got = clamp((t - pays - 0.9) / 1.7);
+        if (got > 0 && got < 1) ring(c, X, NY + bob, 40 + 300 * (1 - (1 - got) ** 3), (1 - got) ** 2 * 0.45, 2 + 8 * (1 - got));
+      });
+      named(c, name, rise(t, P.at(0, 0.04), 0.9));
+      label(c, 'the limit', 1030, LIMIT - 54, limit, { size: 24, col: C.pale, align: 'right' });
+      label(c, 'in the EU: 100,000 euros', 1030, LIMIT - 25, rise(t, P.at(0, 0.84), 0.9), { size: 21, align: 'right' });
+      label(c, 'most people', (most[0].x + most[11].x + most[11].w) / 2, FLOOR + 36, rise(t, P.at(1, 0.1), 0.9), { size: 24, col: C.pale });
+      label(c, 'Silicon Valley Bank', (theirs[0].x + theirs[6].x + theirs[6].w) / 2, FLOOR + 36, rise(t, svb + 0.3, 0.9), { size: 24, col: C.pale });
+      label(c, 'above the limit', theirs[0].x - 26, 204, rise(t, P.at(2, 0.3), 0.9), { size: 24, col: C.pale, align: 'right' });
       // every reason to run
       motes(c);
       stream(t, run, 0.07, 1.7, (u, k) => {
         const b = theirs[k % theirs.length];
-        const y0 = LIMIT - 12 - noise(k * 3) * (b.h - (BASE - LIMIT) - 20);
+        const y0 = LIMIT - 14 - noise(k * 3) * (b.h - (FLOOR - LIMIT) - 24);
         mote(c, b.x + b.w / 2 + soft(u) * (150 + noise(k + 50) * 180), y0 - u * 46 * (noise(k + 9) - 0.2), 9, env(u, 0.15));
       });
       c.restore();
     };
   }),
 
-  // Capital. The savers' money, and on top of it the owners' own. A loan goes bad: it lands on
-  // the owners' money, which gives, and the savers' money under it is not touched.
+  // The central bank: the hall that was waiting at the back of 5.1, now lit. It stands behind
+  // every bank in the row, with a thread ready for each. One sound bank is asked for more than it
+  // can pay at once: its thread thickens, light comes down it, and the bank pays.
   '5.3': litWith((ctx) => {
     const name = (ctx.shot.label ?? '').split(' · ')[0];
-    return (c, t, P) => {
-      const a = rise(t, 0.15, 0.9);
-      const put = rise(t, P.at(1, 0.1), 1.6);
-      const hits = P.at(2, 0.04);
-      const every = 2.3;
-      let squash = 0;
-      stream(t, hits, every, every, (u) => (squash = Math.max(squash, Math.sin(clamp((u - 0.42) / 0.5) * Math.PI) * 15)));
-      const worn = 34 * rise(t, hits + 0.9, 7);
-      const h = Math.max(0, (122 - worn) * put - squash);
-      const top = SAVED.y - 8 - h;
-      const you = rise(t, P.at(2, 0.6), 1);
-      named(c, name, rise(t, P.at(0, 0.5), 0.9));
-      // the savers' money, and the promise it stands behind
-      thread(c, KEPT, t, { a: you, to: rise(t, P.at(2, 0.6), 1.3), beads: 2, flow: 0.2 });
-      account(c, 250, 380, 2.6, you);
-      label(c, 'you', 250, 304, you, { size: 22, col: C.pale });
-      fade(c, a, () => {
-        slab(c, SAVED.x, SAVED.y, SAVED.w, SAVED.h, { r: 10, on: 0.7, air: 0.7 });
-        text(c, "savers' money", SAVED.x + SAVED.w / 2, SAVED.y + SAVED.h / 2 + 1, 30, { col: '#063A29', weight: 620 });
-      });
-      // the owners' money: soft, and it gives
-      fade(c, put, () => {
-        if (h < 6) return;
-        const r = Math.min(34, h / 2);
-        haze(c, 800, top + h / 2, SAVED.w * 0.56, h * 0.9 + 20, C.jade, 0.24);
-        rr(c, SAVED.x, top, SAVED.w, h, r);
-        const g = c.createLinearGradient(0, top, 0, top + h);
-        g.addColorStop(0, 'rgba(125,242,191,0.3)');
-        g.addColorStop(0.5, 'rgba(46,158,118,0.2)');
-        g.addColorStop(1, 'rgba(23,104,76,0.26)');
-        c.fillStyle = g;
-        c.fill();
-        c.lineWidth = 2;
-        c.strokeStyle = 'rgba(190,255,225,0.75)';
-        c.stroke();
-        // its quilting
-        c.save();
-        c.globalCompositeOperation = 'lighter';
-        c.strokeStyle = C.mint;
-        c.globalAlpha *= 0.22;
-        c.lineWidth = 1.4;
-        c.beginPath();
-        for (let i = 1; i < 11; i++) {
-          const x = SAVED.x + i * (SAVED.w / 11);
-          c.moveTo(x, top + 6);
-          c.quadraticCurveTo(x + 16, top + h / 2, x, top + h - 6);
-        }
-        c.stroke();
-        c.restore();
-        label(c, "owners' money", 800, top + h / 2 + 1, clamp((h - 40) / 30), { size: 27, col: C.pale });
-      });
-      // the owners put it in
-      owners.forEach((o, i) => account(c, o.x, o.y, 1.9, rise(t, P.at(1, 0) + i * 0.12, 0.8)));
-      label(c, 'owners', owners[1].x, owners[1].y + 62, rise(t, P.at(1, 0.05), 0.8), { size: 22, col: C.pale });
-      motes(c);
-      stream(t, P.at(1, 0.1), 0.1, 1.2, (u, k) => {
-        if (k * 0.1 + P.at(1, 0.1) > hits - 1.2) return;
-        const o = owners[k % 3];
-        const [x, y] = bend(o.x - 24, o.y, 1160, 300 + noise(k) * 40, 1080 - noise(k + 5) * 200, top + h / 2)(soft(u));
-        mote(c, x, y, 10, env(u, 0.15));
-      });
-      c.restore();
-      // a loan goes bad
-      stream(t, hits, every, every, (u, k) => {
-        const x = 610 + ((k * 170) % 390);
-        const fell = Math.min(1, (u / 0.42) ** 2);
-        const y = lerp(-50, top - 27, fell) + 10 * clamp((u - 0.42) / 0.4);
-        fade(c, 1 - clamp((u - 0.5) / 0.36), () => {
-          slab(c, x - 66, y - 27, 132, 54, { r: 8, on: 0.07, air: 0 });
-          label(c, 'bad loan', x, y + 1, 1, { size: 22 });
-        });
-      });
-    };
-  }),
-
-  // The central bank: a larger bank behind the bank. People ask for their money faster than a
-  // sound bank can pay; the central bank lends it what it needs, and it pays.
-  '5.4': litWith((ctx) => {
-    const name = (ctx.shot.label ?? '').split(' · ')[0];
     return (c, t, P, f) => {
-      const big = rise(t, P.at(0, 0.15), 1.1);
-      const asks = P.at(1, 0.05);
-      const lend = P.at(1, 0.52);
-      const lent = rise(t, lend, 1.4);
-      const pays = lend + 1.6;
-      const things = (g: Ctx) => {
-        bank(g, CENTRAL.x, FLOOR, CENTRAL.w, { a: big, on: 0.62 });
-        bank(g, ONE.x, FLOOR, ONE.w, { a: rise(t, 0.1, 0.9) });
-      };
+      const a = rise(t, 0.1, 0.9);
+      const big = rise(t, P.at(0, 0.1), 2.2);
+      const stands = P.at(0, 0.55);
+      const asks = P.at(1, 0.02);
+      const short = rise(t, asks + 0.5, 1.8);
+      const lend = P.at(1, 0.5);
+      const lent = rise(t, lend, 1.5);
+      const full = rise(t, lend + 0.8, 1.8);
+      const things = (g: Ctx) => ROW.xs.forEach((x, i) => bank(g, x, FLOOR, ROW.w, { a: a * rise(t, 0.1 + Math.abs(i - ONE) * 0.12, 0.9), on: i === ONE ? lerp(lerp(1, 0.5, short), 1, full) : 0.86 }));
+      hall(c, f, lerp(0.25, 1, big), lerp(0.2, 0.46, big));
+      veil(c, t, { a: 0.5, lit: 0.3 });
       floor(c, FLOOR);
-      mirror(c, f, FLOOR, things, 0.2);
-      // what it lends
-      thread(c, LEND, t, { a: lent, to: lent, fine: 1.5, beads: 3, flow: 0.24, bead: 1.6 });
-      // the bank's promises, and the people calling them in
+      mirror(c, f, FLOOR, things, 0.24);
+      // ready, for every bank at once
+      ready.forEach((p, i) => {
+        const here = rise(t, stands + Math.abs(i - ONE) * 0.25, 1.8);
+        const now = i === ONE ? lent : 0;
+        thread(c, p, t + i * 1.3, { a: lerp(0.5, 1, now) * here, to: here, fine: lerp(0.7, 1.6, now), beads: 2, flow: lerp(0.07, 0.26, now), bead: lerp(1, 1.6, now), root: 0.24 });
+      });
+      // the people asking, and what the bank pays them
       askers.forEach((p, i) => {
-        const here = rise(t, asks - 0.3 + i * 0.1, 0.8);
-        const eased = rise(t, pays + 1 + i * 0.3, 1.2);
-        thread(c, p.path, t, { a: here * 0.6, to: here, beads: 0, fine: 0.6, root: 0.3 });
-        account(c, p.x, p.y, 1.8, here);
-        stream(t, asks + noise(i) * 0.8, lerp(1.2, 2.6, eased) + noise(i + 7) * 0.4, 1.1, (u) => ring(c, p.x, p.y, 20 + 30 * u, (1 - u) * lerp(0.7, 0.3, eased), 1.8));
+        const here = rise(t, asks - 0.2 + i * 0.12, 0.8);
+        const eased = rise(t, lend + 2 + i * 0.3, 1.4);
+        thread(c, p.path, t + i * 0.9, { a: here * 0.8, to: here, beads: 2, flow: 0.42, fine: 0.7, root: 0.3 });
+        account(c, p.x, p.y, 1.6, here);
+        stream(t, asks + 0.2 + noise(i) * 0.8, lerp(1.2, 2.8, eased) + noise(i + 7) * 0.4, 1.1, (u) => ring(c, p.x, p.y, 18 + 28 * u, (1 - u) * lerp(0.7, 0.28, eased), 1.8));
       });
       things(c);
-      // and it pays
-      stream(t, pays, 0.5, 1.5, (u, k) => {
-        const p = askers[(k * 5) % askers.length];
-        const [x, y] = p.path(soft(u));
-        note(c, f, x, y, lerp(62, 44, u), { a: env(u, 0.14), turn: (noise(k) - 0.5) * 0.3 });
-      });
-      named(c, name, rise(t, P.at(0, 0.4), 0.9));
-      label(c, 'the bank for banks', CENTRAL.x, FLOOR + 36, rise(t, P.at(0, 0.62), 0.9), { size: 24, col: C.pale });
-      label(c, 'a healthy bank', ONE.x, FLOOR + 36, rise(t, P.at(1, 0.05), 0.9), { size: 24, col: C.pale });
-      label(c, 'lends', 690, 172, rise(t, lend + 0.5, 0.9), { size: 26, col: C.pale });
+      named(c, name, rise(t, P.at(0, 0.3), 0.9));
+      label(c, 'the bank for banks', 436, 67, rise(t, P.at(0, 0.72), 0.9), { size: 24, align: 'left' });
+      label(c, 'a healthy bank', ROW.xs[ONE], FLOOR + 36, rise(t, asks, 0.9), { size: 24, col: C.pale });
+      label(c, 'lends', 822, 250, rise(t, lend + 0.5, 0.9), { size: 24, col: C.pale, align: 'left' });
     };
   }),
 
-  // The years go by. Bank after bank; now and then one goes dark. Under them all, the insured
-  // money, held, and not once broken.
-  '5.5': lit((c, t, P) => {
+  // The years go by in front; the layers behind stand still. Bank after bank; now and then one
+  // goes dark. The money under the curtain's rim stays lit through all of it.
+  '5.4': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
-    const steady = rise(t, P.at(1, 0.08), 1.8);
-    const [speed, step, row] = [54, 214, 304];
-    const run = t * speed + 400;
+    const holds = rise(t, P.at(1, 0.08), 1.8);
+    const [speed, step] = [46, 300];
+    const run = t * speed + 470;
+    /** Now and then, one fails. */
+    const fails = (i: number) => [4, 0, 2].includes(((i % 5) + 5) % 5);
+    const first = Math.floor((run - 260) / step);
+    /** They come out of the dark at one side of the picture and are lost in it at the other. */
+    const edge = (x: number) => clamp((x - 250) / 170) * clamp((1560 - x) / 170);
+    const things = (g: Ctx) => {
+      for (let i = first; i < first + 8; i++) {
+        const x = i * step - run + 260;
+        const k = fails(i) ? soft(clamp((960 - x) / 190)) : 0;
+        about(g, x - 60, FLOOR, { turn: -0.16 * k, dy: 7 * k }, () => bank(g, x, FLOOR, 120, { a: a * edge(x), on: lerp(1, 0.1, k) }));
+        // what was in its accounts: not once touched
+        for (let j = 0; j < 4; j++) {
+          const h = 38 + noise(i * 9 + j) * 84;
+          bar(g, x + 88 + j * 36, FLOOR - h, 26, h, { a: a * edge(x + 101 + j * 36), hot: 0.5 + 0.08 * Math.sin(t * 1.2 + i + j) });
+        }
+      }
+    };
+    hall(c, f, 0.7 * a, 0.26);
+    veil(c, t, { a, lit: lerp(0.4, 0.9, holds) });
+    // behind a bank that has gone dark, the curtain holds
+    for (let i = first; i < first + 8; i++) {
+      const x = i * step - run + 260;
+      if (fails(i)) glow(c, x + 150, FLOOR - 70, 150, C.mint, 0.26 * holds * Math.sin(Math.PI * clamp((960 - x) / 420)) * clamp((x - 250) / 170));
+    }
+    floor(c, FLOOR);
     // the years
     fade(c, a * 0.5, () => {
-      c.fillStyle = C.jade;
-      c.fillRect(100, row + 6, 1400, 1.4);
       c.fillStyle = C.mint;
-      for (let i = Math.floor(run / 71); i < run / 71 + 21; i++) {
-        const x = 100 + i * 71 - run;
-        if (x > 104 && x < 1496) c.fillRect(x, row + 6, 1.4, 9);
+      for (let i = Math.floor(run / 75); i < run / 75 + 22; i++) {
+        const x = i * 75 - run;
+        if (x > 104 && x < 1496) c.fillRect(x, FLOOR + 7, 1.4, 8);
       }
     });
-    // the banks
-    const first = Math.floor((run - 200) / step);
-    for (let i = first; i < first + 9; i++) {
-      const x = i * step - run + 260;
-      const edge = clamp((x - 90) / 170) * clamp((1510 - x) / 170);
-      if (edge <= 0) continue;
-      const fails = noise(i * 3 + 300) < 0.42;
-      const k = fails ? soft(clamp((930 - x) / 190)) : 0;
-      about(c, x - 62, row, { turn: -0.16 * k, dy: 7 * k }, () => bank(c, x, row, 124, { a: a * edge, on: lerp(1, 0.1, k) }));
-      // ...and under it, nothing gives
-      if (fails) glow(c, x, 444, 90, C.mint, 0.3 * steady * Math.sin(Math.PI * clamp((930 - x) / 300)) * edge);
-    }
-    // the insured money
-    net(c, 800, 494, 1400, t, { a: steady, sag: 34, depth: 30, n: 40 });
-    fade(c, steady, () => {
-      slab(c, 120, 410, 1360 * soft(steady), 68, { r: 10, on: 0.66, air: 0.6 });
-      text(c, 'insured money', 800, 445, 30, { col: '#063A29', weight: 620, a: rise(t, P.at(1, 0.08) + 1.2, 0.8) });
-    });
-    label(c, 'since the 1930s', 140, 96, rise(t, P.at(1, 0.48), 0.9), { size: 30, col: C.pale, align: 'left' });
+    mirror(c, f, FLOOR, things, 0.22);
+    things(c);
+    label(c, 'since the 1930s', 96, 66, rise(t, P.at(1, 0.42), 0.9), { size: 30, col: C.pale, align: 'left' });
+    label(c, 'insured money', 96, LIMIT + 28, rise(t, P.at(1, 0.78), 0.9), { size: 24, col: C.pale, align: 'left' });
   }),
 
-  // The paycheck from 1.1 lands again, and now the number is known for what it is. Then out, a
-  // long way: every light is money, every thread a promise, made, kept, and gone again.
-  '5.6': lit((c, t, P, f) => {
-    const [X, Y, HH] = [800, 296, 452];
-    const ny = numberOn(Y, HH);
+  // The paycheck from 1.1 lands again, and now the number is known for what it is: your bank's
+  // promise, and the promises that stand behind it. Then out, a long way: every light is money,
+  // every thread a promise, made, kept, and gone again.
+  '5.5': lit((c, t, P, f) => {
     const land = P.at(0, 0.3);
-    const is = rise(t, P.at(0, 0.72), 0.9);
-    const out = P.at(1, 0) - 0.3;
+    const is = P.at(0, 0.56);
+    const more = P.at(0, 0.74);
+    const out = P.at(1, 0.22);
     const pull = soft(clamp((t - out) / 5));
     const wide = rise(t, P.at(2, 0) - 0.4, 4);
     const zoom = lerp(3.4, 1, 0.62 * pull + 0.38 * wide);
     const at = (i: number): [number, number] => [HUB[0] + (web.nodes[i][0] - HUB[0]) * zoom, HUB[1] + (web.nodes[i][1] - HUB[1]) * zoom];
     const small = lerp(1, 0.16, soft(clamp((t - out) / 3.2)));
-    const here = (g: Ctx) =>
-      about(g, HUB[0], HUB[1], { s: small }, () => phone(g, X, Y, HH, { a: rise(t, 0.1, 0.9) * (1 - rise(t, out + 2.2, 0.9)), wake: lerp(0.1, 1, rise(t, land - 0.15, 0.7)), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
-    fade(c, 1 - rise(t, out, 1.4), () => {
-      floor(c, FLOOR);
-      mirror(c, f, FLOOR, here, 0.34);
-    });
+    const mineIs = rise(t, is, 1.4);
+    const you = (g: Ctx) => phone(g, X, Y, HH, { a: rise(t, 0.1, 0.9) * (1 - rise(t, out + 2.2, 0.9)), wake: lerp(0.1, 1, rise(t, land - 0.15, 0.7)), shine: 0.55 + 0.35 * Math.sin(t * 1.7) });
+    const yours = (g: Ctx) => bank(g, BANK.x, FLOOR, BANK.w, { a: rise(t, is - 0.3, 1.2) });
+    // the stack: your bank's promise, and the promises standing behind it
+    const stack = 1 - rise(t, out, 1.5);
+    fade(c, stack, () =>
+      about(c, HUB[0], HUB[1], { s: small }, () => {
+        hall(c, f, 0.75 * rise(t, more + 0.4, 1.5) * (1 - rise(t, out, 0.8)), 0.36);
+        veil(c, t, { a: 0.9 * rise(t, more, 1.3), lit: 0.6 });
+        floor(c, FLOOR);
+        mirror(c, f, FLOOR, (g) => (you(g), yours(g)), 0.32);
+        thread(c, bend(BANK.x + 44, UNDER, BANK.x + 44, 300, BANK.x + 44, ROOF), t + 2, { a: 0.85 * rise(t, more + 0.8, 1) * (1 - rise(t, out, 0.8)) * stack, to: rise(t, more + 0.8, 1.3), fine: 1.3, beads: 2, flow: 0.2, root: 0.3 });
+        thread(c, second(0), t, { a: 0.8 * rise(t, more + 0.2, 1) * stack, to: rise(t, more + 0.2, 1.4), fine: 0.9, beads: 2, flow: 0.14, root: 0.3 });
+        thread(c, mine(0), t, { a: mineIs * stack, to: mineIs, beads: 3, flow: 0.18 });
+        yours(c);
+        label(c, 'your bank', BANK.x, FLOOR + 36, rise(t, is, 1), { size: 24, col: C.pale });
+        label(c, "your bank's promise", SAID[0], SAID[1], rise(t, is + 0.7, 0.9), { size: 24, col: C.pale });
+      }),
+    );
     // the web: every promise made, kept, and gone again
-    const open = (i: number) => rise(t, out + 0.2 + (Math.hypot(web.nodes[i][0] - HUB[0], web.nodes[i][1] - HUB[1]) / 800) * (P.at(2, 0.3) - out), 1.6);
+    const open = (i: number) => rise(t, out + 0.2 + (Math.hypot(web.nodes[i][0] - HUB[0], web.nodes[i][1] - HUB[1]) / 900) * (P.at(2, 0.3) - out), 1.6);
     // (it thins out before it reaches the words underneath)
     const clear = (y: number) => clamp((626 - y) / 70) * clamp((y + 30) / 60);
     const lightAt = web.nodes.map(() => 0.24);
@@ -359,11 +370,11 @@ export const ch5: Record<string, Scene> = {
     });
     c.restore();
     // you, in the middle of it
-    here(c);
+    about(c, HUB[0], HUB[1], { s: small }, () => you(c));
     account(c, HUB[0], HUB[1], 2.2, rise(t, out + 2.1, 1));
     // the paycheck, on its way down
     const fall = rise(t, 0.35, land - 0.3);
-    const py = lerp(-50, ny, fall);
+    const py = lerp(-50, NY, fall);
     const gone = rise(t, land - 0.12, 0.4);
     fade(c, rise(t, 0.3, 0.3) * (1 - gone), () => {
       haze(c, X, py - 70, 34, 150, C.jade, 0.3 * (1 - fall));
@@ -373,7 +384,6 @@ export const ch5: Record<string, Scene> = {
       });
     });
     const ringed = clamp((t - land + 0.05) / 1.6);
-    if (ringed > 0 && ringed < 1) ring(c, X, ny, 40 + 330 * (1 - (1 - ringed) ** 3), (1 - ringed) ** 2 * 0.5, 2 + 10 * (1 - ringed));
-    label(c, 'a promise', X, ny + 66, is * (1 - rise(t, out, 0.8)), { size: 26, col: C.pale });
+    if (ringed > 0 && ringed < 1) ring(c, X, NY, 40 + 330 * (1 - (1 - ringed) ** 3), (1 - ringed) ** 2 * 0.5, 2 + 10 * (1 - ringed));
   }),
 };

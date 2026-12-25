@@ -9,3 +9,5 @@
 .player[data-topic='bank'][data-look='house'] .kit-guess-readout.has-guess, .player[data-topic='bank'][data-look='house'] .kit-guess-answer { font-family: var(--sans); font-weight: 540; letter-spacing: -0.01em; }
 /* The answer is a large number with its glow added to it: pale, not white, and a smaller glow, so it does not glare (light.ts, C.number). */
 .player[data-topic='bank'][data-look='house'] .kit-guess-answer { color: #cbfce4; text-shadow: 0 0 16px rgba(var(--glow), 0.45), 0 0 56px rgba(var(--halo), 0.55), 0 0 120px rgba(var(--halo), 0.3); }
+/* 5.5's words are the film's longest: five lines at the usual size, which would run into the controls. A caption that long (player.ts, fitWords) is set a size smaller and a little wider, so it is four. */
+.player[data-topic='bank'][data-look='house']:not(.portrait) .words.long { font-size: calc(33 * var(--u)); width: calc(1360 * var(--u)); }

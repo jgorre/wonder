@@ -14,7 +14,7 @@ const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?
 /**
  * bank: all five chapters are produced (light.ts: solid light and threads of light in a dark
  * green night), numbered to the current script, keeping time with clock.ts. The storyboard's
- * parts (parts.ts) are no longer used by any scene. The ending card (5.7) is the engine's. It has no card on the
+ * parts (parts.ts) are no longer used by any scene. The ending card (5.6) is the engine's. It has no card on the
  * Question Wall yet, so it is reached by its address: #/bank/1.1
  */
 export const topic: Topic = {
