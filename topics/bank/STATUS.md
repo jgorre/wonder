@@ -10,7 +10,7 @@
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 and 3 produced 2026-12-25, waiting on Jordan's watch. Chapters 4–5 are the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2, 3 and 4 produced 2026-12-25, waiting on Jordan's watch. Chapter 5 is the storyboard animatic, numbered to the script. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -42,3 +42,12 @@ Notes from step 7, Chapter 3 (2026-12-25):
 - 3.3: the two bars shrink away and Chapter 1's glass plane comes up as "enormous amounts"; a speck rises from every part of it for as long as the shot waits, and they gather into the figure.
 - 3.4: the two-sided ledger is gone (the script no longer introduces one). The bank of 3.2 tips a little off true and one of its pillars loses its steadiness, slowly, nothing near a flash.
 - Checked: typecheck and build; the screenshot loop on every shot; a motion strip of 3.3; `npm run check:perf -- bank 3.x` on every shot (no dropped frames, 2.0 to 3.3 ms a frame against the 6 ms budget). Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+Notes from step 7, Chapter 4 (2026-12-25):
+- A crowd is a field of small phones, as in 1.4; nobody is drawn as a figure. A call, a tap and a piece of news are all the same thing: a thin ring of light widening. A bank in trouble loses its light; a fallen one tips and sinks a little.
+- 4.1: light runs fast along the bank's promise to you; a home of solid light sits at the end of a deeper thread with thirty marks on it, and one point of light takes forty seconds to come back along it. A small clock of light stands for "time".
+- 4.2: every phone calls at once; five banknotes pay the five nearest and the cash is "empty"; the rest keep calling for as long as the shot waits. The loans are four homes at the ends of slow threads.
+- 4.3: the bank is fully lit until the rush: one ring of fear crosses the field much faster than anything else moves, each phone it passes begins to shake and tap, light pours out along their promises, and the bank goes dim and tips.
+- 4.4: the news is rings from the bank; each phone wakes as it arrives; then taps, and the bank's light drains from the top down. "$40 BILLION" is the figure, "IN ONE DAY" beneath it.
+- 4.5: the unlit bank, a plate that says "shut down", morning coming up slowly along the floor, dust. 4.6: Chapter 1's phone and its number; its promise now trails off towards a dim bank.
+- Checked: typecheck and build; the screenshot loop on every shot; motion strips of 4.2 and 4.3; `npm run check:perf -- bank 4.x` on every shot (no dropped frames, 1.7 to 2.4 ms a frame; 4.4 showed one hitch in one run of three, as 2.1 did). Not run: `npm run check`, the narrated playthrough, the walkthroughs.

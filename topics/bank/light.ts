@@ -882,3 +882,46 @@ export function bar(c: Ctx, x: number, y: number, w: number, h: number, o: { a?:
   c.fill();
   c.restore();
 }
+
+/** A home of solid light, for a loan that takes decades: walls, a roof, a door of dark glass. `base` is the floor. */
+export function house(c: Ctx, cx: number, base: number, w: number, o: { a?: number; on?: number } = {}) {
+  const a = o.a ?? 1;
+  if (a <= 0.004) return;
+  const on = clamp(o.on ?? 1);
+  const wall = w * 0.5;
+  c.save();
+  c.globalAlpha *= clamp(a);
+  haze(c, cx, base - w * 0.42, w * 0.85, w * 0.7, C.jade, 0.28 * on);
+  // the roof
+  c.beginPath();
+  c.moveTo(cx - w * 0.6, base - wall + 1);
+  c.lineTo(cx, base - w * 0.94);
+  c.lineTo(cx + w * 0.6, base - wall + 1);
+  c.closePath();
+  c.fillStyle = face(c, base - w * 0.94, w * 0.44, on * 0.72);
+  c.fill();
+  // the walls
+  c.fillStyle = face(c, base - wall, wall, on);
+  c.fillRect(cx - w * 0.46, base - wall, w * 0.92, wall);
+  c.fillStyle = rgba(C.white, lerp(0.16, 0.8, on));
+  c.fillRect(cx - w * 0.46, base - wall, w * 0.92, Math.max(1.2, w * 0.014));
+  // the door
+  c.fillStyle = '#062019';
+  rr(c, cx - w * 0.09, base - wall * 0.62, w * 0.18, wall * 0.62 + 2, w * 0.02);
+  c.fill();
+  c.restore();
+}
+
+/** A ring of light with no body, widening: a tap, a call, a piece of news going round. */
+export function ring(c: Ctx, x: number, y: number, r: number, a: number, lw = 2) {
+  if (a <= 0.004 || r <= 0.5) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = clamp(a);
+  c.strokeStyle = C.mint;
+  c.lineWidth = lw;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.stroke();
+  c.restore();
+}

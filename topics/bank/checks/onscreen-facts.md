@@ -1,11 +1,11 @@
 # On-screen facts: bank
 
 Anything shown in the picture that is not in the script. None of it is a claim about the world.
-Shot numbers follow the current script (03-script.md). Chapters 1 to 3 are produced; Chapters 4 and 5 are the storyboard animatic.
+Shot numbers follow the current script (03-script.md). Chapters 1 to 4 are produced; Chapter 5 is the storyboard animatic.
 
 | Where | On screen | What it is |
 |---|---|---|
-| 1.1, 1.3, 3.1, 4.6, 5.1, 5.6 | "2,000" in the app | Made-up example balance, no currency |
+| 1.1, 1.3, 3.1, 4.1, 4.6, 5.1, 5.6 | "2,000" in the app | Made-up example balance, no currency |
 | 1.3 | "owes you 2,000" on the bank | The same made-up balance, seen from the bank's side |
 | 2.3, 2.4, 2.5, 2.6 | "2,000" in the app, above the loan | The same made-up balance, before the loan |
 | 2.3, 2.4, 2.5 | "10,000" in the app (the bank's promise: the money) and "to pay back 10,000" at the bank (your promise: never money) | The script's own example loan, no currency. Only the first ever lights up as money, so the new money is there once |
@@ -19,3 +19,5 @@ Chapter 1's labels are short names for what is drawn, in the script's own words:
 Chapter 2's labels, likewise: loans, printed, savings, a bank, a borrower, your bank, you, your account, account, the seller, the bank's promise to you, your promise to the bank, you can spend it, to pay back, + interest, new money, only a promise, typed, the new money, gone, interest, over the years, the rules, will they pay it back?
 
 Chapter 3's labels, likewise: borrowers, your bank, interest, your account, you, another bank, accounts, loans, pays, charges, the difference, fees, cards, transfers, the gap. In 3.2 and 3.3 the two bars ("pays", "charges") show only that one is small and the other larger, as the script says; their heights are not a rate, and the bar of fees is not an amount. In 3.1 the interest is thin bars of light with no amount. In 3.3 the glass plane is the same picture of all the money as in Chapter 1, standing for "enormous amounts"; the specks rising from it are not counted.
+
+Chapter 4's labels, likewise: you, your account, whenever you like, a home loan, 30 years, cash, empty, loans, not paid back for years, shut down, your bank; BANK RUN, SILICON VALLEY BANK · 2023 and $40 BILLION IN ONE DAY are the script's labels. In 4.1 the thirty marks along the home loan's thread are the script's 30 years, and the clock shows no time of day. The crowds (30 phones in 4.2, 54 in 4.3, 12 in 4.4), the five banknotes of cash in 4.2 and the four homes are drawn for the story, not counted. In 4.4 the bank's light draining from the top down is not a measured level.
