@@ -1,5 +1,5 @@
 import type { Scene } from '../../../src/engine/types';
-import { about, account, ask, bank, bend, C, clamp, env, fade, figure, floor, FLOOR, glow, haze, house, label, lerp, lit, litWith, mirror, mote, motes, noise, note, numberOn, phone, plate, ring, rise, soft, stream, TAU, text, thread, type Ctx, type Path } from '../light';
+import { about, account, ask, bank, bend, C, clamp, env, fade, figure, floor, FLOOR, glow, haze, house, label, lerp, lit, litWith, mirror, mote, motes, noise, numberOn, phone, plate, ring, rise, soft, stream, TAU, text, thread, type Ctx, type Path } from '../light';
 
 /** Many faint lines of light at once: a crowd's promises, too many to draw one by one. */
 function strands(c: Ctx, paths: Path[], a: (i: number) => number, lw = 1.2) {
@@ -72,9 +72,6 @@ const crowd = Array.from({ length: 30 }, (_, i) => {
   const [x, y] = [84 + k * 92 + (row % 2) * 46, 138 + row * 86];
   return { x, y, row, k, path: bend(TILL.x - TILL.w / 2 - 8, 404 + row * 14, lerp(TILL.x, x, 0.5), y - 60 + row * 10, x + 15, y) };
 });
-/** The few the bank can pay: the ones nearest its door. */
-const paid = [5, 11, 17, 23, 29];
-const CASH = { x: 716, y: FLOOR - 16 };
 const lent = [
   { x: 1236, y: 196, w: 58 },
   { x: 1452, y: 262, w: 64 },
@@ -154,51 +151,25 @@ export const ch4: Record<string, Scene> = {
     label(c, '30 years', 1136, 132, home, { size: 28, col: C.pale });
   }),
 
-  // Everyone calls in their promise on the same day. The bank's cash pays the first few and is
-  // gone. The rest of what it owns is out on loan, and comes back slowly.
+  // Everyone calls in their promise on the same day, and goes on calling. What the bank owns is
+  // out on loan: homes at the ends of slow threads, and their light comes back over years.
   '4.2': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
     const call = P.at(0, 0.42);
-    const pay = P.at(1, 0.05);
     const loans = rise(t, P.at(1, 0.38), 1.1);
     const things = (g: Ctx) => bank(g, TILL.x, FLOOR, TILL.w, { a });
     floor(c, FLOOR);
     mirror(c, f, FLOOR, things, 0.2);
     // the bank's promises, one to each of them
-    const pulls = crowd.map((_, i) => {
-      const at = paid.indexOf(i);
-      const done = at < 0 ? 0 : rise(t, pay + at * 0.5 + 0.9, 0.5);
-      return [rise(t, call + noise(i) * 0.5, 0.5) * (1 - done), done];
-    });
-    crowd.forEach((p, i) => thread(c, p.path, t, { a: a * (0.34 + 0.5 * pulls[i][0]) * (1 - 0.6 * pulls[i][1]), to: rise(t, 0.2 + p.row * 0.08, 1.1), beads: 0, fine: 0.5, root: 0.4 }));
+    const pulls = crowd.map((_, i) => rise(t, call + noise(i) * 0.5, 0.5));
+    crowd.forEach((p, i) => thread(c, p.path, t, { a: a * (0.34 + 0.5 * pulls[i]), to: rise(t, 0.2 + p.row * 0.08, 1.1), beads: 0, fine: 0.5, root: 0.4 }));
     crowd.forEach((p, i) => {
-      const pull = pulls[i][0];
+      const pull = pulls[i];
       account(c, p.x, p.y, 1.25, rise(t, 0.2 + noise(i + 40) * 0.5, 0.7), lerp(0.75, 1, pull));
       // the call
       if (pull > 0) stream(t, call + noise(i) * 0.9, 1.2 + noise(i + 7) * 0.5, 1.1, (u) => ring(c, p.x, p.y, 16 + 26 * u, (1 - u) * 0.7 * pull, 1.8));
     });
     things(c);
-    // what it has ready
-    fade(c, a, () => {
-      for (let k = 0; k < 5; k++) {
-        const u = rise(t, pay + k * 0.5, 0.9);
-        const to = crowd[paid[4 - k]];
-        const [x0, y0] = [CASH.x, CASH.y - (4 - k) * 9];
-        note(c, f, lerp(x0, to.x + 4, u), lerp(y0, to.y, u) - Math.sin(u * Math.PI) * 50, lerp(92, 50, u), { a: 1 - rise(t, pay + k * 0.5 + 0.75, 0.3) });
-      }
-    });
-    const empty = rise(t, pay + 2.9, 0.8);
-    label(c, 'cash', CASH.x, FLOOR + 36, a * (1 - empty), { size: 24, col: C.pale });
-    label(c, 'empty', CASH.x, FLOOR + 36, empty, { size: 24 });
-    fade(c, empty * 0.5, () => {
-      c.save();
-      c.setLineDash([7, 7]);
-      c.lineDashOffset = -t * 9;
-      c.strokeStyle = C.mint;
-      c.lineWidth = 1.5;
-      c.strokeRect(CASH.x - 46, CASH.y - 52, 92, 64);
-      c.restore();
-    });
     // most of what it owns
     lent.forEach((h, i) => {
       const on = rise(t, P.at(1, 0.38) + i * 0.2, 1);

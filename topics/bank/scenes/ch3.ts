@@ -9,16 +9,13 @@ const alive = (i: number, j: number, t: number) => {
 
 // ---------------------------------------------------------------- 3.1: it pays, too
 
-const YOURS = { x: 560, w: 280 };
+const YOURS = { x: 440, w: 300 };
 const YOURS_ROOF = FLOOR - YOURS.w * 0.8 - 4;
-const ME = { x: 1080, y: 300, h: 400 };
+const ME = { x: 1150, y: 300, h: 420 };
 const ME_EDGE = ME.x - ME.h * 0.25 - 3;
-const PROMISE = bend(YOURS.x + YOURS.w * 0.34, YOURS_ROOF, 830, 80, ME_EDGE, numberOn(ME.y, ME.h));
-const OTHER = { x: 1440, w: 164 };
-const owing = [
-  { x: 122, y: 214, s: 1.9 },
-  { x: 204, y: 416, s: 2.1 },
-].map((b, i) => ({ ...b, path: bend(b.x + 13 * b.s, b.y, 300, b.y - 96 + i * 150, YOURS.x - YOURS.w / 2 - 8, 404 + i * 44) }));
+const PROMISE = bend(YOURS.x + YOURS.w * 0.34, YOURS_ROOF, 800, 40, ME_EDGE, numberOn(ME.y, ME.h));
+/** The little it pays: one piece of light at a time, this far apart, and this long on its way. */
+const PAID = { every: 2.4, takes: 2.6, y: ME.y + ME.h * 0.17 };
 
 // ---------------------------------------------------------------- 3.2 and 3.4: both flows
 
@@ -102,54 +99,46 @@ const skim = Array.from({ length: 420 }, (_, i) => {
 
 /** Chapter 3: How a bank earns its living */
 export const ch3: Record<string, Scene> = {
-  // The bank charges interest: it comes in on every borrower's promise. And it pays some, too: a
-  // little goes along its own promise to you, so that you stay and do not go to the bank next door.
+  // The picture 2.6 came to rest on: your bank, with the interest it charged on its roof, and you.
+  // Then a little of it goes the other way, along the bank's promise to you, into your account.
   '3.1': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
-    const you = rise(t, P.at(1, 0) - 0.2, 0.9);
-    const pays = P.at(1, 0.1);
-    const next = rise(t, P.at(1, 0.6), 1);
-    const lure = rise(t, P.at(1, 0.66), 0.9) * (1 - rise(t, P.at(1, 0.9), 1.3));
+    const pays = P.at(1, 0.08);
     const ny = numberOn(ME.y, ME.h);
-    const got = Math.max(0, Math.floor((t - pays - 2.3) / 1.15) + 1);
-    const mine = 9 * (1 - Math.exp(-got / 7));
+    // each piece that has arrived leaves a thin bar under your number: fewer than the bank's, always
+    const landed = (t - pays - PAID.takes) / PAID.every;
+    const got = landed < 0 ? 0 : Math.floor(landed) + clamp(((landed % 1) * PAID.every) / 0.6);
+    const mine = 3 * (1 - Math.exp(-got / 3));
     const things = (g: Ctx) => {
       bank(g, YOURS.x, FLOOR, YOURS.w, { a });
-      bank(g, OTHER.x, FLOOR, OTHER.w, { a: next, on: 0.3 });
-      phone(g, ME.x, ME.y, ME.h, { a: you, bare: true, shine: 0.5 + 0.4 * Math.sin(t * 1.7) });
+      phone(g, ME.x, ME.y, ME.h, { a, bare: true, shine: 0.5 + 0.4 * Math.sin(t * 1.7) });
     };
     floor(c, FLOOR);
     mirror(c, f, FLOOR, things, 0.2);
-    // what it charges: in, on every loan
-    owing.forEach((b, i) => {
-      thread(c, b.path, t + i * 2.3, { a: 0.95 * a, to: rise(t, 0.3 + i * 0.25, 1.2), fine: 0.95, beads: 3, flow: 0.2, tone: 0.75, bead: 1.8 });
-      account(c, b.x, b.y, b.s, rise(t, 0.2 + i * 0.25, 0.8));
-    });
-    label(c, 'borrowers', 160, FLOOR + 36, rise(t, 0.5, 0.8), { size: 24, col: C.pale });
     things(c);
+    // what it charges
     kept(c, YOURS.x, YOURS_ROOF, 10 * a, t, 0.5);
-    label(c, 'interest', YOURS.x, YOURS_ROOF - 92, rise(t, 0.6, 0.8), { size: 24, col: C.pale });
-    label(c, 'your bank', YOURS.x, FLOOR + 36, rise(t, 0.5, 0.8), { size: 24, col: C.pale });
-    // your account: the bank's promise to you, as it was
-    thread(c, PROMISE, t, { a: you, to: rise(t, P.at(1, 0) - 0.1, 1.3), beads: 0, fine: 1.1 });
-    fade(c, you, () => {
-      label(c, 'your account', ME.x, ME.y - ME.h * 0.2, 0.95, { size: 20 });
+    label(c, 'interest', YOURS.x, YOURS_ROOF - 92, rise(t, 0.5, 0.8), { size: 24, col: C.pale });
+    label(c, 'your bank', YOURS.x, FLOOR + 36, a, { size: 24, col: C.pale });
+    label(c, 'you', ME.x, FLOOR + 36, a, { size: 24, col: C.pale });
+    // your account: the bank's promise to you
+    thread(c, PROMISE, t, { a, to: rise(t, P.at(1, 0) - 0.6, 1.4), beads: 0, fine: 1.1 });
+    fade(c, a, () => {
+      label(c, 'your account', ME.x, ME.y - ME.h * 0.2, 0.95, { size: 21 });
       figure(c, '2,000', ME.x, ny, ME.h * 0.14, { glow: 0.8 });
       // the little it pays you
-      for (let k = 0; k < Math.ceil(mine); k++) slab(c, ME.x - 30, ME.y + ME.h * 0.2 - k * 5.6, 60, 3.8, { r: 1.5, a: clamp(mine - k), air: 0 });
-      haze(c, ME.x, ME.y + ME.h * 0.2 - mine * 2.8, 60, 22 + mine * 3, C.jade, 0.3 * clamp(mine));
-      label(c, 'interest', ME.x, ME.y + ME.h * 0.2 + 26, clamp(mine), { size: 18 });
+      for (let k = 0; k < Math.ceil(mine); k++) slab(c, ME.x - 30, PAID.y - k * 6.4, 60, 4.4, { r: 2, a: clamp(mine - k), air: 0 });
+      haze(c, ME.x, PAID.y - mine * 3.2, 60, 22 + mine * 3, C.jade, 0.3 * clamp(mine));
+      label(c, 'interest', ME.x, PAID.y + 28, clamp(mine), { size: 19 });
     });
-    label(c, 'you', ME.x, FLOOR + 36, you, { size: 24, col: C.pale });
-    stream(t, pays, 1.15, 2.3, (u) => {
-      const E = soft(u);
-      const [x, y] = u < 0.86 ? PROMISE(E / 0.86 > 1 ? 1 : soft(u / 0.86)) : [lerp(ME_EDGE, ME.x, soft((u - 0.86) / 0.14)), lerp(ny, ME.y + ME.h * 0.2 - mine * 5.6, soft((u - 0.86) / 0.14))];
-      glow(c, x, y, 20, C.mint, 0.8 * env(u, 0.1));
-      glow(c, x, y, 6.5, C.white, env(u, 0.1));
+    stream(t, pays, PAID.every, PAID.takes, (u) => {
+      const along = soft(clamp(u / 0.86));
+      const down = soft(clamp((u - 0.86) / 0.14));
+      const [px, py] = PROMISE(along);
+      const [x, y] = [lerp(px, ME.x, down), lerp(py, PAID.y - mine * 6.4, down)];
+      glow(c, x, y, 22, C.mint, 0.8 * env(u, 0.1));
+      glow(c, x, y, 7, C.white, env(u, 0.1));
     });
-    // the bank next door
-    label(c, 'another bank', OTHER.x, FLOOR + 36, next, { size: 24 });
-    thread(c, bend(ME.x + ME.h * 0.25 + 3, ny + 40, 1290, 250, OTHER.x, FLOOR - OTHER.w * 0.8 - 4), t, { a: 0.7 * lure, fine: 0.8, beads: 1, flow: 0.2, lost: true });
   }),
 
   // Both flows of interest, side by side: a little out to the accounts, more in from the loans.
