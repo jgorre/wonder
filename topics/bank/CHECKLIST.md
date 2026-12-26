@@ -46,5 +46,6 @@ From process/checklist.md. Marks: ✅ done · 🚧 in progress · ⬜ not starte
 
 ### Ship
 - ⬜ Homepage card
-- ⬜ Go deeper sources (listed in 03-script.md 5.6; the Go deeper format is still open, HOUSEKEEPING.md)
+- 🚧 Go deeper: five rungs researched 🚦: 2026-12-26, go-deeper.md (per process/brief-go-deeper.md); Jordan's prompt of 2026-12-26 calls the picks approved, the tick is his. Open in it: the Citéco game hasn't been played through
+- 🚧 Go deeper page built: three layouts as stills 2026-12-26 (docs/go-deeper-concepts/), waiting on Jordan's pick; the page itself is not built, and 5.6 still shows the old four sources
 - ⬜ Retro
