@@ -45,5 +45,6 @@ Every topic has a copy of this list as `topics/<slug>/CHECKLIST.md`. It answers 
 
 ### Ship
 - [ ] Homepage card
-- [ ] Go deeper sources
+- [ ] Go deeper: five rungs researched (go-deeper.md, per process/brief-go-deeper.md) 🚦
+- [ ] Go deeper page built
 - [ ] Retro: BIBLE.md / process updates

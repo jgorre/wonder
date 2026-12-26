@@ -12,7 +12,7 @@ The single source of truth for this project. Everyone works from this: Jordan (p
 
 The guiding light is Kurzgesagt. They cover remarkable topics with gorgeous animation, and you leave wanting to *do more*. We do the same, with topics ranging from the sciences to the down-to-earth (how a bank works, what a cowboy actually does, how the chip trade works).
 
-A web app with many topics. You pick one. You get an interactive layman's walkthrough. At the end you understand the gist, and you get curated sources to go deeper. The sources are not ours. Our job ends there.
+A web app with many topics. You pick one. You get an interactive layman's walkthrough. At the end you understand the gist, and you're inspired. Inspiring people is only half the job; the other half is giving that inspiration somewhere to go. Every topic ends with Go deeper: concrete next steps for the fire it just lit, the best things to watch, read, try or join, and where the topic allows, a route into a career (what to study, where it leads), so the spark turns into something before life gets in the way. The sources are not ours, but pointing the way is.
 
 ### What it is
 - Open web, no accounts, no ads, no monetization. Free to everyone.
@@ -44,7 +44,14 @@ Each topic's colour scheme is decided at the question gate and written in its 00
 
 **Truth.** Research comes first and every claim is verified. Fast-moving topics carry a visible "last checked" date. One wrong fact kills the magic.
 
-**The ending.** Every topic ends with a deliberate closing turn back to the reader (why this matters, what's still unsolved, where you could fit in), then 3–4 curated sources (for example one book, one video, one long read, one rabbit hole), each with a sentence on why it is worth your time.
+**The ending and Go deeper.** The film's last shot turns back to the viewer (why this matters, what's still unsolved, where you could fit in). Then comes Go deeper, at the end of the film: no narration. Behind it, one of the film's most beautiful moments keeps playing, calm and not busy (usually the last shot). On top of it, made with the same care as the film, five rungs, one best pick each:
+1. **Five more minutes:** one video or article that keeps the feeling going tonight.
+2. **An evening:** a book, podcast or course that properly deepens it.
+3. **Try it:** something hands-on the viewer can actually do.
+4. **Join:** where people who care about this gather.
+5. **Make it your path:** fields of study and two or three real jobs, each with what you'd actually do all day. Country-neutral. Only where the topic allows; where it does, it's the heart of the page.
+
+Each pick has one line on why it's worth it, how long it takes, and a working link; free or cheap where possible. Everyone sees the same page. The picks are researched and checked like facts (process/brief-go-deeper.md).
 
 ### Production rules
 Learned while building the first animatic. These apply to every topic.
@@ -146,6 +153,7 @@ Jordan picks the topics. Updated 2026-12-19.
 ---
 
 ## Changelog
+- 2026-12-26 (Jordan): the covenant: inspiring is half the job; Go deeper gives the inspiration somewhere to go, including a route into a career where the topic allows. Go deeper to be redesigned from the ground up.
 - 2026-12-25 (Jordan): the look: things are made of light with substance, glow and depth (not bare outlines); the sans-serif is for words inside the picture, the subtitles keep their serif.
 - 2026-12-25 (Jordan): the look is now three sentences (Part 1, "The look"); the chip film is no longer the visual reference.
 - 2026-12-25 (Jordan): all art rules scrapped. The chip film is the visual reference; topics change the colour scheme and veer only when the topic calls for it.

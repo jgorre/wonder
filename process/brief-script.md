@@ -31,4 +31,4 @@ Label: <optional, short on-screen label; any number or name here must come from 
 ```
 Touch moments are marked 🖐 with their kit piece, e.g. `**1.5** 🖐 *Guess-then-reveal (kit)*`.
 
-End with "Go deeper": 3–4 sources from the research's candidates, each with a one-line reason and its URL.
+Go deeper is its own step (process/brief-go-deeper.md); the script doesn't write it.
