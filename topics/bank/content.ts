@@ -192,7 +192,7 @@ export const content: TopicContent = {
         },
         {
           id: "5.3",
-          words: "And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away, against the loans it's still waiting on.",
+          words: "And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away.",
           label: "CENTRAL BANK",
           screen: "The last and widest layer, behind every bank at once.",
         },

@@ -201,7 +201,7 @@ export const ch5: Record<string, Scene> = {
       const stands = P.at(0, 0.55);
       const asks = P.at(1, 0.02);
       const short = rise(t, asks + 0.5, 1.8);
-      const lend = P.at(1, 0.54);
+      const lend = P.at(1, 0.76);
       const lent = rise(t, lend, 1.5);
       const full = rise(t, lend + 0.8, 1.8);
       const things = (g: Ctx) => ROW.xs.forEach((x, i) => bank(g, x, FLOOR, ROW.w, { a: a * rise(t, 0.1 + Math.abs(i - ONE) * 0.12, 0.9), on: i === ONE ? lerp(lerp(1, 0.5, short), 1, full) : 0.86 }));

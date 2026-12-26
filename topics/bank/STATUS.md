@@ -81,3 +81,5 @@ Notes from step 7, Chapter 5 (2026-12-25, rebuilt the same day to the script's "
 - Checked: `npm run check:script bank`, typecheck, build, stills of all nine shots, the page opened once. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
 
 2026-12-26, 4.2 synced to its new line after the light check (only this): content.ts and two Kokoro clips (4.2-2, 4.2-3). The picture is unchanged; the loans now come up on "Most of what it has is loans, which it can't cash in today". Checked: `npm run check:script bank`, typecheck, build, stills of 4.2 in the real player before and at the end of the last sentence. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+2026-12-26, 5.3 synced to its shorter line (only this; Jordan cut "against the loans it's still waiting on"): content.ts and one Kokoro clip (5.3-2). The picture is unchanged; "lends" is retimed so it still comes up on the word "lend". Checked: `npm run check:script bank`, typecheck, build, 5.3 played once in the real player. Not run: `npm run check`, the narrated playthrough, the walkthroughs.

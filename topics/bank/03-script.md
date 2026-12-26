@@ -141,7 +141,7 @@ Screen: A second promise stands behind the bank's, covering you up to a limit.
 Label: DEPOSIT INSURANCE
 
 **5.3**
-Words: And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away, against the loans it's still waiting on.
+Words: And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away.
 Screen: The last and widest layer, behind every bank at once.
 Label: CENTRAL BANK
 
