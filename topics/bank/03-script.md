@@ -1,6 +1,6 @@
 # Script: bank
 
-Status: draft 2 (Chapters 1–2 rewritten after Jordan's story gate notes, 2026-12-20; 4.2 now names the real money a bank keeps ready). Draft 1 checked 2026-12-19: five checks run (checks/), fixes applied per checks/script-decisions.md. Chapter 1 taste test approved by Jordan. Next: storyboard animatic, then Jordan's story gate. Written from 01-spine.md (approved) and 00-02-groundwork.md.
+Status: in production. Five checks re-run 2026-12-26 on 6f9d5ab (checks/); fixes applied per checks/script-decisions.md. What's done: CHECKLIST.md. Written from 01-spine.md (approved) and 00-02-groundwork.md.
 
 Format as the cattle drive: each numbered step is one shot. **Words** is the subtitle; each sentence is one beat. **Say** is how the narrator says it, where it differs. **Screen** says what the viewer must understand or feel in the shot (intent, not drawing instructions; the look comes from the concept phase).
 
@@ -44,7 +44,7 @@ Screen: The question carries straight into Chapter 2.
 ## Chapter 2: The loan that creates money
 
 **2.1**
-Words: It came from loans. Banks don't print money. They create it, by making a promise, every time they lend.
+Words: Mostly, it came from loans. Banks don't print money. They create it, by making a promise, every time they lend.
 Screen: The answer lands: money is made by lending, not by a printing press.
 
 **2.2**
@@ -67,13 +67,13 @@ Say: You spend the ten thousand on the car. Now the seller has it, and it keeps 
 Screen: The new money leaves you and joins all the other money in circulation.
 
 **2.6**
-Words: Over the years, you pay the bank back, plus the interest: a little extra on top. The 10,000 disappears again. The extra stays with the bank.
-Say: Over the years, you pay the bank back, plus the interest: a little extra on top. The ten thousand disappears again. [short pause] The extra stays with the bank.
+Words: Over the years, you pay the bank back, plus the interest: a little extra on top. That much money disappears. The extra stays with the bank.
+Say: Over the years, you pay the bank back, plus the interest: a little extra on top. That much money disappears. [short pause] The extra stays with the bank.
 Screen: Your promise is kept and the money it created vanishes; only the small extra remains, with the bank.
 
 **2.7**
-Words: So could a bank type new money into existence as much as it likes, and lend it all out? No. Rules limit how much it can lend, and a loan only pays off if the borrower actually pays it back. But when they do, that little extra that they earn in interest adds up to more than you'd think.
-Say: So could a bank type new money into existence as much as it likes, and lend it all out? [short pause] No. Rules limit how much it can lend, and a loan only pays off if the borrower actually pays it back. But when they do, that little extra that they earn in interest adds up to more than you'd think.
+Words: So could a bank type new money into existence as much as it likes, and lend it all out? No. Rules limit how much it can lend, and a loan only earns the bank anything if the borrower pays it back. But when they do, the little extra the bank earns in interest adds up to more than you'd think.
+Say: So could a bank type new money into existence as much as it likes, and lend it all out? [short pause] No. Rules limit how much it can lend, and a loan only earns the bank anything if the borrower pays it back. But when they do, the little extra the bank earns in interest adds up to more than you'd think.
 Screen: The limits on lending felt as weight; then the small extra, waiting to be multiplied in Chapter 3.
 
 ## Chapter 3: How a bank earns its living
@@ -83,7 +83,7 @@ Words: But banks don't only charge interest. They pay it too: a little, on the m
 Screen: Interest flowing the other way: a small amount from the bank to the people who keep money there.
 
 **3.2**
-Words: So a bank pays a little interest on the money in people's accounts, and charges more interest on its loans. The difference between the two is how banks make most of their money. Fees for cards and transfers add the rest.
+Words: So a bank pays a little interest on the money in people's accounts, and charges more interest on its loans. The difference between the two is how banks make most of their money. Fees, like those for cards and transfers, add most of the rest.
 Screen: Two flows of interest side by side, one small and one larger. The difference between them is what the bank keeps.
 
 **3.3**
@@ -99,12 +99,12 @@ Screen: Something in the picture is quietly off balance.
 ## Chapter 4: Everyone at once
 
 **4.1**
-Words: The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: a home loan can take 30.
-Say: The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: [short pause] a home loan can take thirty.
+Words: The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: a home loan can take 30 years.
+Say: The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: [short pause] a home loan can take thirty years.
 Screen: The mismatch: money that can leave at any second, against loans that take decades to come back.
 
 **4.2**
-Words: What if everyone calls in their promise on the same day? The bank can't pay them all: most of what it owns is loans that won't be paid back for years.
+Words: What if everyone asks for their money on the same day? A bank only keeps a little ready to pay out. The rest is tied up in those loans.
 Screen: Everyone arrives at once, and the bank has nothing like enough.
 
 **4.3**
@@ -135,20 +135,20 @@ Words: Usually, yes. Because your bank's promise doesn't stand alone. Behind it,
 Screen: Your bank's promise to you, alone; then something waiting behind it.
 
 **5.2**
-Words: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in America, 250,000 dollars. So most people have no reason to rush.
-Say: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: [short pause] in America, two hundred and fifty thousand dollars. So most people have no reason to rush.
+Words: The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit. In America, that's 250,000 dollars. So most people have no reason to rush.
+Say: The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit. In America, that's two hundred and fifty thousand dollars. So most people have no reason to rush.
 Screen: A second promise stands behind the bank's, covering you up to a limit.
 Label: DEPOSIT INSURANCE
 
 **5.3**
-Words: And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it what it needs.
+Words: And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away, against the loans it's still waiting on.
 Screen: The last and widest layer, behind every bank at once.
 Label: CENTRAL BANK
 
 **5.4**
-Words: Banks still fail. But since America began insuring deposits in the 1930s, nobody has lost a cent of money below that limit.
-Say: Banks still fail. But since America began insuring deposits in the nineteen thirties, [short pause] nobody has lost a cent of money below that limit.
-Screen: The layers holding, decade after decade: failures, and the money below the limit untouched through all of them.
+Words: Banks still fail. But since nationwide deposit insurance began in America in the 1930s, nobody has lost a cent of insured money.
+Say: Banks still fail. But since nationwide deposit insurance began in America in the nineteen thirties, [short pause] nobody has lost a cent of insured money.
+Screen: The layers holding, decade after decade: failures, and the insured money untouched through all of them.
 
 **5.5**
 Words: So the next time your paycheck lands, remember what that number really is: your bank's promise, with more promises standing behind it. Most of the money in the world started as someone's loan, and disappears again when it's paid back. All of it together is a vast web of promises, made and kept, every single day.

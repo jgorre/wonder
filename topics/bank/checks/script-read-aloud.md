@@ -1,42 +1,39 @@
-# Read-aloud check: topics/bank/03-script.md
+Read: topics/bank/03-script.md at commit 6f9d5ab (2026-12-26)
 
-Reviewer: fresh read-aloud checker, 2026-12-19. Judged Say lines where present, Words lines otherwise. Labels and 5.7 (Go deeper) not judged as spoken.
+# Read-aloud check: bank, draft 2
 
-**Say/Words parity:** all 16 Say lines match their Words line (same meaning, same sentence count; differences are only tags and spelled-out numbers). One spelled-number miss, below (3.3).
+Reviewer: fresh read-aloud checker (process/brief-read-aloud.md). Report only; nothing in the script was changed.
+Note: the uploaded copy has no .git folder, so I could not confirm the commit hash myself. The first line above is the one I was given.
 
-## Must fix (a listener will mishear or stumble)
+**Chapter 1 (already recorded):** I found nothing in the text that needs a re-record. One thing to check by ear is under "Before recording Chapters 2–5" (tags read aloud).
 
-| Location | Issue | Suggested line |
+**Rule check:** every Say: line has the same number of sentences as its Words line and means the same thing. Numbers, years and percentages all have spoken forms. No problems there.
+
+## Findings, most important first
+
+| location | issue | suggested Words and/or Say: line |
 |---|---|---|
-| 3.3 (Say) | "2026" is left as digits in the Say line; every other year is spelled out. The voice may read it as "two thousand twenty-six". | Say: …In just three months of **twenty twenty-six**, … |
-| 3.3, 5.5 (Say) | "US" may be read as the word "us" ("us banks", "in the us"). | Say: **U.S.** banks… / in the **U.S.**, … (or swap to "American banks" / "in America" in both Words and Say) |
-| 4.1 | "It's about time" is an idiom for "finally!" By ear, listeners hear the idiom, not "the problem is about time". | Words/Say: **The weak spot is time.** |
-| 4.1 | "the bank has lent money out for years" sounds like "the bank has been lending for years", not "its loans last years". "years… 30 years" echoes too. | Words: …**But its loans last for years: a home loan can run for 30.** Say: …But its loans last for years: [short pause] a home loan can run for thirty. |
-| 1.3 | "owns" and "owes" sound almost the same, and this sentence sets up the central picture. Spoken quickly, "what it owns; what it owes" becomes one word twice. | Words: Every bank keeps a ledger: on one side, what it **has**; on the other, what it owes. (Or keep "owns" and add a Say line with [short pause] before "on the other", if the "owns" label must match.) |
+| 2.7, sentences 3–4 | Two problems for the ear. (a) "a loan only **pays off** if the borrower actually **pays it back**": people say "pay off a loan" to mean repaying it, so a listener hears "a loan is only repaid if it's repaid". (b) "But when **they** do, that little extra that **they** earn in interest": the first "they" is the borrower and the second is the bank. Heard once at speaking pace, it sounds as if the borrowers earn the interest. This is the chapter's last line and the hand-off to Chapter 3, so it needs to be clear. | Words/Say: "Rules limit how much it can lend, and a loan only earns the bank anything if the borrower actually pays it back. But when they do, the little extra the bank earns in interest adds up to more than you'd think." |
+| 4.2 | (a) **owns/owes**: "most of what it **owns** is loans". Draft 1 flagged this pair as sound-alikes (checks/script-decisions.md, "Not applied"), and 1.3 has already taught the opposite word ("something it **owes** you"). If the listener hears "owes", the line becomes nonsense. 4.2 has no Say: line to protect it. (b) "calls in their promise": "call in" is what a *lender* does to a loan. It's an unfamiliar idiom for a 14-year-old, and here it points the wrong way. (c) The second sentence repeats 4.1's "won't be paid back for years" almost word for word, one shot later. Hearing it again feels like an echo rather than new information. | Words/Say: "What if everyone asks the bank to keep its promise on the same day? The bank can't pay them all: most of what it has is tied up in loans." |
+| 5.4 | "nobody has lost a cent of money below **that** limit". The limit was mentioned two shots ago, in 5.2, and 5.3 (the central bank) sits in between. By ear, "that limit" has nothing left to attach to. "A cent of money" is also padded. The FDIC wording from 2026-12-26 can stay. | Words: "…nobody has lost a cent below the insurance limit." Say: "…[short pause] nobody has lost a cent below the insurance limit." |
+| 2.3 → 2.6 | "interest" is first said in 2.3 ("almost always with interest") with no explanation. The explanation ("a little extra on top") only comes in 2.6. Heard cold, "with interest" can also mean "eagerly". This is the soul's "every term explained in the same breath" rule, and it shows up most clearly by ear. | 2.3 Words/Say: "…almost always with interest: a little extra on top." 2.6 Words/Say: "Over the years, you pay the bank back, plus the interest." |
+| 2.6; 5.5 | "disappears **again**". By ear, "again" means "a second time", but nothing has disappeared before. (I think the intent is "back to nothing", but the listener won't hear that.) 5.5 also switches tense in the middle of the sentence ("started … disappears … when **it's** paid back"), and "it" could mean the money or the loan. | 2.6: "The ten thousand disappears." 5.5: "Most of the money in the world starts as someone's loan, and disappears when that loan is paid back." |
+| 5.2 | One sentence with two colons and an if-clause inside it: "a promise that if your bank fails, you still get your money back, up to a limit: in America, 250,000 dollars." That's too much to hold by ear, and the number comes at the very end of it. | Words: "The first is deposit insurance: a promise that if your bank fails, you still get your money back. There's a limit: in America, 250,000 dollars. So most people have no reason to rush." Say: "… There's a limit: [short pause] in America, two hundred and fifty thousand dollars. …" (3 sentences in both) |
+| 3.1 | Second sentence is choppy: a colon, then a loose "a little," then a 15-word "so…" clause. TTS will pause in odd places. It also opens with "But" right after 2.7's closing "But when they do" (see the rhythm note below). | Words/Say: "Banks don't only charge interest, they pay it too. They pay a little on the money in your account, so you keep it with them instead of moving it to another bank." |
+| 4.1 | "a home loan can take 30". The subtitle shows a bare "30", and the spoken "can take thirty" relies on "years" carrying across the colon. | Words: "…a home loan can take 30 years." Say: "…[short pause] a home loan can take thirty years." |
+| Ch 2–5, rhythm | **"So…" / "But…" openers.** "So" opens 1.1, 1.7, 2.4, 2.7, 3.2, 4.6 and 5.5. "But" opens 1.4, 2.7, 3.1, 3.3, 3.4, 4.1 and 5.4. Heard in a row (2.7 → 3.1, and 3.3 → 3.4), it becomes a verbal tic. | Drop a few: 3.1 (as above); 3.2 "A bank pays a little interest…"; 3.4 "And this way of earning money has a weak spot." Keep the ones that turn an argument (2.7, 3.3, 4.1). |
+| Ch 2–5, tags | **Pause tags at sentence breaks probably do nothing.** Chapter 1 was cut into one clip per sentence, and each sentence is its own subtitle beat. So a [short pause] *between* sentences falls inside the cut and is lost; the beat break already does that job. That applies to 2.3, 2.4, 2.6, 2.7 (before "No."), 3.3 and 5.5's second tag (also 1.2 and 1.6, already recorded, no harm). The tags *inside* a sentence (4.1, 4.3, 4.4, 5.2, 5.4, 5.5's first) do the real work. Five of those six fall in Chapters 4–5, and every one puts a pause before the last phrase. Together they become a pattern. | Remove the tags at sentence breaks. Of the ones inside sentences, keep 4.3 ("even a healthy one"), 4.4 ("with a few taps…") and 5.5 ("your bank's promise…"); 5.4 and 4.1 also work without. |
+| 4.3 | "If people **even** believe their bank is in trouble". It's unclear where the stress goes, and a voice may stress "believe" and lose the meaning ("only believe, not know"). | Words/Say: "If people just believe their bank is in trouble, they rush to get their money out first." |
+| 2.1 | "It came from loans." It opens a new chapter, so "It" has to reach back across the chapter break to 1.7's question. The awe hook also says "most", not "all". | Words/Say: "Most of it came from loans." |
+| 2.3 | The currency first appears in 2.4 ("10,000 dollars"). The only figure before that is British (1.6), so some listeners will picture pounds in 2.3. | Words: "Say you borrow 10,000 dollars for a car." Say: "Say you borrow ten thousand dollars for a car." |
+| 5.3 | "behind all the banks **stands** the central bank … the central bank **stands** ready" repeats the same verb. | "…the central bank is ready to lend it what it needs." |
+| 3.2 | "Fees for cards and transfers add the rest" sounds slightly off. | "…bring in the rest." |
+| 5.2 (Say) | "two hundred **and** fifty thousand" is a British reading. Match it to the narrator's accent (an American read is usually "two hundred fifty thousand"). | Say: whichever matches Lauren. |
 
-## Should fix (sounds written, or awkward rhythm)
+## Before recording Chapters 2–5
 
-| Location | Issue | Suggested line |
-|---|---|---|
-| 1.4 | The "So" doesn't follow from "You might think…", and "out of all the money people have, how much do you think actually exists as cash" is long for the ear (a nested "do you think" inside the question). | Words: You might think that somewhere, there's enough cash to match all those promises. **But of all the money people have, how much is actually cash?** (Say keeps [curious] before "But".) |
-| 1.6 | "only… only" two sentences in a row. | Words/Say: …Everything else is **just** numbers in banks' ledgers. |
-| 2.6 | "If it lends to people who can't pay it back, it loses": three "it"s referring to two things, and "it loses" ends without saying what it loses. "rules set by governments and central banks limit" puts the verb late, and "central banks limit" can be heard as its own phrase. | Words: So can a bank create as much money as it likes? No. If it lends to people who can't **repay**, it loses **money**. And **governments and central banks set rules that limit** how much it can lend. Say: …as it likes? [short pause] No. … |
-| 3.2 | "Fees, for things like cards and transfers, add the rest." The commas split the subject from its verb, which reads well but is hard to follow by ear. | Words: **Fees for cards and transfers add the rest.** |
-| 3.3 | "just" twice ("often just a few percent", "In just three months"); "enormous sums adds up" is a hiss of s-sounds. | Words/Say: The gap is small, often just a few percent. But a few percent of enormous **amounts** adds up. In three months of 2026, … |
-| 4.5 | "Worry spread quickly among its customers." sounds like written news copy. | Words/Say: **Its customers got worried, fast.** |
-| 5.2 | Two asides in a row before the number ("up to a limit: in the EU, for example, 100,000 euros"). The listener holds "a limit" through two interruptions. | Words: …guaranteed up to a limit: **in the EU, 100,000 euros.** Say: …up to a limit: [short pause] in the EU, a hundred thousand euros. |
-| 5.3 | One long sentence with "owners… own… owners… theirs… first, before anyone" (o-sounds, and "first" and "before" say the same thing). | Words: **A bank's owners put in money of their own. When loans go bad, they lose theirs before any saver does.** (No Say line, so the extra sentence is fine.) |
-| 5.5 | "since deposits began to be insured": clunky passive, and "insured… insured money" in one breath. | Words: …since **deposit insurance began** in the 1930s, nobody has lost a cent of their insured money. Say: …since deposit insurance began in the nineteen thirties, [short pause] nobody has lost… |
+- **Confirm the ElevenLabs model first.** The model and settings for Lauren are marked "not recorded". As far as I know, bracketed audio tags ([curious], [short pause]) are read as direction only by Eleven v3. On the older models (Multilingual v2, Turbo/Flash) they aren't treated as direction and can be spoken aloud. If Chapter 2–5 takes use a non-v3 model, remove the tags and rely on punctuation instead (a colon, a full stop, an ellipsis). It's worth a quick listen to the ends of 1.1, 1.4 and 1.7 for a spoken "curious". The recogniser matched each sentence, but a fuzzy match could let an extra word through. That would be the one real Chapter 1 problem.
+- 1.5 ("Guess.") is silent. That's already known and left as it is.
 
-## Minor (take or leave)
-
-| Location | Issue | Suggested line |
-|---|---|---|
-| 5.6 | "a promise. It's held up by…": in a bank story, "held up" can be heard as "robbed" or "delayed" for a split second. | Words/Say: …**It's backed by** these safety nets, and by something simpler: trust. … |
-| 2.3 | "new money now exists": "new… now" blurs together. | Words/Say: …and new money exists that didn't exist before. |
-| 4.1 | "You can take your money out of the bank today, whenever you like": "today" and "whenever" pull against each other. | Words/Say: You can take your money out **whenever you like.** |
-| Whole script | Six lines open with "So" (1.1, 1.4, 1.7, 2.6, 4.7, 5.6). Heard in a row, it becomes a tic. The 1.4 fix above removes one; the chapter-closing questions are where it works best. | n/a |
-| Tags | [curious] is used on 1.4 and again on 1.7 in the same short chapter, with "Guess." between them. Consider dropping the one on 1.4 so the chapter-ending question in 1.7 stands out. [short pause] appears in about 10 lines, which is about the limit. | 1.4 Say: drop [curious]. |
-
-## Reads well (no change)
-1.1, 1.2, 1.7, 2.1, 2.2, 2.4, 2.5, 2.7, 3.1, 3.4, 4.2, 4.3, 4.4, 4.6, 4.7, 5.1, 5.4.
+## Outside this brief (noted, not judged)
+- 4.4 says "more than 40 billion dollars", and its label says "$40 BILLION IN ONE DAY". That's for the fact-check and on-screen-facts checks.

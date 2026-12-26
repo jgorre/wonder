@@ -19,3 +19,5 @@ The topic process (who does what, where) is in process/README.md; the quality st
 Production never opens archive branches, archive tags, git history of a topic, or other topics' placeholder scenes. See process/README.md, 'Animatics and production are kept apart'.
 
 Set-aside items live in HOUSEKEEPING.md. When something is set aside, add it there; when it is done, remove it.
+
+Every topic has a CHECKLIST.md (template: process/checklist.md). When your run finishes a step, tick it there with the date and its proof; never tick Jordan's 🚦 gates yourself.

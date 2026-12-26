@@ -20,6 +20,8 @@ Rule: words and judgment happen in the chat (Claude as product partner, running 
 | 8 | Verify | Both | final fact-check of the script (chat) and of on-screen-only facts (checks/onscreen-facts.md, written by Fable); the release check once the topic is locally finished (see "When checks run") | brief-fact-check.md (final mode) | checks/final-*.md | 🚦 Jordan |
 | 9 | Ship and retro | Both | | | BIBLE.md updates | |
 
+**What's done and what isn't:** each topic's CHECKLIST.md, copied from process/checklist.md. A script check goes ⚠️ stale when the script changes after it; stale warns, it doesn't block.
+
 ## Working rules for prompts (learned on cattle-drive, 2026-12-17)
 1. **Only the fixes Jordan asked for.** Claude suggests any extra fix separately and adds it only after a yes.
 2. **Self-contained when the session is cleared.** A prompt for a cleared session names every file to read; it never leans on "as before" or "the system you built".
