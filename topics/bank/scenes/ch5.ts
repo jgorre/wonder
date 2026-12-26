@@ -27,7 +27,7 @@ const SAID = [1010, 238] as const;
 
 /** The curtain's rim: the limit. */
 const LIMIT = FLOOR - 150;
-const veil = (c: Ctx, t: number, o: { a?: number; lit?: number; dash?: number }) => curtain(c, 40, 1560, LIMIT, FLOOR, t, o);
+const veil = (c: Ctx, t: number, o: { a?: number; lit?: number; dash?: number; open?: number }) => curtain(c, 40, 1560, LIMIT, FLOOR, t, o);
 /** Its promise to you: a thread of its own, from the curtain, on the other side of you from your bank's. */
 const second = (bob: number): Path => bend(176, LIMIT, 318, 96, 2 * X - EDGE, NY - 24 + bob);
 
@@ -149,11 +149,11 @@ export const ch5: Record<string, Scene> = {
     return (c, t, P, f) => {
       const bob = Math.sin(t * 1.1) * 5;
       const first = rise(t, P.at(0, 0.02), 1.5);
-      const fail = rise(t, P.at(0, 0.3), 1.4);
-      const pays = P.at(0, 0.47);
+      const fail = rise(t, P.at(0, 0.45), 1.4);
+      const pays = P.at(0, 0.64);
       const back = rise(t, pays, 1.2);
-      const limit = rise(t, P.at(0, 0.7), 1);
-      const turn = P.at(1, 0) - 0.9;
+      const limit = rise(t, P.at(0, 0.86), 1);
+      const turn = P.at(2, 0) - 0.9;
       const here = 1 - rise(t, turn, 1);
       const things = (g: Ctx) => {
         fade(g, here, () => {
@@ -178,15 +178,15 @@ export const ch5: Record<string, Scene> = {
       things(c);
       fade(c, here, () => {
         label(c, 'your bank', BANK.x, FLOOR + 36, 1, { size: 24, col: C.pale });
-        label(c, "your bank's promise", SAID[0], SAID[1], 1 - rise(t, P.at(0, 0.3) - 0.5, 0.7), { size: 24, col: C.pale });
+        label(c, "your bank's promise", SAID[0], SAID[1], 1 - rise(t, P.at(0, 0.45) - 0.5, 0.7), { size: 24, col: C.pale });
         // it pays: the number in your app is still there
         const got = clamp((t - pays - 0.9) / 1.7);
         if (got > 0 && got < 1) ring(c, X, NY + bob, 40 + 300 * (1 - (1 - got) ** 3), (1 - got) ** 2 * 0.45, 2 + 8 * (1 - got));
       });
       named(c, name, rise(t, P.at(0, 0.04), 0.9));
       label(c, 'the limit', 1110, LIMIT - 54, limit, { size: 24, col: C.pale, align: 'right' });
-      label(c, 'in America: 250,000 dollars', 1110, LIMIT - 25, rise(t, P.at(0, 0.82), 0.9), { size: 21, align: 'right' });
-      label(c, 'most people', (most[0].x + most[17].x + most[17].w) / 2, FLOOR + 36, rise(t, P.at(1, 0.1), 0.9), { size: 24, col: C.pale });
+      label(c, 'in America: 250,000 dollars', 1110, LIMIT - 25, rise(t, P.at(1, 0.25), 0.9), { size: 21, align: 'right' });
+      label(c, 'most people', (most[0].x + most[17].x + most[17].w) / 2, FLOOR + 36, rise(t, P.at(2, 0.1), 0.9), { size: 24, col: C.pale });
     };
   }),
 
@@ -201,7 +201,7 @@ export const ch5: Record<string, Scene> = {
       const stands = P.at(0, 0.55);
       const asks = P.at(1, 0.02);
       const short = rise(t, asks + 0.5, 1.8);
-      const lend = P.at(1, 0.5);
+      const lend = P.at(1, 0.54);
       const lent = rise(t, lend, 1.5);
       const full = rise(t, lend + 0.8, 1.8);
       const things = (g: Ctx) => ROW.xs.forEach((x, i) => bank(g, x, FLOOR, ROW.w, { a: a * rise(t, 0.1 + Math.abs(i - ONE) * 0.12, 0.9), on: i === ONE ? lerp(lerp(1, 0.5, short), 1, full) : 0.86 }));
@@ -232,11 +232,12 @@ export const ch5: Record<string, Scene> = {
   }),
 
   // The years go by in front; the layers behind stand still. Bank after bank; now and then one
-  // goes dark. The money under the curtain's rim, the limit, stays lit through all of it.
+  // goes dark, and the insured money beside it stays lit. The limit was raised many times over
+  // these years, so the curtain has no rim here: its threads are lost upwards, at no height.
   '5.4': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
     const holds = rise(t, P.at(1, 0.08), 1.8);
-    const limit = rise(t, P.at(1, 0.7), 1.2);
+    const insured = rise(t, P.at(1, 0.8), 1);
     const [speed, step] = [46, 300];
     const run = t * speed + 470;
     /** Now and then, one fails. */
@@ -257,7 +258,7 @@ export const ch5: Record<string, Scene> = {
       }
     };
     hall(c, f, 0.7 * a, 0.26);
-    veil(c, t, { a, lit: lerp(0.4, 0.9, holds), dash: limit });
+    veil(c, t, { a, lit: lerp(0.4, 0.9, holds), open: rise(t, 0, 1.2) });
     // behind a bank that has gone dark, the curtain holds
     for (let i = first; i < first + 8; i++) {
       const x = i * step - run + 260;
@@ -274,8 +275,12 @@ export const ch5: Record<string, Scene> = {
     });
     mirror(c, f, FLOOR, things, 0.22);
     things(c);
-    label(c, 'since the 1930s', 96, 66, rise(t, P.at(1, 0.42), 0.9), { size: 30, col: C.pale, align: 'left' });
-    label(c, 'the limit', 96, LIMIT - 26, limit, { size: 24, col: C.pale, align: 'left' });
+    label(c, 'since the 1930s', 96, 66, rise(t, P.at(1, 0.4), 0.9), { size: 30, col: C.pale, align: 'left' });
+    // (named under the accounts of each bank that has gone dark, and carried along with them)
+    for (let i = first; i < first + 8; i++) {
+      const x = i * step - run + 260;
+      if (fails(i)) label(c, 'insured money', x + 155, FLOOR + 40, insured * soft(clamp((960 - x) / 190)) * edge(x + 155), { size: 24, col: C.pale });
+    }
   }),
 
   // The paycheck from 1.1 lands again, and now the number is known for what it is: your bank's

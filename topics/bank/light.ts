@@ -1024,10 +1024,12 @@ export function comet(c: Ctx, path: Path, t: number, lands: number, a = 1) {
  * A promise made to everyone at once: a curtain of fine threads of light, standing behind what it
  * backs. It rises from the floor `base` to its rim `top`, and no higher: the rim is its limit.
  * `lit` 0: it waits; 1: it holds. `dash` 1: the rim is drawn as a limit, in marching dashes.
+ * `open` 1: it has no rim, and its threads are lost upwards: no limit is shown.
  */
-export function curtain(c: Ctx, x0: number, x1: number, top: number, base: number, t: number, o: { a?: number; lit?: number; dash?: number } = {}) {
+export function curtain(c: Ctx, x0: number, x1: number, top: number, base: number, t: number, o: { a?: number; lit?: number; dash?: number; open?: number } = {}) {
   const a = o.a ?? 1;
   if (a <= 0.004) return;
+  const open = clamp(o.open ?? 0);
   const hot = clamp(o.lit ?? 0.5);
   const dash = clamp(o.dash ?? 0);
   const SHADES = 6;
@@ -1051,7 +1053,8 @@ export function curtain(c: Ctx, x0: number, x1: number, top: number, base: numbe
   }
   const fall = (col: string, k: number) => {
     const g = c.createLinearGradient(0, top, 0, base);
-    g.addColorStop(0, rgba(col, k));
+    g.addColorStop(0, rgba(col, k * (1 - open)));
+    if (open > 0) g.addColorStop(0.45, rgba(col, k * lerp(0.63, 0.5, open)));
     g.addColorStop(0.7, rgba(col, k * 0.42));
     g.addColorStop(1, rgba(col, k * 0.12));
     return g;
@@ -1072,7 +1075,7 @@ export function curtain(c: Ctx, x0: number, x1: number, top: number, base: numbe
     return g;
   };
   const rim = (k: number) => {
-    c.globalAlpha = base0 * k;
+    c.globalAlpha = base0 * k * (1 - open);
     c.beginPath();
     c.moveTo(x0, top);
     c.lineTo(x1, top);

@@ -67,7 +67,7 @@ export const content: TopicContent = {
       shots: [
         {
           id: "2.1",
-          words: "It came from loans. Banks don't print money. They create it, by making a promise, every time they lend.",
+          words: "Mostly, it came from loans. Banks don't print money. They create it, by making a promise, every time they lend.",
           screen: "The answer lands: money is made by lending, not by a printing press.",
         },
         {
@@ -95,14 +95,14 @@ export const content: TopicContent = {
         },
         {
           id: "2.6",
-          words: "Over the years, you pay the bank back, plus the interest: a little extra on top. The 10,000 disappears again. The extra stays with the bank.",
-          say: "Over the years, you pay the bank back, plus the interest: a little extra on top. The ten thousand disappears again. [short pause] The extra stays with the bank.",
+          words: "Over the years, you pay the bank back, plus the interest: a little extra on top. That much money disappears. The extra stays with the bank.",
+          say: "Over the years, you pay the bank back, plus the interest: a little extra on top. That much money disappears. [short pause] The extra stays with the bank.",
           screen: "Your promise is kept and the money it created vanishes; only the small extra remains, with the bank.",
         },
         {
           id: "2.7",
-          words: "So could a bank type new money into existence as much as it likes, and lend it all out? No. Rules limit how much it can lend, and a loan only pays off if the borrower actually pays it back. But when they do, that little extra that they earn in interest adds up to more than you'd think.",
-          say: "So could a bank type new money into existence as much as it likes, and lend it all out? [short pause] No. Rules limit how much it can lend, and a loan only pays off if the borrower actually pays it back. But when they do, that little extra that they earn in interest adds up to more than you'd think.",
+          words: "So could a bank type new money into existence as much as it likes, and lend it all out? No. Rules limit how much it can lend, and a loan only earns the bank anything if the borrower pays it back. But when they do, the little extra the bank earns in interest adds up to more than you'd think.",
+          say: "So could a bank type new money into existence as much as it likes, and lend it all out? [short pause] No. Rules limit how much it can lend, and a loan only earns the bank anything if the borrower pays it back. But when they do, the little extra the bank earns in interest adds up to more than you'd think.",
           screen: "The limits on lending felt as weight; then the small extra, waiting to be multiplied in Chapter 3.",
         },
       ],
@@ -117,7 +117,7 @@ export const content: TopicContent = {
         },
         {
           id: "3.2",
-          words: "So a bank pays a little interest on the money in people's accounts, and charges more interest on its loans. The difference between the two is how banks make most of their money. Fees for cards and transfers add the rest.",
+          words: "So a bank pays a little interest on the money in people's accounts, and charges more interest on its loans. The difference between the two is how banks make most of their money. Fees, like those for cards and transfers, add most of the rest.",
           screen: "Two flows of interest side by side, one small and one larger. The difference between them is what the bank keeps.",
         },
         {
@@ -139,13 +139,13 @@ export const content: TopicContent = {
       shots: [
         {
           id: "4.1",
-          words: "The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: a home loan can take 30.",
-          say: "The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: [short pause] a home loan can take thirty.",
+          words: "The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: a home loan can take 30 years.",
+          say: "The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: [short pause] a home loan can take thirty years.",
           screen: "The mismatch: money that can leave at any second, against loans that take decades to come back.",
         },
         {
           id: "4.2",
-          words: "What if everyone calls in their promise on the same day? The bank can't pay them all: most of what it owns is loans that won't be paid back for years.",
+          words: "What if everyone asks for their money on the same day? A bank only keeps a little ready to pay out. The rest is tied up in those loans.",
           screen: "Everyone arrives at once, and the bank has nothing like enough.",
         },
         {
@@ -185,22 +185,22 @@ export const content: TopicContent = {
         },
         {
           id: "5.2",
-          words: "The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in America, 250,000 dollars. So most people have no reason to rush.",
-          say: "The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: [short pause] in America, two hundred and fifty thousand dollars. So most people have no reason to rush.",
+          words: "The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit. In America, that's 250,000 dollars. So most people have no reason to rush.",
+          say: "The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit. In America, that's two hundred and fifty thousand dollars. So most people have no reason to rush.",
           label: "DEPOSIT INSURANCE",
           screen: "A second promise stands behind the bank's, covering you up to a limit.",
         },
         {
           id: "5.3",
-          words: "And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it what it needs.",
+          words: "And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away, against the loans it's still waiting on.",
           label: "CENTRAL BANK",
           screen: "The last and widest layer, behind every bank at once.",
         },
         {
           id: "5.4",
-          words: "Banks still fail. But since America began insuring deposits in the 1930s, nobody has lost a cent of money below that limit.",
-          say: "Banks still fail. But since America began insuring deposits in the nineteen thirties, [short pause] nobody has lost a cent of money below that limit.",
-          screen: "The layers holding, decade after decade: failures, and the money below the limit untouched through all of them.",
+          words: "Banks still fail. But since nationwide deposit insurance began in America in the 1930s, nobody has lost a cent of insured money.",
+          say: "Banks still fail. But since nationwide deposit insurance began in America in the nineteen thirties, [short pause] nobody has lost a cent of insured money.",
+          screen: "The layers holding, decade after decade: failures, and the insured money untouched through all of them.",
         },
         {
           id: "5.5",

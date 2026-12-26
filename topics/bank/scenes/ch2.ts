@@ -109,7 +109,7 @@ export const ch2: Record<string, Scene> = {
   '2.1': lit(
     (c, t, P) => {
       const came = rise(t, 0.35, 0.9);
-      const start = P.at(0, 0.45) + 0.7;
+      const start = P.at(0, 0.6) + 0.7;
       /** Seconds since a patch's loan landed (negative: it is on its way), and how lit that leaves it. */
       const since = (p: number) => {
         const q = patches[p];
@@ -150,7 +150,7 @@ export const ch2: Record<string, Scene> = {
         glow(c, hx, hy, 22, C.mint, 0.9 * clamp((d + 1.2) / 0.2) * (1 - rise(d, -0.1, 0.3)));
         glow(c, x, y, 64, C.jade, 0.5 * env(clamp((d + 0.15) / 1.1), 0.2));
       });
-      fade(c, rise(t, P.at(0, 0.3), 0.8), () => {
+      fade(c, rise(t, P.at(0, 0.6), 0.8), () => {
         shade(c, LENDER.x, LENDER.base + 30, 80, 26, C.night, 0.9);
         label(c, 'loans', LENDER.x, LENDER.base + 30, 1, { size: 26, col: C.pale });
       });
@@ -435,7 +435,7 @@ export const ch2: Record<string, Scene> = {
   }),
 
   // As much as it likes? New money piles up, loan after loan. No: the rules come down on it, and a
-  // loan is only worth making if the promise behind it is kept. When it is, the extra adds up.
+  // loan only earns the bank anything if the promise behind it is kept. When it is, the extra adds up.
   '2.7': lit((c, t, P, f) => {
     const no = P.at(1, 0);
     const down = rise(t, no - 0.2, 1);
@@ -443,8 +443,8 @@ export const ch2: Record<string, Scene> = {
     const bar = lerp(-80, 236, down) + (Math.sin(t * 1.3) * 3 + 3) * down;
     const top = Math.max(top0, down > 0 ? bar + 52 : -100);
     const who = P.at(2, 0.42);
-    const doubt = P.at(2, 0.52);
-    const breaks = rise(t, P.at(2, 0.68), 1.6);
+    const doubt = P.at(2, 0.66);
+    const breaks = rise(t, P.at(2, 0.8), 1.6);
     const adds = P.at(3, 0.05);
     const things = (g: Ctx) => bank(g, MINT.x, FLOOR, MINT.w, { a: rise(t, 0.1, 0.9) });
     floor(c, FLOOR);

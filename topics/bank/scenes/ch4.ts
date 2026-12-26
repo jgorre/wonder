@@ -67,6 +67,8 @@ function clock(c: Ctx, t: number, a: number) {
 // ---------------------------------------------------------------- 4.2: everyone on the same day
 
 const TILL = { x: 890, w: 230 };
+/** What the bank keeps ready to pay out: a strip of glass over its roof, with one piece of `n` lit. */
+const READY = { x: 890, y: 300, w: 240, h: 36, n: 10 };
 const crowd = Array.from({ length: 30 }, (_, i) => {
   const [row, k] = [Math.floor(i / 6), i % 6];
   const [x, y] = [84 + k * 92 + (row % 2) * 46, 138 + row * 86];
@@ -151,12 +153,14 @@ export const ch4: Record<string, Scene> = {
     label(c, '30 years', 1136, 132, home, { size: 28, col: C.pale });
   }),
 
-  // Everyone calls in their promise on the same day, and goes on calling. What the bank owns is
-  // out on loan: homes at the ends of slow threads, and their light comes back over years.
+  // Everyone asks for their money on the same day, and goes on asking. The bank keeps a little
+  // ready to pay out: one piece of light in a strip of dark glass. The rest is tied up in loans:
+  // homes at the ends of slow threads, and their light comes back over years.
   '4.2': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
-    const call = P.at(0, 0.42);
-    const loans = rise(t, P.at(1, 0.38), 1.1);
+    const call = P.at(0, 0.3);
+    const ready = rise(t, P.at(1, 0.1), 1);
+    const loans = rise(t, P.at(2, 0.1), 1.1);
     const things = (g: Ctx) => bank(g, TILL.x, FLOOR, TILL.w, { a });
     floor(c, FLOOR);
     mirror(c, f, FLOOR, things, 0.2);
@@ -170,14 +174,27 @@ export const ch4: Record<string, Scene> = {
       if (pull > 0) stream(t, call + noise(i) * 0.9, 1.2 + noise(i + 7) * 0.5, 1.1, (u) => ring(c, p.x, p.y, 16 + 26 * u, (1 - u) * 0.7 * pull, 1.8));
     });
     things(c);
-    // most of what it owns
+    // what it keeps ready: a little light, in a strip with room for much more
+    fade(c, ready, () => {
+      const [w, h] = [READY.w / READY.n, READY.h];
+      plate(c, READY.x, READY.y, READY.w + 14, h + 14, { r: 10, edge: 0.34 });
+      const x = READY.x - READY.w / 2;
+      glow(c, x + w / 2, READY.y, 54, C.jade, 0.5);
+      c.save();
+      c.globalAlpha *= 0.8 + 0.12 * Math.sin(t * 1.4);
+      c.fillStyle = C.mint;
+      c.fillRect(x + 3, READY.y - h / 2 + 3, w - 6, h - 6);
+      c.restore();
+      label(c, 'ready to pay out', READY.x, READY.y - 46, rise(t, P.at(1, 0.4), 0.9), { size: 24, col: C.pale });
+    });
+    // the rest
     lent.forEach((h, i) => {
-      const on = rise(t, P.at(1, 0.38) + i * 0.2, 1);
+      const on = rise(t, P.at(2, 0.1) + i * 0.2, 1);
       thread(c, h.path, t * 0.16 + i * 9, { a: on, to: on, tone: 0.75, fine: 0.9, beads: 1, flow: 0.16, bead: 1.4 });
       house(c, h.x, h.y, h.w, { a: on });
     });
     label(c, 'loans', 1372, FLOOR + 36, loans, { size: 24, col: C.pale });
-    label(c, 'not paid back for years', 1372, FLOOR + 68, rise(t, P.at(1, 0.6), 0.9), { size: 21 });
+    label(c, 'not paid back for years', 1372, FLOOR + 68, rise(t, P.at(2, 0.6), 0.9), { size: 21 });
   }),
 
   // The bank is sound. But one person is afraid, and the fear crosses the crowd faster than

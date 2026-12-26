@@ -5,8 +5,8 @@
 | 0 Question | ✅ approved by Jordan 2026-12-19 (00-question.md) |
 | 1 Research | ✅ 00-02-groundwork.md (2026-12-12), re-checked by the script fact-check 2026-12-19 |
 | 1b Spine | ✅ approved by Jordan 2026-12-19 (01-spine.md) |
-| 2 Script | ✅ draft 2 (03-script.md), 2026-12-20: Chapters 1–2 rewritten after Jordan's story-gate notes, and 4.2 |
-| 3 Checks | ✅ all five run on draft 1, 2026-12-19; fixes per checks/script-decisions.md. Not re-run on draft 2 |
+| 2 Script | ✅ 03-script.md, last changed 2026-12-26 (6441771) after the five checks |
+| 3 Checks | ✅ all five re-run 2026-12-26 on 6f9d5ab; fixes per checks/script-decisions.md. Not re-read since the fixes |
 | 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
@@ -71,3 +71,11 @@ Notes from step 7, Chapter 5 (2026-12-25, rebuilt the same day to the script's "
 2026-12-26, Jordan's note on the paycheck (only this): in 1.1 and 5.5 the paycheck is a comet, not a pill with the word on it (light.ts, `comet`). It comes in over the top left with a bright head, a fine streak, a breath of dust and sparks that are left hanging and go out, and is taken into the number; the ring, the count and everything after it are as they were. The word "paycheck" is no longer drawn (the narrator says it as the comet lands), so it is off the lists in checks/onscreen-facts.md. In 5.5 the comet takes the same second and a half as in 1.1, so it comes in about two seconds into the shot. Checked: typecheck, build, the screenshot loop and motion strips of both shots.
 
 2026-12-26, narration, Chapter 1 (only this): Lauren (ElevenLabs website; model and settings not recorded) replaces Kokoro, 15 clips cut from `manual/ch1-lauren.wav`. 1.5's one word ("Guess.") is not in the take, so 1.5 plays silently with its words (`missing` in src/voice.ts). The shots retime themselves to the new clips. The cutter (scripts/voice-take.ts) now hears a take again in pieces when a sentence is not found, and reads "3%" as "3 percent". Checked: every clip heard as its sentence during the cut; typecheck and build; the page opened once at #/bank/1.1. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+2026-12-26, Chapters 2 to 5 synced to the script changes in 6441771 (only these: 2.1, 2.6, 2.7, 3.2, 4.1, 4.2, 5.2, 5.3, 5.4): content.ts, 14 Kokoro clips (4.2 and 5.2 now have three sentences each), and the pictures' timing.
+- 4.2: a strip of dark glass over the bank with one piece of light in it, "ready to pay out" (light, not cash: Jordan's note of 2026-12-25 stands); the loans come up on "The rest is tied up in those loans".
+- 5.2: the bank fails, the insurance pays and the limit comes up on their new words; "in America: 250,000 dollars" waits for its own sentence.
+- 5.4: no limit is shown. The curtain has no top edge here (light.ts, `curtain`, `open`), the dashed line and "the limit" are gone, and "insured money" is named under the accounts of each bank that has gone dark.
+- 2.1, 2.7, 5.3: timing only. 2.6, 3.2, 4.1: the pictures already matched. 2.7's and 3.2's captions are a size smaller (look.css), because their last line touched the controls.
+- 5.3's new last words, "against the loans it's still waiting on", are not drawn.
+- Checked: `npm run check:script bank`, typecheck, build, stills of all nine shots, the page opened once. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
