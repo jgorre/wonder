@@ -60,6 +60,19 @@ export const MANUAL: Record<string, Record<number, ManualTake>> = {
       missing: ['1.5'],
     },
   },
+  // Lauren, chapter by chapter as her takes come; the chapters without one keep Kokoro.
+  bank: {
+    1: {
+      file: 'manual/ch1-lauren.wav',
+      service: 'ElevenLabs website',
+      voice: 'Lauren',
+      model: 'not recorded',
+      settings: 'not recorded',
+      made: '2026-12-26',
+      // 1.5's one word ("Guess.") was not in the text the take was made from
+      missing: ['1.5'],
+    },
+  },
   // The topic's one narrator: Spuds Oxley, whole-chapter takes made on the ElevenLabs website on
   // 2026-12-15, with no performance tags and stability at 100. (Danny's takes of Chapters 1-2,
   // and Kokoro for 3-5, are in git history.)

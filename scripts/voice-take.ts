@@ -136,9 +136,9 @@ const TIMER = { id: 'Xenova/whisper-small.en', dtype: 'q8' };
 const LISTENERS: { id: string; dtype?: string }[] = [TIMER, { id: 'Xenova/whisper-base.en' }];
 
 const NUMBER_WORDS = new Set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion trillion and'.split(' '));
-/** A recogniser's way of writing numbers undone: "3,000" is 3000, "$40" is "40 dollars". */
+/** A recogniser's way of writing numbers undone: "3,000" is 3000, "$40" is "40 dollars", "3%" is "3 percent". */
 const tokens = (s: string) =>
-  s.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/\$(\d+)/g, '$1 dollars').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+  s.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/\$(\d+)/g, '$1 dollars').replace(/%/g, ' percent').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 const numeric = (w: string) => /^\d+$/.test(w);
 
 /** How unlike a word we expect is from one the recogniser wrote: 0 the same, 1 different. */
@@ -208,11 +208,61 @@ function forListening(pcm: Float32Array, rate: number): Float32Array {
   return out;
 }
 
-/** Each sentence's first and last word in the take, from the recogniser's word times. */
-async function wordTimes(pcm: Float32Array, rate: number, sentences: string[]): Promise<{ start: number; end: number }[]> {
+/** A word the recogniser heard, and when (seconds in the take). */
+type Heard = { w: string; start: number; end: number };
+
+/** The words of one stretch of the take, `from` seconds in. Over 30 s the recogniser works in overlapping chunks and joins them itself. */
+async function hearWords(x: Float32Array, from: number): Promise<Heard[]> {
   const asr = await recogniser(TIMER.id, TIMER.dtype);
-  const out = (await asr(resample(pcm, rate, 16000), { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 })) as { chunks: { text: string; timestamp: [number, number | null] }[] };
-  const heard = out.chunks.flatMap((c) => tokens(c.text).map((w) => ({ w, start: c.timestamp[0], end: c.timestamp[1] ?? c.timestamp[0] })));
+  const out = (await asr(x, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 })) as { chunks: { text: string; timestamp: [number, number | null] }[] };
+  return out.chunks.flatMap((c) => tokens(c.text).map((w) => ({ w, start: from + c.timestamp[0], end: from + (c.timestamp[1] ?? c.timestamp[0]) })));
+}
+
+/** The take in pieces short enough to be heard in one go, each split in the middle of the longest quiet 12 to 26 s in. */
+function pieces(pcm: Float32Array, rate: number): { from: number; to: number }[] {
+  const db = levels(pcm, rate);
+  const total = pcm.length / rate;
+  const out: { from: number; to: number }[] = [];
+  let from = 0;
+  while (total - from > 26) {
+    const b = Math.round((from + 26) / STEP);
+    let best: [number, number] | null = null;
+    for (let f = Math.round((from + 12) / STEP); f < b; f++) {
+      if (db[f] >= SPEECH_DB) continue;
+      let g = f;
+      while (g + 1 < b && db[g + 1] < SPEECH_DB) g++;
+      if (!best || g - f > best[1] - best[0]) best = [f, g];
+      f = g;
+    }
+    if (!best) throw new Error(`No quiet between ${(from + 12).toFixed(0)} and ${(from + 26).toFixed(0)} s to split the take at`);
+    const to = ((best[0] + best[1] + 1) / 2) * STEP;
+    out.push({ from, to });
+    from = to;
+  }
+  return [...out, { from, to: total }];
+}
+
+/**
+ * Each sentence's first and last word in the take, from the recogniser's word times. If a sentence
+ * is not found, the take is heard again in pieces split at its pauses: joining its own chunks, the
+ * recogniser can drop several seconds of speech (bank's Chapter 1 lost 28 to 40 s that way).
+ */
+async function wordTimes(pcm: Float32Array, rate: number, sentences: string[], log: (s: string) => void): Promise<{ start: number; end: number }[]> {
+  const x = resample(pcm, rate, 16000);
+  try {
+    return align(await hearWords(x, 0), sentences);
+  } catch (e) {
+    const parts = pieces(pcm, rate);
+    if (parts.length < 2) throw e;
+    log(`  a sentence was not found; hearing the take again in ${parts.length} pieces, split at its pauses…`);
+    const heard: Heard[] = [];
+    for (const p of parts) heard.push(...(await hearWords(x.slice(Math.round(p.from * 16000), Math.round(p.to * 16000)), p.from)));
+    return align(heard, sentences);
+  }
+}
+
+/** Which of the words heard are which sentence's: its first word's start and its last one's end. */
+function align(heard: Heard[], sentences: string[]): { start: number; end: number }[] {
   const want = sentences.flatMap((s, k) => tokens(s).map((w) => ({ w, k })));
 
   // align the words we expect with the words heard (edit distance; a gap costs less than two mismatches)
@@ -267,7 +317,7 @@ export interface Cut {
 export async function cutTake(pcm: Float32Array, rate: number, sentences: string[], log: (s: string) => void = console.log, heardAs: (string | undefined)[] = []): Promise<Cut[]> {
   const total = pcm.length / rate;
   log(`  timing the words (${TIMER.id}, on this machine)…`);
-  const words = await wordTimes(pcm, rate, sentences);
+  const words = await wordTimes(pcm, rate, sentences, log);
   const db = levels(pcm, rate);
   const frame = (t: number) => Math.max(0, Math.min(db.length - 1, Math.round(t / STEP)));
 

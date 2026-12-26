@@ -11,6 +11,7 @@
 | 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
 | 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 to 5 produced 2026-12-25, waiting on Jordan's watch. No storyboard scenes are left. Words and Kokoro voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| Narration | 🚧 Chapter 1: Lauren's take cut in 2026-12-26, waiting on Jordan's listen. Chapters 2 to 5 keep the Kokoro scratch voice until their takes come (`topics/bank/voice/manual/chN-lauren.wav`, not in git) |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -68,3 +69,5 @@ Notes from step 7, Chapter 5 (2026-12-25, rebuilt the same day to the script's "
 - Checked: `npm run check:script bank`; typecheck and build; the screenshot loop on every shot; motion strips of 5.1, 5.2 and 5.5; `npm run check:perf -- bank 5.x` shot by shot (1.7 to 2.2 ms a frame against the 6 ms budget, no dropped frames); the page opened once at #/bank/5.1. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
 
 2026-12-26, Jordan's note on the paycheck (only this): in 1.1 and 5.5 the paycheck is a comet, not a pill with the word on it (light.ts, `comet`). It comes in over the top left with a bright head, a fine streak, a breath of dust and sparks that are left hanging and go out, and is taken into the number; the ring, the count and everything after it are as they were. The word "paycheck" is no longer drawn (the narrator says it as the comet lands), so it is off the lists in checks/onscreen-facts.md. In 5.5 the comet takes the same second and a half as in 1.1, so it comes in about two seconds into the shot. Checked: typecheck, build, the screenshot loop and motion strips of both shots.
+
+2026-12-26, narration, Chapter 1 (only this): Lauren (ElevenLabs website; model and settings not recorded) replaces Kokoro, 15 clips cut from `manual/ch1-lauren.wav`. 1.5's one word ("Guess.") is not in the take, so 1.5 plays silently with its words (`missing` in src/voice.ts). The shots retime themselves to the new clips. The cutter (scripts/voice-take.ts) now hears a take again in pieces when a sentence is not found, and reads "3%" as "3 percent". Checked: every clip heard as its sentence during the cut; typecheck and build; the page opened once at #/bank/1.1. Not run: `npm run check`, the narrated playthrough, the walkthroughs.

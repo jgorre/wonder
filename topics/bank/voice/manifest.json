@@ -11,126 +11,177 @@
       {
         "file": "1.1-1.mp3",
         "said": "Your paycheck just landed in your bank account.",
-        "seconds": 2.589,
-        "bytes": 15840,
-        "sha": "59f94cb6d86bc10f"
+        "seconds": 2.67,
+        "bytes": 16416,
+        "sha": "ca7788610289ea7e",
+        "take": {
+          "start": 0,
+          "end": 2.67
+        }
       },
       {
         "file": "1.1-2.mp3",
         "said": "You can see the number right there in your app.",
-        "seconds": 2.339,
-        "bytes": 14400,
-        "sha": "95c3785b5820b13e"
+        "seconds": 2.6,
+        "bytes": 15984,
+        "sha": "c3c04f90352965e0",
+        "take": {
+          "start": 2.78,
+          "end": 5.38
+        }
       },
       {
         "file": "1.1-3.mp3",
         "said": "So where is that money, actually?",
-        "seconds": 1.95,
-        "bytes": 12096,
-        "sha": "19d032f09d46fd72"
+        "seconds": 2.74,
+        "bytes": 16848,
+        "sha": "6f39a461f84e0f46",
+        "take": {
+          "start": 5.69,
+          "end": 8.43
+        }
       }
     ],
     "1.2": [
       {
         "file": "1.2-1.mp3",
         "said": "It isn't in a vault.",
-        "seconds": 1.484,
-        "bytes": 9216,
-        "sha": "c4af5c40621b59af"
+        "seconds": 1.29,
+        "bytes": 8064,
+        "sha": "0d45aff52214bea0",
+        "take": {
+          "start": 8.77,
+          "end": 10.06
+        }
       },
       {
         "file": "1.2-2.mp3",
         "said": "Your bank doesn't keep a pile of cash with your name on it.",
-        "seconds": 3.201,
-        "bytes": 19584,
-        "sha": "b340b50a83daad87"
+        "seconds": 2.99,
+        "bytes": 18288,
+        "sha": "0576c9d7a385c18c",
+        "take": {
+          "start": 10.19,
+          "end": 13.18
+        }
       },
       {
         "file": "1.2-3.mp3",
         "said": "What you have is a promise.",
-        "seconds": 1.624,
-        "bytes": 10080,
-        "sha": "1b42eb2d04f489e5"
+        "seconds": 2.22,
+        "bytes": 13680,
+        "sha": "4ab5d9fc22baee12",
+        "take": {
+          "start": 13.62,
+          "end": 15.84
+        }
       }
     ],
     "1.3": [
       {
         "file": "1.3-1.mp3",
         "said": "The number in your app is your bank promising to pay you that much, whenever you ask.",
-        "seconds": 4.961,
-        "bytes": 30096,
-        "sha": "57857698d127905e"
+        "seconds": 5.51,
+        "bytes": 33408,
+        "sha": "d1adb249db7bbe1a",
+        "take": {
+          "start": 16.11,
+          "end": 21.62
+        }
       },
       {
         "file": "1.3-2.mp3",
         "said": "To the bank, your money is something it owes you.",
-        "seconds": 2.663,
-        "bytes": 16272,
-        "sha": "75f108b5fe821b44"
+        "seconds": 3.23,
+        "bytes": 19728,
+        "sha": "e85383858ae6cd3c",
+        "take": {
+          "start": 21.93,
+          "end": 25.16
+        }
       }
     ],
     "1.4": [
       {
         "file": "1.4-1.mp3",
         "said": "But surely, somewhere, there's a big pile of real cash behind all those promises.",
-        "seconds": 5.486,
-        "bytes": 33264,
-        "sha": "cced23e8461c93ef"
+        "seconds": 5.7,
+        "bytes": 34560,
+        "sha": "33a1772536425533",
+        "take": {
+          "start": 25.5,
+          "end": 31.2
+        }
       },
       {
         "file": "1.4-2.mp3",
         "said": "Let's check.",
-        "seconds": 0.985,
-        "bytes": 6336,
-        "sha": "ef65f9a9c55387d0"
+        "seconds": 0.85,
+        "bytes": 5472,
+        "sha": "69607a2359a1ddd1",
+        "take": {
+          "start": 31.39,
+          "end": 32.24
+        }
       },
       {
         "file": "1.4-3.mp3",
         "said": "Of all the money in a country, every account and every wallet, what share do you think is actual cash?",
-        "seconds": 6.522,
-        "bytes": 39456,
-        "sha": "713ddeec7c484058"
-      }
-    ],
-    "1.5": [
-      {
-        "file": "1.5-1.mp3",
-        "said": "Guess.",
-        "seconds": 0.738,
-        "bytes": 4752,
-        "sha": "cfba6d01b8eac152"
+        "seconds": 7.19,
+        "bytes": 43488,
+        "sha": "6f6e87b877d55732",
+        "take": {
+          "start": 32.48,
+          "end": 39.67
+        }
       }
     ],
     "1.6": [
       {
         "file": "1.6-1.mp3",
         "said": "In Britain, for example, only about three percent of all money is cash you can hold.",
-        "seconds": 5.355,
-        "bytes": 32544,
-        "sha": "295f8288bde2eea7"
+        "seconds": 5.47,
+        "bytes": 33120,
+        "sha": "bbe719be57c5dd2f",
+        "take": {
+          "start": 40.04,
+          "end": 45.51
+        }
       },
       {
         "file": "1.6-2.mp3",
         "said": "Everything else is just numbers in bank accounts.",
-        "seconds": 3.283,
-        "bytes": 20016,
-        "sha": "ee3a9452412cee63"
+        "seconds": 2.825,
+        "bytes": 17280,
+        "sha": "ff533c1fc084891b",
+        "take": {
+          "start": 45.84,
+          "end": 48.665
+        }
       }
     ],
     "1.7": [
       {
         "file": "1.7-1.mp3",
         "said": "Only that tiny sliver was ever printed.",
-        "seconds": 2.554,
-        "bytes": 15696,
-        "sha": "f010c2791c940a0a"
+        "seconds": 3.03,
+        "bytes": 18576,
+        "sha": "17c1a49aad100608",
+        "take": {
+          "start": 48.74,
+          "end": 51.77
+        }
       },
       {
         "file": "1.7-2.mp3",
         "said": "So where did all the rest of the money come from?",
-        "seconds": 2.495,
-        "bytes": 15264,
-        "sha": "45801edbd86df44d"
+        "seconds": 2.594,
+        "bytes": 15984,
+        "sha": "5106bd7b3e70c5b7",
+        "take": {
+          "start": 52.08,
+          "end": 54.674
+        }
       }
     ],
     "2.1": [
@@ -563,6 +614,20 @@
       }
     ]
   },
-  "name": "am_michael",
-  "takes": {}
+  "name": "Lauren (not recorded, manual take); am_michael otherwise",
+  "takes": {
+    "1": {
+      "file": "manual/ch1-lauren.wav",
+      "sha": "9bb28aad1a0d601d",
+      "seconds": 54.674,
+      "service": "ElevenLabs website",
+      "voice": "Lauren",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-26",
+      "missing": [
+        "1.5"
+      ]
+    }
+  }
 }
