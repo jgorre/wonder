@@ -135,9 +135,9 @@ Words: Usually, yes. Because your bank's promise doesn't stand alone. Behind it,
 Screen: Your bank's promise to you, alone; then something waiting behind it.
 
 **5.2**
-Words: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in the EU, 100,000 euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
-Say: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: [short pause] in the EU, a hundred thousand euros. So most people have no reason to rush. At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.
-Screen: A second promise stands behind the bank's, covering you up to a limit; the SVB story making sense in its light.
+Words: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in America, 250,000 dollars. So most people have no reason to rush.
+Say: The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: [short pause] in America, two hundred and fifty thousand dollars. So most people have no reason to rush.
+Screen: A second promise stands behind the bank's, covering you up to a limit.
 Label: DEPOSIT INSURANCE
 
 **5.3**
@@ -146,9 +146,9 @@ Screen: The last and widest layer, behind every bank at once.
 Label: CENTRAL BANK
 
 **5.4**
-Words: Banks still fail. But in America, since the government began insuring deposits in the 1930s, nobody has lost a cent of their insured money.
-Say: Banks still fail. But in America, since the government began insuring deposits in the nineteen thirties, [short pause] nobody has lost a cent of their insured money.
-Screen: The layers holding, decade after decade: failures, and the insured money untouched through all of them.
+Words: Banks still fail. But since America began insuring deposits in the 1930s, nobody has lost a cent of money below that limit.
+Say: Banks still fail. But since America began insuring deposits in the nineteen thirties, [short pause] nobody has lost a cent of money below that limit.
+Screen: The layers holding, decade after decade: failures, and the money below the limit untouched through all of them.
 
 **5.5**
 Words: So the next time your paycheck lands, remember what that number really is: your bank's promise, with more promises standing behind it. Most of the money in the world started as someone's loan, and disappears again when it's paid back. All of it together is a vast web of promises, made and kept, every single day.

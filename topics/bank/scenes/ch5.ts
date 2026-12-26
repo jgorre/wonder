@@ -1,6 +1,6 @@
 import { put, sprite } from '../../../src/engine/house';
 import type { Scene } from '../../../src/engine/types';
-import { about, account, ask, bank, bar, bend, C, clamp, curtain, env, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, noise, numberOn, phone, pillar, ring, rise, slab, soft, stream, text, thread, type Ctx, type Path } from '../light';
+import { about, account, ask, bank, bar, bend, C, clamp, curtain, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, noise, numberOn, phone, pillar, ring, rise, slab, soft, stream, text, thread, type Ctx, type Path } from '../light';
 
 /**
  * Chapter 5 is one picture, built up from the front to the back:
@@ -72,8 +72,7 @@ const UNDER = HALL.top + 58;
 
 // ---------------------------------------------------------------- 5.2: up to a limit
 
-const most = [52, 88, 36, 70, 112, 96, 44, 80, 124, 60, 102, 48].map((h, i) => ({ h, x: 236 + i * 48, w: 32 }));
-const theirs = [412, 356, 426, 388, 348, 410, 372].map((h, i) => ({ h, x: 1056 + i * 60, w: 38 }));
+const most = [52, 88, 36, 70, 112, 96, 44, 80, 124, 60, 102, 48, 76, 118, 40, 92, 64, 108].map((h, i) => ({ h, x: 376 + i * 48, w: 32 }));
 
 // ---------------------------------------------------------------- 5.3: behind every bank at once
 
@@ -143,8 +142,8 @@ export const ch5: Record<string, Scene> = {
 
   // Deposit insurance. The curtain behind your bank is a promise too, with a thread of its own
   // to you. Your bank's light goes out and its promise with it; the one behind still pays. It
-  // stands only so high: most people's money is under its rim, and nearly all of Silicon Valley
-  // Bank's stood above it.
+  // stands only so high, and most people's money is under its rim: their accounts go up and down
+  // a little for as long as the shot waits, and never reach it.
   '5.2': litWith((ctx) => {
     const name = (ctx.shot.label ?? '').split(' · ')[0];
     return (c, t, P, f) => {
@@ -156,8 +155,6 @@ export const ch5: Record<string, Scene> = {
       const limit = rise(t, P.at(0, 0.7), 1);
       const turn = P.at(1, 0) - 0.9;
       const here = 1 - rise(t, turn, 1);
-      const svb = P.at(2, 0.02);
-      const run = P.at(2, 0.6);
       const things = (g: Ctx) => {
         fade(g, here, () => {
           about(g, X, Y, { dy: bob }, () => phone(g, X, Y, HH, { wake: lerp(1, 0.45, fail * (1 - back)), shine: 0.55 + 0.35 * Math.sin(t * 1.7) }));
@@ -165,15 +162,8 @@ export const ch5: Record<string, Scene> = {
         });
         // most people's money: all of it under the rim
         most.forEach((b, i) => {
-          const h = b.h * rise(t, turn + 0.7 + i * 0.07, 1);
+          const h = b.h * rise(t, turn + 0.7 + i * 0.06, 1) * (1 + 0.07 * Math.sin(t * 0.6 + i * 2.3));
           bar(g, b.x, FLOOR - h, b.w, h, { hot: 0.5 + 0.1 * Math.sin(t * 1.2 + i) });
-        });
-        // Silicon Valley Bank's: nearly all of it above
-        theirs.forEach((b, i) => {
-          const h = b.h * rise(t, svb + i * 0.09, 1.2);
-          const low = Math.min(h, FLOOR - LIMIT - 3);
-          bar(g, b.x, FLOOR - low, b.w, low, { hot: 0.5 });
-          if (h > low + 8) bar(g, b.x, FLOOR - h, b.w, h - low - 6, { hot: 0.08, a: 0.62 + 0.14 * Math.sin(t * 3.1 + i * 1.7) * rise(t, run, 1) });
         });
       };
       hall(c, f, 0.7 * (1 - rise(t, 0.1, 1.3)), 0.24);
@@ -194,19 +184,9 @@ export const ch5: Record<string, Scene> = {
         if (got > 0 && got < 1) ring(c, X, NY + bob, 40 + 300 * (1 - (1 - got) ** 3), (1 - got) ** 2 * 0.45, 2 + 8 * (1 - got));
       });
       named(c, name, rise(t, P.at(0, 0.04), 0.9));
-      label(c, 'the limit', 1030, LIMIT - 54, limit, { size: 24, col: C.pale, align: 'right' });
-      label(c, 'in the EU: 100,000 euros', 1030, LIMIT - 25, rise(t, P.at(0, 0.84), 0.9), { size: 21, align: 'right' });
-      label(c, 'most people', (most[0].x + most[11].x + most[11].w) / 2, FLOOR + 36, rise(t, P.at(1, 0.1), 0.9), { size: 24, col: C.pale });
-      label(c, 'Silicon Valley Bank', (theirs[0].x + theirs[6].x + theirs[6].w) / 2, FLOOR + 36, rise(t, svb + 0.3, 0.9), { size: 24, col: C.pale });
-      label(c, 'above the limit', theirs[0].x - 26, 204, rise(t, P.at(2, 0.3), 0.9), { size: 24, col: C.pale, align: 'right' });
-      // every reason to run
-      motes(c);
-      stream(t, run, 0.07, 1.7, (u, k) => {
-        const b = theirs[k % theirs.length];
-        const y0 = LIMIT - 14 - noise(k * 3) * (b.h - (FLOOR - LIMIT) - 24);
-        mote(c, b.x + b.w / 2 + soft(u) * (150 + noise(k + 50) * 180), y0 - u * 46 * (noise(k + 9) - 0.2), 9, env(u, 0.15));
-      });
-      c.restore();
+      label(c, 'the limit', 1110, LIMIT - 54, limit, { size: 24, col: C.pale, align: 'right' });
+      label(c, 'in America: 250,000 dollars', 1110, LIMIT - 25, rise(t, P.at(0, 0.82), 0.9), { size: 21, align: 'right' });
+      label(c, 'most people', (most[0].x + most[17].x + most[17].w) / 2, FLOOR + 36, rise(t, P.at(1, 0.1), 0.9), { size: 24, col: C.pale });
     };
   }),
 
@@ -252,10 +232,11 @@ export const ch5: Record<string, Scene> = {
   }),
 
   // The years go by in front; the layers behind stand still. Bank after bank; now and then one
-  // goes dark. The money under the curtain's rim stays lit through all of it.
+  // goes dark. The money under the curtain's rim, the limit, stays lit through all of it.
   '5.4': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
     const holds = rise(t, P.at(1, 0.08), 1.8);
+    const limit = rise(t, P.at(1, 0.7), 1.2);
     const [speed, step] = [46, 300];
     const run = t * speed + 470;
     /** Now and then, one fails. */
@@ -276,7 +257,7 @@ export const ch5: Record<string, Scene> = {
       }
     };
     hall(c, f, 0.7 * a, 0.26);
-    veil(c, t, { a, lit: lerp(0.4, 0.9, holds) });
+    veil(c, t, { a, lit: lerp(0.4, 0.9, holds), dash: limit });
     // behind a bank that has gone dark, the curtain holds
     for (let i = first; i < first + 8; i++) {
       const x = i * step - run + 260;
@@ -294,7 +275,7 @@ export const ch5: Record<string, Scene> = {
     mirror(c, f, FLOOR, things, 0.22);
     things(c);
     label(c, 'since the 1930s', 96, 66, rise(t, P.at(1, 0.42), 0.9), { size: 30, col: C.pale, align: 'left' });
-    label(c, 'insured money', 96, LIMIT + 28, rise(t, P.at(1, 0.78), 0.9), { size: 24, col: C.pale, align: 'left' });
+    label(c, 'the limit', 96, LIMIT - 26, limit, { size: 24, col: C.pale, align: 'left' });
   }),
 
   // The paycheck from 1.1 lands again, and now the number is known for what it is: your bank's

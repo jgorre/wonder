@@ -494,10 +494,10 @@
     "5.2": [
       {
         "file": "5.2-1.mp3",
-        "said": "The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in the EU, a hundred thousand euros.",
-        "seconds": 10.183,
-        "bytes": 61488,
-        "sha": "a6612f80232006a4"
+        "said": "The first is deposit insurance: a promise that if your bank fails, you still get your money back, up to a limit: in America, two hundred and fifty thousand dollars.",
+        "seconds": 10.949,
+        "bytes": 66096,
+        "sha": "ac6f3b4ecf96eed7"
       },
       {
         "file": "5.2-2.mp3",
@@ -505,13 +505,6 @@
         "seconds": 2.452,
         "bytes": 15120,
         "sha": "466881cfa250f866"
-      },
-      {
-        "file": "5.2-3.mp3",
-        "said": "At Silicon Valley Bank, almost all the money was above that kind of limit, so its customers had every reason to run.",
-        "seconds": 7.694,
-        "bytes": 46512,
-        "sha": "ae0a115a49485136"
       }
     ],
     "5.3": [
@@ -540,10 +533,10 @@
       },
       {
         "file": "5.4-2.mp3",
-        "said": "But in America, since the government began insuring deposits in the nineteen thirties, nobody has lost a cent of their insured money.",
-        "seconds": 8.656,
-        "bytes": 52272,
-        "sha": "a8ecc87dc25c52f9"
+        "said": "But since America began insuring deposits in the nineteen thirties, nobody has lost a cent of money below that limit.",
+        "seconds": 7.371,
+        "bytes": 44640,
+        "sha": "78b19f84b6393558"
       }
     ],
     "5.5": [
