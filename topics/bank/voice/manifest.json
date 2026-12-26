@@ -188,447 +188,675 @@
       {
         "file": "2.1-1.mp3",
         "said": "Mostly, it came from loans.",
-        "seconds": 1.918,
-        "bytes": 11808,
-        "sha": "10680c352211deaa"
+        "seconds": 2.29,
+        "bytes": 14112,
+        "sha": "8bb1300f239d261e",
+        "take": {
+          "start": 0,
+          "end": 2.29
+        }
       },
       {
         "file": "2.1-2.mp3",
         "said": "Banks don't print money.",
-        "seconds": 1.434,
-        "bytes": 8928,
-        "sha": "5c5ff1deaa1089cb"
+        "seconds": 1.66,
+        "bytes": 10368,
+        "sha": "4f25590179299098",
+        "take": {
+          "start": 2.56,
+          "end": 4.22
+        }
       },
       {
         "file": "2.1-3.mp3",
         "said": "They create it, by making a promise, every time they lend.",
-        "seconds": 3.631,
-        "bytes": 22176,
-        "sha": "bc81cd3d2c04486b"
+        "seconds": 3.82,
+        "bytes": 23328,
+        "sha": "064d71b40003fee7",
+        "take": {
+          "start": 4.38,
+          "end": 8.2
+        }
       }
     ],
     "2.2": [
       {
         "file": "2.2-1.mp3",
         "said": "You might think a bank lends out the savings that other people have put in.",
-        "seconds": 3.979,
-        "bytes": 24192,
-        "sha": "7cb99f946cebb681"
+        "seconds": 4.09,
+        "bytes": 24912,
+        "sha": "423bbdd8cb89aa8b",
+        "take": {
+          "start": 8.82,
+          "end": 12.91
+        }
       },
       {
         "file": "2.2-2.mp3",
         "said": "That's not really how it works.",
-        "seconds": 1.929,
-        "bytes": 11952,
-        "sha": "f4e32c1ee9a8be6e"
+        "seconds": 2.08,
+        "bytes": 12816,
+        "sha": "ecdaa5b9f47ace96",
+        "take": {
+          "start": 13.19,
+          "end": 15.27
+        }
       }
     ],
     "2.3": [
       {
         "file": "2.3-1.mp3",
         "said": "Say you borrow ten thousand for a car.",
-        "seconds": 2.337,
-        "bytes": 14400,
-        "sha": "001d465aa643b990"
+        "seconds": 2.42,
+        "bytes": 14832,
+        "sha": "0dbbd22d007f4ffa",
+        "take": {
+          "start": 15.69,
+          "end": 18.11
+        }
       },
       {
         "file": "2.3-2.mp3",
         "said": "Two promises are made.",
-        "seconds": 1.497,
-        "bytes": 9360,
-        "sha": "e9df4a1ad52c9dc8"
+        "seconds": 1.43,
+        "bytes": 8928,
+        "sha": "0004cb9f164cbb55",
+        "take": {
+          "start": 18.36,
+          "end": 19.79
+        }
       },
       {
         "file": "2.3-3.mp3",
         "said": "The bank promises you ten thousand: that's the new number in your app, and you can spend it.",
-        "seconds": 5.212,
-        "bytes": 31680,
-        "sha": "4db3f50a16ceed26"
+        "seconds": 5.16,
+        "bytes": 31248,
+        "sha": "f97c342f0f280644",
+        "take": {
+          "start": 20.11,
+          "end": 25.27
+        }
       },
       {
         "file": "2.3-4.mp3",
         "said": "And you promise to pay the bank ten thousand back, almost always with interest.",
-        "seconds": 4.84,
-        "bytes": 29376,
-        "sha": "447c8a9ea9340363"
+        "seconds": 5.23,
+        "bytes": 31680,
+        "sha": "639c1ef7c6673296",
+        "take": {
+          "start": 26.31,
+          "end": 31.54
+        }
       }
     ],
     "2.4": [
       {
         "file": "2.4-1.mp3",
         "said": "So ten thousand dollars of new money now exists.",
-        "seconds": 3.116,
-        "bytes": 19008,
-        "sha": "bce0f4c88b1efecb"
+        "seconds": 3.54,
+        "bytes": 21600,
+        "sha": "7836511b34ff617c",
+        "take": {
+          "start": 31.8,
+          "end": 35.34
+        }
       },
       {
         "file": "2.4-2.mp3",
         "said": "Nobody printed it.",
-        "seconds": 1.326,
-        "bytes": 8352,
-        "sha": "9308f1f85a13494e"
+        "seconds": 1.32,
+        "bytes": 8208,
+        "sha": "c54a8ae56b661026",
+        "take": {
+          "start": 36.19,
+          "end": 37.51
+        }
       },
       {
         "file": "2.4-3.mp3",
         "said": "The bank simply typed it into your account.",
-        "seconds": 2.303,
+        "seconds": 2.3,
         "bytes": 14112,
-        "sha": "7b02e0a2aa477247"
+        "sha": "059fab01ee07eb72",
+        "take": {
+          "start": 37.7,
+          "end": 40
+        }
       }
     ],
     "2.5": [
       {
         "file": "2.5-1.mp3",
         "said": "You spend the ten thousand on the car.",
-        "seconds": 2.196,
-        "bytes": 13536,
-        "sha": "f9f4ec39c45adc98"
+        "seconds": 2.15,
+        "bytes": 13248,
+        "sha": "8d603488f158365a",
+        "take": {
+          "start": 40.68,
+          "end": 42.83
+        }
       },
       {
         "file": "2.5-2.mp3",
         "said": "Now the seller has it, and it keeps moving around like any other money.",
-        "seconds": 4.17,
-        "bytes": 25344,
-        "sha": "25499e48c2291320"
+        "seconds": 3.91,
+        "bytes": 23760,
+        "sha": "e7dc359625d9412c",
+        "take": {
+          "start": 43.06,
+          "end": 46.97
+        }
       }
     ],
     "2.6": [
       {
         "file": "2.6-1.mp3",
         "said": "Over the years, you pay the bank back, plus the interest: a little extra on top.",
-        "seconds": 5.052,
-        "bytes": 30672,
-        "sha": "d079d311fe1318d3"
+        "seconds": 5.18,
+        "bytes": 31392,
+        "sha": "e86b8d8629b9d0c1",
+        "take": {
+          "start": 47.44,
+          "end": 52.62
+        }
       },
       {
         "file": "2.6-2.mp3",
         "said": "That much money disappears.",
-        "seconds": 1.752,
-        "bytes": 10800,
-        "sha": "08620623f4707581"
+        "seconds": 2.02,
+        "bytes": 12528,
+        "sha": "a0e8c1ddab63b798",
+        "take": {
+          "start": 52.98,
+          "end": 55
+        }
       },
       {
         "file": "2.6-3.mp3",
         "said": "The extra stays with the bank.",
-        "seconds": 1.757,
-        "bytes": 10944,
-        "sha": "662fa2667f07f632"
+        "seconds": 2.04,
+        "bytes": 12528,
+        "sha": "1ddd2817a50f4641",
+        "take": {
+          "start": 55.86,
+          "end": 57.9
+        }
       }
     ],
     "2.7": [
       {
         "file": "2.7-1.mp3",
         "said": "So could a bank type new money into existence as much as it likes, and lend it all out?",
-        "seconds": 5.293,
-        "bytes": 32112,
-        "sha": "98386b45ef97fc9f"
+        "seconds": 5.16,
+        "bytes": 31248,
+        "sha": "7426a5e66000be1e",
+        "take": {
+          "start": 58.6,
+          "end": 63.76
+        }
       },
       {
         "file": "2.7-2.mp3",
         "said": "No.",
-        "seconds": 0.659,
+        "seconds": 0.67,
         "bytes": 4320,
-        "sha": "6fb3c4d88b5500bc"
+        "sha": "352e33b68c73dfe1",
+        "take": {
+          "start": 64.66,
+          "end": 65.33
+        }
       },
       {
         "file": "2.7-3.mp3",
         "said": "Rules limit how much it can lend, and a loan only earns the bank anything if the borrower pays it back.",
-        "seconds": 6.788,
-        "bytes": 41040,
-        "sha": "18334ffe4ac64275"
+        "seconds": 6.6,
+        "bytes": 39888,
+        "sha": "ee6ea435562bee0d",
+        "take": {
+          "start": 65.54,
+          "end": 72.14
+        }
       },
       {
         "file": "2.7-4.mp3",
         "said": "But when they do, the little extra the bank earns in interest adds up to more than you'd think.",
-        "seconds": 5.584,
-        "bytes": 33840,
-        "sha": "e099474a8e7bd5ed"
+        "seconds": 5.45,
+        "bytes": 33120,
+        "sha": "fa1341d5e05ee79f",
+        "take": {
+          "start": 72.48,
+          "end": 77.93
+        }
       }
     ],
     "3.1": [
       {
         "file": "3.1-1.mp3",
         "said": "But banks don't only charge interest.",
-        "seconds": 2.199,
-        "bytes": 13536,
-        "sha": "88f7a2153c6d833c"
+        "seconds": 2.47,
+        "bytes": 15120,
+        "sha": "f8c64c97b9bfd99d",
+        "take": {
+          "start": 0,
+          "end": 2.47
+        }
       },
       {
         "file": "3.1-2.mp3",
         "said": "They pay it too: a little, on the money in your account, so you keep your money with them instead of moving it to another bank.",
-        "seconds": 7.382,
-        "bytes": 44640,
-        "sha": "db70ab302487b7e0"
+        "seconds": 7.9,
+        "bytes": 47808,
+        "sha": "c51735a911151abf",
+        "take": {
+          "start": 2.57,
+          "end": 10.47
+        }
       }
     ],
     "3.2": [
       {
         "file": "3.2-1.mp3",
         "said": "So a bank pays a little interest on the money in people's accounts, and charges more interest on its loans.",
-        "seconds": 6.661,
-        "bytes": 40320,
-        "sha": "a36bbf59d9cbce7f"
+        "seconds": 6.95,
+        "bytes": 42048,
+        "sha": "04a8122c1754e29a",
+        "take": {
+          "start": 10.8,
+          "end": 17.75
+        }
       },
       {
         "file": "3.2-2.mp3",
         "said": "The difference between the two is how banks make most of their money.",
-        "seconds": 3.951,
-        "bytes": 24048,
-        "sha": "2c91166caebb6f90"
+        "seconds": 3.74,
+        "bytes": 22752,
+        "sha": "8869592b7e1e5416",
+        "take": {
+          "start": 18.02,
+          "end": 21.76
+        }
       },
       {
         "file": "3.2-3.mp3",
         "said": "Fees, like those for cards and transfers, add most of the rest.",
-        "seconds": 4.141,
-        "bytes": 25200,
-        "sha": "87d8b36df641a5b4"
+        "seconds": 4.37,
+        "bytes": 26640,
+        "sha": "99ed8e206f9338ff",
+        "take": {
+          "start": 22.05,
+          "end": 26.42
+        }
       }
     ],
     "3.3": [
       {
         "file": "3.3-1.mp3",
         "said": "The gap is small, often just a few percent.",
-        "seconds": 2.84,
-        "bytes": 17424,
-        "sha": "b8f068d7ad385e09"
+        "seconds": 3.13,
+        "bytes": 19152,
+        "sha": "ff0c40d351e30496",
+        "take": {
+          "start": 26.68,
+          "end": 29.81
+        }
       },
       {
         "file": "3.3-2.mp3",
         "said": "But a few percent of enormous amounts adds up.",
-        "seconds": 2.857,
-        "bytes": 17568,
-        "sha": "36313cb59ecf9b4a"
+        "seconds": 3.57,
+        "bytes": 21744,
+        "sha": "7eedce1324c52f66",
+        "take": {
+          "start": 30.09,
+          "end": 33.66
+        }
       },
       {
         "file": "3.3-3.mp3",
         "said": "In three months of twenty twenty-six, American banks together made about eighty-five billion dollars in profit.",
-        "seconds": 7.097,
-        "bytes": 42912,
-        "sha": "0c1c0988d1195090"
+        "seconds": 7.28,
+        "bytes": 44064,
+        "sha": "e1925d488fc09a36",
+        "take": {
+          "start": 34.63,
+          "end": 41.91
+        }
       }
     ],
     "3.4": [
       {
         "file": "3.4-1.mp3",
         "said": "But this way of earning money has a weak spot.",
-        "seconds": 2.808,
-        "bytes": 17280,
-        "sha": "4aefcf404ae67eb8"
+        "seconds": 2.75,
+        "bytes": 16848,
+        "sha": "49dfa32ee38955aa",
+        "take": {
+          "start": 42.27,
+          "end": 45.02
+        }
       }
     ],
     "4.1": [
       {
         "file": "4.1-1.mp3",
         "said": "The weak spot is time.",
-        "seconds": 1.536,
-        "bytes": 9648,
-        "sha": "e163e63a22974672"
+        "seconds": 2.11,
+        "bytes": 12960,
+        "sha": "ff148ea248d9eebd",
+        "take": {
+          "start": 0,
+          "end": 2.11
+        }
       },
       {
         "file": "4.1-2.mp3",
         "said": "You can take all your money out whenever you like.",
-        "seconds": 2.949,
-        "bytes": 18000,
-        "sha": "c0e26c143895cbcc"
+        "seconds": 3.13,
+        "bytes": 19152,
+        "sha": "e217a08ac62d1194",
+        "take": {
+          "start": 2.27,
+          "end": 5.4
+        }
       },
       {
         "file": "4.1-3.mp3",
         "said": "But the loans the bank has made won't be paid back for years: a home loan can take thirty years.",
-        "seconds": 6.066,
-        "bytes": 36720,
-        "sha": "ed562c215db6abac"
+        "seconds": 6.49,
+        "bytes": 39312,
+        "sha": "c642f43c2d34f61c",
+        "take": {
+          "start": 5.65,
+          "end": 12.14
+        }
       }
     ],
     "4.2": [
       {
         "file": "4.2-1.mp3",
         "said": "What if everyone asks for their money on the same day?",
-        "seconds": 3.067,
-        "bytes": 18720,
-        "sha": "fade701b73081883"
+        "seconds": 3.2,
+        "bytes": 19584,
+        "sha": "46986c9edd37cb35",
+        "take": {
+          "start": 12.47,
+          "end": 15.67
+        }
       },
       {
         "file": "4.2-2.mp3",
         "said": "A bank only keeps a small part ready to pay out.",
-        "seconds": 2.781,
-        "bytes": 16992,
-        "sha": "44227efbdf610f03"
+        "seconds": 3.2,
+        "bytes": 19584,
+        "sha": "5a1a98b6af1a0f67",
+        "take": {
+          "start": 16.04,
+          "end": 19.24
+        }
       },
       {
         "file": "4.2-3.mp3",
         "said": "Most of what it has is loans, which it can't cash in today.",
-        "seconds": 3.713,
-        "bytes": 22608,
-        "sha": "4cd333fb729f0131"
+        "seconds": 3.87,
+        "bytes": 23616,
+        "sha": "3de8d8c2c8af42fb",
+        "take": {
+          "start": 19.53,
+          "end": 23.4
+        }
       }
     ],
     "4.3": [
       {
         "file": "4.3-1.mp3",
         "said": "If people even believe their bank is in trouble, they rush to get their money out first.",
-        "seconds": 5.277,
-        "bytes": 31968,
-        "sha": "403362fc703a8256"
+        "seconds": 5.08,
+        "bytes": 30816,
+        "sha": "1dafa801e6d543e6",
+        "take": {
+          "start": 23.66,
+          "end": 28.74
+        }
       },
       {
         "file": "4.3-2.mp3",
         "said": "That rush alone can bring down a bank, even a healthy one.",
-        "seconds": 3.708,
-        "bytes": 22608,
-        "sha": "e7229070b1d1fb7b"
+        "seconds": 4.04,
+        "bytes": 24624,
+        "sha": "7f675cf42cad5799",
+        "take": {
+          "start": 28.93,
+          "end": 32.97
+        }
       },
       {
         "file": "4.3-3.mp3",
         "said": "It's called a bank run.",
-        "seconds": 1.42,
-        "bytes": 8928,
-        "sha": "ac439e1f3220d4e9"
+        "seconds": 1.73,
+        "bytes": 10800,
+        "sha": "4e14140627a43cc6",
+        "take": {
+          "start": 33.25,
+          "end": 34.98
+        }
       }
     ],
     "4.4": [
       {
         "file": "4.4-1.mp3",
         "said": "In twenty twenty-three, it happened to Silicon Valley Bank in California.",
-        "seconds": 4.611,
-        "bytes": 28080,
-        "sha": "eba59820477c89a2"
+        "seconds": 4.09,
+        "bytes": 24912,
+        "sha": "e6aac5fbb362706f",
+        "take": {
+          "start": 35.3,
+          "end": 39.39
+        }
       },
       {
         "file": "4.4-2.mp3",
         "said": "News of big losses spread quickly among its customers.",
-        "seconds": 3.418,
-        "bytes": 20880,
-        "sha": "ba956ca2ee40829b"
+        "seconds": 3.61,
+        "bytes": 22032,
+        "sha": "78e2db83210e48ea",
+        "take": {
+          "start": 39.69,
+          "end": 43.3
+        }
       },
       {
         "file": "4.4-3.mp3",
         "said": "In a single day, they tried to take out more than forty billion dollars, with a few taps on their phones.",
-        "seconds": 6.541,
-        "bytes": 39600,
-        "sha": "3f081a65cf69f1ee"
+        "seconds": 6.6,
+        "bytes": 39888,
+        "sha": "79f903bc0a502d7e",
+        "take": {
+          "start": 43.5,
+          "end": 50.1
+        }
       }
     ],
     "4.5": [
       {
         "file": "4.5-1.mp3",
         "said": "The next morning, the bank was shut down.",
-        "seconds": 2.327,
-        "bytes": 14256,
-        "sha": "2b8b144b586d1cd0"
+        "seconds": 2.54,
+        "bytes": 15552,
+        "sha": "9255fcee617c3b86",
+        "take": {
+          "start": 50.35,
+          "end": 52.89
+        }
       }
     ],
     "4.6": [
       {
         "file": "4.6-1.mp3",
         "said": "So if a bank can fall that fast, is the money in your account really safe?",
-        "seconds": 4.651,
-        "bytes": 28224,
-        "sha": "b0f55708fe16447d"
+        "seconds": 5.134,
+        "bytes": 31104,
+        "sha": "9b8a0c13e0a4c806",
+        "take": {
+          "start": 53.38,
+          "end": 58.514
+        }
       }
     ],
     "5.1": [
       {
         "file": "5.1-1.mp3",
         "said": "Usually, yes.",
-        "seconds": 1.217,
-        "bytes": 7632,
-        "sha": "e2e61ab5ac9e39bd"
+        "seconds": 1.64,
+        "bytes": 10224,
+        "sha": "171ef32ea5e68ecf",
+        "take": {
+          "start": 0.01,
+          "end": 1.65
+        }
       },
       {
         "file": "5.1-2.mp3",
         "said": "Because your bank's promise doesn't stand alone.",
-        "seconds": 2.629,
-        "bytes": 16128,
-        "sha": "97eac495c5be96ca"
+        "seconds": 2.86,
+        "bytes": 17568,
+        "sha": "4137668099c89f6e",
+        "take": {
+          "start": 1.74,
+          "end": 4.6
+        }
       },
       {
         "file": "5.1-3.mp3",
         "said": "Behind it, there are more promises.",
-        "seconds": 2.167,
-        "bytes": 13392,
-        "sha": "c5a8dcd4319245bc"
+        "seconds": 2.45,
+        "bytes": 15120,
+        "sha": "73f7a7e3fa957735",
+        "take": {
+          "start": 4.87,
+          "end": 7.32
+        }
       }
     ],
     "5.2": [
       {
         "file": "5.2-1.mp3",
         "said": "The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit.",
-        "seconds": 7.862,
-        "bytes": 47520,
-        "sha": "629b483c69834a52"
+        "seconds": 7.72,
+        "bytes": 46656,
+        "sha": "07c5a842348a6aa7",
+        "take": {
+          "start": 7.69,
+          "end": 15.41
+        }
       },
       {
         "file": "5.2-2.mp3",
         "said": "In America, that's two hundred and fifty thousand dollars.",
-        "seconds": 3.454,
-        "bytes": 21024,
-        "sha": "d46d5383129f211e"
+        "seconds": 3.66,
+        "bytes": 22320,
+        "sha": "0472a026053b44e3",
+        "take": {
+          "start": 15.61,
+          "end": 19.27
+        }
       },
       {
         "file": "5.2-3.mp3",
         "said": "So most people have no reason to rush.",
-        "seconds": 2.452,
-        "bytes": 15120,
-        "sha": "466881cfa250f866"
+        "seconds": 2.56,
+        "bytes": 15696,
+        "sha": "040daab1f81c7736",
+        "take": {
+          "start": 19.43,
+          "end": 21.99
+        }
       }
     ],
     "5.3": [
       {
         "file": "5.3-1.mp3",
         "said": "And behind all the banks stands the central bank: the bank for banks.",
-        "seconds": 4.359,
-        "bytes": 26496,
-        "sha": "836c6f0b96dbe529"
+        "seconds": 5.02,
+        "bytes": 30528,
+        "sha": "058540c29c5d3d79",
+        "take": {
+          "start": 22.235,
+          "end": 27.255
+        }
       },
       {
         "file": "5.3-2.mp3",
         "said": "If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away.",
-        "seconds": 6.347,
-        "bytes": 38448,
-        "sha": "41f2d538b3d3a98f"
+        "seconds": 6.11,
+        "bytes": 37008,
+        "sha": "55525ed61fe45111",
+        "take": {
+          "start": 27.35,
+          "end": 33.46
+        }
       }
     ],
     "5.4": [
       {
         "file": "5.4-1.mp3",
         "said": "Banks still fail.",
-        "seconds": 1.307,
+        "seconds": 1.305,
         "bytes": 8208,
-        "sha": "0bf269a8b865a092"
+        "sha": "14f8da8cfe4abfc2",
+        "take": {
+          "start": 33.9,
+          "end": 35.205
+        }
       },
       {
         "file": "5.4-2.mp3",
         "said": "But since nationwide deposit insurance began in America in the nineteen thirties, nobody has lost a cent of insured money.",
-        "seconds": 8.173,
-        "bytes": 49392,
-        "sha": "452613aa9f0eb8a9"
+        "seconds": 7.52,
+        "bytes": 45504,
+        "sha": "f9aae81c5041663d",
+        "take": {
+          "start": 35.24,
+          "end": 42.76
+        }
       }
     ],
     "5.5": [
       {
         "file": "5.5-1.mp3",
         "said": "So the next time your paycheck lands, remember what that number really is: your bank's promise, with more promises standing behind it.",
-        "seconds": 8.409,
-        "bytes": 50832,
-        "sha": "b6070c2877ad5f27"
+        "seconds": 8.35,
+        "bytes": 50400,
+        "sha": "b731fba77c0fd65a",
+        "take": {
+          "start": 42.96,
+          "end": 51.31
+        }
       },
       {
         "file": "5.5-2.mp3",
         "said": "Most of the money in the world started as someone's loan, and disappears again when it's paid back.",
-        "seconds": 5.853,
-        "bytes": 35424,
-        "sha": "8a67eb3799425e69"
+        "seconds": 5.69,
+        "bytes": 34560,
+        "sha": "025701f0f9898352",
+        "take": {
+          "start": 51.56,
+          "end": 57.25
+        }
       },
       {
         "file": "5.5-3.mp3",
         "said": "All of it together is a vast web of promises, made and kept, every single day.",
-        "seconds": 5.331,
-        "bytes": 32400,
-        "sha": "e7f400f2f6cadeb6"
+        "seconds": 6.02,
+        "bytes": 36432,
+        "sha": "2c6b763233e69ed8",
+        "take": {
+          "start": 57.68,
+          "end": 63.7
+        }
       }
     ]
   },
-  "name": "Lauren (not recorded, manual take); am_michael otherwise",
+  "name": "Lauren (not recorded, manual take)",
   "takes": {
     "1": {
       "file": "manual/ch1-lauren.wav",
@@ -642,6 +870,50 @@
       "missing": [
         "1.5"
       ]
+    },
+    "2": {
+      "file": "manual/ch2-lauren.wav",
+      "sha": "3dfb1bce10dbc32f",
+      "seconds": 77.949,
+      "service": "ElevenLabs website",
+      "voice": "Lauren",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-26",
+      "missing": []
+    },
+    "3": {
+      "file": "manual/ch3-lauren.wav",
+      "sha": "8067b7b1c0f99524",
+      "seconds": 45.166,
+      "service": "ElevenLabs website",
+      "voice": "Lauren",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-26",
+      "missing": []
+    },
+    "4": {
+      "file": "manual/ch4-lauren.wav",
+      "sha": "c3035cc3bf5a7b0a",
+      "seconds": 58.514,
+      "service": "ElevenLabs website",
+      "voice": "Lauren",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-26",
+      "missing": []
+    },
+    "5": {
+      "file": "manual/ch5-lauren.wav",
+      "sha": "985e4f48a9867a4a",
+      "seconds": 63.713,
+      "service": "ElevenLabs website",
+      "voice": "Lauren",
+      "model": "not recorded",
+      "settings": "not recorded",
+      "made": "2026-12-26",
+      "missing": []
     }
   }
 }

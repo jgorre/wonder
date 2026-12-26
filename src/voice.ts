@@ -31,9 +31,9 @@ export interface ManualTake {
   missing?: string[];
   /**
    * Sentences both recognisers hear as something else although the take says them right, by
-   * clip ('2.4-3'): what they write instead. Each is a listened-for exception, not a loosened check.
+   * clip ('2.4-3'): what they write instead (a list, if the two write it differently). Each is a listened-for exception, not a loosened check.
    */
-  heardAs?: Record<string, string>;
+  heardAs?: Record<string, string | string[]>;
 }
 
 /** cattle-drive's takes, chapter by chapter, where one needs a note. */
@@ -44,6 +44,15 @@ const EXTRA: Record<number, Partial<ManualTake>> = {
   2: { heardAs: { '2.4-3': 'And a wrangler mines the horse herd.' } },
   // "drowned too": the d runs into the t; to confirm by ear at the quick listen
   4: { heardAs: { '4.4-1': 'Sometimes riders drown too.' } },
+};
+
+/** bank's takes, chapter by chapter, where one needs a note. */
+const BANK: Record<number, Partial<ManualTake>> = {
+  // 1.5's one word ("Guess.") was not in the text the take was made from
+  1: { missing: ['1.5'] },
+  // "Banks" with a hummed b (voiced, no hiss of a "th"; whisper-medium hears "Banks"), and
+  // "promise to", which sounds the same as "promised to"; to confirm by ear at Jordan's listen
+  2: { heardAs: { '2.1-2': "Thanks don't print money.", '2.3-4': ['And you promised to pay the bank $10,000 back, almost always with interest.', 'And you promised to pay the bank 10,000 back, almost always with interest.'] } },
 };
 
 /** The takes recorded by hand, by topic and chapter (from 1). Used when SOURCE is 'manual'. */
@@ -60,19 +69,13 @@ export const MANUAL: Record<string, Record<number, ManualTake>> = {
       missing: ['1.5'],
     },
   },
-  // Lauren, chapter by chapter as her takes come; the chapters without one keep Kokoro.
-  bank: {
-    1: {
-      file: 'manual/ch1-lauren.wav',
-      service: 'ElevenLabs website',
-      voice: 'Lauren',
-      model: 'not recorded',
-      settings: 'not recorded',
-      made: '2026-12-26',
-      // 1.5's one word ("Guess.") was not in the text the take was made from
-      missing: ['1.5'],
-    },
-  },
+  // The topic's one narrator: Lauren, whole-chapter takes, all with the same voice and settings.
+  bank: Object.fromEntries(
+    [1, 2, 3, 4, 5].map((n) => [
+      n,
+      { file: `manual/ch${n}-lauren.wav`, service: 'ElevenLabs website', voice: 'Lauren', model: 'not recorded', settings: 'not recorded', made: '2026-12-26', ...BANK[n] },
+    ]),
+  ),
   // The topic's one narrator: Spuds Oxley, whole-chapter takes made on the ElevenLabs website on
   // 2026-12-15, with no performance tags and stability at 100. (Danny's takes of Chapters 1-2,
   // and Kokoro for 3-5, are in git history.)

@@ -27,16 +27,16 @@ From process/checklist.md. Marks: ✅ done · 🚧 in progress · ⬜ not starte
   - 🚧 Chapter 4 🚦: Jordan's notes fixed 2026-12-25 (7dd2cb1); 4.1 and 4.2 (new picture in 4.2) synced to the script 2026-12-26 (STATUS.md); re-watch pending
   - 🚧 Chapter 5 🚦: rebuilt to the new script 2026-12-26 (4a5df13, 6f9d5ab); Jordan: "much better"; 5.2, 5.3 and 5.4 synced to the script 2026-12-26 (5.4 shows no limit; STATUS.md); 5.3 synced again to its shorter line 2026-12-26; re-watch pending
   - ✅ Paycheck comet (1.1, 5.5): 2026-12-26, 89e1911
-  - ✅ Words, Kokoro voice and pictures of Chapters 2–5 match 03-script.md: 2026-12-26, `npm run check:script bank`, STATUS.md
+  - ✅ Words, voice (Lauren) and pictures of Chapters 2–5 match 03-script.md: 2026-12-26, `npm run check:script bank`, STATUS.md
 
 ### Voice
-- 🚧 Narrator chosen 🚦: Lauren on trial (Chapter 1)
+- 🚧 Narrator chosen 🚦: Lauren narrates the whole film since 2026-12-26; Jordan's decision pending
 - Narration
   - 🚧 Chapter 1: Lauren's take cut in 2026-12-26; Jordan's listen pending
-  - ⬜ Chapter 2 (text ready: narration/ch2.txt, updated 2026-12-26)
-  - ⬜ Chapter 3 (text ready: narration/ch3.txt, updated 2026-12-26)
-  - ⬜ Chapter 4 (text ready: narration/ch4.txt, updated 2026-12-26)
-  - ⬜ Chapter 5 (text ready: narration/ch5.txt, updated 2026-12-26)
+  - 🚧 Chapter 2: Lauren's take cut in 2026-12-26 (STATUS.md, `npm run check:voice`); Jordan's listen pending; listen for 2.1 "Banks don't print money" and 2.3 "And you promise to pay"
+  - 🚧 Chapter 3: Lauren's take cut in 2026-12-26 (STATUS.md, `npm run check:voice`); Jordan's listen pending
+  - 🚧 Chapter 4: Lauren's take cut in 2026-12-26 (STATUS.md, `npm run check:voice`); Jordan's listen pending
+  - 🚧 Chapter 5: Lauren's take cut in 2026-12-26 (STATUS.md, `npm run check:voice`); Jordan's listen pending
 - ⬜ Full watch with narration 🚦
 
 ### Verify

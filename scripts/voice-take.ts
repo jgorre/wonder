@@ -136,9 +136,11 @@ const TIMER = { id: 'Xenova/whisper-small.en', dtype: 'q8' };
 const LISTENERS: { id: string; dtype?: string }[] = [TIMER, { id: 'Xenova/whisper-base.en' }];
 
 const NUMBER_WORDS = new Set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion trillion and'.split(' '));
-/** A recogniser's way of writing numbers undone: "3,000" is 3000, "$40" is "40 dollars", "3%" is "3 percent". */
+const TEENS = 'eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const DECADES = 'twenties thirties forties fifties sixties seventies eighties nineties'.split(' ');
+/** A recogniser's way of writing numbers undone: "3,000" is 3000, "$40" is "40 dollars", "$40 billion" is "40 billion dollars", "3%" is "3 percent", "1930s" is "nineteen thirties". */
 const tokens = (s: string) =>
-  s.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/\$(\d+)/g, '$1 dollars').replace(/%/g, ' percent').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+  s.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/\$(\d+)( (?:thousand|million|billion|trillion)\b)?/g, '$1$2 dollars').replace(/%/g, ' percent').replace(/\b(1[1-9])([2-9])0s\b/g, (_, c: string, d: string) => `${TEENS[+c - 11]} ${DECADES[+d - 2]}`).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 const numeric = (w: string) => /^\d+$/.test(w);
 
 /** How unlike a word we expect is from one the recogniser wrote: 0 the same, 1 different. */
@@ -314,7 +316,7 @@ export interface Cut {
 }
 
 /** Cut a take into one clip a sentence, and check every clip. */
-export async function cutTake(pcm: Float32Array, rate: number, sentences: string[], log: (s: string) => void = console.log, heardAs: (string | undefined)[] = []): Promise<Cut[]> {
+export async function cutTake(pcm: Float32Array, rate: number, sentences: string[], log: (s: string) => void = console.log, heardAs: (string | string[] | undefined)[] = []): Promise<Cut[]> {
   const total = pcm.length / rate;
   log(`  timing the words (${TIMER.id}, on this machine)…`);
   const words = await wordTimes(pcm, rate, sentences, log);
@@ -387,10 +389,10 @@ export async function cutTake(pcm: Float32Array, rate: number, sentences: string
   for (const [k, c] of cuts.entries()) {
     c.heard = await hear(c.pcm);
     if (c.heard.some((h) => sameWords(h, c.text))) continue;
-    // a sentence listed in the take's `heardAs`: both must hear exactly that instead
-    const instead = heardAs[k];
-    if (instead && c.heard.every((h) => sameWords(h, instead))) {
-      c.notes.push(`heard as "${instead}", accepted in MANUAL (src/voice.ts)`);
+    // a sentence listed in the take's `heardAs`: both must hear exactly that (or one of those) instead
+    const instead = heardAs[k] === undefined ? [] : [heardAs[k]].flat();
+    if (instead.length && c.heard.every((h) => instead.some((x) => sameWords(h, x)))) {
+      c.notes.push(`heard as "${instead.join('" / "')}", accepted in MANUAL (src/voice.ts)`);
       continue;
     }
     // A recogniser sometimes makes a word of a breath or a mouth noise in the quiet lead or tail
