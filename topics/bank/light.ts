@@ -15,7 +15,7 @@ import type { Frame } from '../../src/engine/canvas';
 import { cached, circle, clamp, hexMix, lerp, offscreen, rgba, rr, TAU, W, type Ctx } from '../../src/engine/draw';
 import { glow, haze, put, SANS, shade, sprite } from '../../src/engine/house';
 import type { Scene, SceneContext } from '../../src/engine/types';
-import { pace, running, type Pace } from './clock';
+import { noise, pace, running, type Pace } from './clock';
 // (the film's palette for the words, the chrome and the kit; the storyboard's parts used to load it)
 import './look.css';
 
@@ -926,6 +926,98 @@ export function ring(c: Ctx, x: number, y: number, r: number, a: number, lw = 2)
   c.arc(x, y, r, 0, TAU);
   c.stroke();
   c.restore();
+}
+
+/** How long a comet is in the air before it lands. */
+const FLIGHT = 1.5;
+/**
+ * A comet: light arriving from a long way off. A small bright head, and strung out behind it,
+ * along the way it came, the light it sheds: a fine bright streak, a wider breath of dust, and
+ * sparks that are left hanging in the air and go out. Its head flies `path` and reaches the end of
+ * it at the moment `lands`, where it is taken in; the tail follows it in. Before and after, there
+ * is nothing of it.
+ */
+export function comet(c: Ctx, path: Path, t: number, lands: number, a = 1) {
+  const t0 = lands - FLIGHT;
+  const p = (t - t0) / FLIGHT;
+  if (a <= 0.004 || p <= 0 || p > 2.1) return;
+  // where the head is along the path: it gathers a little speed; past 1 it is inside, and the tail is drawn in after it
+  const u = p < 1 ? 0.5 * p + 0.5 * p * p : 1 + 2.6 * (p - 1);
+  /** The moment the head passed the place v. */
+  const passed = (v: number) => t0 + (Math.sqrt(0.25 + 2 * v) - 0.5) * FLIGHT;
+  /** Which way it is flying at v. */
+  const way = (v: number): [number, number] => {
+    const [x0, y0] = path(v - 0.01);
+    const [x1, y1] = path(v + 0.01);
+    const d = Math.hypot(x1 - x0, y1 - y0) || 1;
+    return [(x1 - x0) / d, (y1 - y0) / d];
+  };
+  const TAIL = 0.5;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  // the dust: a wide, faint breath, longer than the streak
+  for (let i = 0; i < 34; i++) {
+    const s = (i + 0.5) / 34;
+    const v = u - s * TAIL * 1.3;
+    if (v > 1) continue;
+    const [x, y] = path(v);
+    const r = lerp(22, 74, s ** 0.8);
+    haze(c, x, y, r, r, s < 0.3 ? C.mint : C.jade, a * 0.12 * (1 - s) ** 1.6);
+  }
+  // the streak: bright at the head, drawn out to a point
+  const from = Math.max(0, (u - 1) / TAIL);
+  if (from < 1) {
+    const N = 26;
+    const at = (i: number) => lerp(from, 1, i / N);
+    const pts = Array.from({ length: N + 1 }, (_, i) => path(u - at(i) * TAIL));
+    const dirs = pts.map((_, i) => way(u - at(i) * TAIL));
+    for (const [w, col, k] of [[11, C.jade, 0.4], [5.4, C.mint, 0.6], [2.2, C.pale, 0.95]] as const) {
+      // (how it fades along its length is in the gradient, from the head to the point)
+      const g = c.createLinearGradient(pts[0][0], pts[0][1], pts[N][0], pts[N][1]);
+      for (let j = 0; j <= 8; j++) g.addColorStop(j / 8, rgba(col, (1 - lerp(from, 1, j / 8)) ** 1.5));
+      c.beginPath();
+      pts.forEach(([x, y], i) => {
+        const h = w * (1 - at(i)) ** 0.9;
+        const [px, py] = [x - dirs[i][1] * h, y + dirs[i][0] * h];
+        if (i) c.lineTo(px, py);
+        else c.moveTo(px, py);
+      });
+      for (let i = N; i >= 0; i--) {
+        const h = w * (1 - at(i)) ** 0.9;
+        c.lineTo(pts[i][0] + dirs[i][1] * h, pts[i][1] - dirs[i][0] * h);
+      }
+      c.closePath();
+      c.globalAlpha = clamp(a * k);
+      c.fillStyle = g;
+      c.fill();
+    }
+  }
+  // the sparks it sheds: each is left where it came off, drifts a little, and goes out
+  for (let k = 0; k < 52; k++) {
+    const n = (j: number) => noise(k * 11 + j);
+    const v = 0.2 + (0.74 * (k + n(1))) / 52;
+    const age = t - passed(v);
+    const life = 0.4 + 0.8 * n(2);
+    if (age < 0 || age >= life) continue;
+    const e = age / life;
+    const [x, y] = path(v);
+    const [dx, dy] = way(v);
+    const side = (n(3) - 0.5) * 2;
+    const out = side * (5 + 44 * (1 - (1 - e) ** 2));
+    const on = 30 * n(4) * (1 - (1 - e) ** 2);
+    mote(c, x - dy * out + dx * on, y + dx * out + dy * on + 16 * e * e, (3.4 + 5.6 * n(5)) * (1 - 0.45 * e), a * (1 - e) ** 1.3 * (0.45 + 0.55 * n(6)));
+  }
+  c.restore();
+  // the head
+  const head = a * (p < 1 ? clamp(p / 0.06) : clamp(1 - ((p - 1) * FLIGHT) / 0.16));
+  if (head > 0.004) {
+    const [x, y] = path(Math.min(u, 1));
+    glow(c, x, y, 210, C.jade, 0.4 * head);
+    glow(c, x, y, 84, C.mint, 0.66 * head);
+    motes(c);
+    mote(c, x, y, 34, head);
+    c.restore();
+  }
 }
 
 /**

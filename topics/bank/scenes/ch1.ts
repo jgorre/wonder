@@ -1,7 +1,7 @@
 import { layer, rgba, rr } from '../../../src/engine/draw';
 import { guessReveal } from '../../../src/engine/kit';
 import type { Scene } from '../../../src/engine/types';
-import { about, ask, BALANCE, bank, bend, between, C, clamp, cyc, env, fade, figure, floor, glass, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, rise, seen, shade, slab, stream, TAU, text, thread, tileAt, vault, type Ctx, type View } from '../light';
+import { about, ask, BALANCE, bank, bend, between, C, clamp, comet, cyc, env, fade, figure, floor, glass, glow, haze, label, lerp, lit, litWith, mirror, mote, motes, noise, note, numberOn, phone, plane, PLANE, rise, seen, shade, stream, TAU, text, thread, tileAt, vault, type Ctx, type View } from '../light';
 
 /** The floor things stand on, in the shots that have one. */
 const FLOOR = 548;
@@ -161,17 +161,8 @@ export const ch1: Record<string, Scene> = {
       ask(c, x, y, size, t + i * 1.3, rise(t, P.at(2, 0.3) + late * 0.35, 1) * lerp(0.6, 1, (size - 54) / 30));
     });
     here(c);
-    // the paycheck, on its way down
-    const fall = rise(t, 0.35, land - 0.3);
-    const py = lerp(-50, ny, fall);
-    const gone = rise(t, land - 0.12, 0.4);
-    fade(c, rise(t, 0.3, 0.3) * (1 - gone), () => {
-      haze(c, X, py - 70, 34, 150, C.jade, 0.3 * (1 - fall));
-      about(c, X, py, { s: 1 - 0.3 * gone }, () => {
-        slab(c, X - 84, py - 26, 168, 52, { r: 26 });
-        text(c, 'paycheck', X, py + 1, 24, { col: '#063A29', weight: 620 });
-      });
-    });
+    // the paycheck: a comet out of the dark, down into the number
+    comet(c, bend(X - 880, -30, X - 300, 0, X, ny), t, land);
     // it arrives: one soft ring of light through the glass
     const ring = clamp((t - land + 0.05) / 1.6);
     if (ring > 0 && ring < 1) {

@@ -1,6 +1,6 @@
 import { put, sprite } from '../../../src/engine/house';
 import type { Scene } from '../../../src/engine/types';
-import { about, account, ask, bank, bar, bend, C, clamp, curtain, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, noise, numberOn, phone, pillar, ring, rise, slab, soft, stream, text, thread, type Ctx, type Path } from '../light';
+import { about, account, ask, bank, bar, bend, C, clamp, comet, curtain, fade, floor, FLOOR, glow, haze, label, lerp, lit, litWith, mirror, mote, noise, numberOn, phone, pillar, ring, rise, slab, soft, stream, text, thread, type Ctx, type Path } from '../light';
 
 /**
  * Chapter 5 is one picture, built up from the front to the back:
@@ -353,17 +353,8 @@ export const ch5: Record<string, Scene> = {
     // you, in the middle of it
     about(c, HUB[0], HUB[1], { s: small }, () => you(c));
     account(c, HUB[0], HUB[1], 2.2, rise(t, out + 2.1, 1));
-    // the paycheck, on its way down
-    const fall = rise(t, 0.35, land - 0.3);
-    const py = lerp(-50, NY, fall);
-    const gone = rise(t, land - 0.12, 0.4);
-    fade(c, rise(t, 0.3, 0.3) * (1 - gone), () => {
-      haze(c, X, py - 70, 34, 150, C.jade, 0.3 * (1 - fall));
-      about(c, X, py, { s: 1 - 0.3 * gone }, () => {
-        slab(c, X - 84, py - 26, 168, 52, { r: 26 });
-        text(c, 'paycheck', X, py + 1, 24, { col: '#063A29', weight: 620 });
-      });
-    });
+    // the paycheck: the comet from 1.1, down into the number again
+    comet(c, bend(X - 880, -30, X - 300, 0, X, NY), t, land);
     const ringed = clamp((t - land + 0.05) / 1.6);
     if (ringed > 0 && ringed < 1) ring(c, X, NY, 40 + 330 * (1 - (1 - ringed) ** 3), (1 - ringed) ** 2 * 0.5, 2 + 10 * (1 - ringed));
   }),
