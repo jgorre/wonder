@@ -449,17 +449,17 @@
       },
       {
         "file": "4.2-2.mp3",
-        "said": "A bank only keeps a little ready to pay out.",
-        "seconds": 2.562,
-        "bytes": 15696,
-        "sha": "80a9f47520f0e607"
+        "said": "A bank only keeps a small part ready to pay out.",
+        "seconds": 2.781,
+        "bytes": 16992,
+        "sha": "44227efbdf610f03"
       },
       {
         "file": "4.2-3.mp3",
-        "said": "The rest is tied up in those loans.",
-        "seconds": 2.118,
-        "bytes": 13104,
-        "sha": "5a979c07ba73b81f"
+        "said": "Most of what it has is loans, which it can't cash in today.",
+        "seconds": 3.713,
+        "bytes": 22608,
+        "sha": "4cd333fb729f0131"
       }
     ],
     "4.3": [

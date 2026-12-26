@@ -54,3 +54,4 @@ After Chapter 2 ("banks create money when they lend"), Chapters 3–4 slipped ba
   - 5.3: 'lend it money right away, against the loans it's still waiting on' (not a blank cheque; ties to 4.2). Expert read.
   - 3.2: 'Fees, like those for cards and transfers, add most of the rest.' Fact check, expert read.
   - Left as notes only: 1.2 vs 1.4 (would need a Chapter 1 re-take; Jordan's call), 2.4 'Nobody printed it', the 2→3 hand-off, SVB bonds vs loans in the 4.4 picture, the touch-moment count.
+- 2026-12-26 (light check on the changed lines, checks/script-light-check.md): 4.2's 'The rest is tied up in those loans' could be heard as 'your money was lent out' (the belief 2.2 rejects); now 'A bank only keeps a small part ready to pay out. Most of what it has is loans, which it can't cash in today.' ('has', not 'owns', to avoid owns/owes). Other light-check notes left as they are (Jordan: not important).

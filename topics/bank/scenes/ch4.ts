@@ -153,8 +153,8 @@ export const ch4: Record<string, Scene> = {
     label(c, '30 years', 1136, 132, home, { size: 28, col: C.pale });
   }),
 
-  // Everyone asks for their money on the same day, and goes on asking. The bank keeps a little
-  // ready to pay out: one piece of light in a strip of dark glass. The rest is tied up in loans:
+  // Everyone asks for their money on the same day, and goes on asking. The bank keeps a small
+  // part ready to pay out: one piece of light in a strip of dark glass. Most of what it has is loans:
   // homes at the ends of slow threads, and their light comes back over years.
   '4.2': lit((c, t, P, f) => {
     const a = rise(t, 0.1, 0.9);
@@ -187,7 +187,7 @@ export const ch4: Record<string, Scene> = {
       c.restore();
       label(c, 'ready to pay out', READY.x, READY.y - 46, rise(t, P.at(1, 0.4), 0.9), { size: 24, col: C.pale });
     });
-    // the rest
+    // most of what it has
     lent.forEach((h, i) => {
       const on = rise(t, P.at(2, 0.1) + i * 0.2, 1);
       thread(c, h.path, t * 0.16 + i * 9, { a: on, to: on, tone: 0.75, fine: 0.9, beads: 1, flow: 0.16, bead: 1.4 });

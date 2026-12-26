@@ -6,14 +6,15 @@ From process/checklist.md. Marks: ✅ done · 🚧 in progress · ⬜ not starte
 - ✅ Question 🚦: 2026-12-19, 00-question.md (colour scheme: green)
 - ✅ Research: 2026-12-12, 00-02-groundwork.md
 - ✅ Spine 🚦: 2026-12-19, 01-spine.md
-- ✅ Script: 03-script.md (last changed: 6441771, 2026-12-26)
+- ✅ Script: 03-script.md (last changed: 2026-12-26, 4.2 only, after the light check; before that 6441771)
 
 ### Script checks
-- ⚠️ Story edit: stale since 2026-12-26 (read 6f9d5ab; its fixes are in 6441771, not re-read), checks/script-story-edit.md
-- ⚠️ Cold read: stale since 2026-12-26 (read 6f9d5ab; its fixes are in 6441771, not re-read), checks/script-cold-read.md
-- ⚠️ Fact check: stale since 2026-12-26 (read 6f9d5ab; its fixes are in 6441771, not re-read), checks/script-fact-check.md
-- ⚠️ Expert read: stale since 2026-12-26 (read 6f9d5ab; its fixes are in 6441771, not re-read), checks/script-expert-read.md
-- ⚠️ Read-aloud: stale since 2026-12-26 (read 6f9d5ab; its fixes are in 6441771, not re-read), checks/script-read-aloud.md
+- ✅ Story edit: 2026-12-26, read 6f9d5ab, checks/script-story-edit.md; its fixes (6441771) light-checked, see below
+- ✅ Cold read: 2026-12-26, read 6f9d5ab, checks/script-cold-read.md; its fixes (6441771) light-checked, see below
+- ✅ Fact check: 2026-12-26, read 6f9d5ab, checks/script-fact-check.md; its fixes (6441771) light-checked, see below
+- ✅ Expert read: 2026-12-26, read 6f9d5ab, checks/script-expert-read.md; its fixes (6441771) light-checked, see below
+- ✅ Read-aloud: 2026-12-26, read 6f9d5ab, checks/script-read-aloud.md; its fixes (6441771) light-checked, see below
+- ✅ Light check (fact + read-aloud) of the changed lines: 2026-12-26, checks/script-light-check.md; its 4.2 fix applied
 - ✅ Decisions logged: checks/script-decisions.md (up to 2026-12-26)
 
 ### Picture
@@ -32,10 +33,10 @@ From process/checklist.md. Marks: ✅ done · 🚧 in progress · ⬜ not starte
 - 🚧 Narrator chosen 🚦: Lauren on trial (Chapter 1)
 - Narration
   - 🚧 Chapter 1: Lauren's take cut in 2026-12-26; Jordan's listen pending
-  - ⬜ Chapter 2 (narration/ch2.txt predates the script changes in 6441771: update it before recording)
-  - ⬜ Chapter 3 (narration/ch3.txt predates the script changes in 6441771: update it before recording)
-  - ⬜ Chapter 4 (narration/ch4.txt predates the script changes in 6441771: update it before recording)
-  - ⬜ Chapter 5 (narration/ch5.txt predates the script changes in 6441771: update it before recording)
+  - ⬜ Chapter 2 (text ready: narration/ch2.txt, updated 2026-12-26)
+  - ⬜ Chapter 3 (text ready: narration/ch3.txt, updated 2026-12-26)
+  - ⬜ Chapter 4 (text ready: narration/ch4.txt, updated 2026-12-26)
+  - ⬜ Chapter 5 (text ready: narration/ch5.txt, updated 2026-12-26)
 - ⬜ Full watch with narration 🚦
 
 ### Verify

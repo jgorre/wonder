@@ -79,3 +79,5 @@ Notes from step 7, Chapter 5 (2026-12-25, rebuilt the same day to the script's "
 - 2.1, 2.7, 5.3: timing only. 2.6, 3.2, 4.1: the pictures already matched. 2.7's and 3.2's captions are a size smaller (look.css), because their last line touched the controls.
 - 5.3's new last words, "against the loans it's still waiting on", are not drawn.
 - Checked: `npm run check:script bank`, typecheck, build, stills of all nine shots, the page opened once. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+2026-12-26, 4.2 synced to its new line after the light check (only this): content.ts and two Kokoro clips (4.2-2, 4.2-3). The picture is unchanged; the loans now come up on "Most of what it has is loans, which it can't cash in today". Checked: `npm run check:script bank`, typecheck, build, stills of 4.2 in the real player before and at the end of the last sentence. Not run: `npm run check`, the narrated playthrough, the walkthroughs.

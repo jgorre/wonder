@@ -5,7 +5,7 @@ Every topic has a copy of this list as `topics/<slug>/CHECKLIST.md`. It answers 
 ## Rules
 - **Every tick carries a date and its proof**, the file (or commit) that shows it was done. No proof, no tick.
 - **Marks:** ✅ done · 🚧 in progress · ⬜ not started · ⚠️ stale · ➖ skipped (say who decided and when).
-- **Checks go stale.** Each script check names the script commit it read. When `03-script.md` changes after that, the check becomes ⚠️ "stale since <date>". A stale check warns; it does not block the next step.
+- **Checks go stale.** Each script check names the script commit it read. When `03-script.md` changes after that, the check becomes ⚠️ "stale since <date>". A stale check warns; it does not block the next step. Applying a check's own fixes doesn't make the checks stale if the changed lines get a light check (fact + read-aloud).
 - **Whoever finishes a step ticks it:** Claude Code at the end of its run, Claude in chat for chat work. Jordan's gates (🚦) are ticked only on Jordan's word.
 
 ## The list

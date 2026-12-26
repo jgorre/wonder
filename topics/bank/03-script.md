@@ -104,7 +104,7 @@ Say: The weak spot is time. You can take all your money out whenever you like. B
 Screen: The mismatch: money that can leave at any second, against loans that take decades to come back.
 
 **4.2**
-Words: What if everyone asks for their money on the same day? A bank only keeps a little ready to pay out. The rest is tied up in those loans.
+Words: What if everyone asks for their money on the same day? A bank only keeps a small part ready to pay out. Most of what it has is loans, which it can't cash in today.
 Screen: Everyone arrives at once, and the bank has nothing like enough.
 
 **4.3**
