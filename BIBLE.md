@@ -45,11 +45,11 @@ Each topic's colour scheme is decided at the question gate and written in its 00
 **Truth.** Research comes first and every claim is verified. Fast-moving topics carry a visible "last checked" date. One wrong fact kills the magic.
 
 **The ending and Go deeper.** The film's last shot turns back to the viewer (why this matters, what's still unsolved, where you could fit in). Then comes Go deeper, at the end of the film: no narration. Behind it, one of the film's most beautiful moments keeps playing, calm and not busy (usually the last shot). On top of it, made with the same care as the film, five rungs, one best pick each:
-1. **Five more minutes:** one video or article that keeps the feeling going tonight.
-2. **An evening:** a book, podcast or course that properly deepens it.
+1. **Start here:** one video or article that keeps the feeling going tonight.
+2. **Go further:** a book, podcast or course that properly deepens it.
 3. **Try it:** something hands-on the viewer can actually do.
-4. **Join:** where people who care about this gather.
-5. **Make it your path:** fields of study and two or three real jobs, each with what you'd actually do all day. Country-neutral. Only where the topic allows; where it does, it's the heart of the page.
+4. **Join in:** where people who care about this gather.
+5. **Careers:** fields of study and two or three real jobs, each with what you'd actually do all day. Country-neutral. Only where the topic allows; where it does, it's the heart of the page.
 
 Each pick has one line on why it's worth it, how long it takes, and a working link; free or cheap where possible. Everyone sees the same page. The picks are researched and checked like facts (process/brief-go-deeper.md).
 

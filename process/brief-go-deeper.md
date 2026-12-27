@@ -7,11 +7,11 @@ process/soul.md; BIBLE.md Part 1 (the covenant, and "The ending and Go deeper");
 
 ## What you do
 Five rungs, one best pick each:
-1. **Five more minutes:** one video or article that keeps the feeling going tonight.
-2. **An evening:** a book, podcast or course that properly deepens it.
+1. **Start here:** one video or article that keeps the feeling going tonight.
+2. **Go further:** a book, podcast or course that properly deepens it.
 3. **Try it:** something hands-on the viewer can actually do.
-4. **Join:** where people who care about this gather: communities, clubs, events.
-5. **Make it your path:** fields of study and two or three real jobs. For each job: one sentence on what the day actually looks like, and one honest note (how competitive, how long the road). Country-neutral: name fields, not schools or degree titles. Use credible sources (professional bodies, government career guides). No invented salaries. If the topic doesn't lead to careers, say so and leave this rung out.
+4. **Join in:** where people who care about this gather: communities, clubs, events.
+5. **Careers:** fields of study and two or three real jobs. For each job: one sentence on what the day actually looks like, and one honest note (how competitive, how long the road). Country-neutral: name fields, not schools or degree titles. Use credible sources (professional bodies, government career guides). No invented salaries. If the topic doesn't lead to careers, say so and leave this rung out.
 
 For every rung, search widely, compare at least three candidates and choose the single best. The bar:
 - Genuinely the best available, not the first one found.

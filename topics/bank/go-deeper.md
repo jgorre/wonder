@@ -4,7 +4,7 @@ Researched 2026-12-26 against process/brief-go-deeper.md. Every pick and runner-
 
 ---
 
-## 1. Five more minutes
+## 1. Start here
 
 **Pick: Bank of England, *How is money created?***
 https://www.bankofengland.co.uk/explainers/how-is-money-created
@@ -17,7 +17,7 @@ Runners-up:
 - Deutsche Bundesbank, *The Origin of Money, Part II: Book Money* (animated film, free, English): https://www.bundesbank.de/en/service/school-service/animation-videos/the-origin-of-money-part-ii-book-money-860048. The same idea as a short film from Germany's central bank. The page doesn't give the running time, and the player (slidesync) wouldn't render for me.
 - Franklin D. Roosevelt, first fireside chat, 12 March 1933 (audio and transcript, free): https://millercenter.org/the-presidency/presidential-speeches/march-12-1933-fireside-chat-1-banking-crisis. In the middle of America's worst bank panic, the president tells the nation that "the bank does not put the money into a safe deposit vault." That's 1.2, said live during a real run. It runs about a quarter of an hour (the page doesn't show the length).
 
-## 2. An evening
+## 2. Go further
 
 **Pick: Jacob Goldstein, *Money: The True Story of a Made-Up Thing* (2020)**
 https://www.hachettebookgroup.com/titles/jacob-goldstein/money/9780316417181/
@@ -46,7 +46,7 @@ Runners-up:
 
 Also considered and rejected: MobLab's and Veconlab's bank-run games (classroom-only, need an instructor account); *Bankk!* on itch.io (unfinished, download-only); FDIC BankFind (real bank ledgers, but US-only and a professional interface).
 
-## 4. Join
+## 4. Join in
 
 **Pick: International Economics Olympiad (IEO)**
 https://ieo-official.org/ · Open track: https://ieo-official.org/opentrack
@@ -59,7 +59,7 @@ Runners-up:
 - National High School Fed Challenge (USA, grades 9–12, school teams): https://www.federalreserve.gov/aboutthefed/educational-tools/national-high-school-fed-challenge.htm. Teams write research for the Federal Reserve; 2026–27 registration closes 15 February 2027. It's directly about central banking, but US-only.
 - Not used: the ECB's Generation €uro Students' Award is paused for 2026–27 (Banco de España page). Reddit's r/AskEconomics and Economics Stack Exchange were blocked to my tools, so I couldn't check them.
 
-## 5. Make it your path
+## 5. Careers
 
 **Fields of study:** economics; finance; accounting; mathematics and statistics. Law and data science also lead into banking, through compliance and risk modelling. (Sources: BLS Occupational Outlook Handbook; UK National Careers Service; Prospects.)
 
