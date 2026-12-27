@@ -1,6 +1,6 @@
 # On-screen facts: bank
 
-Anything shown in the picture that is not in the script. None of it is a claim about the world.
+Anything shown in the picture that is not in the script. None of it is a claim about the world, except the Go deeper page (5.6), whose claims are sourced in go-deeper.md.
 Shot numbers follow the current script (03-script.md). All five chapters are produced.
 
 | Where | On screen | What it is |
@@ -11,6 +11,7 @@ Shot numbers follow the current script (03-script.md). All five chapters are pro
 | 2.3, 2.4, 2.5 | "10,000" in the app (the bank's promise: the money) and "to pay back 10,000" at the bank (your promise: never money) | The script's own example loan, no currency. Only the first ever lights up as money, so the new money is there once |
 | 2.6 | "to pay back" counting down from 10,000 to 0, in hundreds | What is left of the same example loan as it is paid; no rate and no schedule is implied |
 | 1.5, 1.6 | The viewer's own guess, in % | Their input |
+| 5.6 | The Go deeper page: every title, name, length, price, number and job description | The page's words are go-deeper-page.md, which the film reads as it stands. Each fact in it comes from go-deeper.md, where the pick and its link were checked on 2026-12-26. Not yet checked there: the Citéco game played through |
 
 All other numbers and names (≈ 3%, 30 years, 250,000 dollars, $85 billion, $40 billion, 2023, 1930s, Silicon Valley Bank) are in the script. Sizes of blocks, jars and stacks are drawn for the story, not to scale, except 1.4 to 1.7: each column of the glass plane is 1% of all money, so the cash is 3 columns of 100 (in 1.5 the columns stand up as far as the viewer's guess, then fall back to those 3). The interest in 2.6 and 2.7 is drawn as "a little extra" (thin bars of light on the bank's roof) with no amount and no rate; the stack of new money in 2.7 carries no numbers. In 2.6 the money the loan made is ten pieces of light, to show it going out; they are not amounts.
 

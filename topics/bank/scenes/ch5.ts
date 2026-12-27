@@ -88,8 +88,9 @@ const askers = ([[664, 300], [640, 452], [936, 300], [960, 452]] as const).map((
 
 // ---------------------------------------------------------------- 5.5: the web
 
-const HUB: [number, number] = [X, 300];
-const web = (() => {
+/** Where you are in the web: its middle. */
+export const HUB: [number, number] = [X, 300];
+export const web = (() => {
   const nodes: [number, number][] = [HUB];
   for (let row = 0; row < 7; row++)
     for (let k = 0; k < 12; k++) {
@@ -111,6 +112,50 @@ const web = (() => {
   });
   return { nodes, edges };
 })();
+
+/**
+ * The web of promises: every thread a promise, made, kept, and gone again; every light someone's
+ * money, for as long as the promise behind it stands. `at`: where each light is. `open`: how much
+ * of each is there yet. `clear`: how much of the web is there at a height. `k`: how brightly the
+ * whole web burns (5.6 turns it down, behind its words).
+ */
+export function promises(c: Ctx, t: number, at: (i: number) => [number, number], open: (i: number) => number, clear: (y: number) => number, k = 1) {
+  const lightAt = web.nodes.map(() => 0.24);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  const beads: [number, number, number][] = [];
+  for (const e of web.edges) {
+    const [ax, ay] = at(e.a);
+    const [bx, by] = at(e.b);
+    const seen = Math.min(open(e.a), open(e.b)) * Math.min(clear(ay), clear(by)) * k;
+    if (seen <= 0.004) continue;
+    const u = (((t / e.every + e.off) % 1) + 1) % 1;
+    const made = clamp(u / 0.14);
+    const life = made * clamp((1 - u) / 0.16);
+    lightAt[e.b] += 0.5 * life * clamp((u - 0.1) / 0.1);
+    const [qx, qy] = [(ax + bx) / 2 - (by - ay) * e.bow, (ay + by) / 2 + (bx - ax) * e.bow];
+    const pt = (v: number): [number, number] => [(1 - v) * (1 - v) * ax + 2 * v * (1 - v) * qx + v * v * bx, (1 - v) * (1 - v) * ay + 2 * v * (1 - v) * qy + v * v * by];
+    c.beginPath();
+    c.moveTo(ax, ay);
+    for (let n = 1; n <= 8; n++) c.lineTo(...pt((n / 8) * made));
+    for (const [lw, col, a] of [[5, C.jade, 0.16], [1.3, C.mint, 0.7]] as const) {
+      c.lineWidth = lw;
+      c.strokeStyle = col;
+      c.globalAlpha = clamp(seen * life * a);
+      c.stroke();
+    }
+    if (u > 0.14 && u < 0.84) beads.push([...pt(((u - 0.14) / 0.7) ** 0.9), seen * life]);
+  }
+  for (const [x, y, a] of beads) mote(c, x, y, 7, a);
+  // every light is someone's money, for as long as the promise behind it stands
+  web.nodes.forEach((_, i) => {
+    if (i === 0) return;
+    const [x, y] = at(i);
+    mote(c, x, y, 7 + 9 * clamp(lightAt[i]), open(i) * clamp(lightAt[i]) * clear(y) * k);
+  });
+  c.restore();
+}
 
 /** Chapter 5: Promises behind promises */
 export const ch5: Record<string, Scene> = {
@@ -319,42 +364,7 @@ export const ch5: Record<string, Scene> = {
     const open = (i: number) => rise(t, out + 0.2 + (Math.hypot(web.nodes[i][0] - HUB[0], web.nodes[i][1] - HUB[1]) / 900) * (P.at(2, 0.3) - out), 1.6);
     // (it thins out before it reaches the words underneath)
     const clear = (y: number) => clamp((626 - y) / 70) * clamp((y + 30) / 60);
-    const lightAt = web.nodes.map(() => 0.24);
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    c.lineCap = 'round';
-    const beads: [number, number, number][] = [];
-    for (const e of web.edges) {
-      const [ax, ay] = at(e.a);
-      const [bx, by] = at(e.b);
-      const seen = Math.min(open(e.a), open(e.b)) * Math.min(clear(ay), clear(by));
-      if (seen <= 0.004) continue;
-      const u = (((t / e.every + e.off) % 1) + 1) % 1;
-      const made = clamp(u / 0.14);
-      const life = made * clamp((1 - u) / 0.16);
-      lightAt[e.b] += 0.5 * life * clamp((u - 0.1) / 0.1);
-      const [qx, qy] = [(ax + bx) / 2 - (by - ay) * e.bow, (ay + by) / 2 + (bx - ax) * e.bow];
-      const pt = (v: number): [number, number] => [(1 - v) * (1 - v) * ax + 2 * v * (1 - v) * qx + v * v * bx, (1 - v) * (1 - v) * ay + 2 * v * (1 - v) * qy + v * v * by];
-      c.beginPath();
-      c.moveTo(ax, ay);
-      for (let n = 1; n <= 8; n++) c.lineTo(...pt((n / 8) * made));
-      for (const [lw, col, k] of [[5, C.jade, 0.16], [1.3, C.mint, 0.7]] as const) {
-        c.lineWidth = lw;
-        c.strokeStyle = col;
-        c.globalAlpha = clamp(seen * life * k);
-        c.stroke();
-      }
-      if (u > 0.14 && u < 0.84) beads.push([...pt(((u - 0.14) / 0.7) ** 0.9), seen * life]);
-    }
-    for (const [x, y, k] of beads) mote(c, x, y, 7, k);
-    // every light is someone's money, for as long as the promise behind it stands
-    web.nodes.forEach((_, i) => {
-      if (i === 0) return;
-      const [x, y] = at(i);
-      const k = open(i) * clamp(lightAt[i]) * clear(y);
-      mote(c, x, y, 7 + 9 * clamp(lightAt[i]), k);
-    });
-    c.restore();
+    promises(c, t, at, open, clear);
     // you, in the middle of it
     about(c, HUB[0], HUB[1], { s: small }, () => you(c));
     account(c, HUB[0], HUB[1], 2.2, rise(t, out + 2.1, 1));

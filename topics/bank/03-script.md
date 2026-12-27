@@ -156,10 +156,7 @@ Say: So the next time your paycheck lands, remember what that number really is: 
 Screen: Back to the paycheck from 1.1, the promises stacked behind it; then out to all the money in the world as a web of promises.
 
 **5.6: Go deeper**
-- 📖 **Book: Anat Admati & Martin Hellwig, *The Bankers' New Clothes*** (https://press.princeton.edu/node/50505). The clearest plain-language case for why a bank's own cushion matters.
-- 🎬 **Video: Deutsche Bundesbank, *The Origin of Money, Part II: Book Money*** (https://www.bundesbank.de/en/service/school-service/animation-videos/the-origin-of-money-part-ii-book-money-860048). An animated film from Germany's central bank showing a loan creating money.
-- 📰 **Long read: Bank of England, *Money creation in the modern economy*** (https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy). The central bank's own explanation of Chapter 2.
-- 🕳️ **Rabbit hole: Patrick McKenzie, *Banking in very uncertain times*** (https://www.bitsaboutmoney.com/archive/banking-in-very-uncertain-times/). Written days after Silicon Valley Bank fell, by someone who spent years building payment systems alongside banks.
+No narration. The film's Go deeper page: its picks are in go-deeper.md and its words in go-deeper-page.md (BIBLE, "The ending and Go deeper"; the script doesn't write it).
 
 *Last checked: December 2026.*
 

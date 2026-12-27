@@ -12,7 +12,7 @@
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
 | 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 to 5 produced 2026-12-25, waiting on Jordan's watch. No storyboard scenes are left. Words and voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
 | Narration | 🚧 Lauren narrates the whole film: Chapters 1 to 5 cut in from her takes 2026-12-26 (`topics/bank/voice/manual/chN-lauren.wav`, not in git), waiting on Jordan's listen |
-| Go deeper | 🚧 picks researched 2026-12-26 (go-deeper.md). Three layouts for the page as stills, 2026-12-26 (docs/go-deeper-concepts/), waiting on Jordan's pick. The page is not built; 5.6 still shows the old four sources |
+| Go deeper | ✅ built 2026-12-27 as the film's last shot, 5.6 (scenes/deeper.ts): the web of promises plays on, turned down, and one thread runs from you through the four picks and opens into three jobs. Picks: go-deeper.md (researched 2026-12-26). The words on the page: go-deeper-page.md, which the film reads as it stands. On a phone or a narrow window the same words are a list to scroll. Waiting on Jordan's look; the Citéco game hasn't been played through |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.

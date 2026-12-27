@@ -2,6 +2,8 @@
 
 Stills only, made 2026-12-26 for Jordan to pick from. Nothing here is the page: nothing is wired to the player, nothing moves, and the links go nowhere.
 
+**Jordan picked C on 2026-12-27, and it is built** (topics/bank/scenes/deeper.ts). The stills keep that round's draft words and the rungs' old names; the page's words were rewritten plain (topics/bank/go-deeper-page.md).
+
 All three use the same picks (topics/bank/go-deeper.md), the same backdrop (the film's last shot, the web of promises, taken from the real film), the film's own green, and the same type: the serif for titles, the sans-serif for everything else. They differ in how the five rungs share the frame.
 
 **The words on the stills are a draft.** Every fact is from go-deeper.md, shortened to fit (docs/go-deeper-concepts/copy.ts). The final wording is for the build step.

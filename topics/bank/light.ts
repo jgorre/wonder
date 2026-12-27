@@ -69,6 +69,8 @@ export interface Room {
   seed?: number;
   /** How far bright things bleed into the air. */
   bloom?: number;
+  /** How long the shot lasts, for a shot with no words to take its time from (5.6). */
+  seconds?: number;
 }
 
 /**
@@ -136,7 +138,7 @@ export function litWith(make: (ctx: SceneContext) => Draw, room: Room = {}): Sce
     ctx.look('house');
     const P = pace(ctx);
     const draw = make(ctx);
-    const seconds = P.total + 1;
+    const seconds = room.seconds ?? P.total + 1;
     const clock = running(seconds);
     const air = atmosphere(ROOM, { seed: room.seed ?? 5, light: room.light ?? [800, 300], intensity: 0.55, reach: 820, bloom: 0, grain: 0.035 });
     const bloom = bloomer();

@@ -81,6 +81,7 @@ export interface ShotContent {
   /**
    * Ending card only: heading plus curated sources. Each is the script's line, character
    * for character: "<emoji> **Title** (https://link). Why it is worth your time."
+   * Empty for a topic that draws its own Go deeper page (bank).
    */
   heading?: string;
   sources?: string[];

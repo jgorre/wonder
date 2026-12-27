@@ -47,5 +47,5 @@ From process/checklist.md. Marks: ✅ done · 🚧 in progress · ⬜ not starte
 ### Ship
 - ⬜ Homepage card
 - 🚧 Go deeper: five rungs researched 🚦: 2026-12-26, go-deeper.md (per process/brief-go-deeper.md); Jordan's prompt of 2026-12-26 calls the picks approved, the tick is his. Open in it: the Citéco game hasn't been played through
-- 🚧 Go deeper page built: three layouts as stills 2026-12-26 (docs/go-deeper-concepts/), waiting on Jordan's pick; the page itself is not built, and 5.6 still shows the old four sources
+- ✅ Go deeper page built: 2026-12-27, layout C (the path through the web), Jordan's pick from docs/go-deeper-concepts/. It is the film's last shot, 5.6 (scenes/deeper.ts, deeper.css), with its words in go-deeper-page.md, written plain. Looked at as stills and played live from 5.5, with links, hover, keyboard focus, a phone and a narrow window tried. Jordan hasn't seen it yet
 - ⬜ Retro

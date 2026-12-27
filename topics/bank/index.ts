@@ -7,6 +7,7 @@ import { ch2 } from './scenes/ch2';
 import { ch3 } from './scenes/ch3';
 import { ch4 } from './scenes/ch4';
 import { ch5 } from './scenes/ch5';
+import { deeper } from './scenes/deeper';
 
 /** The narrator's clips (Kokoro scratch voice, made by `npm run voice`). */
 const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?url', import: 'default' });
@@ -14,11 +15,11 @@ const clips = import.meta.glob<string>('./voice/*.mp3', { eager: true, query: '?
 /**
  * bank: all five chapters are produced (light.ts: solid light and threads of light in a dark
  * green night), numbered to the current script, keeping time with clock.ts. The storyboard's
- * parts (parts.ts) are no longer used by any scene. The ending card (5.6) is the engine's. It has no card on the
+ * parts (parts.ts) are no longer used by any scene. Its last shot (5.6) is its own Go deeper page (scenes/deeper.ts). It has no card on the
  * Question Wall yet, so it is reached by its address: #/bank/1.1
  */
 export const topic: Topic = {
   content,
-  scenes: { ...ch1, ...ch2, ...ch3, ...ch4, ...ch5 },
+  scenes: { ...ch1, ...ch2, ...ch3, ...ch4, ...ch5, '5.6': deeper },
   voice: clipsOf(manifest, clips),
 };
