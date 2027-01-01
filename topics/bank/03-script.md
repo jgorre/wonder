@@ -96,66 +96,98 @@ Label: ≈ $85 BILLION · 3 MONTHS
 Words: But this way of earning money has a weak spot.
 Screen: Something in the picture is quietly off balance.
 
-## Chapter 4: Everyone at once
+## Chapter 4: The money banks can't make
 
 **4.1**
-Words: The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: a home loan can take 30 years.
-Say: The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: [short pause] a home loan can take thirty years.
-Screen: The mismatch: money that can leave at any second, against loans that take decades to come back.
+Words: To find it, follow your money one step further. Say you send 500 to a friend who uses a different bank.
+Say: To find it, follow your money one step further. Say you send five hundred to a friend who uses a different bank.
+Screen: Your phone and your friend's phone, each under its own bank.
 
 **4.2**
-Words: What if everyone asks for their money on the same day? A bank only keeps a small part ready to pay out. Most of what it has is loans, which it can't cash in today.
-Screen: Everyone arrives at once, and the bank has nothing like enough.
+Words: Your number goes down by 500. Your friend's goes up by 500. But your bank's promise is no good at your friend's bank. So what actually moves between them?
+Say: Your number goes down by five hundred. Your friend's goes up by five hundred. But your bank's promise is no good at your friend's bank. [curious] So what actually moves between them?
+Screen: Your bank's promise reaches the other bank and isn't accepted.
 
 **4.3**
+Words: Every bank has its own account at the central bank: the bank for banks. When you pay your friend, your bank's balance there goes down by 500, and your friend's bank's goes up by 500.
+Say: Every bank has its own account at the central bank: the bank for banks. When you pay your friend, your bank's balance there goes down by five hundred, and your friend's bank's goes up by five hundred.
+Screen: The central bank above, two balances, 500 moving from one to the other. The chapter's core picture.
+Label: CENTRAL BANK
+
+**4.4**
+Words: That's the money banks really pay each other with. And a bank can't type it. Only the central bank can make it. Cash comes from there too.
+Screen: Your bank tries to type central-bank money, and nothing happens.
+
+**4.5**
+Words: Every day, millions of payments flow between banks, both ways. Most of them cancel out, so a bank only needs enough central-bank money to cover the difference. The rules say how much it must keep.
+Screen: A busy flow between many banks, settling into small movements.
+
+**4.6**
+Words: And banks keep far less of it than they owe. In 2026, American banks held about 3 trillion dollars at the central bank, while their customers had about 19 trillion in their accounts.
+Say: And banks keep far less of it than they owe. In twenty twenty-six, American banks held about three trillion dollars at the central bank, [short pause] while their customers had about nineteen trillion in their accounts.
+Screen: The small pile next to the big one, to scale.
+Source (not shown): Federal Reserve, Feb 2026: reserve balances $2,957B (FRED TOTRESNS); commercial bank deposits $18,781B (H.8). Re-check before release.
+
+**4.7**
+Words: On a normal day, that's plenty. But money lent out comes back slowly: a home loan can take 30 years. So what happens if everyone's money leaves on the same day?
+Say: On a normal day, that's plenty. But money lent out comes back slowly: [short pause] a home loan can take thirty years. So what happens if everyone's money leaves on the same day?
+Screen: The small balance, and the loans far off, coming back one slow drop at a time.
+
+## Chapter 5: Everyone at once
+
+**5.1**
+Words: Then the bank's balance at the central bank drains away. It can't type more, and it can't make its borrowers pay back today.
+Screen: The small balance draining; the loans still far off.
+
+**5.2**
 Words: If people even believe their bank is in trouble, they rush to get their money out first. That rush alone can bring down a bank, even a healthy one. It's called a bank run.
 Say: If people even believe their bank is in trouble, they rush to get their money out first. That rush alone can bring down a bank, [short pause] even a healthy one. It's called a bank run.
 Screen: Fear spreading faster than anything else in the picture, and becoming true.
 Label: BANK RUN
 
-**4.4**
+**5.3**
 Words: In 2023, it happened to Silicon Valley Bank in California. News of big losses spread quickly among its customers. In a single day, they tried to take out more than 40 billion dollars, with a few taps on their phones.
 Say: In twenty twenty-three, it happened to Silicon Valley Bank in California. News of big losses spread quickly among its customers. In a single day, they tried to take out more than forty billion dollars, [short pause] with a few taps on their phones.
 Screen: The speed of a modern run: no queues, just money draining away in hours.
 Label: SILICON VALLEY BANK · 2023 · $40 BILLION IN ONE DAY
 
-**4.5**
+**5.4**
 Words: The next morning, the bank was shut down.
 Screen: Stillness after the rush.
 
-**4.6**
+**5.5**
 Words: So if a bank can fall that fast, is the money in your account really safe?
 Say: [curious] So if a bank can fall that fast, is the money in your account really safe?
 Screen: Back to the viewer's own number, from Chapter 1.
 
-## Chapter 5: Promises behind promises
+## Chapter 6: Promises behind promises
 
-**5.1**
+**6.1**
 Words: Usually, yes. Because your bank's promise doesn't stand alone. Behind it, there are more promises.
 Screen: Your bank's promise to you, alone; then something waiting behind it.
 
-**5.2**
+**6.2**
 Words: The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit. In America, that's 250,000 dollars. So most people have no reason to rush.
 Say: The first is deposit insurance: the government's promise that if your bank fails, you still get your money back, up to a limit. In America, that's two hundred and fifty thousand dollars. So most people have no reason to rush.
 Screen: A second promise stands behind the bank's, covering you up to a limit.
 Label: DEPOSIT INSURANCE
 
-**5.3**
-Words: And behind all the banks stands the central bank: the bank for banks. If a healthy bank can't pay out fast enough, the central bank stands ready to lend it money right away.
+**6.3**
+Words: And behind all the banks stands the central bank. If a healthy bank runs short of central-bank money, the central bank can lend it some right away. It's the only one that can make it.
 Screen: The last and widest layer, behind every bank at once.
 Label: CENTRAL BANK
 
-**5.4**
+**6.4**
 Words: Banks still fail. But since nationwide deposit insurance began in America in the 1930s, nobody has lost a cent of insured money.
 Say: Banks still fail. But since nationwide deposit insurance began in America in the nineteen thirties, [short pause] nobody has lost a cent of insured money.
 Screen: The layers holding, decade after decade: failures, and the insured money untouched through all of them.
 
-**5.5**
+**6.5**
 Words: So the next time your paycheck lands, remember what that number really is: your bank's promise, with more promises standing behind it. Most of the money in the world started as someone's loan, and disappears again when it's paid back. All of it together is a vast web of promises, made and kept, every single day.
 Say: So the next time your paycheck lands, remember what that number really is: [short pause] your bank's promise, with more promises standing behind it. Most of the money in the world started as someone's loan, and disappears again when it's paid back. [short pause] All of it together is a vast web of promises, made and kept, every single day.
 Screen: Back to the paycheck from 1.1, the promises stacked behind it; then out to all the money in the world as a web of promises.
 
-**5.6: Go deeper**
+**6.6: Go deeper**
 No narration. The film's Go deeper page: its picks are in go-deeper.md and its words in go-deeper-page.md (BIBLE, "The ending and Go deeper"; the script doesn't write it).
 
 *Last checked: December 2026.*

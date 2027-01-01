@@ -1,11 +1,13 @@
-The weak spot is time. You can take all your money out whenever you like. But the loans the bank has made won't be paid back for years: [short pause] a home loan can take thirty years.
+To find it, follow your money one step further. Say you send five hundred to a friend who uses a different bank.
 
-What if everyone asks for their money on the same day? A bank only keeps a small part ready to pay out. Most of what it has is loans, which it can't cash in today.
+Your number goes down by five hundred. Your friend's goes up by five hundred. But your bank's promise is no good at your friend's bank. [curious] So what actually moves between them?
 
-If people even believe their bank is in trouble, they rush to get their money out first. That rush alone can bring down a bank, [short pause] even a healthy one. It's called a bank run.
+Every bank has its own account at the central bank: the bank for banks. When you pay your friend, your bank's balance there goes down by five hundred, and your friend's bank's goes up by five hundred.
 
-In twenty twenty-three, it happened to Silicon Valley Bank in California. News of big losses spread quickly among its customers. In a single day, they tried to take out more than forty billion dollars, [short pause] with a few taps on their phones.
+That's the money banks really pay each other with. And a bank can't type it. Only the central bank can make it. Cash comes from there too.
 
-The next morning, the bank was shut down.
+Every day, millions of payments flow between banks, both ways. Most of them cancel out, so a bank only needs enough central-bank money to cover the difference. The rules say how much it must keep.
 
-[curious] So if a bank can fall that fast, is the money in your account really safe?
+And banks keep far less of it than they owe. In twenty twenty-six, American banks held about three trillion dollars at the central bank, [short pause] while their customers had about nineteen trillion in their accounts.
+
+On a normal day, that's plenty. But money lent out comes back slowly: [short pause] a home loan can take thirty years. So what happens if everyone's money leaves on the same day?
