@@ -337,14 +337,16 @@ async function elevenChapter(slug: string, dir: string, chapter: number, shots: 
 async function manualChapter(slug: string, dir: string, chapter: number, shots: { id: string; words: string; say?: string }[], old: VoiceManifest | null): Promise<{ clips: Record<string, VoiceClip[]>; take: VoiceTake } | null> {
   const t = takeFor(slug, chapter)!;
   const missing = t.missing ?? [];
+  const scratch = t.scratch ?? [];
   const path = join(dir, t.file);
   const where = `topics/${slug}/voice/${t.file}`;
-  const lines = shots.filter((s) => !missing.includes(s.id)).flatMap((shot) => narratorSays(shot).map((text, k) => ({ shot: shot.id, k, file: clipName(shot.id, k), text })));
+  const cutShots = shots.filter((s) => !missing.includes(s.id) && !scratch.includes(s.id));
+  const lines = cutShots.flatMap((shot) => narratorSays(shot).map((text, k) => ({ shot: shot.id, k, file: clipName(shot.id, k), text })));
   const have = existsSync(path);
   const takeSha = have ? sha(readFileSync(path)) : null;
   const was = old?.source === 'manual' ? old.takes?.[chapter] : undefined;
   const record = (seconds: number): VoiceTake => ({ file: t.file, sha: takeSha ?? was!.sha, seconds, service: t.service, voice: t.voice, model: t.model, settings: t.settings, made: t.made, missing });
-  const byShot = (clipOf: (l: (typeof lines)[number]) => VoiceClip) => Object.fromEntries(shots.filter((s) => !missing.includes(s.id)).map((s) => [s.id, lines.filter((l) => l.shot === s.id).map(clipOf)]));
+  const byShot = (clipOf: (l: (typeof lines)[number]) => VoiceClip) => Object.fromEntries(cutShots.map((s) => [s.id, lines.filter((l) => l.shot === s.id).map(clipOf)]));
 
   const current = (l: (typeof lines)[number]) => {
     const c = old?.shots[l.shot]?.[l.k];
@@ -355,6 +357,7 @@ async function manualChapter(slug: string, dir: string, chapter: number, shots: 
     console.log(`  chapter ${chapter}: cut from ${t.file} (${t.voice}, ${t.model}), nothing has changed${have ? '' : ' (the take is not on this machine; the committed clips are kept)'}`);
     return { clips: byShot((l) => old!.shots[l.shot][l.k]), take: record(was!.seconds) };
   }
+  if (scratch.length) throw new Error(`Chapter ${chapter} must be cut again, but its take says old words in ${scratch.join(', ')}. Record the chapter again, then take them off \`scratch\` in src/voice.ts.`);
   if (!have) throw new Error(`Chapter ${chapter} must be cut again, but its take (${where}) is not on this machine. It is not in git: see docs/decisions/003-narration.md. Put it back, or set SOURCE to 'kokoro' in src/voice.ts.`);
   console.log(`  chapter ${chapter}: cutting ${t.file} (${t.voice}, ${t.model}) into ${lines.length} sentences${missing.length ? ` (the take does not say ${missing.join(', ')})` : ''}`);
   if (dry) return null;
@@ -408,6 +411,16 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
 
   console.log(`${slug}: narrator ${manifest.name ?? NARRATOR.name} (${SOURCE}), chapters ${chapters.join(', ')}`);
   let planned = false;
+  /** One shot in the Kokoro voice, a clip a sentence. */
+  const kokoroShot = async (shot: { id: string; words: string; say?: string }) => {
+    const had = sameVoice ? (old!.shots[shot.id] ?? []).map((c) => (c.take ? undefined : c)) : [];
+    const clips: VoiceClip[] = [];
+    for (const [k, text] of narratorSays(shot).entries()) {
+      const fresh = all || !sameVoice || (!!only && only === shot.id);
+      clips.push(only && only !== shot.id && had[k] ? had[k] : await clip(dir, clipName(shot.id, k), text, VOICE, had[k], fresh));
+    }
+    manifest.shots[shot.id] = clips;
+  };
   for (const chapter of chapters) {
     const shots = content.chapters[chapter - 1].shots.filter((s) => !s.sources || !!s.words);
     if (takeFor(slug, chapter)) {
@@ -415,6 +428,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       if (cut) {
         Object.assign(manifest.shots, cut.clips);
         manifest.takes![chapter] = cut.take;
+        for (const shot of shots) if (takeFor(slug, chapter)!.scratch?.includes(shot.id)) await kokoroShot(shot);
       } else planned = true;
       continue;
     }
@@ -429,16 +443,7 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       planned = true;
       continue;
     }
-    for (const shot of shots) {
-      const sentences = narratorSays(shot);
-      const had = sameVoice ? (old!.shots[shot.id] ?? []).map((c) => (c.take ? undefined : c)) : [];
-      const clips: VoiceClip[] = [];
-      for (const [k, text] of sentences.entries()) {
-        const fresh = all || !sameVoice || (!!only && only === shot.id);
-        clips.push(only && only !== shot.id && had[k] ? had[k] : await clip(dir, clipName(shot.id, k), text, VOICE, had[k], fresh));
-      }
-      manifest.shots[shot.id] = clips;
-    }
+    for (const shot of shots) await kokoroShot(shot);
   }
   if (planned) continue; // a dry run: nothing is written
   writeJson(join(dir, 'manifest.json'), manifest);

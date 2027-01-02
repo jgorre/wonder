@@ -3,13 +3,13 @@ import type { Scene } from '../../../src/engine/types';
 import { h } from '../../../src/engine/util';
 import { content } from '../content';
 import { account, C, clamp, fade, lerp, lit, mote, motes, soft, thread, rise, type Path } from '../light';
-import { HUB, promises, web } from './ch5';
+import { HUB, promises, web } from './ch6';
 // (the page's words: the approved file itself, read as it stands)
 import words from '../go-deeper-page.md?raw';
 import '../deeper.css';
 
 /**
- * 5.6, Go deeper (BIBLE, "The ending and Go deeper"): the film's last picture, the web of
+ * 6.6, Go deeper (BIBLE, "The ending and Go deeper"): the film's last picture, the web of
  * promises, keeps playing, turned down, and one lit thread leaves you in the middle of it. It
  * runs through four lights (Start here, Go further, Try it, Join in) and opens into three, which
  * end at three jobs (Careers). No narration.
@@ -94,7 +94,7 @@ const PAGE = read(words);
 
 /** You, once the picture has settled: the small lit phone the thread leaves from. */
 const YOU: [number, number] = [150, 450];
-/** How much nearer the web is than in 5.5. */
+/** How much nearer the web is than in 6.5. */
 const NEAR = 1.5;
 const Y = YOU[1];
 const START = YOU[0] + 40;
@@ -224,7 +224,7 @@ const picture = lit(
     const hub: [number, number] = [lerp(HUB[0], YOU[0], settle), lerp(HUB[1], YOU[1], settle)];
     const near = lerp(1, NEAR, settle);
     const at = (i: number): [number, number] => [hub[0] + (web.nodes[i][0] - HUB[0]) * near, hub[1] + (web.nodes[i][1] - HUB[1]) * near];
-    // (as 5.5 leaves it, the web thins out above the words; here it has the whole picture, down to the controls)
+    // (as 6.5 leaves it, the web thins out above the words; here it has the whole picture, down to the controls)
     const clear = (y: number) => lerp(clamp((626 - y) / 70) * clamp((y + 30) / 60), clamp((884 - y) / 90), settle);
     // the web of promises goes on, turned down: it is where you are now, not what you are reading
     promises(c, t + 40, at, () => 1, clear, lerp(1, 0.27, soft(clamp(t / DIM))));

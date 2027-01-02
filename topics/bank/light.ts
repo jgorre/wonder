@@ -69,7 +69,7 @@ export interface Room {
   seed?: number;
   /** How far bright things bleed into the air. */
   bloom?: number;
-  /** How long the shot lasts, for a shot with no words to take its time from (5.6). */
+  /** How long the shot lasts, for a shot with no words to take its time from (6.6). */
   seconds?: number;
 }
 

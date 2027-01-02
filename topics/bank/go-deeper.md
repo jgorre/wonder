@@ -24,10 +24,10 @@ https://www.hachettebookgroup.com/titles/jacob-goldstein/money/9780316417181/
 - **Why:** A funny, story-driven history by a host of NPR's Planet Money. It shows how money became promises: goldsmiths turning into bankers, the 1933 bank panic and bank holiday, deposit insurance, and the 2008 crisis. Goldstein's own summary matches the film: banks create money when they lend, they are "fundamentally unstable", and government guarantees plus a central bank that lends in a crisis keep them standing (IEEE Spectrum interview: https://spectrum.ieee.org/banking-cash-future-of-money).
 - **Time:** 272 pages; the audiobook, read by the author, is 5 h 37 min. That's a few evenings.
 - **Price:** list price US$18.99 paperback, $11.99 ebook, about $18 audiobook. Free from most libraries.
-- **Film moment:** the whole film, especially Chapter 2 (lending creates money) and Chapter 5 (the promises behind promises).
+- **Film moment:** the whole film, especially Chapter 2 (lending creates money) and Chapter 6 (the promises behind promises).
 
 Runners-up:
-- Planet Money, *72 hours inside the Silicon Valley Bank run and collapse* (podcast, free, about 30 minutes): https://www.npr.org/2023/03/21/1164979588/svb-collapse-bailout-startup-founder. Four people who were in the run tell it hour by hour, which is 4.4 from the inside. The usual $250,000 limit was waived for SVB as a special one-off decision, and the episode doesn't make that fully clear.
+- Planet Money, *72 hours inside the Silicon Valley Bank run and collapse* (podcast, free, about 30 minutes): https://www.npr.org/2023/03/21/1164979588/svb-collapse-bailout-startup-founder. Four people who were in the run tell it hour by hour, which is 5.3 from the inside. The usual $250,000 limit was waived for SVB as a special one-off decision, and the episode doesn't make that fully clear.
 - Perry Mehrling (Columbia), *Economics of Money and Banking* (Coursera, free to enrol, about 30 hours): https://www.coursera.org/learn/money-banking. It's the best deep course on the subject, rated 4.9 by more than 190,000 learners, but it's university level, so it suits older viewers.
 
 ## 3. Try it
@@ -41,8 +41,8 @@ Page: https://www.citeco.fr/en/banknotes-under-inspection · Game: https://www.c
 - **Caveat:** the page opens and the game page loads under its French title, *Dans la peau d'un banquier*. My tools can't run the game itself, so nobody has played it through yet. Click through once before it goes live.
 
 Runners-up:
-- Find your own country's safety net: https://www.iadi.org/en/about-iadi/iadi-members-and-participants/list-of-members/. This is the International Association of Deposit Insurers' list of 110 member insurers by country, with links. The film gives only America's $250,000 (5.2); this lets a viewer anywhere look up their own limit in five minutes. It's useful, but it's a lookup rather than a hands-on activity.
-- Play a bank run with friends: https://en.wikiversity.org/wiki/Economic_Classroom_Experiments/Diamond_Dybvig_Experiment. The rules are simple (ten players, £1 each, withdraw today or wait for £2) and show how a run becomes self-fulfilling (4.3). The page is written for teachers and an online version, so friends would have to adapt it to paper.
+- Find your own country's safety net: https://www.iadi.org/en/about-iadi/iadi-members-and-participants/list-of-members/. This is the International Association of Deposit Insurers' list of 110 member insurers by country, with links. The film gives only America's $250,000 (6.2); this lets a viewer anywhere look up their own limit in five minutes. It's useful, but it's a lookup rather than a hands-on activity.
+- Play a bank run with friends: https://en.wikiversity.org/wiki/Economic_Classroom_Experiments/Diamond_Dybvig_Experiment. The rules are simple (ten players, £1 each, withdraw today or wait for £2) and show how a run becomes self-fulfilling (5.2). The page is written for teachers and an online version, so friends would have to adapt it to paper.
 
 Also considered and rejected: MobLab's and Veconlab's bank-run games (classroom-only, need an instructor account); *Bankk!* on itch.io (unfinished, download-only); FDIC BankFind (real bank ledgers, but US-only and a professional interface).
 
@@ -53,7 +53,7 @@ https://ieo-official.org/ · Open track: https://ieo-official.org/opentrack
 - **Why:** The world's gathering for young people who are fired up about economics and finance. 61 countries took part in 2026, in English. School students join through their country's national olympiad; the OpenTrack is free, online and individual, open to any age and to people from countries without a team.
 - **Time:** national rounds run during the school year; the international final is about a week in July (2026: Shenzhen, 12–20 July). 2027 dates and host weren't published yet.
 - **Price:** free to take part (travel for national teams is arranged by each country).
-- **Film moment:** the closing turn (5.5). The "web of promises" is economics, and this is where people who want to understand it meet.
+- **Film moment:** the closing turn (6.5). The "web of promises" is economics, and this is where people who want to understand it meet.
 
 Runners-up:
 - National High School Fed Challenge (USA, grades 9–12, school teams): https://www.federalreserve.gov/aboutthefed/educational-tools/national-high-school-fed-challenge.htm. Teams write research for the Federal Reserve; 2026–27 registration closes 15 February 2027. It's directly about central banking, but US-only.
@@ -73,13 +73,13 @@ Runners-up:
 - *The day:* going through a bank's balance sheet, loan files and board minutes, often on site, and writing a report on whether it is safe and sound. At a central bank's supervision arm, it can mean meeting a big bank's CEO or testing what a crisis would do to it.
 - *Honest note:* a degree with accounting or finance is typical, followed by more than a year of on-the-job training. US projections are for much-faster-than-average growth (BLS). The Bank of England says professional work experience is "a must" for its supervisors.
 - Sources: https://www.bls.gov/ooh/business-and-financial/financial-examiners.htm · https://www.bankofengland.co.uk/careers/regulatory-supervision
-- *Film moment:* 4.4–4.5. The Federal Reserve's own review found that its supervisors saw SVB's problems but "did not act quickly enough" (https://www.federalreserve.gov/publications/2023-april-svb-key-takeaways.htm). This job exists to catch the next SVB in time.
+- *Film moment:* 5.3–5.4. The Federal Reserve's own review found that its supervisors saw SVB's problems but "did not act quickly enough" (https://www.federalreserve.gov/publications/2023-april-svb-key-takeaways.htm). This job exists to catch the next SVB in time.
 
 **Central bank economist: the person behind "the bank for banks"**
 - *The day:* analysing data, building models to forecast the economy, and writing the briefings that help decide interest rates and how to handle a banking crisis.
 - *Honest note:* the longest road of the three. Most roles want at least a master's in economics, research roles often a PhD, and strong maths and statistics. There are few posts, so it's competitive.
 - Sources: https://www.bls.gov/ooh/life-physical-and-social-science/economists.htm · https://nationalcareers.service.gov.uk/job-profiles/economist
-- *Film moment:* 5.3.
+- *Film moment:* 4.3 and 6.3.
 
 ---
 

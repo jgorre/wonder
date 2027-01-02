@@ -117,7 +117,9 @@ for (const [slug, chapters] of Object.entries(NARRATED)) {
       if (clips.length) problems.push(`${slug} ${shot.id}: the take does not say this shot, but the manifest has clips for it`);
       continue;
     }
-    for (const c of clips) if (!!c.take !== !!take) problems.push(`${slug} ${shot.id}: ${c.file} ${c.take ? 'was cut from a take, but this chapter has none' : 'was not cut from the chapter\'s take'}`);
+    // (a shot rewritten since the take is the scratch voice's until the chapter is recorded again)
+    const fromTake = !!take && !take.scratch?.includes(shot.id);
+    for (const c of clips) if (!!c.take !== fromTake) problems.push(`${slug} ${shot.id}: ${c.file} ${c.take ? 'was cut from a take, but this shot should not be' : 'was not cut from the chapter\'s take'}`);
     const sentences = narratorSays(shot);
     if (clips.length > sentences.length) problems.push(`${slug} ${shot.id}: ${clips.length} clips for ${sentences.length} sentences`);
     sentences.forEach((text, k) => checkClip(dir, `${slug} ${shot.id} sentence ${k + 1}`, clips[k], text, clipName(shot.id, k)));

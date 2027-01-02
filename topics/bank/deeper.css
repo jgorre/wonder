@@ -1,5 +1,5 @@
 /*
- * bank: the words of the Go deeper page (5.6, scenes/deeper.ts), over the film's own picture.
+ * bank: the words of the Go deeper page (6.6, scenes/deeper.ts), over the film's own picture.
  * Titles are the serif, everything else the sans-serif, in the film's one green (look.css).
  * Positions are in the picture's 1600 x 900; the scene gives each piece its place (--x, --y).
  */
@@ -39,9 +39,9 @@
 
 /* The page has no words under it: the dark the film keeps there for its subtitles steps aside, and the picture has the whole frame. */
 .player[data-topic='bank'] .words-box { transition: opacity 1.4s ease; }
-.player[data-topic='bank']:has(.layer[data-shot='5.6']:last-child) .words-box { opacity: 0; }
+.player[data-topic='bank']:has(.layer[data-shot='6.6']:last-child) .words-box { opacity: 0; }
 /* (opened at its own address, the film would announce the chapter across the page's heading) */
-.player[data-topic='bank']:has(.layer[data-shot='5.6']:last-child) .chapter-card { opacity: 0 !important; }
+.player[data-topic='bank']:has(.layer[data-shot='6.6']:last-child) .chapter-card { opacity: 0 !important; }
 
 /* Careers: the column the three threads end at. */
 .gd-careers { position: absolute; left: var(--x); top: 50px; width: 322px; }
@@ -68,5 +68,5 @@
 .bank-deeper.list .gd-job { margin-top: 26px; }
 /* Upright, the picture is a strip at the top: the page takes the whole screen above the controls. */
 .player.portrait .bank-deeper.list { height: calc(100vh - 60px); height: calc(100dvh - 60px); }
-.player.portrait:has(.layer[data-shot='5.6']:last-child) .stage { clip-path: none; }
-.player.portrait:has(.layer[data-shot='5.6']:last-child) .rotate-hint { visibility: hidden; }
+.player.portrait:has(.layer[data-shot='6.6']:last-child) .stage { clip-path: none; }
+.player.portrait:has(.layer[data-shot='6.6']:last-child) .rotate-hint { visibility: hidden; }

@@ -30,6 +30,12 @@ export interface ManualTake {
   /** Shots of the chapter the take does not say. They get no clip and play with their words only. */
   missing?: string[];
   /**
+   * Shots whose words have changed since the take was made: the scratch voice (Kokoro) says them
+   * until the chapter is recorded again. The take still says the old words there, so it cannot be
+   * cut again while a shot is listed; its other clips are kept as they are.
+   */
+  scratch?: string[];
+  /**
    * Sentences both recognisers hear as something else although the take says them right, by
    * clip ('2.4-3'): what they write instead (a list, if the two write it differently). Each is a listened-for exception, not a loosened check.
    */
@@ -53,6 +59,9 @@ const BANK: Record<number, Partial<ManualTake>> = {
   // "Banks" with a hummed b (voiced, no hiss of a "th"; whisper-medium hears "Banks"), and
   // "promise to", which sounds the same as "promised to"; to confirm by ear at Jordan's listen
   2: { heardAs: { '2.1-2': "Thanks don't print money.", '2.3-4': ['And you promised to pay the bank $10,000 back, almost always with interest.', 'And you promised to pay the bank 10,000 back, almost always with interest.'] } },
+  // rewritten 2027-01-01, after the takes (which were made when these chapters were 4 and 5)
+  5: { scratch: ['5.1'] },
+  6: { scratch: ['6.3'] },
 };
 
 /** The takes recorded by hand, by topic and chapter (from 1). Used when SOURCE is 'manual'. */
@@ -70,8 +79,9 @@ export const MANUAL: Record<string, Record<number, ManualTake>> = {
     },
   },
   // The topic's one narrator: Lauren, whole-chapter takes, all with the same voice and settings.
+  // Chapter 4 is new (2027-01-01) and has no take yet: Kokoro says it.
   bank: Object.fromEntries(
-    [1, 2, 3, 4, 5].map((n) => [
+    [1, 2, 3, 5, 6].map((n) => [
       n,
       { file: `manual/ch${n}-lauren.wav`, service: 'ElevenLabs website', voice: 'Lauren', model: 'not recorded', settings: 'not recorded', made: '2026-12-26', ...BANK[n] },
     ]),
@@ -108,7 +118,7 @@ export const MODEL = { id: 'onnx-community/Kokoro-82M-v1.0-ONNX', dtype: 'fp32' 
  * Which chapters have a voice so far, by topic. Chapters count from 1 in the order of the topic's
  * content, an interlude included: chip's 4 is its interlude, and its 5 is the script's Chapter 3.
  */
-export const NARRATED: Record<string, number[]> = { 'ai-chip': [1, 2, 3, 4, 5, 6, 7], chip: [1, 2, 3, 4, 5, 6, 7], 'chip-v3': [1, 2, 3, 4, 5, 6, 7], 'cattle-drive': [1, 2, 3, 4, 5], bank: [1, 2, 3, 4, 5] };
+export const NARRATED: Record<string, number[]> = { 'ai-chip': [1, 2, 3, 4, 5, 6, 7], chip: [1, 2, 3, 4, 5, 6, 7], 'chip-v3': [1, 2, 3, 4, 5, 6, 7], 'cattle-drive': [1, 2, 3, 4, 5], bank: [1, 2, 3, 4, 5, 6] };
 
 /** The voices offered on the sample page, with how Kokoro's own voice list describes each. */
 export const CANDIDATES: { id: string; who: string }[] = [

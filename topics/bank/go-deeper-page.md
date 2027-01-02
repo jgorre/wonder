@@ -1,6 +1,6 @@
 # Go deeper: bank, the words on the page
 
-These are the words of the film's last shot (5.6). They are written from the picks in go-deeper.md, for someone who has only just watched the film: nothing here should need more than the film to follow. Every fact comes from go-deeper.md.
+These are the words of the film's last shot (6.6). They are written from the picks in go-deeper.md, for someone who has only just watched the film: nothing here should need more than the film to follow. Every fact comes from go-deeper.md.
 
 The film reads this file as it stands (topics/bank/scenes/deeper.ts). Change a line here and the page changes. Keep the label at the start of each line and the order of the headings.
 

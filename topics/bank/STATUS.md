@@ -1,18 +1,20 @@
 # Status: bank
 
+**Shot numbers changed on 2027-01-01** (new Chapter 4): old 4.3 to 4.6 are now 5.2 to 5.5, old 5.1 to 5.6 are now 6.1 to 6.6, old 4.1 and 4.2 are gone (folded into 4.7 and 5.1). The table uses the new numbers; the dated notes below it, up to 2026-12-27, keep the old ones.
+
 | Step | State |
 |---|---|
 | 0 Question | ✅ approved by Jordan 2026-12-19 (00-question.md) |
 | 1 Research | ✅ 00-02-groundwork.md (2026-12-12), re-checked by the script fact-check 2026-12-19 |
 | 1b Spine | ✅ approved by Jordan 2026-12-19 (01-spine.md) |
-| 2 Script | ✅ 03-script.md, last changed 2026-12-26 (6441771) after the five checks |
-| 3 Checks | ✅ all five re-run 2026-12-26 on 6f9d5ab; fixes per checks/script-decisions.md. Not re-read since the fixes |
-| 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters, Kokoro scratch voice, one touch moment (the guess in 1.5). `npm run dev`, then #/bank/1.1 |
-| 5 Story gate | 🚦 waiting on Jordan: the story gate for Chapters 3–5, and a re-watch of Chapters 1–2 |
+| 2 Script | ✅ 03-script.md, last changed 2027-01-01: new Chapter 4, 5.1 and 6.3 rewritten (six chapters) |
+| 3 Checks | ✅ all five re-run 2026-12-26 on 6f9d5ab; fixes per checks/script-decisions.md. Not re-run on the new Chapter 4, 5.1 and 6.3 |
+| 4 Storyboard animatic | ✅ draft 2 built 2026-12-20: all 5 chapters of that time. 2027-01-02: the new Chapter 4, Kokoro scratch voice. `npm run dev`, then #/bank/4.1 |
+| 5 Story gate | ➖ skipped for the first draft (Jordan, 2026-12-24). 🚦 the new Chapter 4 waits for Jordan's watch |
 | 6a Concept phase | ✗ the three directions were rejected by Jordan 2026-12-25 and deleted. The look follows BIBLE's "The look"; the colour scheme is green (00-question.md) |
-| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2 to 5 produced 2026-12-25, waiting on Jordan's watch. No storyboard scenes are left. Words and voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
-| Narration | 🚧 Lauren narrates the whole film: Chapters 1 to 5 cut in from her takes 2026-12-26 (`topics/bank/voice/manual/chN-lauren.wav`, not in git), waiting on Jordan's listen |
-| Go deeper | ✅ built 2026-12-27 as the film's last shot, 5.6 (scenes/deeper.ts): the web of promises plays on, turned down, and one thread runs from you through the four picks and opens into three jobs. Picks: go-deeper.md (researched 2026-12-26). The words on the page: go-deeper-page.md, which the film reads as it stands. On a phone or a narrow window the same words are a list to scroll. Waiting on Jordan's look; the Citéco game hasn't been played through |
+| 7 Production | 🚧 Chapter 1 produced and approved 2026-12-25. Chapters 2, 3, 5 and 6 produced 2026-12-25, waiting on Jordan's watch. Chapter 4 is a storyboard. Words and voice match 03-script.md. `npm run dev`, then #/bank/1.1 |
+| Narration | 🚧 Lauren narrates Chapters 1, 2, 3, 5 and 6, except 5.1 and 6.3 (rewritten: Kokoro). Chapter 4 is Kokoro. Her takes are `topics/bank/voice/manual/chN-lauren.wav`, by the new chapter numbers, not in git. Waiting on Jordan's listen |
+| Go deeper | ✅ built 2026-12-27 as the film's last shot, 6.6 (scenes/deeper.ts): the web of promises plays on, turned down, and one thread runs from you through the four picks and opens into three jobs. Picks: go-deeper.md (researched 2026-12-26). The words on the page: go-deeper-page.md, which the film reads as it stands. On a phone or a narrow window the same words are a list to scroll. Waiting on Jordan's look; the Citéco game hasn't been played through |
 
 Notes from step 4:
 - The example amounts (2,000 in the app, a 10,000 loan) are made up; listed in checks/onscreen-facts.md.
@@ -86,3 +88,11 @@ Notes from step 7, Chapter 5 (2026-12-25, rebuilt the same day to the script's "
 2026-12-26, 5.3 synced to its shorter line (only this; Jordan cut "against the loans it's still waiting on"): content.ts and one Kokoro clip (5.3-2). The picture is unchanged; "lends" is retimed so it still comes up on the word "lend". Checked: `npm run check:script bank`, typecheck, build, 5.3 played once in the real player. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
 
 2026-12-26, narration, Chapters 2 to 5 (only this): Lauren replaces Kokoro, 57 clips cut from `manual/ch2-lauren.wav` to `ch5-lauren.wav` (same voice and settings as Chapter 1), so she narrates the whole film (1.5's "Guess." stays silent). The shots retime themselves to the new clips; no scene was changed. Every clip was heard as its sentence during the cut, except two that both recognisers write differently, recorded in `heardAs` (src/voice.ts) and to confirm by ear: 2.1 "Banks don't print money." (written "Thanks…"; the sound is a voiced b, whisper-medium hears "Banks", and the cut starts in clear quiet) and 2.3 "And you promise to pay…" (written "promised to", which sounds the same). The cutter now reads "$85 billion" as "85 billion dollars" and "1930s" as "nineteen thirties", and `heardAs` takes a list. Checked: `npm run check:voice`, `npm run check:script bank`, typecheck and build, the page opened once at #/bank/5.3. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
+
+2027-01-02, the new Chapter 4 and the renumbering:
+- Chapter 4 is a storyboard (scenes/ch4.ts, parts.ts), timed to Kokoro. 4.1 to 4.4 are one picture: two phones, each under its own bank, then the central bank between them with a balance for each. Money at the central bank is solid white all through; the numbers in accounts are written or striped. 4.6 is to scale.
+- Old Chapters 4 and 5 are scenes/ch5.ts and ch6.ts, otherwise unchanged except for 5.1 and 6.3.
+- 5.1 keeps the produced picture of old 4.2 (everyone calling, the loans far off); the strip over the bank is now its balance at the central bank, and goes out piece by piece. "It can't type more" is not drawn.
+- 6.3: "the bank for banks" is no longer drawn (4.3 says it now), "lends" is retimed. "It's the only one that can make it" is not drawn.
+- Voice: Lauren's clips were renamed, not cut again; her two takes were renamed to match (old ch5-lauren.wav is ch6, old ch4 is ch5), so ch4-lauren.wav is free for the new chapter. `scratch` in src/voice.ts lists the shots Kokoro says inside a chapter of hers (5.1, 6.3); take them off it when those chapters are recorded again.
+- Checked: `npm run check:script bank`, `npm run check:voice`, typecheck and build, stills of 4.1 to 4.7, 5.1 and 6.3, the page opened once and played. Not run: `npm run check`, the narrated playthrough, the walkthroughs.
